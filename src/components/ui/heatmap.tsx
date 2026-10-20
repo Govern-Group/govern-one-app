@@ -8,8 +8,8 @@ export type HeatmapCell = {
   niveau: NiveauRisque;
   /** Classes propres à la case (remplacent la couleur du niveau). */
   className?: string;
-  /** Marqueur (pastille) dans l'angle. */
-  marker?: boolean;
+  /** Marqueur dans l'angle : pastille fixe ou pulsante. */
+  marker?: "dot" | "ping";
   title?: string;
 };
 
@@ -56,10 +56,11 @@ export function Heatmap({ cells, rowLabels, colLabels, rowAxisLabel, colAxisLabe
                 <div
                   key={j}
                   title={c.title}
-                  className={cn("relative flex items-center justify-center rounded font-mono text-body-sm font-bold tabular", c.className ?? couleurs[c.niveau])}
+                  className={cn("relative flex cursor-pointer items-center justify-center rounded font-mono text-body-sm tabular transition-colors", c.className ?? cn("font-bold", couleurs[c.niveau]))}
                 >
                   {c.count > 0 ? c.count : ""}
-                  {c.marker && <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-surface-container-lowest" />}
+                  {c.marker === "dot" && <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-surface-container-lowest" />}
+                  {c.marker === "ping" && <span className="absolute top-1 right-1 h-2 w-2 animate-ping rounded-full bg-surface-bright" />}
                 </div>
               ))}
             </div>

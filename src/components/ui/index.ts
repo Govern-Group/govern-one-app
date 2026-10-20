@@ -17,3 +17,4 @@ export { Tabs, type TabItem } from "./tabs";
 export { Drawer, Modal } from "./overlay";
 export { Toast, ToastProvider, useToast } from "./toast";
 export { Heatmap, type HeatmapCell } from "./heatmap";
+export { ToastButton } from "./toast-button";
