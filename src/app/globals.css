@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Icônes dans la couche base : les utilitaires text-icon-* l'emportent sur font-size: 24px */
+@import "material-symbols/outlined.css" layer(base);
 
 /*
  * Design tokens Govern One — « Sovereign Institutional GRC ».
@@ -143,6 +145,48 @@
   --text-label-sm--letter-spacing: 0.01em;
   --text-label-sm--font-weight: 500;
 
+  /* Tailles de texte sans interligne imposé (équivalents des text-[Npx] des exports Stitch) */
+  --text-nano: 8px;
+  --text-micro: 9px;
+  --text-tiny: 10px;
+  --text-mini: 11px;
+  --text-small: 12px;
+  --text-compact: 13px;
+  --text-regular: 14px;
+  --text-medium: 15px;
+  --text-display: 42px;
+
+  /* Tailles d'icônes Material Symbols */
+  --text-icon-2xs: 12px;
+  --text-icon-2xs--line-height: 1;
+  --text-icon-xs: 14px;
+  --text-icon-xs--line-height: 1;
+  --text-icon-sm: 16px;
+  --text-icon-sm--line-height: 1;
+  --text-icon-md: 18px;
+  --text-icon-md--line-height: 1;
+  --text-icon-lg: 20px;
+  --text-icon-lg--line-height: 1;
+  --text-icon-xl: 22px;
+  --text-icon-xl--line-height: 1;
+  --text-icon-2xl: 24px;
+  --text-icon-2xl--line-height: 1;
+  --text-icon-3xl: 28px;
+  --text-icon-3xl--line-height: 1;
+  --text-icon-4xl: 32px;
+  --text-icon-4xl--line-height: 1;
+
+  /* Dimensions de structure */
+  --spacing-sidebar: 240px;
+  --spacing-sidebar-wide: 288px;
+  --spacing-input: 38px;
+  --spacing-control-sm: 34px;
+  --container-content: 1600px;
+  --container-content-lg: 1560px;
+  --container-content-md: 1520px;
+  --container-content-sm: 1440px;
+  --container-content-xs: 1400px;
+
   /* Espacements nommés (p-space-lg, gap-gutter…) */
   --spacing-gutter: 1rem;
   --spacing-gutter-desktop: 1.5rem;
@@ -167,6 +211,14 @@
   /* Élévations (éléments transitoires uniquement) */
   --shadow-popover: 0px 4px 12px rgba(27, 67, 50, 0.08);
   --shadow-modal: 0px 12px 32px rgba(20, 51, 38, 0.12);
+  /* Ombres légères reprises des maquettes (barres fixes, cartes) */
+  --shadow-hairline: 0 1px 8px rgba(0, 0, 0, 0.04);
+  --shadow-hairline-soft: 0 1px 8px rgba(0, 0, 0, 0.02);
+  --shadow-top: 0 -1px 6px rgba(0, 0, 0, 0.03);
+  --shadow-bar: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-divider-top: 0 -1px 0 0 var(--color-outline-variant);
+  --shadow-divider-inset: inset 0 -1px 0 0 var(--color-outline-variant);
+  --shadow-outline: 0 0 0 1px var(--color-outline-variant);
 }
 
 @layer base {
@@ -178,6 +230,10 @@
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  /* Compatibilité avec le preflight Tailwind v3 des exports Stitch */
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-line); }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+  input::placeholder, textarea::placeholder { color: var(--color-outline); opacity: 1; }
 }
 
 /* Chiffres tabulaires pour montants, ratios, scores, références */
@@ -185,3 +241,4 @@
 
 /* Icônes : material-symbols/outlined.css, importé dans le layout racine */
 .material-symbols-outlined { user-select: none; }
+.icon-filled { font-variation-settings: "FILL" 1; }
