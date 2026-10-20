@@ -1,52 +1,173 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
+import { Icon, ToastProvider } from "@/components/ui";
+import { NavLink } from "./nav-link";
 
-const NAVIGATION = [
+type Lien = { href?: string; label: string; icon: string };
+type Section = { titre: string; liens: Lien[] };
+
+const NAVIGATION: Section[] = [
   {
-    "titre": "",
-    "liens": [
-      {
-        "href": "/partenaire/cohortes",
-        "label": "Cohortes"
-      },
-      {
-        "href": "/partenaire/commissions",
-        "label": "Commissions"
-      }
-    ]
-  }
+    titre: "Espace Partenaire",
+    liens: [
+      { label: "Tableau de bord", icon: "grid_view" },
+      { href: "/partenaire/cohortes", label: "Cohortes", icon: "folder_shared" },
+      { label: "Startups", icon: "rocket_launch" },
+      { label: "Opportunités", icon: "handshake" },
+    ],
+  },
+  {
+    titre: "Gestion & Revenus",
+    liens: [
+      { href: "/partenaire/commissions", label: "Commissions", icon: "receipt_long" },
+      { label: "Ressources", icon: "menu_book" },
+      { label: "Support", icon: "support_agent" },
+    ],
+  },
 ];
 
-/**
- * Cadre provisoire ((partenaire)). À remplacer par la barre latérale et la barre
- * du haut des maquettes Stitch (voir design/screens).
- */
-export function PartenaireShell({ children }: { children: React.ReactNode }) {
+const LIEN = "flex items-center gap-space-md px-space-sm py-space-xs rounded-lg transition-colors text-label-md";
+const LIEN_ACTIF = "bg-primary-container text-on-primary font-semibold";
+const LIEN_INACTIF = "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface";
+
+function Entree({ lien }: { lien: Lien }) {
+  const contenu = (
+    <>
+      <Icon name={lien.icon} size="lg" />
+      <span>{lien.label}</span>
+    </>
+  );
+  if (!lien.href) {
+    return (
+      <span aria-disabled="true" title="Bientôt disponible" className={`${LIEN} ${LIEN_INACTIF} cursor-default`}>
+        {contenu}
+      </span>
+    );
+  }
   return (
-    <div className="flex min-h-screen">
-      <aside className="fixed inset-y-0 left-0 w-[240px] overflow-y-auto bg-surface-container-lowest text-on-surface border-r border-line">
-        <div className="flex h-16 items-center gap-space-sm px-space-lg">
-          <span className="text-headline-sm">Govern One</span>
-        </div>
-        <nav className="space-y-space-md px-space-sm py-space-md">
-          {NAVIGATION.map((section, i) => (
-            <div key={i}>
-              {section.titre && (
-                <p className="px-space-md py-1 text-caption uppercase text-on-surface-variant">{section.titre}</p>
-              )}
-              {section.liens.map((lien) => (
-                <Link
-                  key={lien.href}
-                  href={lien.href}
-                  className="block rounded-xl px-space-md py-1.5 text-body-sm hover:bg-surface-container-high"
-                >
-                  {lien.label}
-                </Link>
-              ))}
+    <NavLink href={lien.href} className={LIEN} activeClassName={LIEN_ACTIF} inactiveClassName={LIEN_INACTIF}>
+      {contenu}
+    </NavLink>
+  );
+}
+
+/** Cadre de l'espace partenaire (incubateurs, Business Unit). */
+export function PartenaireShell({ children }: { children: ReactNode }) {
+  return (
+    <ToastProvider>
+      <div className="min-h-screen bg-surface text-body-md text-on-surface antialiased">
+        <aside className="fixed top-0 left-0 z-50 flex h-full w-72 flex-col justify-between border-r border-outline-variant/50 bg-surface-container-lowest">
+          <div className="flex flex-col">
+            <div className="flex h-16 items-center justify-between border-b border-outline-variant/40 px-space-lg">
+              <div className="flex items-center gap-space-sm">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-container">
+                  <Icon name="shield_with_house" size="lg" className="text-on-primary" />
+                </div>
+                <div>
+                  <span className="block text-headline-sm leading-tight tracking-tight text-primary">Govern One</span>
+                  <span className="block text-caption font-semibold tracking-wider text-secondary uppercase">Espace Partenaire</span>
+                </div>
+              </div>
+              <span className="rounded bg-secondary-fixed px-space-xs py-0.5 text-tiny font-semibold tracking-wider text-on-secondary-fixed-variant uppercase">Partner Plus</span>
             </div>
-          ))}
-        </nav>
-      </aside>
-      <main className="ml-[240px] flex-1">{children}</main>
-    </div>
+            <button
+              type="button"
+              className="flex items-center justify-between border-b border-outline-variant/30 bg-surface-container-low/60 px-space-lg py-space-md text-left"
+            >
+              <span className="flex items-center gap-space-sm">
+                <span className="flex h-7 w-7 items-center justify-center rounded bg-surface-container-high text-caption font-bold text-primary">OF</span>
+                <span className="overflow-hidden">
+                  <span className="block truncate text-label-sm leading-tight font-semibold text-on-surface">Orange Fab Sénégal</span>
+                  <span className="block truncate text-caption text-on-surface-variant">Hub Afrique de l&apos;Ouest</span>
+                </span>
+              </span>
+              <Icon name="unfold_more" className="text-outline" />
+            </button>
+            {NAVIGATION.map((section) => (
+              <div key={section.titre} className="px-space-md py-space-sm">
+                <p className="px-space-sm py-space-xs text-caption font-semibold tracking-wider text-outline uppercase">{section.titre}</p>
+                <nav aria-label={section.titre} className="space-y-0.5">
+                  {section.liens.map((lien) => (
+                    <Entree key={lien.label} lien={lien} />
+                  ))}
+                </nav>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-space-sm border-t border-outline-variant/40 p-space-md">
+            <div className="rounded-lg border border-outline-variant/40 bg-surface-container-low p-space-sm">
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="text-caption font-semibold text-on-surface-variant uppercase">Account Executive</span>
+                <span className="h-2 w-2 rounded-full bg-secondary" />
+              </div>
+              <p className="truncate text-label-sm font-semibold text-on-surface">Aïssatou Ba</p>
+              <p className="mb-2 truncate text-caption text-outline">aissatou.ba@govern-one.com</p>
+              <button
+                type="button"
+                className="flex w-full items-center justify-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-2 py-1 text-label-sm text-on-surface transition-colors hover:bg-surface-container"
+              >
+                <Icon name="chat" size="sm" />
+                <span>Contacter l&apos;équipe</span>
+              </button>
+            </div>
+            <div className="space-y-0.5 pt-1">
+              <span aria-disabled="true" title="Bientôt disponible" className="flex items-center justify-between rounded px-space-sm py-1 text-caption text-on-surface-variant">
+                <span>Passeport Investisseur API</span>
+                <Icon name="open_in_new" size="xs" />
+              </span>
+              <NavLink href="/accueil" className="flex items-center justify-between rounded px-space-sm py-1 text-caption transition-colors" activeClassName="" inactiveClassName="text-on-surface-variant hover:text-on-surface">
+                <span>Basculer vers Vue Client</span>
+                <Icon name="swap_horiz" size="xs" />
+              </NavLink>
+            </div>
+          </div>
+        </aside>
+        <div className="pl-72">
+          <header className="fixed top-0 right-0 left-72 z-40 flex h-16 items-center justify-between gap-space-lg border-b border-outline-variant/40 bg-surface/90 px-space-lg backdrop-blur-md">
+            <div className="flex max-w-xl flex-1 items-center gap-space-md">
+              <div className="relative w-full">
+                <Icon name="search" className="absolute top-1/2 left-3 -translate-y-1/2 text-outline" />
+                <input
+                  type="search"
+                  aria-label="Recherche"
+                  placeholder="Rechercher une startup, une cohorte, un deal, une commission..."
+                  className="h-9 w-full rounded-lg border border-outline-variant/50 bg-surface-container-lowest pr-14 pl-9 text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-hidden"
+                />
+                <kbd className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-outline-variant bg-surface-container-high px-1.5 py-0.5 text-tiny font-semibold text-on-surface-variant">Ctrl+K</kbd>
+              </div>
+              <button type="button" className="hidden items-center gap-1.5 rounded-lg border border-outline-variant/50 bg-surface-container-low px-space-sm py-1 xl:flex">
+                <Icon name="flag" size="sm" className="text-secondary" />
+                <span className="max-w-37.5 truncate text-label-sm font-semibold text-on-surface">Cohorte 2027</span>
+                <Icon name="arrow_drop_down" size="sm" className="text-outline" />
+              </button>
+            </div>
+            <div className="flex items-center gap-space-sm">
+              <button type="button" className="flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md text-label-sm text-on-surface transition-colors hover:bg-surface-container-low">
+                <Icon name="add" />
+                <span className="hidden lg:inline">Enregistrer une opportunité</span>
+              </button>
+              <button type="button" className="flex h-9 items-center gap-1.5 rounded-lg bg-primary-container px-space-md text-label-sm text-on-primary transition-colors hover:bg-primary">
+                <Icon name="person_add" />
+                <span className="hidden md:inline">Inviter une startup</span>
+              </button>
+              <div className="mx-1 h-5 w-px bg-outline-variant/60" />
+              <button type="button" aria-label="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high">
+                <Icon name="notifications" size="lg" />
+                <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny leading-none font-bold text-on-error">3</span>
+              </button>
+              <div className="flex items-center gap-2.5 pl-1">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
+                  <Icon name="person" className="text-on-primary" />
+                </div>
+                <div className="hidden text-left leading-tight 2xl:block">
+                  <p className="truncate text-label-sm font-semibold text-on-surface">Mamadou Ndiaye</p>
+                  <p className="truncate text-caption text-on-surface-variant">Head of Incubation</p>
+                </div>
+              </div>
+            </div>
+          </header>
+          {children}
+        </div>
+      </div>
+    </ToastProvider>
   );
 }

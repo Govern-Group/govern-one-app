@@ -7,7 +7,9 @@ import { chromium } from "playwright-core";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-const [slug, route, largeurArg, trancheArg] = process.argv.slice(2);
+const [slug, routeArg, largeurArg, trancheArg] = process.argv.slice(2);
+// La route peut être donnée sans « / » initial (Git Bash réécrit les chemins absolus).
+const route = routeArg && !routeArg.startsWith("/") ? "/" + routeArg : routeArg;
 if (!slug || !route) {
   console.error("Usage : node scripts/visual-compare.mjs <slug> <route> [largeur] [hauteurTranche]");
   process.exit(1);

@@ -1,4 +1,6 @@
-/** Cadre plein écran, sans navigation principale. */
+import { ExterneShell } from "@/components/layout/externe-shell";
+
+/** Cadre des pages externes sécurisées, sans navigation applicative. */
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <main className="min-h-screen">{children}</main>;
+  return <ExterneShell>{children}</ExterneShell>;
 }
