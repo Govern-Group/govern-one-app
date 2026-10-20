@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary":"#ffffff","on-secondary-fixed":"#002114","surface-container-low":"#f3f4f2","surface-dim":"#d9dad8","on-secondary-fixed-variant":"#0e5138","surface-tint":"#3f6653","on-primary":"#ffffff","on-error-container":"#93000a","outline-variant":"#c1c8c2","primary":"#012d1d","on-tertiary":"#ffffff","secondary-container":"#aeeecb","primary-fixed":"#c1ecd4","surface-container-high":"#e7e8e6","primary-container":"#1b4332","inverse-primary":"#a5d0b9","background":"#f9faf8","tertiary-container":"#5a302f","tertiary-fixed-dim":"#f5b7b4","outline":"#717973","on-background":"#191c1b","error":"#ba1a1a","inverse-surface":"#2e3130","surface-container-highest":"#e2e3e1","error-container":"#ffdad6","secondary-fixed":"#b1f0ce","on-surface":"#191c1b","on-tertiary-fixed":"#331111","secondary-fixed-dim":"#95d4b3","secondary":"#2c694e","on-tertiary-fixed-variant":"#673a39","on-surface-variant":"#414844","on-error":"#ffffff","on-primary-fixed":"#002114","on-primary-container":"#86af99","on-secondary-container":"#316e52","surface-container-lowest":"#ffffff","surface":"#f9faf8","tertiary-fixed":"#ffdad8","surface-variant":"#e2e3e1","tertiary":"#401b1b","surface-bright":"#f9faf8","on-primary-fixed-variant":"#274e3d","inverse-on-surface":"#f0f1ef","on-tertiary-container":"#d29895","surface-container":"#edeeec","primary-fixed-dim":"#a5d0b9"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-xs":"0.25rem","space-xl":"1.25rem","space-3xl":"2rem","space-4xl":"3rem","space-sm":"0.5rem","margin-desktop":"2rem","space-md":"0.75rem","gutter":"1rem","space-lg":"1rem","margin":"1rem","gutter-desktop":"1.5rem","space-2xl":"1.5rem"},fontFamily:{"label-md":["IBM Plex Sans"],"headline-md":["IBM Plex Sans"],"label-sm":["IBM Plex Sans"],"body-sm":["IBM Plex Sans"],"caption":["IBM Plex Sans"],"headline-lg":["IBM Plex Sans"],"body-md":["IBM Plex Sans"],"headline-sm":["IBM Plex Sans"],"headline-xl":["IBM Plex Sans"],"body-lg":["IBM Plex Sans"]},fontSize:{"label-md":["14px",{lineHeight:"20px",fontWeight:"500"}],"headline-md":["22px",{lineHeight:"30px",letterSpacing:"-0.01em",fontWeight:"600"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"body-sm":["12px",{lineHeight:"18px",fontWeight:"400"}],"caption":["11px",{lineHeight:"14px",letterSpacing:"0.02em",fontWeight:"500"}],"headline-lg":["28px",{lineHeight:"36px",letterSpacing:"-0.015em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"21px",fontWeight:"400"}],"headline-sm":["18px",{lineHeight:"26px",letterSpacing:"-0.005em",fontWeight:"600"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 bottom-0 w-64 bg-surface-container-lowest z-40 flex flex-col border-r border-outline-variant/30 select-none"><div class="h-16 px-space-lg flex items-center gap-space-sm border-b border-outline-variant/30 bg-surface-container-lowest"><div class="w-7 h-7 rounded bg-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-secondary-fixed text-[18px]">verified_user</span></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md font-bold tracking-tight text-primary leading-tight truncate">Govern One</span><span class="font-caption text-caption text-on-surface-variant uppercase tracking-widest leading-none">PRUDENTIEL GRC</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-md space-y-space-md"><nav class="space-y-space-md" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Accueil</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="accueil" href="#">Accueil</a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Réglementation</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="packs-reglementaires" href="#">Packs réglementaires</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="plan-de-conformite" href="#">Plan de conformité</a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">GRC</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="gouvernance" href="#">Gouvernance</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="risques" href="#">Risques</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="controle-interne" href="#">Contrôle interne</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="conformite-audits" href="#">Conformité &amp; audits</a><a class="block px-space-md py-1.5 rounded bg-primary-container text-on-primary font-semibold shadow-sm transition-colors font-body-sm text-body-sm" data-path="anti-corruption-declarations" href="#">Anti-corruption (Déclarations)</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="anti-corruption-enquetes" href="#">Anti-corruption (Console RCCI)</a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Suivi</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="mes-actions" href="#">Mes actions</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="preuves-documents" href="#">Preuves &amp; documents</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="rapports" href="#">Rapports</a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Extensions</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="tiers" href="#">Tiers</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="cyber-continuite" href="#">Cyber &amp; continuité</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="vie-privee" href="#">Vie privée</a></div></nav></div><div class="px-space-sm py-space-sm border-t border-outline-variant/30 space-y-1 bg-surface-container-lowest"><a class="flex items-center justify-between px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="govern-ai" href="#"><span>Govern AI</span><span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold leading-none">IA</span></a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="administration" href="#">Administration</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="support-reglementaire" href="#">Support réglementaire</a></div></aside><div class="pl-64 flex flex-col min-h-screen bg-surface"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/95 backdrop-blur z-30 flex items-center justify-between px-space-xl border-b border-outline-variant/30"><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5 px-space-md py-1.5 rounded border border-outline-variant/50 bg-surface-bright text-on-surface text-body-sm font-body-sm hover:border-primary-container cursor-pointer transition-colors"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">domain</span><span class="font-medium">Groupe Atlantique</span><span class="text-outline-variant">›</span><span class="font-semibold text-primary">Filiale Sénégal</span><span class="ml-1 px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-caption text-caption font-semibold uppercase">UEMOA</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div></div><div class="flex-1 max-w-md mx-space-xl"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-full h-9 pl-9 pr-14 rounded border border-outline-variant/50 bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:border-primary-container" placeholder="Rechercher un contrôle, alerte éthique, conflit d'intérêts..." type="text"/><kbd class="absolute right-2 px-1.5 py-0.5 rounded border border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-caption text-caption">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-1.5 h-8 px-space-md rounded bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-sm text-label-sm font-medium" type="button"><span class="material-symbols-outlined text-[16px]">auto_awesome</span><span>Govern AI</span></button><div class="relative"><button aria-label="Notifications" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-error text-on-error font-caption text-[10px] flex items-center justify-center font-bold leading-none">3</span></div><div class="h-6 w-px bg-outline-variant/40 mx-1"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left"><span class="font-label-sm text-label-sm font-semibold text-on-surface leading-tight">Adesuwa Okonkwo</span><span class="font-caption text-caption text-on-surface-variant leading-none truncate max-w-[240px]">RCCI &amp; Responsable Déontologie &amp; Conformité</span></div></div></div></header><main class="w-full pt-16 bg-surface px-space-xl py-space-xl flex-1 max-w-[1600px] mx-auto"><div class="flex flex-col w-full gap-space-xl">
+<!-- Fil d'Ariane & En-tête Institutionnel -->
+<header class="flex flex-col gap-space-sm bg-surface-container-lowest p-space-xl rounded-xl shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<!-- Breadcrumb -->
+<nav aria-label="Fil d'ariane" class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
+<span class="hover:text-primary transition-colors cursor-pointer">GRC</span>
+<span class="text-outline-variant font-bold">›</span>
+<span class="hover:text-primary transition-colors cursor-pointer">Dispositif Anti-corruption &amp; Déontologie</span>
+<span class="text-outline-variant font-bold">›</span>
+<span class="text-on-surface font-medium">Espace Collaborateur</span>
+<span class="text-outline-variant font-bold">›</span>
+<span class="text-primary font-semibold">Déclarations &amp; Attestations</span>
+</nav>
+<!-- Badges d'état et actions rapides d'en-tête -->
+<div class="flex items-center gap-space-sm">
+<div class="inline-flex items-center gap-1.5 px-space-md py-1 rounded bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Statut Éthique : En règle (0 déclaration en attente)</span>
+</div>
+<button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">menu_book</span>
+<span>Consulter le Code de Déontologie (PDF)</span>
+</button>
+</div>
+</div>
+<!-- Titre et sous-titre légal -->
+<div class="flex flex-col gap-1 mt-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Espace Collaborateur : Déclarations Éthiques &amp; Cadeaux</h1>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-4xl">
+        Enregistrement obligatoire des avantages, marques d'hospitalité et prévention des conflits d'intérêts (Circulaire BCEAO n°04-2021 &amp; Loi Anti-corruption).
+      </p>
+</div>
+</header>
+<!-- Volet d'action prioritaire : 2 Cartes Bento -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Carte A : Campagne Annuelle -->
+<div class="lg:col-span-7 bg-surface-container-lowest p-space-xl rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-8 -bottom-8 w-40 h-40 bg-secondary-fixed/30 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex flex-col gap-space-sm relative z-10">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-caption text-caption uppercase tracking-wider text-on-surface-variant font-semibold">Campagne Périodique Obligatoire</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[13px]">event</span>
+            À compléter avant le 31/01/2027
+          </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Campagne Annuelle 2027 — Déclaration d'Intérêts &amp; Liens</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Attestation obligatoire annuelle d'absence de conflit d'intérêts, d'activités annexes ou de mandats croisés pour l'exercice 2027 conformément aux exigences prudentielles.
+        </p>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-md pt-space-lg mt-space-md relative z-10 bg-surface-container-low/50 -mx-space-xl -mb-space-xl px-space-xl py-space-md">
+<div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[18px] text-secondary">task_alt</span>
+<span>12 questions rapides • Validation automatique par le RCCI</span>
+</div>
+<button class="inline-flex items-center gap-2 px-space-xl py-2 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">draw</span>
+<span>Remplir l'attestation annuelle (5 min)</span>
+</button>
+</div>
+</div>
+<!-- Carte B : Signalement Conflit d'intérêts -->
+<div class="lg:col-span-5 bg-surface-container-lowest p-space-xl rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-caption text-caption uppercase tracking-wider text-on-surface-variant font-semibold">Veille Déontologique Continue</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+            Confidentialité garantie
+          </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Signalement proactif d'un potentiel Conflit d'Intérêts</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Liens familiaux, intérêts financiers directs ou indirects chez un fournisseur, client ou tiers éligible à un appel d'offres en cours ou à venir.
+        </p>
+</div>
+<div class="pt-space-md mt-space-md">
+<button class="w-full inline-flex items-center justify-center gap-2 px-space-lg py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">policy</span>
+<span>Ouvrir le formulaire de conflit d'intérêts</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Corps principal : Formulaire Déclaration Cadeau / Invitation + Panneau Historique -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-xl items-start">
+<!-- Colonne Formulaire complet (8 colonnes) -->
+<main class="xl:col-span-8 bg-surface-container-lowest p-space-xl rounded-xl shadow-sm flex flex-col gap-space-xl">
+<!-- En-tête formulaire -->
+<div class="flex flex-col gap-space-xs pb-space-md bg-surface-container-low/40 -mx-space-xl -mt-space-xl p-space-xl rounded-t-xl">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">featured_seasonal_and_gifts</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-primary">Formulaire de Déclaration d'un Cadeau ou d'une Invitation</h2>
+<p class="font-caption text-caption text-on-surface-variant">Remplissage dématérialisé horodaté et opposable — Référence BCEAO / Dispositif LCB-FT &amp; Éthique.</p>
+</div>
+</div>
+</div>
+<!-- Sélecteur de type d'opération (Radio Pills) -->
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Sens de l'opération déontologique <span class="text-error">*</span></label>
+<div aria-label="Type d'opération" class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm p-1.5 bg-surface-container-low rounded-lg" role="radiogroup">
+<label class="flex items-center justify-between px-space-lg py-2.5 rounded-md cursor-pointer transition-all bg-primary-container text-on-primary shadow-sm" id="label-recu">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">move_to_inbox</span>
+<span class="font-label-md text-label-md font-medium">Cadeau ou invitation REÇU</span>
+</div>
+<input checked="" class="accent-secondary-fixed w-4 h-4" name="operation_type" onchange="toggleOperationType('recu')" type="radio" value="recu"/>
+</label>
+<label class="flex items-center justify-between px-space-lg py-2.5 rounded-md cursor-pointer transition-all bg-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high" id="label-donne">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">outbox</span>
+<span class="font-label-md text-label-md font-medium">Cadeau ou invitation DONNÉ (Au nom de la banque)</span>
+</div>
+<input class="accent-secondary-fixed w-4 h-4" name="operation_type" onchange="toggleOperationType('donne')" type="radio" value="donne"/>
+</label>
+</div>
+</div>
+<!-- Ligne 1 : Bénéficiaire / Offrant & Organisation tierce -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface flex items-center justify-between" for="person_in_charge">
+<span>Bénéficiaire ou Offrant <span class="text-error">*</span></span>
+<span class="font-caption text-caption text-on-surface-variant">Interlocuteur direct</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">badge</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container" id="person_in_charge" type="text" value="M. Amadou Fall — Directeur Grands Comptes"/>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface flex items-center justify-between" for="tierce_org">
+<span>Organisation / Entreprise tierce <span class="text-error">*</span></span>
+<span class="font-caption text-caption text-secondary font-semibold">Tiers audité</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">business</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container" id="tierce_org" type="text" value="Société Sahélienne de BTP / Fournisseur référencé"/>
+</div>
+</div>
+</div>
+<!-- Ligne 2 : Valeur estimée & Devise + Date de l'événement -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<!-- Valeur & Devise -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface flex items-center justify-between" for="gift_value">
+<span>Valeur estimée &amp; Devise <span class="text-error">*</span></span>
+<span class="font-caption text-caption text-outline">Marché local</span>
+</label>
+<div class="flex gap-2">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">payments</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md font-semibold focus:outline-none focus:ring-2 focus:ring-primary-container tabular-nums" id="gift_value" type="text" value="75 000"/>
+</div>
+<select aria-label="Devise" class="h-10 px-3 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold focus:outline-none cursor-pointer">
+<option selected="" value="FCFA">FCFA (XOF)</option>
+<option value="EUR">EUR (€)</option>
+<option value="USD">USD ($)</option>
+</select>
+</div>
+<!-- ENCARTE D'AVERTISSEMENT RÈGLEMENTAIRE EN LIGNE (Inline Rule) -->
+<div class="mt-1 p-3 rounded-lg bg-amber-500/10 text-on-surface flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-amber-700 shrink-0 mt-0.5">warning</span>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm font-bold text-amber-900">Règle Déontologique — Seuil de vigilance dépassé</span>
+<p class="font-caption text-caption text-on-surface-variant leading-relaxed">
+                Au-delà de <strong>50 000 FCFA</strong> (ou 75 EUR), une approbation formelle préalable de la Déontologie / RCCI est requise avant acceptation définitive. Pour cette valeur (<span class="font-semibold text-primary">75 000 FCFA</span>), un <strong>circuit de visa de niveau 2</strong> sera automatiquement déclenché.
+              </p>
+</div>
+</div>
+</div>
+<!-- Date de réception / événement -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface" for="gift_date">
+            Date de l'événement ou de réception <span class="text-error">*</span>
+</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">calendar_today</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container" id="gift_date" type="text" value="18/03/2025"/>
+</div>
+<p class="font-caption text-caption text-on-surface-variant mt-1">Délai statutaire de notification : 8 jours ouvrés au maximum après l'occurrence.</p>
+</div>
+</div>
+<!-- Ligne 3 : Contexte & Justification professionnelle -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface flex items-center justify-between" for="gift_context">
+<span>Contexte &amp; Justification professionnelle <span class="text-error">*</span></span>
+<span class="font-caption text-caption text-on-surface-variant">Précision détaillée requise</span>
+</label>
+<textarea class="w-full p-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container resize-none" id="gift_context" placeholder="Décrivez le cadre professionnel, l'occasion, les liens d'affaires et la nature exacte du présent..." rows="3">Remise d'un panier de fin d'année et invitation au séminaire annuel d'inauguration du nouveau siège du prestataire avec allocution sectorielle.</textarea>
+</div>
+<!-- Ligne 4 : Pièce jointe & Justificatifs (Drag & Drop + Fichier pré-joint) -->
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Pièce jointe &amp; Justificatifs probants</label>
+<div class="p-space-lg rounded-xl bg-surface-container-low flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-surface-container transition-colors text-center">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">cloud_upload</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Glissez vos fichiers ou <span class="text-primary underline">parcourez votre poste</span></span>
+<span class="font-caption text-caption text-on-surface-variant">Facture proforma, photo du cadeau, carton d'invitation officiel (PDF, PNG, max 10 Mo)</span>
+</div>
+</div>
+<!-- Fichier joint existant -->
+<div class="flex items-center justify-between px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px]">picture_as_pdf</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm font-semibold truncate text-primary">Invitation_Seminaire_BTP_2025.pdf</span>
+<span class="font-caption text-caption text-on-surface-variant">1.4 Mo • Document vérifié par l'antivirus interne</span>
+</div>
+</div>
+<button aria-label="Supprimer le fichier" class="w-7 h-7 rounded hover:bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-error transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Pied de formulaire : Engagement et validation -->
+<div class="flex flex-col gap-space-md pt-space-lg bg-surface-container-low/40 -mx-space-xl -mb-space-xl p-space-xl rounded-b-xl">
+<label class="flex items-start gap-3 cursor-pointer">
+<input checked="" class="mt-1 w-4 h-4 accent-primary rounded cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">
+            Je certifie sur l'honneur l'exactitude des informations fournies conformément à la <strong>Politique Anti-corruption</strong> et au <strong>Code de Déontologie</strong> de l'établissement. Toute omission intentionnelle engage ma responsabilité disciplinaire.
+          </span>
+</label>
+<div class="flex flex-wrap items-center justify-between gap-space-md pt-2">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[16px] text-secondary">shield</span>
+<span>Chiffrement asymétrique &amp; consignation au registre déontologique</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-lg py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+              Enregistrer comme brouillon
+            </button>
+<button class="inline-flex items-center gap-2 px-space-xl py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Transmettre la déclaration au Déontologue</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Colonne Latérale : Historique des déclarations récentes (4 colonnes) -->
+<aside class="xl:col-span-4 flex flex-col gap-space-lg">
+<div class="bg-surface-container-lowest p-space-xl rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-sm bg-surface-container-low -mx-space-xl -mt-space-xl p-space-xl rounded-t-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">history_edu</span>
+<h3 class="font-headline-sm text-headline-sm text-primary">Historique récent</h3>
+</div>
+<span class="font-caption text-caption px-2 py-0.5 rounded-full bg-surface-container-high font-semibold text-on-surface-variant">
+            3 éléments
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Derniers enregistrements vérifiés et statuts de traitement attribués par le Responsable Conformité (RCCI).
+        </p>
+<!-- Liste des éléments d'historique -->
+<div class="flex flex-col gap-space-sm">
+<!-- Item 1 -->
+<div class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between font-caption text-caption text-on-surface-variant">
+<span class="font-mono font-medium">10/12/2024</span>
+<span class="font-mono font-semibold text-on-surface tabular-nums">35 000 FCFA</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Déjeuner d'affaires — Cabinet KPMG</span>
+<span class="font-caption text-caption text-on-surface-variant">Hospitalité professionnelle (Bilan d'audit)</span>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary-container/50 text-on-secondary-container font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+                Enregistré sans réserve
+              </span>
+<button aria-label="Consulter l'attestation KPMG" class="text-on-surface-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between font-caption text-caption text-on-surface-variant">
+<span class="font-mono font-medium">15/09/2024</span>
+<span class="font-mono font-semibold text-on-surface tabular-nums">120 000 FCFA</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Montre connectée — Fournisseur IT</span>
+<span class="font-caption text-caption text-on-surface-variant">Colis non sollicité en période d'appel d'offres</span>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[13px]">inventory_2</span>
+                Déposée au pool associatif (Refus)
+              </span>
+<button aria-label="Consulter le certificat de remise" class="text-on-surface-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between font-caption text-caption text-on-surface-variant">
+<span class="font-mono font-medium">04/04/2024</span>
+<span class="font-mono font-semibold text-on-surface tabular-nums">25 000 FCFA</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Invitation cocktail mécénat</span>
+<span class="font-caption text-caption text-on-surface-variant">Fondation Partenaire Éducation &amp; Santé</span>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-secondary-container/50 text-on-secondary-container font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+                Enregistré
+              </span>
+<button aria-label="Consulter l'enregistrement" class="text-on-surface-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+</div>
+</div>
+</div>
+<button class="w-full py-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm transition-colors text-center mt-1" type="button">
+          Accéder à l'archive complète des 3 dernières années
+        </button>
+</div>
+<!-- Carte d'assistance Déontologie -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-2">
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[20px]">support_agent</span>
+<span class="font-label-md text-label-md font-semibold">Besoin d'un arbitrage déontologique ?</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          En cas de doute sur la légitimité d'une invitation ou d'un cadeau en cours de négociation commerciale, contactez directement l'équipe Conformité.
+        </p>
+<div class="pt-2 flex items-center justify-between text-on-surface font-caption text-caption">
+<span class="font-mono text-primary font-semibold">deontologie@groupeatlantique.com</span>
+<span class="font-medium text-secondary">Poste interne : 4410</span>
+</div>
+</div>
+</aside>
+</div>
+<!-- Piste d'audit cryptographique et horodatage SHA-256 en bas de page -->
+<footer class="bg-surface-container-low p-space-md rounded-xl flex flex-wrap items-center justify-between gap-space-sm text-on-surface-variant font-caption text-caption">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">fingerprint</span>
+<span>Horodatage cryptographique déontologique : <span class="font-mono text-on-surface">2025-03-18 10:42:19 UTC</span></span>
+</div>
+<div class="flex items-center gap-3 font-mono">
+<span>REF-HASH: <span class="text-primary font-bold">e4b7c891...3f1a4e9c08</span> (SHA-256 Validé BCEAO)</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="text-on-surface">Registre Central Éthique UEMOA</span>
+</div>
+</footer>
+</div>
+<script>
+  function toggleOperationType(type) {
+    const labelRecu = document.getElementById('label-recu');
+    const labelDonne = document.getElementById('label-donne');
+    
+    if (type === 'recu') {
+      labelRecu.className = "flex items-center justify-between px-space-lg py-2.5 rounded-md cursor-pointer transition-all bg-primary-container text-on-primary shadow-sm";
+      labelDonne.className = "flex items-center justify-between px-space-lg py-2.5 rounded-md cursor-pointer transition-all bg-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high";
+    } else {
+      labelDonne.className = "flex items-center justify-between px-space-lg py-2.5 rounded-md cursor-pointer transition-all bg-primary-container text-on-primary shadow-sm";
+      labelRecu.className = "flex items-center justify-between px-space-lg py-2.5 rounded-md cursor-pointer transition-all bg-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high";
+    }
+  }
+</script></main></div></body></html>

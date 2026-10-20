@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary":"#ffffff","on-secondary-fixed":"#002114","surface-container-low":"#f3f4f2","surface-dim":"#d9dad8","on-secondary-fixed-variant":"#0e5138","surface-tint":"#3f6653","on-primary":"#ffffff","on-error-container":"#93000a","outline-variant":"#c1c8c2","primary":"#012d1d","on-tertiary":"#ffffff","secondary-container":"#aeeecb","primary-fixed":"#c1ecd4","surface-container-high":"#e7e8e6","primary-container":"#1b4332","inverse-primary":"#a5d0b9","background":"#f9faf8","tertiary-container":"#5a302f","tertiary-fixed-dim":"#f5b7b4","outline":"#717973","on-background":"#191c1b","error":"#ba1a1a","inverse-surface":"#2e3130","surface-container-highest":"#e2e3e1","error-container":"#ffdad6","secondary-fixed":"#b1f0ce","on-surface":"#191c1b","on-tertiary-fixed":"#331111","secondary-fixed-dim":"#95d4b3","secondary":"#2c694e","on-tertiary-fixed-variant":"#673a39","on-surface-variant":"#414844","on-error":"#ffffff","on-primary-fixed":"#002114","on-primary-container":"#86af99","on-secondary-container":"#316e52","surface-container-lowest":"#ffffff","surface":"#f9faf8","tertiary-fixed":"#ffdad8","surface-variant":"#e2e3e1","tertiary":"#401b1b","surface-bright":"#f9faf8","on-primary-fixed-variant":"#274e3d","inverse-on-surface":"#f0f1ef","on-tertiary-container":"#d29895","surface-container":"#edeeec","primary-fixed-dim":"#a5d0b9"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-xs":"0.25rem","space-xl":"1.25rem","space-3xl":"2rem","space-4xl":"3rem","space-sm":"0.5rem","margin-desktop":"2rem","space-md":"0.75rem","gutter":"1rem","space-lg":"1rem","margin":"1rem","gutter-desktop":"1.5rem","space-2xl":"1.5rem"},fontFamily:{"label-md":["IBM Plex Sans"],"headline-md":["IBM Plex Sans"],"label-sm":["IBM Plex Sans"],"body-sm":["IBM Plex Sans"],"caption":["IBM Plex Sans"],"headline-lg":["IBM Plex Sans"],"body-md":["IBM Plex Sans"],"headline-sm":["IBM Plex Sans"],"headline-xl":["IBM Plex Sans"],"body-lg":["IBM Plex Sans"]},fontSize:{"label-md":["14px",{lineHeight:"20px",fontWeight:"500"}],"headline-md":["22px",{lineHeight:"30px",letterSpacing:"-0.01em",fontWeight:"600"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"body-sm":["12px",{lineHeight:"18px",fontWeight:"400"}],"caption":["11px",{lineHeight:"14px",letterSpacing:"0.02em",fontWeight:"500"}],"headline-lg":["28px",{lineHeight:"36px",letterSpacing:"-0.015em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"21px",fontWeight:"400"}],"headline-sm":["18px",{lineHeight:"26px",letterSpacing:"-0.005em",fontWeight:"600"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 bottom-0 w-64 bg-surface-container-lowest z-40 flex flex-col border-r border-outline-variant/30 select-none"><div class="h-16 px-space-lg flex items-center gap-space-sm border-b border-outline-variant/30 bg-surface-container-lowest"><div class="w-7 h-7 rounded bg-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-secondary-fixed text-[18px]">verified_user</span></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md font-bold tracking-tight text-primary leading-tight truncate">Govern One</span><span class="font-caption text-caption text-on-surface-variant uppercase tracking-widest leading-none">PRUDENTIEL GRC</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-md space-y-space-md"><nav class="space-y-space-md" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Accueil</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="accueil" href="#">Accueil</a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Réglementation</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="packs-reglementaires" href="#">Packs réglementaires</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="plan-de-conformite" href="#">Plan de conformité</a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">GRC</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="gouvernance" href="#">Gouvernance</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="risques" href="#">Risques</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="controle-interne" href="#">Contrôle interne</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="conformite-audits" href="#">Conformité &amp; audits</a><a class="block px-space-md py-1.5 rounded bg-primary-container text-on-primary font-semibold shadow-sm transition-colors font-body-sm text-body-sm" data-path="anti-corruption-declarations" href="#">Anti-corruption (Déclarations)</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="anti-corruption-enquetes" href="#">Anti-corruption (Console RCCI)</a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Suivi</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="mes-actions" href="#">Mes actions</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="preuves-documents" href="#">Preuves &amp; documents</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="rapports" href="#">Rapports</a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Extensions</div><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="tiers" href="#">Tiers</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="cyber-continuite" href="#">Cyber &amp; continuité</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="vie-privee" href="#">Vie privée</a></div></nav></div><div class="px-space-sm py-space-sm border-t border-outline-variant/30 space-y-1 bg-surface-container-lowest"><a class="flex items-center justify-between px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="govern-ai" href="#"><span>Govern AI</span><span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold leading-none">IA</span></a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="administration" href="#">Administration</a><a class="block px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="support-reglementaire" href="#">Support réglementaire</a></div></aside><div class="pl-64 flex flex-col min-h-screen bg-surface"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/95 backdrop-blur z-30 flex items-center justify-between px-space-xl border-b border-outline-variant/30"><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5 px-space-md py-1.5 rounded border border-outline-variant/50 bg-surface-bright text-on-surface text-body-sm font-body-sm hover:border-primary-container cursor-pointer transition-colors"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">domain</span><span class="font-medium">Groupe Atlantique</span><span class="text-outline-variant">›</span><span class="font-semibold text-primary">Filiale Sénégal</span><span class="ml-1 px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-caption text-caption font-semibold uppercase">UEMOA</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div></div><div class="flex-1 max-w-md mx-space-xl"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-full h-9 pl-9 pr-14 rounded border border-outline-variant/50 bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:border-primary-container" placeholder="Rechercher un contrôle, alerte éthique, conflit d'intérêts..." type="text"/><kbd class="absolute right-2 px-1.5 py-0.5 rounded border border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-caption text-caption">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-1.5 h-8 px-space-md rounded bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-sm text-label-sm font-medium" type="button"><span class="material-symbols-outlined text-[16px]">auto_awesome</span><span>Govern AI</span></button><div class="relative"><button aria-label="Notifications" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-error text-on-error font-caption text-[10px] flex items-center justify-center font-bold leading-none">3</span></div><div class="h-6 w-px bg-outline-variant/40 mx-1"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left"><span class="font-label-sm text-label-sm font-semibold text-on-surface leading-tight">Adesuwa Okonkwo</span><span class="font-caption text-caption text-on-surface-variant leading-none truncate max-w-[240px]">RCCI &amp; Responsable Déontologie &amp; Conformité</span></div></div></div></header><main class="w-full pt-16 bg-surface px-space-xl py-space-xl flex-1 max-w-[1600px] mx-auto"><div class="flex flex-col w-full space-y-space-xl">
+<!-- 1. En-tête & Fil d'Ariane institutionnel -->
+<div class="flex flex-col md:flex-row md:items-start md:justify-between gap-space-lg">
+<div class="flex flex-col space-y-1">
+<div class="flex items-center gap-1.5 font-caption text-caption text-on-surface-variant">
+<span>GRC</span>
+<span class="text-outline">›</span>
+<span>Dispositif Anti-corruption &amp; Déontologie</span>
+<span class="text-outline">›</span>
+<span>Console Déontologue</span>
+<span class="text-outline">›</span>
+<span class="text-primary font-semibold">Signalements &amp; Investigations</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-semibold">
+        Déontologie &amp; Conformité : Registre des Signalements
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl">
+        Gestion du canal d'alerte éthique sécurisé, traitement des saisines et conduite des investigations contradictoires (Conforme Loi Lanceurs d'Alerte, BCEAO &amp; ISO 37001).
+      </p>
+</div>
+<!-- Actions Globales En-tête -->
+<div class="flex items-center gap-space-sm shrink-0 self-start">
+<button class="flex items-center gap-1.5 h-9 px-space-md rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-sm text-label-sm shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">lock</span>
+<span>Exporter le registre anonymisé (PDF scellé)</span>
+</button>
+<button class="flex items-center gap-1.5 h-9 px-space-md rounded bg-primary-container text-on-primary hover:bg-primary font-label-sm text-label-sm shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">summarize</span>
+<span>Rapport d'activité annuel CODIR</span>
+</button>
+</div>
+</div>
+<!-- 2. Navigation par Onglets (Tabs Déontologue) -->
+<div class="bg-surface-container-lowest rounded-lg p-1.5 shadow-sm">
+<nav aria-label="Sections Anti-corruption" class="flex items-center gap-1 overflow-x-auto">
+<a class="px-space-md py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors whitespace-nowrap" href="#">
+        Déclarations <span class="ml-1 text-caption font-caption text-outline">148</span>
+</a>
+<a class="px-space-md py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors whitespace-nowrap" href="#">
+        Conflits d'intérêts <span class="ml-1 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-caption text-caption">19 dont 3 arbitrages</span>
+</a>
+<a class="px-space-md py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors whitespace-nowrap" href="#">
+        Campagnes <span class="ml-1 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-caption text-caption">2027 • 92%</span>
+</a>
+<a class="flex items-center gap-1.5 px-space-md py-2 rounded bg-primary-container text-on-primary font-label-md text-label-md shadow-sm whitespace-nowrap font-semibold" href="#">
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+<span>Signalements (Actif)</span>
+<span class="ml-1 px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-bold">6 actifs</span>
+</a>
+<a class="px-space-md py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors whitespace-nowrap" href="#">
+        Cartographie 5x5
+      </a>
+<a class="px-space-md py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors whitespace-nowrap" href="#">
+        Formation &amp; Culture <span class="ml-1 text-caption font-caption text-secondary font-medium">96.4%</span>
+</a>
+</nav>
+</div>
+<!-- 3. Bandeau d'accès restreint chiffré -->
+<div class="rounded-lg bg-surface-container-highest p-space-md shadow-sm">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded bg-primary-container text-secondary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">encrypted</span>
+</div>
+<div class="flex flex-col space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm font-bold text-primary tracking-wide uppercase">
+              Espace habilité confidentiel — Accès déontologue &amp; référent éthique exclusif
+            </span>
+<span class="px-1.5 py-0.5 rounded bg-primary text-secondary-fixed font-caption text-caption font-semibold">
+              WORM W-SHA256
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Toutes les actions, consultations et messages sont chiffrés de bout en bout (RSA-4096 / AES-256) et journalisés sur registre WORM immuable. Les identités des lanceurs d'alerte sont strictement protégées sous astreinte de sanctions pénales.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 bg-surface-container-lowest px-3 py-1.5 rounded shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[18px]">key</span>
+<span class="font-caption text-caption text-on-surface font-medium">Session certifiée 2FA FIDO2</span>
+<span class="text-outline-variant">|</span>
+<span class="font-caption text-caption text-primary font-bold">Réf. : Adesuwa Okonkwo (RCCI)</span>
+</div>
+</div>
+</div>
+<!-- 4. Vue Split-screen d'Investigation (45% / 55%) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<!-- Volet Gauche (45%) : Tableau des dossiers -->
+<div class="lg:col-span-5 flex flex-col space-y-space-md">
+<!-- Barre d'état & filtres -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-primary">Saisines &amp; Dossiers en cours</span>
+<span class="font-caption text-caption text-on-surface-variant">Dernière synchro horodatée : 10:42 UTC</span>
+</div>
+<!-- Puces filtres rapides -->
+<div class="flex items-center gap-1 flex-wrap">
+<button class="px-2.5 py-1 rounded bg-primary-container text-on-primary font-caption text-caption font-semibold" type="button">Tous (6)</button>
+<button class="px-2.5 py-1 rounded bg-surface-container text-on-surface-variant hover:text-on-surface font-caption text-caption font-medium" type="button">En instruction (3)</button>
+<button class="px-2.5 py-1 rounded bg-surface-container text-on-surface-variant hover:text-on-surface font-caption text-caption font-medium" type="button">En arbitrage (1)</button>
+<button class="px-2.5 py-1 rounded bg-surface-container text-on-surface-variant hover:text-on-surface font-caption text-caption font-medium" type="button">Clôturés (2)</button>
+</div>
+<!-- Recherche par référence -->
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-2.5 top-2 text-outline text-[16px]">filter_list</span>
+<input class="w-full h-8 pl-8 pr-3 bg-surface-container-low rounded text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest" placeholder="Rechercher par référence, typologie, soumissionnaire..." type="text"/>
+</div>
+</div>
+<!-- Liste des cartes de dossiers -->
+<div class="flex flex-col space-y-space-sm" role="list">
+<!-- Dossier 1 : Actif / Sélectionné -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm bg-gradient-to-r from-surface-container-high/60 to-surface-container-lowest cursor-pointer transition-all">
+<div class="flex items-start justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-primary font-mono">SIG-2025-04</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">Anonymat strict (Boîte chiffrée)</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption font-bold">Priorité Haute</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface font-semibold line-clamp-1 mb-1">
+            Allégation de rétro-commission sur appel d'offres infrastructure datacenter
+          </p>
+<div class="flex items-center gap-2 font-caption text-caption text-on-surface-variant mb-3">
+<span>Tentative de corruption</span>
+<span class="text-outline">·</span>
+<span>Reçu le 12/03/2025</span>
+</div>
+<!-- Alerte Délai légal -->
+<div class="flex items-center justify-between p-2 rounded bg-tertiary-fixed/30 text-on-tertiary-container">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-error">timer</span>
+<span class="font-caption text-caption font-bold">J-11 avant échéance légale</span>
+</div>
+<span class="font-caption text-caption text-error font-semibold">7j restants sur 90j</span>
+</div>
+</div>
+<!-- Dossier 2 -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-start justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-on-surface font-mono">SIG-2025-03</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-caption text-caption font-semibold">Identité déclarée</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption font-semibold">Modéré</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface font-semibold line-clamp-1 mb-1">
+            Suspicion de conflit d'intérêts non déclaré — Partenariat d'affacturage PME
+          </p>
+<div class="flex items-center gap-2 font-caption text-caption text-on-surface-variant mb-2">
+<span>Conflit d'intérêts occulte</span>
+<span class="text-outline">·</span>
+<span>Reçu le 28/02/2025</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-caption text-caption">
+<span>Statut : Recevabilité validée</span>
+<span class="font-medium">J-42 restants</span>
+</div>
+</div>
+<!-- Dossier 3 -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-start justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-on-surface font-mono">SIG-2025-02</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">Anonymat strict</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption font-semibold">Faible</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface font-semibold line-clamp-1 mb-1">
+            Pression hiérarchique sur validation des conformités fournisseurs tiers
+          </p>
+<div class="flex items-center gap-2 font-caption text-caption text-on-surface-variant mb-2">
+<span>Trafic d'influence</span>
+<span class="text-outline">·</span>
+<span>Reçu le 14/02/2025</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-caption text-caption">
+<span>Statut : En cours d'audition</span>
+<span class="font-medium">J-56 restants</span>
+</div>
+</div>
+<!-- Dossier 4 : Clôturé -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
+<div class="flex items-start justify-between gap-2 mb-1.5">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md font-bold text-on-surface-variant font-mono">SIG-2024-11</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-caption text-caption font-semibold">Anonymat strict</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-caption text-caption font-bold">Clôturé — Sans suite</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface font-medium line-clamp-1 mb-1">
+            Fraude présumée sur refacturation d'honoraires de conseil fiscal
+          </p>
+<div class="flex items-center justify-between font-caption text-caption text-on-surface-variant">
+<span>Fraude aux achats</span>
+<span>Traité en 24j • Clôturé le 18/01/2025</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Volet Droit (55%) : Fiche d'investigation détaillée & Messagerie Sécurisée -->
+<div class="lg:col-span-7 flex flex-col space-y-space-md">
+<!-- Fiche Dossier Header Card -->
+<div class="bg-surface-container-lowest rounded-lg p-space-xl shadow-sm flex flex-col space-y-space-md">
+<div class="flex flex-col space-y-2">
+<div class="flex items-center justify-between flex-wrap gap-2">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-primary-container text-on-primary font-mono text-label-sm font-bold">SIG-2025-04</span>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-caption text-caption font-bold uppercase">En instruction approfondie</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+<span>Horodatage SHA-256 certifié : <code>e3b0c44...a048</code></span>
+</div>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary font-semibold">
+            Allégation de rétro-commission sur appel d'offres infrastructure datacenter
+          </h2>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-body-sm text-body-sm">
+<div class="bg-surface-container-low p-2 rounded">
+<span class="block text-outline font-caption text-caption uppercase">Date de dépôt</span>
+<span class="font-semibold text-on-surface">12 Mars 2025</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded">
+<span class="block text-outline font-caption text-caption uppercase">Canal sécurisé</span>
+<span class="font-semibold text-on-surface">Portail HTTPS/Tor</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded">
+<span class="block text-outline font-caption text-caption uppercase">Typologie</span>
+<span class="font-semibold text-on-surface">Corruption active</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded">
+<span class="block text-outline font-caption text-caption uppercase">Exposition</span>
+<span class="font-semibold text-error">Risque Majeur (A+)</span>
+</div>
+</div>
+</div>
+<!-- Boutons d'action Déontologue -->
+<div class="flex items-center gap-2 pt-2 flex-wrap">
+<button class="h-8 px-space-md rounded bg-primary-container text-on-primary hover:bg-primary font-label-sm text-label-sm font-medium transition-colors flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">assignment_turned_in</span>
+<span>Qualifier le dossier</span>
+</button>
+<button class="h-8 px-space-md rounded bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-medium transition-colors flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">group_add</span>
+<span>Mandater un auditeur interne</span>
+</button>
+<button class="h-8 px-space-md rounded bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-medium transition-colors flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">notification_important</span>
+<span>Notifier le Comité d'Audit</span>
+</button>
+<button class="h-8 px-space-md rounded bg-surface-container text-error hover:bg-surface-container-high font-label-sm text-label-sm font-medium transition-colors flex items-center gap-1.5 shadow-sm ml-auto" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Clôturer avec rapport</span>
+</button>
+</div>
+</div>
+<!-- Section 1 : Messagerie Sécurisée avec le Lanceur d'Alerte -->
+<div class="bg-surface-container-lowest rounded-lg p-space-xl shadow-sm flex flex-col space-y-space-md">
+<div class="flex items-center justify-between pb-2 bg-surface-container-low -mx-space-xl -mt-space-xl p-space-md rounded-t-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">shield</span>
+<span class="font-label-sm text-label-sm font-bold text-primary">
+              Fil de discussion chiffré de bout en bout
+            </span>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary-container text-secondary-fixed font-mono font-caption text-caption font-bold">
+            ID Anonyme : #WHISTLE-9941
+          </span>
+</div>
+<!-- Chat Logs -->
+<div class="flex flex-col space-y-space-md pt-2 max-h-[380px] overflow-y-auto pr-1">
+<!-- Message 1 : Lanceur d'alerte -->
+<div class="flex flex-col max-w-[85%] self-start space-y-1">
+<div class="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
+<span class="font-bold text-primary">Lanceur d'alerte (#WHISTLE-9941)</span>
+<span>·</span>
+<span>12 Mars 2025 à 14:15 UTC</span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container text-on-surface font-body-sm text-body-sm shadow-sm space-y-2">
+<p>
+                Bonjour, un responsable des achats a exigé d'un soumissionnaire étranger une commission occulte de 8 % pour garantir la sélection de son offre sur l'appel d'offres Serveurs Blade du 05/03. Voir les échanges ci-joints.
+              </p>
+<div class="flex items-center gap-2 p-2 rounded bg-surface-container-lowest text-primary font-caption text-caption">
+<span class="material-symbols-outlined text-[16px] text-secondary">attachment</span>
+<span class="font-semibold">annexe_chiffree_pj1.pdf.pgp</span>
+<span class="text-outline">(342 Ko • Hash vérifié)</span>
+</div>
+</div>
+</div>
+<!-- Message 2 : Déontologue -->
+<div class="flex flex-col max-w-[85%] self-end space-y-1 items-end">
+<div class="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
+<span>13 Mars 2025 à 09:30 UTC</span>
+<span>·</span>
+<span class="font-bold text-primary">Adesuwa Okonkwo (RCCI)</span>
+</div>
+<div class="p-space-md rounded-lg bg-primary-container text-on-primary font-body-sm text-body-sm shadow-sm">
+<p>
+                Accusé de réception formel. Votre signalement a été jugé recevable au titre du dispositif d'alerte. Une instruction préliminaire est ouverte sous le code SIG-2025-04. Pourriez-vous préciser si cette exigence a été formulée par écrit ou lors d'un entretien physique ?
+              </p>
+</div>
+</div>
+<!-- Message 3 : Lanceur d'alerte -->
+<div class="flex flex-col max-w-[85%] self-start space-y-1">
+<div class="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
+<span class="font-bold text-primary">Lanceur d'alerte (#WHISTLE-9941)</span>
+<span>·</span>
+<span>14 Mars 2025 à 16:45 UTC</span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container text-on-surface font-body-sm text-body-sm shadow-sm space-y-2">
+<p>
+                Lors d'un dîner au restaurant Le Lagon le 4 mars, puis confirmée par message WhatsApp supprimé dont j'ai pu faire une capture d'écran. Je dépose la capture dans le coffre sécurisé.
+              </p>
+<div class="flex items-center gap-2 p-2 rounded bg-surface-container-lowest text-primary font-caption text-caption">
+<span class="material-symbols-outlined text-[16px] text-secondary">image</span>
+<span class="font-semibold">evidence_whatsapp_raw.png.enc</span>
+<span class="text-outline">(1.2 Mo • Coffre WORM)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Input Box Réponse Sécurisée -->
+<div class="pt-2 flex flex-col space-y-2">
+<div class="relative">
+<textarea class="w-full p-space-md rounded bg-surface-container-low text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest shadow-inner resize-none" placeholder="Rédiger un message chiffré au lanceur d'alerte (Signature PGP automatique)..." rows="3"></textarea>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Clé publique réceptrice : <code>F832 99B1 A0E4</code></span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-3 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium transition-colors" type="button">
+                Joindre pièce scellée
+              </button>
+<button class="h-8 px-space-md rounded bg-primary-container text-on-primary hover:bg-primary font-label-sm text-label-sm font-semibold transition-colors flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">send</span>
+<span>Envoyer avec signature PGP</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 2 : Chronologie de l'enquête & Piste d'audit probatoire -->
+<div class="bg-surface-container-lowest rounded-lg p-space-xl shadow-sm flex flex-col space-y-space-md">
+<div class="flex items-center justify-between pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">timeline</span>
+<h3 class="font-label-md text-label-md font-bold text-primary">
+              Chronologie de l'enquête contradictoire &amp; Piste d'audit WORM
+            </h3>
+</div>
+<span class="font-caption text-caption text-on-surface-variant">Jalons légaux : 4/5 exécutés</span>
+</div>
+<!-- Vertical Timeline Items -->
+<div class="relative pl-6 space-y-space-lg before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container-high">
+<!-- Jalon 1 -->
+<div class="relative flex items-start gap-space-md">
+<div class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-bold text-[12px] shadow-sm">
+              ✓
+            </div>
+<div class="flex flex-col space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Réception du signalement chiffré</span>
+<span class="font-caption text-caption text-on-surface-variant">12/03/2025 · 14:15 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Génération de l'accusé de réception automatique. Enregistrement horodaté WORM SHA-256 dans le coffre-fort numérique de conformité.
+              </p>
+</div>
+</div>
+<!-- Jalon 2 -->
+<div class="relative flex items-start gap-space-md">
+<div class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-bold text-[12px] shadow-sm">
+              ✓
+            </div>
+<div class="flex flex-col space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Examen de recevabilité juridique</span>
+<span class="font-caption text-caption text-on-surface-variant">13/03/2025 · 10:00 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Revue du Référent Déontologue : critères d'intérêt général et absence de contrepartie financière vérifiés. Qualification préliminaire validée.
+              </p>
+</div>
+</div>
+<!-- Jalon 3 -->
+<div class="relative flex items-start gap-space-md">
+<div class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-bold text-[12px] shadow-sm">
+              ✓
+            </div>
+<div class="flex flex-col space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Mesures conservatoires d'urgence</span>
+<span class="font-caption text-caption text-on-surface-variant">15/03/2025 · 11:30 UTC</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Suspension provisoire de l'attribution du lot n°2 de l'appel d'offres Serveurs Blade par décision concertée avec la Direction Générale.
+              </p>
+</div>
+</div>
+<!-- Jalon 4 (Actuel) -->
+<div class="relative flex items-start gap-space-md">
+<div class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-primary-container text-secondary-fixed flex items-center justify-center animate-pulse shadow-sm">
+<span class="material-symbols-outlined text-[14px]">autorenew</span>
+</div>
+<div class="flex flex-col space-y-1 bg-surface-container-low p-space-md rounded-lg w-full">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-primary">Audition contradictoire &amp; Analyse forensique</span>
+<span class="px-2 py-0.5 rounded bg-primary text-secondary-fixed font-caption text-caption font-bold">En cours</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant">17/03/2025 · Actuel</span>
+<p class="font-body-sm text-body-sm text-on-surface">
+                Extraction des logs de messagerie professionnelle et convocation sous pli confidentiel du président de la commission des marchés.
+              </p>
+</div>
+</div>
+<!-- Jalon 5 (Futur) -->
+<div class="relative flex items-start gap-space-md opacity-70">
+<div class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-surface-container-high text-outline flex items-center justify-center font-caption text-[11px]">
+              5
+            </div>
+<div class="flex flex-col space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm font-medium text-on-surface">Restitution au Comité d'Audit &amp; Décision disciplinaire</span>
+<span class="font-caption text-caption text-outline">Prévu le 28/03/2025</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Rapport de synthèse déontologique contradictoire et formulation des sanctions ou transmission au Procureur de la République le cas échéant.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Pied de page probatoire et de certification réglementaire -->
+<footer class="rounded-lg bg-surface-container-lowest p-space-md shadow-sm">
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-caption text-caption">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">verified_user</span>
+<span>Dispositif certifié ISO 37001 (Systèmes de management anti-corruption) &amp; Directive UE / Loi Sapin II</span>
+</div>
+<div class="flex items-center gap-4">
+<span>Registre WORM intègre SHA-256</span>
+<span>·</span>
+<span>Conservation légale : 10 ans</span>
+<span>·</span>
+<span class="font-semibold text-primary">Govern One Prudenciel</span>
+</div>
+</div>
+</footer>
+</div></main></div></body></html>

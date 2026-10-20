@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-bright":"#f9faf8","surface-container":"#edeeec","secondary-fixed":"#b1f0ce","primary-container":"#1b4332","primary-fixed-dim":"#a5d0b9","on-primary-fixed-variant":"#274e3d","on-tertiary-fixed":"#331111","tertiary":"#401b1b","on-secondary-container":"#316e52","outline-variant":"#c1c8c2","primary":"#012d1d","tertiary-container":"#5a302f","on-tertiary-fixed-variant":"#673a39","on-surface-variant":"#414844","on-secondary-fixed-variant":"#0e5138","error":"#ba1a1a","inverse-surface":"#2e3130","on-background":"#191c1b","on-tertiary":"#ffffff","inverse-primary":"#a5d0b9","on-secondary-fixed":"#002114","on-tertiary-container":"#d29895","outline":"#717973","inverse-on-surface":"#f0f1ef","on-error-container":"#93000a","tertiary-fixed":"#ffdad8","background":"#f9faf8","surface-tint":"#3f6653","secondary-container":"#aeeecb","on-error":"#ffffff","on-primary":"#ffffff","surface-variant":"#e2e3e1","surface":"#f9faf8","tertiary-fixed-dim":"#f5b7b4","surface-container-highest":"#e2e3e1","on-surface":"#191c1b","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#95d4b3","on-primary-fixed":"#002114","on-secondary":"#ffffff","secondary":"#2c694e","on-primary-container":"#86af99","surface-container-high":"#e7e8e6","error-container":"#ffdad6","surface-dim":"#d9dad8","primary-fixed":"#c1ecd4","surface-container-low":"#f3f4f2"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-3xl":"2rem","space-sm":"0.5rem","space-2xl":"1.5rem","gutter":"1rem","space-xs":"0.25rem","margin":"1rem","space-lg":"1rem","space-4xl":"3rem","space-md":"0.75rem","margin-desktop":"2rem","gutter-desktop":"1.5rem","space-xl":"1.25rem"},fontFamily:{"body-sm":["IBM Plex Sans"],"body-md":["IBM Plex Sans"],"label-sm":["IBM Plex Sans"],"body-lg":["IBM Plex Sans"],"headline-xl":["IBM Plex Sans"],"headline-lg":["IBM Plex Sans"],"headline-md":["IBM Plex Sans"],"headline-sm":["IBM Plex Sans"],"caption":["IBM Plex Sans"],"label-md":["IBM Plex Sans"]},fontSize:{"body-sm":["12px",{lineHeight:"18px",fontWeight:"400"}],"body-md":["14px",{lineHeight:"21px",fontWeight:"400"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"headline-lg":["28px",{lineHeight:"36px",letterSpacing:"-0.015em",fontWeight:"600"}],"headline-md":["22px",{lineHeight:"30px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-sm":["18px",{lineHeight:"26px",letterSpacing:"-0.005em",fontWeight:"600"}],"caption":["11px",{lineHeight:"14px",letterSpacing:"0.02em",fontWeight:"500"}],"label-md":["14px",{lineHeight:"20px",fontWeight:"500"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 bottom-0 w-64 bg-surface-container-lowest z-40 flex flex-col border-r border-outline-variant/30 select-none"><div class="h-16 px-space-lg flex items-center gap-space-sm border-b border-outline-variant/30 bg-surface-container-lowest"><div class="w-7 h-7 rounded bg-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-secondary-fixed text-[18px]">verified_user</span></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md font-bold tracking-tight text-primary leading-tight truncate">Govern One</span><span class="font-caption text-caption text-on-surface-variant uppercase tracking-widest leading-none">PRUDENTIEL GRC</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-md space-y-space-md"><nav class="space-y-space-md" data-active-classes="bg-secondary-container/30 text-primary font-semibold border-l-2 border-primary-container"><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Accueil</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="accueil" href="#"><span class="material-symbols-outlined text-[18px]">home</span><span>Accueil</span></a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Réglementation</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="packs-reglementaires" href="#"><span class="material-symbols-outlined text-[18px]">menu_book</span><span>Packs réglementaires</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="plan-de-conformite" href="#"><span class="material-symbols-outlined text-[18px]">assignment_turned_in</span><span>Plan de conformité</span></a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">GRC</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="gouvernance" href="#"><span class="material-symbols-outlined text-[18px]">account_balance</span><span>Gouvernance</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="risques" href="#"><span class="material-symbols-outlined text-[18px]">warning</span><span>Risques</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="controle-interne" href="#"><span class="material-symbols-outlined text-[18px]">fact_check</span><span>Contrôle interne</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="conformite-audits" href="#"><span class="material-symbols-outlined text-[18px]">rule</span><span>Conformité &amp; audits</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="anti-corruption" href="#"><span class="material-symbols-outlined text-[18px]">gavel</span><span>Anti-corruption</span></a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Suivi</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="mes-actions" href="#"><span class="material-symbols-outlined text-[18px]">task_alt</span><span>Mes actions</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="preuves-documents" href="#"><span class="material-symbols-outlined text-[18px]">folder</span><span>Preuves &amp; documents</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="rapports" href="#"><span class="material-symbols-outlined text-[18px]">bar_chart</span><span>Rapports</span></a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Extensions</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="tiers" href="#"><span class="material-symbols-outlined text-[18px]">corporate_fare</span><span>Tiers</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="cyber-continuite" href="#"><span class="material-symbols-outlined text-[18px]">security</span><span>Cyber &amp; continuité</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="vie-privee" href="#"><span class="material-symbols-outlined text-[18px]">shield_person</span><span>Vie privée</span></a></div></nav></div><div class="px-space-sm py-space-sm border-t border-outline-variant/30 space-y-1 bg-surface-container-lowest"><a class="flex items-center justify-between px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="govern-ai" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[18px] text-secondary">auto_awesome</span><span>Govern AI</span></div><span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold leading-none">IA</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="administration" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Administration</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="support-reglementaire" href="#"><span class="material-symbols-outlined text-[18px]">help_outline</span><span>Support réglementaire</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen bg-surface"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/95 backdrop-blur z-30 flex items-center justify-between px-space-xl border-b border-outline-variant/30"><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5 px-space-md py-1.5 rounded border border-outline-variant/50 bg-surface-bright text-on-surface text-body-sm font-body-sm hover:border-primary-container cursor-pointer transition-colors"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">domain</span><span class="font-medium">Groupe Atlantique</span><span class="text-outline-variant">›</span><span class="font-semibold text-primary">Filiale Sénégal</span><span class="ml-1 px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-caption text-caption font-semibold uppercase">UEMOA</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div></div><div class="flex-1 max-w-md mx-space-xl"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-full h-9 pl-9 pr-14 rounded border border-outline-variant/50 bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:border-primary-container" placeholder="Rechercher un contrôle, code risque, texte réglementaire..." type="text"/><kbd class="absolute right-2 px-1.5 py-0.5 rounded border border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-caption text-caption">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-1.5 h-8 px-space-md rounded bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-sm text-label-sm font-medium" type="button"><span class="material-symbols-outlined text-[16px]">auto_awesome</span><span>Govern AI</span></button><div class="relative"><button aria-label="Notifications" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-error text-on-error font-caption text-[10px] flex items-center justify-center font-bold leading-none">3</span></div><div class="h-6 w-px bg-outline-variant/40 mx-1"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left"><span class="font-label-sm text-label-sm font-semibold text-on-surface leading-tight">Adesuwa Okonkwo</span><span class="font-caption text-caption text-on-surface-variant leading-none truncate max-w-[210px]">RCCI &amp; Dir. Conformité &amp; Contrôle Interne</span></div></div></div></header><main class="w-full pt-16 bg-surface px-space-xl py-space-xl flex-1"><div class="flex flex-col w-full">
+<!-- Top Meta / Breadcrumb & Header Context -->
+<div class="flex flex-col gap-space-md mb-space-2xl">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="hover:text-primary transition-colors cursor-pointer">Contrôle Interne</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="hover:text-primary transition-colors cursor-pointer">Cartographie Opérationnelle</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Matrice Risques-Contrôles (RCM)</span>
+</div>
+<!-- Title Bar & Action Controls -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+<div class="flex flex-col gap-1 max-w-3xl">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Matrice d'Alignement Risques-Contrôles (RCM)</h1>
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-caption text-caption uppercase tracking-wider font-semibold">BCEAO / COSO ERM</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Évaluation matricielle de la couverture des risques par les dispositifs de contrôle permanent de 1er, 2nd et 3ème niveau.
+        </p>
+</div>
+<!-- Actions -->
+<div class="flex items-center gap-space-sm flex-wrap">
+<button class="h-9 px-space-md rounded bg-surface-container-low text-on-surface hover:bg-surface-container font-label-sm text-label-sm font-medium flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">fullscreen</span>
+<span>Matrice en plein écran</span>
+</button>
+<button class="h-9 px-space-md rounded bg-surface-container-low text-on-surface hover:bg-surface-container font-label-sm text-label-sm font-medium flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Exporter (Excel / PDF / XBRL)</span>
+</button>
+<button class="h-9 px-space-lg rounded bg-primary-container text-on-primary hover:bg-primary font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">add_task</span>
+<span>+ Associer un contrôle</span>
+</button>
+</div>
+</div>
+<!-- Navigation Tabs Strip -->
+<div class="flex items-center gap-space-xs mt-space-sm overflow-x-auto pb-1">
+<a class="px-space-md py-2 rounded-t text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high text-label-sm font-label-sm font-medium transition-colors whitespace-nowrap" href="#">
+        Bibliothèque des contrôles <span class="ml-1 px-1.5 py-0.5 rounded-full bg-surface-container-highest text-[10px] font-bold">248</span>
+</a>
+<a class="px-space-md py-2 rounded-t text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high text-label-sm font-label-sm font-medium transition-colors whitespace-nowrap" href="#">
+        Plan de tests <span class="ml-1 px-1.5 py-0.5 rounded-full bg-surface-container-highest text-[10px] font-bold">34</span>
+</a>
+<a class="px-space-md py-2 rounded-t text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high text-label-sm font-label-sm font-medium transition-colors whitespace-nowrap" href="#">
+        Déficiences &amp; Remédiations <span class="ml-1 px-1.5 py-0.5 rounded-full bg-surface-container-highest text-[10px] font-bold">14</span>
+</a>
+<a class="px-space-md py-2 rounded-t text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high text-label-sm font-label-sm font-medium transition-colors whitespace-nowrap" href="#">
+        Auto-évaluation (CSA) <span class="ml-1 px-1.5 py-0.5 rounded-full bg-surface-container-highest text-[10px] font-bold">8</span>
+</a>
+<a class="px-space-md py-2 rounded-t bg-primary-container text-on-primary text-label-sm font-label-sm font-semibold flex items-center gap-2 whitespace-nowrap shadow-sm" href="#">
+<span class="material-symbols-outlined text-[16px] text-secondary-fixed">grid_view</span>
+<span>Matrice risques-contrôles (RCM)</span>
+<span class="w-2 h-2 rounded-full bg-secondary-fixed"></span>
+</a>
+</div>
+</div>
+<!-- KPI / Metric Ribbon -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-space-md mb-space-2xl">
+<!-- Card 1 -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Risques Cartographiés</span>
+<span class="material-symbols-outlined text-outline text-[20px]">layers</span>
+</div>
+<div class="mt-space-md flex items-baseline gap-2">
+<span class="font-headline-xl text-headline-xl font-bold text-primary">142</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">sur 142 (100 %)</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full mt-space-md overflow-hidden">
+<div class="h-full bg-primary" style="width: 100%"></div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Risques Couverts (≥1 CTRL)</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">verified</span>
+</div>
+<div class="mt-space-md flex items-baseline gap-2">
+<span class="font-headline-xl text-headline-xl font-bold text-secondary">138</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">97,2 % de couverture</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full mt-space-md overflow-hidden">
+<div class="h-full bg-secondary" style="width: 97.2%"></div>
+</div>
+</div>
+<!-- Card 3: CRITICAL WARNING KPI -->
+<div class="p-space-lg rounded-xl bg-error-container text-on-error-container shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-center justify-between font-label-sm text-label-sm font-semibold">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-error text-[18px]">warning</span>
+<span class="text-error uppercase tracking-wider text-[11px] font-bold">ALERTE CRITIQUE</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-error text-on-error font-caption text-caption font-bold">Action Requise</span>
+</div>
+<div class="mt-space-md flex items-baseline gap-2">
+<span class="font-headline-xl text-headline-xl font-bold text-error">1</span>
+<span class="font-label-sm text-label-sm text-on-error-container font-semibold">Risque sans aucun contrôle</span>
+</div>
+<div class="flex items-center justify-between text-caption font-caption text-error font-medium mt-space-md">
+<span>Réf. R-134 (Cyber / eIDAS)</span>
+<span class="underline cursor-pointer font-bold">Traiter le gap →</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Efficacité Globale</span>
+<span class="material-symbols-outlined text-outline text-[20px]">speed</span>
+</div>
+<div class="mt-space-md flex items-baseline gap-2">
+<span class="font-headline-xl text-headline-xl font-bold text-primary">78,4 %</span>
+<span class="font-caption text-caption text-on-surface-variant font-medium">194 / 248 eff.</span>
+</div>
+<div class="flex items-center gap-1 mt-space-md text-[11px] font-label-sm text-on-surface-variant">
+<span class="text-secondary font-bold">194</span> eff. •
+        <span class="text-on-tertiary-fixed font-bold">38</span> part. •
+        <span class="text-error font-bold">16</span> déf.
+      </div>
+</div>
+<!-- Card 5 -->
+<div class="p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Contrôles Clés Automatisés</span>
+<span class="material-symbols-outlined text-outline text-[20px]">smart_toy</span>
+</div>
+<div class="mt-space-md flex items-baseline gap-2">
+<span class="font-headline-xl text-headline-xl font-bold text-primary">64 %</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">36 % manuels</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full mt-space-md flex overflow-hidden">
+<div class="h-full bg-primary-container" style="width: 64%"></div>
+<div class="h-full bg-outline-variant" style="width: 36%"></div>
+</div>
+</div>
+</div>
+<!-- Filtration Bar & Legend -->
+<div class="flex flex-col gap-space-md mb-space-xl">
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md">
+<!-- Search Input -->
+<div class="relative flex-1 min-w-[280px]">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">search</span>
+<input class="w-full h-10 pl-9 pr-4 rounded bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary-container transition-all" placeholder="Rechercher un risque, un code contrôle, un responsable..." type="text"/>
+</div>
+<!-- Quick Dropdown Filters -->
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="flex items-center gap-1.5 px-space-md py-2 rounded bg-surface text-on-surface text-body-sm font-body-sm cursor-pointer hover:bg-surface-container transition-colors">
+<span class="text-on-surface-variant font-caption text-caption uppercase">Catégorie:</span>
+<span class="font-semibold text-primary">Toutes catégories</span>
+<span class="material-symbols-outlined text-outline text-[16px]">keyboard_arrow_down</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-md py-2 rounded bg-surface text-on-surface text-body-sm font-body-sm cursor-pointer hover:bg-surface-container transition-colors">
+<span class="text-on-surface-variant font-caption text-caption uppercase">Périmètre:</span>
+<span class="font-semibold text-primary">Groupe Atlantique • Sénégal</span>
+<span class="material-symbols-outlined text-outline text-[16px]">keyboard_arrow_down</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-md py-2 rounded bg-surface text-on-surface text-body-sm font-body-sm cursor-pointer hover:bg-surface-container transition-colors">
+<span class="text-on-surface-variant font-caption text-caption uppercase">Efficacité:</span>
+<span class="font-semibold text-primary">Tous niveaux</span>
+<span class="material-symbols-outlined text-outline text-[16px]">keyboard_arrow_down</span>
+</div>
+<div class="flex items-center p-0.5 rounded bg-surface-container">
+<button class="px-space-md py-1.5 rounded bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-xs flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">grid_on</span>
+<span>Matrice croisée</span>
+</button>
+<button class="px-space-md py-1.5 rounded text-on-surface-variant font-label-sm text-label-sm font-medium hover:text-on-surface flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">table_rows</span>
+<span>Tableau linéaire</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Visual Legend Bar -->
+<div class="px-space-lg py-2.5 rounded-lg bg-surface-container-low flex items-center justify-between flex-wrap gap-space-md text-caption font-caption text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="font-semibold uppercase text-primary tracking-wider">Légende d'évaluation:</span>
+</div>
+<div class="flex items-center gap-space-xl flex-wrap">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded bg-primary-container"></span>
+<span class="text-on-surface font-medium">Contrôle Efficace (Atténuation optimale)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded bg-[#F3E3A0]"></span>
+<span class="text-on-surface font-medium">Partiellement Efficace (Réserve mineure)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded bg-error"></span>
+<span class="text-on-surface font-medium">Inefficace / Déficient (Remédiation)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded bg-surface-container-highest"></span>
+<span class="text-outline">Non applicable / Pas de relation</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="px-1.5 py-0.5 rounded bg-error text-on-error font-bold uppercase text-[10px]">Orphelin</span>
+<span class="text-error font-semibold">Risque sans contrôle associé</span>
+</div>
+</div>
+</div>
+</div>
+<!-- MAIN RCM CROSS-MATRIX CONTAINER -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-md overflow-hidden flex flex-col mb-space-2xl">
+<!-- Matrix Horizontal Scroll Wrapper -->
+<div class="overflow-x-auto relative">
+<table class="w-full border-collapse text-left min-w-[1300px]">
+<!-- Table Column Grouping -->
+<thead>
+<tr class="bg-surface-container text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<!-- Pinned Risk Attributes -->
+<th class="py-3 px-4 w-28 sticky left-0 z-20 bg-surface-container text-on-surface font-bold" scope="col">Réf. Risque</th>
+<th class="py-3 px-4 min-w-[340px] sticky left-28 z-20 bg-surface-container text-on-surface font-bold" scope="col">Intitulé du Risque &amp; Macro-processus</th>
+<th class="py-3 px-3 text-center w-28" scope="col">Score Inhérent</th>
+<th class="py-3 px-3 text-center w-28" scope="col">Score Résiduel</th>
+<th class="py-3 px-4 min-w-[160px]" scope="col">Statut Couverture</th>
+<!-- Control Headers (Columns) -->
+<th class="py-3 px-3 w-40 text-center bg-surface-container-high/60" scope="col">
+<div class="flex flex-col items-center">
+<span class="text-primary font-bold font-caption text-caption">CTRL-SEC-08</span>
+<span class="text-[11px] normal-case truncate max-w-[140px] text-on-surface-variant">Revue SIEM &amp; SOC 24/7</span>
+<span class="text-[10px] text-secondary font-semibold">L2 • Auto</span>
+</div>
+</th>
+<th class="py-3 px-3 w-40 text-center bg-surface-container-high/60" scope="col">
+<div class="flex flex-col items-center">
+<span class="text-primary font-bold font-caption text-caption">CTRL-SEC-12</span>
+<span class="text-[11px] normal-case truncate max-w-[140px] text-on-surface-variant">Sauvegarde Core Banking</span>
+<span class="text-[10px] text-secondary font-semibold">L1 • Auto</span>
+</div>
+</th>
+<th class="py-3 px-3 w-40 text-center bg-surface-container-high/60" scope="col">
+<div class="flex flex-col items-center">
+<span class="text-primary font-bold font-caption text-caption">CTRL-FIN-014</span>
+<span class="text-[11px] normal-case truncate max-w-[140px] text-on-surface-variant">Rapprochement RTGS</span>
+<span class="text-[10px] text-secondary font-semibold">L1 • Quotidien</span>
+</div>
+</th>
+<th class="py-3 px-3 w-40 text-center bg-surface-container-high/60" scope="col">
+<div class="flex flex-col items-center">
+<span class="text-primary font-bold font-caption text-caption">CTRL-LCB-022</span>
+<span class="text-[11px] normal-case truncate max-w-[140px] text-on-surface-variant">Filtrage PEP/Sanctions</span>
+<span class="text-[10px] text-secondary font-semibold">L2 • Auto</span>
+</div>
+</th>
+<th class="py-3 px-3 w-40 text-center bg-surface-container-high/60" scope="col">
+<div class="flex flex-col items-center">
+<span class="text-primary font-bold font-caption text-caption">CTRL-GOV-005</span>
+<span class="text-[11px] normal-case truncate max-w-[140px] text-on-surface-variant">Double signature pouvoirs</span>
+<span class="text-[10px] text-secondary font-semibold">L1 • Manuel</span>
+</div>
+</th>
+<th class="py-3 px-3 w-40 text-center bg-surface-container-high/60" scope="col">
+<div class="flex flex-col items-center">
+<span class="text-primary font-bold font-caption text-caption">CTRL-OPS-031</span>
+<span class="text-[11px] normal-case truncate max-w-[140px] text-on-surface-variant">Accès physique DataCenter</span>
+<span class="text-[10px] text-secondary font-semibold">L1 • Badges</span>
+</div>
+</th>
+<th class="py-3 px-3 w-40 text-center bg-surface-container-high/60" scope="col">
+<div class="flex flex-col items-center">
+<span class="text-primary font-bold font-caption text-caption">CTRL-CRE-019</span>
+<span class="text-[11px] normal-case truncate max-w-[140px] text-on-surface-variant">Contre-analyse Crédits</span>
+<span class="text-[10px] text-secondary font-semibold">L2 • Mensuel</span>
+</div>
+</th>
+<th class="py-3 px-3 w-40 text-center bg-surface-container-high/60" scope="col">
+<div class="flex flex-col items-center">
+<span class="text-primary font-bold font-caption text-caption">CTRL-DOR-009</span>
+<span class="text-[11px] normal-case truncate max-w-[140px] text-on-surface-variant">Audit tiers critiques ICT</span>
+<span class="text-[10px] text-secondary font-semibold">L3 • Annuel</span>
+</div>
+</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface font-body-sm text-body-sm">
+<!-- ROW 1: CRITICAL WARNING / RISQUE ORPHELIN SANS CONTRÔLE -->
+<tr class="bg-error-container/40 hover:bg-error-container/60 transition-colors group relative cursor-pointer" onclick="selectRow('R-134')">
+<!-- Pinned Left Col: ID -->
+<td class="py-4 px-4 sticky left-0 z-10 bg-[#fae8e6] group-hover:bg-[#f6d7d4] font-semibold text-error">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-6 bg-error rounded-full"></span>
+<span>R-134</span>
+<span class="px-1 py-0.2 rounded bg-error text-on-error font-caption text-[9px] uppercase font-bold">Urgent</span>
+</div>
+</td>
+<!-- Pinned Left Col: Description -->
+<td class="py-4 px-4 sticky left-28 z-10 bg-[#fae8e6] group-hover:bg-[#f6d7d4]">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface leading-snug">
+                  Perte de clé privée et altération des certificats d'horodatage eIDAS pour la signature dématérialisée des contrats clients
+                </span>
+<span class="text-on-surface-variant font-caption text-caption mt-0.5">
+                  Macro-processus: Cyber, Cryptographie &amp; Tiers Partenaires
+                </span>
+</div>
+</td>
+<!-- Inherent Criticality -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-bold font-caption text-caption leading-tight">Critique</span>
+<span class="text-[11px] text-on-surface-variant font-mono mt-0.5">20 / 25</span>
+</div>
+</td>
+<!-- Residual Criticality (Unmitigated) -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-bold font-caption text-caption leading-tight">Critique</span>
+<span class="text-[11px] text-error font-mono font-bold mt-0.5">20 / 25 (0%)</span>
+</div>
+</td>
+<!-- Coverage Status -->
+<td class="py-4 px-4">
+<div class="flex flex-col gap-1">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-error text-on-error font-label-sm text-[11px] font-bold">
+<span class="material-symbols-outlined text-[14px]">report</span>
+                  ORPHELIN • 0 CONTRÔLE
+                </span>
+<button class="mt-1 text-left text-error hover:text-on-error-container font-caption text-caption font-bold underline flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[12px]">add_circle</span>
+                  Associer immédiatement
+                </button>
+</div>
+</td>
+<!-- Control Intersections (All Empty/Alert) -->
+<td class="py-4 px-3 text-center">
+<span class="inline-flex items-center justify-center w-7 h-7 rounded bg-error/10 text-error" title="Aucun contrôle associé">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</span>
+</td>
+<td class="py-4 px-3 text-center">
+<span class="inline-flex items-center justify-center w-7 h-7 rounded bg-error/10 text-error" title="Aucun contrôle associé">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</span>
+</td>
+<td class="py-4 px-3 text-center">
+<span class="text-outline-variant font-bold text-body-lg">—</span>
+</td>
+<td class="py-4 px-3 text-center">
+<span class="text-outline-variant font-bold text-body-lg">—</span>
+</td>
+<td class="py-4 px-3 text-center">
+<span class="text-outline-variant font-bold text-body-lg">—</span>
+</td>
+<td class="py-4 px-3 text-center">
+<span class="text-outline-variant font-bold text-body-lg">—</span>
+</td>
+<td class="py-4 px-3 text-center">
+<span class="text-outline-variant font-bold text-body-lg">—</span>
+</td>
+<td class="py-4 px-3 text-center">
+<span class="inline-flex items-center justify-center w-7 h-7 rounded bg-error/10 text-error" title="Contrôle absent malgré risque tiers">
+<span class="material-symbols-outlined text-[16px]">warning</span>
+</span>
+</td>
+</tr>
+<!-- ROW 2: Ransomware -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors group cursor-pointer" onclick="selectRow('R-052')">
+<td class="py-4 px-4 sticky left-0 z-10 bg-surface-container-lowest group-hover:bg-surface-container-low font-semibold text-primary">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-6 bg-primary rounded-full"></span>
+<span>R-052</span>
+</div>
+</td>
+<td class="py-4 px-4 sticky left-28 z-10 bg-surface-container-lowest group-hover:bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">
+                  Attaque par ransomware sur le core banking ou fuite massive de données clients
+                </span>
+<span class="text-on-surface-variant font-caption text-caption mt-0.5">
+                  Macro-processus: Sécurité des SI / Cyberdéfense
+                </span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-bold font-caption text-caption leading-tight">Critique</span>
+<span class="text-[11px] text-on-surface-variant font-mono mt-0.5">25 / 25</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-[#F2B880] text-[#7E340D] font-bold font-caption text-caption leading-tight">Élevé</span>
+<span class="text-[11px] text-on-surface font-mono font-medium mt-0.5">18 / 25</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-[11px] font-semibold flex items-center gap-1 w-fit">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                3 contrôles
+              </span>
+</td>
+<!-- CTRL-SEC-08: Efficace -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary-container text-on-primary font-caption text-caption font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[12px] text-secondary-fixed">check</span>
+<span>100 %</span>
+</div>
+</td>
+<!-- CTRL-SEC-12: Partiel -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#F3E3A0] text-[#705106] font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+<span>75 %</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<!-- CTRL-OPS-031: Efficace -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary-container text-on-primary font-caption text-caption font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[12px] text-secondary-fixed">check</span>
+<span>100 %</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+</tr>
+<!-- ROW 3: LCB-FT PEP -->
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low transition-colors group cursor-pointer" onclick="selectRow('R-087')">
+<td class="py-4 px-4 sticky left-0 z-10 bg-surface-container-low/80 group-hover:bg-surface-container-low font-semibold text-primary">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-6 bg-primary rounded-full"></span>
+<span>R-087</span>
+</div>
+</td>
+<td class="py-4 px-4 sticky left-28 z-10 bg-surface-container-low/80 group-hover:bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">
+                  Défaut de vigilance LCB-FT sur les bénéficiaires effectifs des personnes politiquement exposées (PEP)
+                </span>
+<span class="text-on-surface-variant font-caption text-caption mt-0.5">
+                  Macro-processus: Conformité Réglementaire / LCB-FT
+                </span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-bold font-caption text-caption leading-tight">Critique</span>
+<span class="text-[11px] text-on-surface-variant font-mono mt-0.5">20 / 25</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-[#F2B880] text-[#7E340D] font-bold font-caption text-caption leading-tight">Élevé</span>
+<span class="text-[11px] text-on-surface font-mono font-medium mt-0.5">12 / 25</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-[11px] font-semibold flex items-center gap-1 w-fit">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                2 contrôles
+              </span>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<!-- CTRL-LCB-022: Partiel -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#F3E3A0] text-[#705106] font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[12px]">tune</span>
+<span>80 %</span>
+</div>
+</td>
+<!-- CTRL-GOV-005: Efficace -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary-container text-on-primary font-caption text-caption font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[12px] text-secondary-fixed">check</span>
+<span>95 %</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+</tr>
+<!-- ROW 4: Gouvernance / RCCI -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors group cursor-pointer" onclick="selectRow('R-014')">
+<td class="py-4 px-4 sticky left-0 z-10 bg-surface-container-lowest group-hover:bg-surface-container-low font-semibold text-primary">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-6 bg-secondary rounded-full"></span>
+<span>R-014</span>
+</div>
+</td>
+<td class="py-4 px-4 sticky left-28 z-10 bg-surface-container-lowest group-hover:bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">
+                  Entrave à l'indépendance de la fonction RCCI ou conflit d'intérêts de gouvernance
+                </span>
+<span class="text-on-surface-variant font-caption text-caption mt-0.5">
+                  Macro-processus: Gouvernance d'Entreprise &amp; Éthique
+                </span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-[#F2B880] text-[#7E340D] font-bold font-caption text-caption leading-tight">Élevé</span>
+<span class="text-[11px] text-on-surface-variant font-mono mt-0.5">16 / 25</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-[#F3E3A0] text-[#705106] font-bold font-caption text-caption leading-tight">Modéré</span>
+<span class="text-[11px] text-on-surface font-mono font-medium mt-0.5">8 / 25</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-[11px] font-semibold flex items-center gap-1 w-fit">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                2 contrôles
+              </span>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">—</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<!-- CTRL-GOV-005: Efficace -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary-container text-on-primary font-caption text-caption font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[12px] text-secondary-fixed">check</span>
+<span>100 %</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+</tr>
+<!-- ROW 5: Réglementaire BCEAO -->
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low transition-colors group cursor-pointer" onclick="selectRow('R-038')">
+<td class="py-4 px-4 sticky left-0 z-10 bg-surface-container-low/80 group-hover:bg-surface-container-low font-semibold text-primary">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-6 bg-secondary rounded-full"></span>
+<span>R-038</span>
+</div>
+</td>
+<td class="py-4 px-4 sticky left-28 z-10 bg-surface-container-low/80 group-hover:bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">
+                  Non-conformité aux exigences de circularité BCEAO et pénalités de commission bancaire
+                </span>
+<span class="text-on-surface-variant font-caption text-caption mt-0.5">
+                  Macro-processus: Juridique &amp; Réglementaire Prudentiel
+                </span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-bold font-caption text-caption leading-tight">Critique</span>
+<span class="text-[11px] text-on-surface-variant font-mono mt-0.5">20 / 25</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-[#CFE8D5] text-[#18522A] font-bold font-caption text-caption leading-tight">Faible</span>
+<span class="text-[11px] text-secondary font-mono font-bold mt-0.5">4 / 25</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-[11px] font-semibold flex items-center gap-1 w-fit">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                3 contrôles
+              </span>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<!-- CTRL-FIN-014: Efficace -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary-container text-on-primary font-caption text-caption font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[12px] text-secondary-fixed">check</span>
+<span>100 %</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<!-- CTRL-GOV-005: Efficace -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary-container text-on-primary font-caption text-caption font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[12px] text-secondary-fixed">check</span>
+<span>100 %</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<!-- CTRL-DOR-009: Efficace -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-primary-container text-on-primary font-caption text-caption font-semibold shadow-xs">
+<span class="material-symbols-outlined text-[12px] text-secondary-fixed">check</span>
+<span>90 %</span>
+</div>
+</td>
+</tr>
+<!-- ROW 6: Prestataire Critique Déficient -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors group cursor-pointer" onclick="selectRow('R-104')">
+<td class="py-4 px-4 sticky left-0 z-10 bg-surface-container-lowest group-hover:bg-surface-container-low font-semibold text-primary">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-6 bg-error rounded-full"></span>
+<span>R-104</span>
+</div>
+</td>
+<td class="py-4 px-4 sticky left-28 z-10 bg-surface-container-lowest group-hover:bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">
+                  Défaillance opérationnelle d'un prestataire informatique critique hébergeant le SI distant
+                </span>
+<span class="text-on-surface-variant font-caption text-caption mt-0.5">
+                  Macro-processus: Opérationnel &amp; Gestion des Tiers ICT
+                </span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-[#F2B880] text-[#7E340D] font-bold font-caption text-caption leading-tight">Élevé</span>
+<span class="text-[11px] text-on-surface-variant font-mono mt-0.5">15 / 25</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center">
+<div class="inline-flex flex-col items-center">
+<span class="px-2 py-0.5 rounded bg-[#F2B880] text-[#7E340D] font-bold font-caption text-caption leading-tight">Élevé</span>
+<span class="text-[11px] text-error font-mono font-bold mt-0.5">10 / 25</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="px-2 py-1 rounded bg-[#F3E3A0] text-[#705106] font-label-sm text-[11px] font-semibold flex items-center gap-1 w-fit">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                2 contrôles (1 déf.)
+              </span>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<!-- CTRL-SEC-12: Partiel -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#F3E3A0] text-[#705106] font-caption text-caption font-semibold">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+<span>75 %</span>
+</div>
+</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<td class="py-4 px-3 text-center text-outline-variant">•</td>
+<!-- CTRL-DOR-009: Inefficace (Red) -->
+<td class="py-4 px-3 text-center">
+<div class="inline-flex items-center gap-1 px-2 py-1 rounded bg-error text-on-error font-caption text-caption font-semibold shadow-xs" title="Audit de réversibilité expiré">
+<span class="material-symbols-outlined text-[12px]">error</span>
+<span>40 %</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Matrix Pagination & Density Controls -->
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-md font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-space-md">
+<span>Affichage de <strong>6</strong> risques prioritaires sur <strong>142</strong></span>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-1 text-caption font-caption">
+<span>Densité:</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-primary font-bold">Standard (48px)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="w-8 h-8 rounded bg-surface-container-lowest flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="px-3 py-1 rounded bg-primary-container text-on-primary font-bold text-caption">1</span>
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-medium text-caption">2</span>
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-medium text-caption">3</span>
+<span class="text-outline">…</span>
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container cursor-pointer transition-colors font-medium text-caption">24</span>
+<button class="w-8 h-8 rounded bg-surface-container-lowest flex items-center justify-center hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- AI REMEDIATION INSPECTION DRAWER / CALLOUT PANEL -->
+<div class="p-space-xl rounded-xl bg-surface-container-lowest shadow-md mb-space-2xl transition-all duration-300" id="inspectorPanel">
+<div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-xl">
+<!-- AI Alert & Context -->
+<div class="flex items-start gap-space-lg flex-1">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center shrink-0 shadow-xs">
+<span class="material-symbols-outlined text-on-secondary-fixed text-[26px]">auto_awesome</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-caption text-caption uppercase font-bold tracking-wider">Écart Prudentiel Détecté</span>
+<span class="font-label-md text-label-md font-bold text-primary">Govern AI • Recommandation d'Urgence R-134</span>
+<span class="font-caption text-caption text-on-surface-variant font-mono">Confiance: 99.4%</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed max-w-4xl">
+            Le risque <strong>R-134</strong> (Certificats eIDAS / Signature dématérialisée) est actuellement exposé sans aucun contrôle compensatoire.
+            <span class="text-on-surface-variant">Recommandation réglementaire :</span> Affecter immédiatement le contrôle <strong>« CTRL-SEC-29 (Revue trimestrielle des HSM et clés cryptographiques PKI) »</strong> disponible dans la bibliothèque ou déclencher un contrôle exceptionnel de 2nd niveau sous 48h.
+          </p>
+</div>
+</div>
+<!-- Quick Action CTAs -->
+<div class="flex items-center gap-space-sm flex-wrap shrink-0">
+<button class="h-10 px-space-md rounded bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">notification_important</span>
+<span>Notifier RCCI &amp; CISO</span>
+</button>
+<button class="h-10 px-space-md rounded bg-surface-container text-on-surface hover:bg-surface-container-high font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add_box</span>
+<span>Créer un contrôle ad-hoc</span>
+</button>
+<button class="h-10 px-space-lg rounded bg-primary-container text-on-primary hover:bg-primary font-label-sm text-label-sm font-semibold flex items-center gap-1.5 transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary-fixed">check_circle</span>
+<span>Appliquer la recommandation IA</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Regulatory Audit Seal & Traceability Footer -->
+<div class="p-space-lg rounded-xl bg-surface-container-low flex flex-col md:flex-row items-center justify-between gap-space-md text-caption font-caption text-on-surface-variant">
+<div class="flex items-center gap-space-md flex-wrap">
+<div class="flex items-center gap-1.5 text-primary font-semibold">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+<span>Horodatage d'audit certifié : 2025-03-29 14:18:02 UTC</span>
+</div>
+<span class="text-outline-variant">•</span>
+<span>Conforme Circulaire BCEAO n°04-2021/RB &amp; Recommandations COSO ERM 2017</span>
+</div>
+<div class="flex items-center gap-2 font-mono text-[10px] text-outline">
+<span>SHA-256:</span>
+<span class="bg-surface-container-highest px-2 py-0.5 rounded text-on-surface font-semibold tracking-wider">d41d8cd98f00b204e9800998ecf8427e</span>
+</div>
+</div>
+<!-- Interactive Row Selection Script -->
+<script>
+    function selectRow(riskId) {
+      const panel = document.getElementById('inspectorPanel');
+      if (!panel) return;
+      // Micro-interaction highlight feedback
+      panel.classList.add('ring-2', 'ring-primary-container');
+      setTimeout(() => {
+        panel.classList.remove('ring-2', 'ring-primary-container');
+      }, 700);
+    }
+  </script>
+</div></main></div></body></html>

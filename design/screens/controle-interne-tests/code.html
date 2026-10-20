@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-bright":"#f9faf8","surface-container":"#edeeec","secondary-fixed":"#b1f0ce","primary-container":"#1b4332","primary-fixed-dim":"#a5d0b9","on-primary-fixed-variant":"#274e3d","on-tertiary-fixed":"#331111","tertiary":"#401b1b","on-secondary-container":"#316e52","outline-variant":"#c1c8c2","primary":"#012d1d","tertiary-container":"#5a302f","on-tertiary-fixed-variant":"#673a39","on-surface-variant":"#414844","on-secondary-fixed-variant":"#0e5138","error":"#ba1a1a","inverse-surface":"#2e3130","on-background":"#191c1b","on-tertiary":"#ffffff","inverse-primary":"#a5d0b9","on-secondary-fixed":"#002114","on-tertiary-container":"#d29895","outline":"#717973","inverse-on-surface":"#f0f1ef","on-error-container":"#93000a","tertiary-fixed":"#ffdad8","background":"#f9faf8","surface-tint":"#3f6653","secondary-container":"#aeeecb","on-error":"#ffffff","on-primary":"#ffffff","surface-variant":"#e2e3e1","surface":"#f9faf8","tertiary-fixed-dim":"#f5b7b4","surface-container-highest":"#e2e3e1","on-surface":"#191c1b","surface-container-lowest":"#ffffff","secondary-fixed-dim":"#95d4b3","on-primary-fixed":"#002114","on-secondary":"#ffffff","secondary":"#2c694e","on-primary-container":"#86af99","surface-container-high":"#e7e8e6","error-container":"#ffdad6","surface-dim":"#d9dad8","primary-fixed":"#c1ecd4","surface-container-low":"#f3f4f2"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-3xl":"2rem","space-sm":"0.5rem","space-2xl":"1.5rem","gutter":"1rem","space-xs":"0.25rem","margin":"1rem","space-lg":"1rem","space-4xl":"3rem","space-md":"0.75rem","margin-desktop":"2rem","gutter-desktop":"1.5rem","space-xl":"1.25rem"},fontFamily:{"body-sm":["IBM Plex Sans"],"body-md":["IBM Plex Sans"],"label-sm":["IBM Plex Sans"],"body-lg":["IBM Plex Sans"],"headline-xl":["IBM Plex Sans"],"headline-lg":["IBM Plex Sans"],"headline-md":["IBM Plex Sans"],"headline-sm":["IBM Plex Sans"],"caption":["IBM Plex Sans"],"label-md":["IBM Plex Sans"]},fontSize:{"body-sm":["12px",{lineHeight:"18px",fontWeight:"400"}],"body-md":["14px",{lineHeight:"21px",fontWeight:"400"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"headline-lg":["28px",{lineHeight:"36px",letterSpacing:"-0.015em",fontWeight:"600"}],"headline-md":["22px",{lineHeight:"30px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-sm":["18px",{lineHeight:"26px",letterSpacing:"-0.005em",fontWeight:"600"}],"caption":["11px",{lineHeight:"14px",letterSpacing:"0.02em",fontWeight:"500"}],"label-md":["14px",{lineHeight:"20px",fontWeight:"500"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 bottom-0 w-64 bg-surface-container-lowest z-40 flex flex-col border-r border-outline-variant/30 select-none"><div class="h-16 px-space-lg flex items-center gap-space-sm border-b border-outline-variant/30 bg-surface-container-lowest"><div class="w-7 h-7 rounded bg-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-secondary-fixed text-[18px]">verified_user</span></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md font-bold tracking-tight text-primary leading-tight truncate">Govern One</span><span class="font-caption text-caption text-on-surface-variant uppercase tracking-widest leading-none">PRUDENTIEL GRC</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-md space-y-space-md"><nav class="space-y-space-md" data-active-classes="bg-secondary-container/30 text-primary font-semibold border-l-2 border-primary-container"><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Accueil</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="accueil" href="#"><span class="material-symbols-outlined text-[18px]">home</span><span>Accueil</span></a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Réglementation</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="packs-reglementaires" href="#"><span class="material-symbols-outlined text-[18px]">menu_book</span><span>Packs réglementaires</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="plan-de-conformite" href="#"><span class="material-symbols-outlined text-[18px]">assignment_turned_in</span><span>Plan de conformité</span></a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">GRC</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="gouvernance" href="#"><span class="material-symbols-outlined text-[18px]">account_balance</span><span>Gouvernance</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="risques" href="#"><span class="material-symbols-outlined text-[18px]">warning</span><span>Risques</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="controle-interne" href="#"><span class="material-symbols-outlined text-[18px]">fact_check</span><span>Contrôle interne</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="conformite-audits" href="#"><span class="material-symbols-outlined text-[18px]">rule</span><span>Conformité &amp; audits</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="anti-corruption" href="#"><span class="material-symbols-outlined text-[18px]">gavel</span><span>Anti-corruption</span></a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Suivi</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="mes-actions" href="#"><span class="material-symbols-outlined text-[18px]">task_alt</span><span>Mes actions</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="preuves-documents" href="#"><span class="material-symbols-outlined text-[18px]">folder</span><span>Preuves &amp; documents</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="rapports" href="#"><span class="material-symbols-outlined text-[18px]">bar_chart</span><span>Rapports</span></a></div><div class="space-y-1"><div class="px-space-md font-caption text-caption uppercase tracking-wider text-on-surface-variant font-medium">Extensions</div><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="tiers" href="#"><span class="material-symbols-outlined text-[18px]">corporate_fare</span><span>Tiers</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="cyber-continuite" href="#"><span class="material-symbols-outlined text-[18px]">security</span><span>Cyber &amp; continuité</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="vie-privee" href="#"><span class="material-symbols-outlined text-[18px]">shield_person</span><span>Vie privée</span></a></div></nav></div><div class="px-space-sm py-space-sm border-t border-outline-variant/30 space-y-1 bg-surface-container-lowest"><a class="flex items-center justify-between px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="govern-ai" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[18px] text-secondary">auto_awesome</span><span>Govern AI</span></div><span class="px-1.5 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold leading-none">IA</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="administration" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Administration</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="support-reglementaire" href="#"><span class="material-symbols-outlined text-[18px]">help_outline</span><span>Support réglementaire</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen bg-surface"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/95 backdrop-blur z-30 flex items-center justify-between px-space-xl border-b border-outline-variant/30"><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5 px-space-md py-1.5 rounded border border-outline-variant/50 bg-surface-bright text-on-surface text-body-sm font-body-sm hover:border-primary-container cursor-pointer transition-colors"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">domain</span><span class="font-medium">Groupe Atlantique</span><span class="text-outline-variant">›</span><span class="font-semibold text-primary">Filiale Sénégal</span><span class="ml-1 px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-caption text-caption font-semibold uppercase">UEMOA</span><span class="material-symbols-outlined text-outline text-[16px]">expand_more</span></div></div><div class="flex-1 max-w-md mx-space-xl"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">search</span><input class="w-full h-9 pl-9 pr-14 rounded border border-outline-variant/50 bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:border-primary-container" placeholder="Rechercher un contrôle, code risque, texte réglementaire..." type="text"/><kbd class="absolute right-2 px-1.5 py-0.5 rounded border border-outline-variant/40 bg-surface-container-low text-on-surface-variant font-caption text-caption">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-1.5 h-8 px-space-md rounded bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-sm text-label-sm font-medium" type="button"><span class="material-symbols-outlined text-[16px]">auto_awesome</span><span>Govern AI</span></button><div class="relative"><button aria-label="Notifications" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-error text-on-error font-caption text-[10px] flex items-center justify-center font-bold leading-none">3</span></div><div class="h-6 w-px bg-outline-variant/40 mx-1"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left"><span class="font-label-sm text-label-sm font-semibold text-on-surface leading-tight">Adesuwa Okonkwo</span><span class="font-caption text-caption text-on-surface-variant leading-none truncate max-w-[210px]">RCCI &amp; Dir. Conformité &amp; Contrôle Interne</span></div></div></div></header><main class="w-full pt-16 bg-surface px-space-xl py-space-xl flex-1"><div class="flex flex-col w-full">
+<!-- Top Breadcrumb & Sovereign Header -->
+<div class="flex flex-col gap-space-sm mb-space-2xl">
+<div class="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
+<span class="hover:text-primary cursor-pointer transition-colors">Contrôle Interne</span>
+<span class="text-outline-variant">›</span>
+<span class="hover:text-primary cursor-pointer transition-colors">Plan Annuel des Tests &amp; Évaluations</span>
+<span class="text-outline-variant">›</span>
+<span class="font-semibold text-primary">Exécution CTRL-TEST-2025-042</span>
+</div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+<div class="space-y-1">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight font-bold">
+            Dispositif de Contrôle Interne &amp; Campagnes de Tests
+          </h1>
+<span class="px-2 py-0.5 rounded bg-primary-container text-on-primary font-caption text-caption font-semibold tracking-wider uppercase">
+            Surveillance 2025
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl">
+          Surveillance permanente, évaluation de l'efficacité opérationnelle des contrôles de 1er et 2nd niveau (Circulaire BCEAO n°04-2021 &amp; Cadre COSO 2013).
+        </p>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="flex items-center gap-2 h-9 px-space-md rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors font-label-sm text-label-sm font-medium shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">file_download</span>
+<span>Exporter le plan (PDF / Excel)</span>
+</button>
+<button class="flex items-center gap-2 h-9 px-space-lg rounded bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-sm text-label-sm font-medium shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Nouveau test planifié</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sub-Navigation Regulatory Tabs -->
+<div class="flex items-center gap-space-xs bg-surface-container-low p-1 rounded-xl mb-space-2xl overflow-x-auto shadow-sm">
+<button class="flex items-center gap-2 px-space-lg py-2 rounded-lg font-label-sm text-label-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span>Bibliothèque des contrôles</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant font-caption text-[11px] font-semibold">248</span>
+</button>
+<button class="flex items-center gap-2 px-space-lg py-2 rounded-lg font-label-sm text-label-sm font-semibold bg-primary-container text-on-primary shadow-sm transition-all whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px]">fact_check</span>
+<span>Plan de tests</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-caption text-[11px] font-bold">34 tests T1/T2</span>
+</button>
+<button class="flex items-center gap-2 px-space-lg py-2 rounded-lg font-label-sm text-label-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px]">report_problem</span>
+<span>Déficiences &amp; Remédiations</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant font-caption text-[11px] font-semibold">14</span>
+</button>
+<button class="flex items-center gap-2 px-space-lg py-2 rounded-lg font-label-sm text-label-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px]">checklist</span>
+<span>Auto-évaluation (CSA)</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant font-caption text-[11px] font-semibold">8</span>
+</button>
+<button class="flex items-center gap-2 px-space-lg py-2 rounded-lg font-label-sm text-label-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+<span>Matrice risques-contrôles (RCM)</span>
+</button>
+</div>
+<!-- Main Split Architecture -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-2xl items-start">
+<!-- LEFT PANEL: Timeline / Audit Campaign Navigator (w-380px equiv: 4 cols) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<!-- Quarterly Granularity Bar -->
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-1 bg-surface-container p-1 rounded-lg w-full">
+<button class="flex-1 py-1 text-center font-caption text-caption font-medium text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">Tous</button>
+<button class="flex-1 py-1 text-center font-caption text-caption font-bold bg-surface-container-lowest text-primary rounded shadow-sm" type="button">T1 2025</button>
+<button class="flex-1 py-1 text-center font-caption text-caption font-medium text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">T2</button>
+<button class="flex-1 py-1 text-center font-caption text-caption font-medium text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">T3</button>
+<button class="flex-1 py-1 text-center font-caption text-caption font-medium text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">T4</button>
+</div>
+</div>
+<!-- Micro Search within Tests -->
+<div class="relative">
+<span class="material-symbols-outlined absolute left-2.5 top-2.5 text-[18px] text-on-surface-variant">search</span>
+<input class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-bright" placeholder="Filtrer code, testeur, libellé..." type="text"/>
+</div>
+<!-- Metric Pulse KPI Bar -->
+<div class="p-space-md rounded-lg bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between font-caption text-caption text-on-surface-variant">
+<span class="font-semibold text-primary">Avancement global T1</span>
+<span class="font-bold text-primary">76% complété</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden flex">
+<div class="bg-secondary h-full" style="width: 53%;" title="18 Conclus"></div>
+<div class="bg-[#d97706] h-full" style="width: 23%;" title="8 En cours"></div>
+<div class="bg-outline-variant h-full" style="width: 15%;" title="5 Planifiés"></div>
+<div class="bg-error h-full" style="width: 9%;" title="3 En retard"></div>
+</div>
+<div class="flex flex-wrap items-center justify-between text-[11px] font-caption pt-1 text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-secondary"></span> 18 Conclus</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#d97706]"></span> 8 En cours</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-outline-variant"></span> 5 Planif.</span>
+<span class="flex items-center gap-1 font-semibold text-error"><span class="w-2 h-2 rounded-full bg-error"></span> 3 Retard</span>
+</div>
+</div>
+<!-- Test List Items -->
+<div class="flex flex-col gap-space-sm mt-1">
+<!-- CARD 1 (ACTIVE / CURRENTLY SELECTED) -->
+<div class="p-space-md rounded-xl bg-surface-bright shadow-md cursor-pointer transition-all relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container"></div>
+<div class="flex items-start justify-between gap-space-sm pl-1">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-[11px] font-bold text-primary-container tracking-wider">CTRL-TEST-042</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fef3c7] text-[#92400e]">En cours</span>
+</div>
+<h2 class="font-label-md text-label-md font-bold text-on-surface mt-1 line-clamp-2">
+                  Rapprochement quotidien des comptes suspens et comptes miroirs RTGS/SICA
+                </h2>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm pl-1 flex items-center justify-between bg-surface-container-low/60 p-2 rounded-lg">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-caption text-[10px] font-bold">
+                  MD
+                </div>
+<div class="flex flex-col">
+<span class="font-caption text-[11px] font-medium text-on-surface">Mamadou Diallo</span>
+<span class="font-caption text-[10px] text-on-surface-variant">Éch. 25 Mars 2025 (J-4)</span>
+</div>
+</div>
+<div class="text-right">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-caption text-[10px] font-semibold text-primary">
+                  25 opérations
+                </span>
+</div>
+</div>
+</div>
+<!-- CARD 2 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors shadow-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-[11px] font-bold text-on-surface-variant">CTRL-TEST-038</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#d1fae5] text-[#065f46]">Conclu — Efficace</span>
+</div>
+<h3 class="font-label-md text-body-md font-semibold text-on-surface mt-1 line-clamp-2">
+                  Revue d'habilitation des profils administrateurs Swift &amp; Core Banking
+                </h3>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-on-surface-variant font-caption text-[11px]">
+<div class="flex items-center gap-1.5">
+<div class="w-5 h-5 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center text-[9px] font-bold">AO</div>
+<span>Adesuwa Okonkwo</span>
+</div>
+<span>Clôturé le 12/03/2025</span>
+</div>
+</div>
+<!-- CARD 3 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors shadow-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-[11px] font-bold text-on-surface-variant">CTRL-TEST-051</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fee2e2] text-[#991b1b]">En retard (J-14)</span>
+</div>
+<h3 class="font-label-md text-body-md font-semibold text-on-surface mt-1 line-clamp-2">
+                  Contrôle d'exhaustivité du filtrage sanctions &amp; embargos (PEP)
+                </h3>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-on-surface-variant font-caption text-[11px]">
+<div class="flex items-center gap-1.5">
+<div class="w-5 h-5 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-[9px] font-bold">MB</div>
+<span>Mariama Ba</span>
+</div>
+<span class="text-error font-medium">Éch. 10 Mars 2025</span>
+</div>
+</div>
+<!-- CARD 4 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors shadow-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-[11px] font-bold text-on-surface-variant">CTRL-TEST-065</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-surface-container text-on-surface-variant">Planifié</span>
+</div>
+<h3 class="font-label-md text-body-md font-semibold text-on-surface mt-1 line-clamp-2">
+                  Test d'efficacité des sauvegardes immuables et restauration hors ligne
+                </h3>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-on-surface-variant font-caption text-[11px]">
+<div class="flex items-center gap-1.5">
+<div class="w-5 h-5 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-[9px] font-bold">KT</div>
+<span>Koffi Touré</span>
+</div>
+<span>Prévu le 15/04/2025</span>
+</div>
+</div>
+<!-- CARD 5 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-colors shadow-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-[11px] font-bold text-on-surface-variant">CTRL-TEST-029</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#fef3c7] text-[#92400e]">Partiel. Efficace</span>
+</div>
+<h3 class="font-label-md text-body-md font-semibold text-on-surface mt-1 line-clamp-2">
+                  Vérification des délégations d'octroi de crédit commercial &gt; 100M FCFA
+                </h3>
+</div>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-on-surface-variant font-caption text-[11px]">
+<div class="flex items-center gap-1.5">
+<div class="w-5 h-5 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center text-[9px] font-bold">MK</div>
+<span>Moussa Koné</span>
+</div>
+<span>Clôturé le 28/02/2025</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Statistical Widget -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+<h4 class="font-caption text-caption font-bold uppercase tracking-wider text-on-surface-variant mb-space-sm">
+          Répartition des constats T1
+        </h4>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="p-space-md rounded-lg bg-surface-container-low">
+<span class="font-caption text-caption text-on-surface-variant">Taux de conformité</span>
+<div class="font-headline-sm text-headline-sm font-bold text-primary mt-1">91.4%</div>
+<span class="text-[11px] text-secondary font-medium">+2.1% vs T4 2024</span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low">
+<span class="font-caption text-caption text-on-surface-variant">Déficiences ouvertes</span>
+<div class="font-headline-sm text-headline-sm font-bold text-tertiary mt-1">4</div>
+<span class="text-[11px] text-on-surface-variant font-medium">1 critique, 3 modérées</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT MAIN INSPECTION PANEL: Test Execution Worksheet (8 cols) -->
+<div class="lg:col-span-8 flex flex-col gap-space-xl">
+<!-- Top Action Bar & Test Metadata Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex flex-col xl:flex-row xl:items-start justify-between gap-space-md">
+<div class="space-y-1.5">
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container font-caption text-caption font-bold text-primary tracking-wide">
+                CTRL-TEST-2025-042
+              </span>
+<span class="px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e] font-caption text-caption font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#d97706]"></span>
+                En cours d'exécution
+              </span>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-caption text-caption font-semibold">
+                Niveau 2 (Permanent)
+              </span>
+</div>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface leading-snug">
+              Test d'efficacité opérationnelle : Rapprochement bancaire et apurement des suspens
+            </h2>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="flex items-center gap-1.5 h-9 px-space-md rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors font-label-sm text-label-sm font-medium" type="button">
+<span class="material-symbols-outlined text-[18px] text-[#b42318]">notification_important</span>
+<span>Créer une déficience</span>
+</button>
+<button class="flex items-center gap-1.5 h-9 px-space-md rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-sm text-label-sm font-medium shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Soumettre pour revue du RCCI</span>
+</button>
+</div>
+</div>
+<!-- Institutional Regulatory Context DataStrip -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-md p-space-md rounded-lg bg-surface-container-low text-body-sm">
+<div>
+<div class="font-caption text-[11px] text-on-surface-variant uppercase font-semibold">Contrôle Source</div>
+<div class="font-medium text-primary mt-0.5">CTRL-FIN-014</div>
+</div>
+<div>
+<div class="font-caption text-[11px] text-on-surface-variant uppercase font-semibold">Propriétaire</div>
+<div class="font-medium text-on-surface mt-0.5 truncate">Dir. Financière &amp; Compta</div>
+</div>
+<div>
+<div class="font-caption text-[11px] text-on-surface-variant uppercase font-semibold">Référentiel Légal</div>
+<div class="font-medium text-on-surface mt-0.5">BCEAO Art. 52 &amp; 58</div>
+</div>
+<div>
+<div class="font-caption text-[11px] text-on-surface-variant uppercase font-semibold">Cadre Méthodologique</div>
+<div class="font-medium text-on-surface mt-0.5">COSO - Contrôle interne</div>
+</div>
+</div>
+</div>
+<!-- Section 1 & 2: Grid Layout for Objectives & Protocol -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-xl">
+<!-- Section 1: Audit Scope & Target -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col justify-between">
+<div class="space-y-space-md">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-primary text-on-primary flex items-center justify-center font-caption text-[12px] font-bold">1</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Description &amp; Objectif d'audit</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              S'assurer que l'ensemble des soldes des comptes de passage, comptes de liaison inter-agences et comptes miroirs BCEAO (RTGS/SICA) font l'objet d'un lettrage et pointage quotidien automatisé avec apurement obligatoire des suspens sous 48h ouvrées.
+            </p>
+<div class="p-space-md rounded-lg bg-surface-container text-on-surface text-body-sm font-medium">
+<span class="text-primary font-bold">Objectif majeur :</span> Préserver l'intégrité comptable et mitiger de façon pérenne tout risque d'imputation frauduleuse ou d'erreur matérielle d'écriture.
+            </div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-surface-variant font-caption text-caption">
+<span>Périodicité : <strong class="text-on-surface">Mensuelle</strong></span>
+<span>Taille population : <strong class="text-on-surface">1 420 écritures</strong></span>
+</div>
+</div>
+<!-- Section 2: Step-by-Step Testing Procedure -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm">
+<div class="flex items-center gap-2 mb-space-md">
+<span class="w-6 h-6 rounded bg-primary text-on-primary flex items-center justify-center font-caption text-[12px] font-bold">2</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Procédure &amp; Critères d'efficacité</h3>
+</div>
+<ol class="space-y-space-md font-body-sm text-body-sm text-on-surface">
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">check_circle</span>
+<div>
+<span class="font-semibold text-primary">Étape 1 :</span> Extraire la balance journalière des comptes suspens au 28/02/2025.
+              </div>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">check_circle</span>
+<div>
+<span class="font-semibold text-primary">Étape 2 :</span> Sélectionner un échantillon représentatif de 25 opérations à fort montant (&gt; 10M FCFA).
+              </div>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">check_circle</span>
+<div>
+<span class="font-semibold text-primary">Étape 3 :</span> Vérifier la présence du visa du contrôleur de niveau 1 et la justification formelle des écarts résiduels.
+              </div>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[#d97706] text-[18px] shrink-0 mt-0.5">pending</span>
+<div>
+<span class="font-semibold text-primary">Étape 4 :</span> Constater le délai d'apurement effectif (seuil toléré ≤ 48h ouvrées).
+              </div>
+</li>
+</ol>
+</div>
+</div>
+<!-- Section 3: High Density Sampling & Execution Table -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-space-xl flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="w-6 h-6 rounded bg-primary text-on-primary flex items-center justify-center font-caption text-[12px] font-bold">3</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Table d'échantillonnage &amp; Résultats des tests</h3>
+<p class="font-caption text-caption text-on-surface-variant">Échantillon aléatoire stratifié : 5 lignes présentées sur un total de 25 requises</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-caption text-caption font-semibold px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed">
+              3/5 Conformes • 2/5 Exceptions
+            </span>
+<button class="flex items-center gap-1.5 h-8 px-space-md rounded bg-surface-container hover:bg-surface-container-high transition-colors font-label-sm text-label-sm font-medium text-on-surface" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Ajouter une écriture</span>
+</button>
+</div>
+</div>
+<!-- Tabular Grid (No native borders, high contrast row states) -->
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-surface-container text-on-surface-variant uppercase font-label-sm text-[11px] tracking-wider select-none">
+<tr>
+<th class="py-3 px-space-lg">Réf. Écriture</th>
+<th class="py-3 px-space-md">Date Valeur</th>
+<th class="py-3 px-space-md text-right">Montant (FCFA)</th>
+<th class="py-3 px-space-md">Libellé de l'opération &amp; Compte</th>
+<th class="py-3 px-space-md">Constat</th>
+<th class="py-3 px-space-md">Observation Auditeur</th>
+<th class="py-3 px-space-md">Preuve Rattachée</th>
+<th class="py-3 px-space-lg text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- ROW 1 -->
+<tr class="hover:bg-surface-container-low transition-colors bg-surface-container-lowest">
+<td class="py-3 px-space-lg font-mono text-[12px] font-semibold text-primary">ECR-2025-8841</td>
+<td class="py-3 px-space-md font-mono text-on-surface-variant">14/02/2025</td>
+<td class="py-3 px-space-md text-right font-mono font-medium text-on-surface">45 000 000</td>
+<td class="py-3 px-space-md font-medium text-on-surface">Virement interbancaire SICA-UEMOA</td>
+<td class="py-3 px-space-md">
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#d1fae5] text-[#065f46] whitespace-nowrap">
+                    OK (Conforme)
+                  </span>
+</td>
+<td class="py-3 px-space-md text-on-surface-variant max-w-xs truncate" title="Rapprochement automatique conforme, lettrage J+0">
+                  Rapprochement automatique conforme, lettrage J+0
+                </td>
+<td class="py-3 px-space-md">
+<a class="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-caption text-[11px] font-medium transition-colors" href="#">
+<span class="material-symbols-outlined text-[14px] text-secondary">description</span>
+<span>Ticket_8841.pdf</span>
+</a>
+</td>
+<td class="py-3 px-space-lg text-right">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded hover:bg-surface-container transition-colors" title="Détail" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- ROW 2 -->
+<tr class="hover:bg-surface-container-low transition-colors bg-surface-container-low/40">
+<td class="py-3 px-space-lg font-mono text-[12px] font-semibold text-primary">ECR-2025-8912</td>
+<td class="py-3 px-space-md font-mono text-on-surface-variant">16/02/2025</td>
+<td class="py-3 px-space-md text-right font-mono font-medium text-on-surface">112 500 000</td>
+<td class="py-3 px-space-md font-medium text-on-surface">Rapprochement Miroir BCEAO RTGS</td>
+<td class="py-3 px-space-md">
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#d1fae5] text-[#065f46] whitespace-nowrap">
+                    OK (Conforme)
+                  </span>
+</td>
+<td class="py-3 px-space-md text-on-surface-variant max-w-xs truncate" title="Écart de change temporaire régularisé dans les 24h avec visa DFC">
+                  Écart de change régularisé sous 24h avec visa DFC
+                </td>
+<td class="py-3 px-space-md">
+<a class="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-caption text-[11px] font-medium transition-colors" href="#">
+<span class="material-symbols-outlined text-[14px] text-secondary">description</span>
+<span>Releve_1602.pdf</span>
+</a>
+</td>
+<td class="py-3 px-space-lg text-right">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded hover:bg-surface-container transition-colors" title="Détail" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- ROW 3 (DEFICIENCY / ANOMALY) -->
+<tr class="bg-[#fee2e2]/30 hover:bg-[#fee2e2]/50 transition-colors">
+<td class="py-3 px-space-lg font-mono text-[12px] font-bold text-error">ECR-2025-9034</td>
+<td class="py-3 px-space-md font-mono text-on-surface-variant">21/02/2025</td>
+<td class="py-3 px-space-md text-right font-mono font-bold text-on-surface">28 450 000</td>
+<td class="py-3 px-space-md font-medium text-on-surface">Règlement compensation chèques UEMOA</td>
+<td class="py-3 px-space-md">
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#fee2e2] text-[#991b1b] whitespace-nowrap">
+                    Exception (Déficience)
+                  </span>
+</td>
+<td class="py-3 px-space-md text-error font-medium max-w-xs truncate" title="Suspens non apuré à J+6 sans justification formelle de la trésorerie. Absence de validation hiérarchique.">
+                  Suspens non apuré à J+6 sans visa hiérarchique
+                </td>
+<td class="py-3 px-space-md">
+<a class="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-caption text-[11px] font-medium transition-colors" href="#">
+<span class="material-symbols-outlined text-[14px] text-error">attach_file</span>
+<span>Alerte_Treso.xlsx</span>
+</a>
+</td>
+<td class="py-3 px-space-lg text-right">
+<button class="text-error hover:text-primary p-1 rounded hover:bg-surface-container transition-colors" title="Détail" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- ROW 4 -->
+<tr class="hover:bg-surface-container-low transition-colors bg-surface-container-lowest">
+<td class="py-3 px-space-lg font-mono text-[12px] font-semibold text-primary">ECR-2025-9150</td>
+<td class="py-3 px-space-md font-mono text-on-surface-variant">25/02/2025</td>
+<td class="py-3 px-space-md text-right font-mono font-medium text-on-surface">8 200 000</td>
+<td class="py-3 px-space-md font-medium text-on-surface">Compte d'attente agence Dakar Plateau</td>
+<td class="py-3 px-space-md">
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#d1fae5] text-[#065f46] whitespace-nowrap">
+                    OK (Conforme)
+                  </span>
+</td>
+<td class="py-3 px-space-md text-on-surface-variant max-w-xs truncate" title="Justificatif client versé au dossier sous 24h, contrôle N1 validé">
+                  Justificatif client validé sous 24h (Ctrl N1)
+                </td>
+<td class="py-3 px-space-md">
+<a class="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-caption text-[11px] font-medium transition-colors" href="#">
+<span class="material-symbols-outlined text-[14px] text-secondary">description</span>
+<span>Dakar_P25.pdf</span>
+</a>
+</td>
+<td class="py-3 px-space-lg text-right">
+<button class="text-on-surface-variant hover:text-primary p-1 rounded hover:bg-surface-container transition-colors" title="Détail" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- ROW 5 (DEFICIENCY / ANOMALY) -->
+<tr class="bg-[#fee2e2]/30 hover:bg-[#fee2e2]/50 transition-colors">
+<td class="py-3 px-space-lg font-mono text-[12px] font-bold text-error">ECR-2025-9208</td>
+<td class="py-3 px-space-md font-mono text-on-surface-variant">27/02/2025</td>
+<td class="py-3 px-space-md text-right font-mono font-bold text-on-surface">64 000 000</td>
+<td class="py-3 px-space-md font-medium text-on-surface">Transfert international Swift MT103 suspens</td>
+<td class="py-3 px-space-md">
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#fee2e2] text-[#991b1b] whitespace-nowrap">
+                    Exception (Déficience)
+                  </span>
+</td>
+<td class="py-3 px-space-md text-error font-medium max-w-xs truncate" title="Retard d'apurement de 96h constaté suite à blocage conformité non documenté dans l'outil de gestion.">
+                  Retard apurement 96h sans documentation
+                </td>
+<td class="py-3 px-space-md">
+<a class="inline-flex items-center gap-1 px-2 py-1 rounded bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-caption text-[11px] font-medium transition-colors" href="#">
+<span class="material-symbols-outlined text-[14px] text-error">attach_file</span>
+<span>MT103_Audit.pdf</span>
+</a>
+</td>
+<td class="py-3 px-space-lg text-right">
+<button class="text-error hover:text-primary p-1 rounded hover:bg-surface-container transition-colors" title="Détail" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer Pagination & Controls -->
+<div class="p-space-md bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm text-caption text-caption text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span>Affichage 1 à 5 sur 25 éléments audités</span>
+<span class="text-outline-variant">•</span>
+<span class="font-medium text-on-surface">Taux d'anomalie actuel : 8% (Seuil d'alerte : 5%)</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface shadow-sm font-semibold text-[11px]" type="button">1</button>
+<button class="px-2 py-1 rounded hover:bg-surface-container-highest transition-colors font-medium text-[11px]" type="button">2</button>
+<button class="px-2 py-1 rounded hover:bg-surface-container-highest transition-colors font-medium text-[11px]" type="button">3</button>
+<button class="px-2 py-1 rounded hover:bg-surface-container-highest transition-colors font-medium text-[11px]" type="button">4</button>
+<button class="px-2 py-1 rounded hover:bg-surface-container-highest transition-colors font-medium text-[11px]" type="button">5</button>
+</div>
+</div>
+</div>
+<!-- Section 4: Operational Effectiveness Conclusion (Interactive Assessment Matrix) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-primary text-on-primary flex items-center justify-center font-caption text-[12px] font-bold">4</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Conclusion d'efficacité du test</h3>
+<p class="font-caption text-caption text-on-surface-variant">Sélectionnez la cote d'efficacité finale en conformité avec la grille COSO / BCEAO</p>
+</div>
+</div>
+<!-- Three Large Radio Choice Blocks -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Option 1: Efficace -->
+<div class="p-space-lg rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer flex flex-col justify-between">
+<div class="space-y-1">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#d1fae5] text-[#065f46]">Efficace</span>
+<span class="w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center"></span>
+</div>
+<h4 class="font-label-md text-label-md font-bold text-on-surface mt-2">Dispositif Conforme</h4>
+<p class="font-caption text-[11px] text-on-surface-variant leading-relaxed">
+                Aucune exception matérielle détectée. Conception et application rigoureusement satisfaisantes.
+              </p>
+</div>
+<span class="font-caption text-[10px] text-on-surface-variant mt-space-md">Taux exception &lt; 2%</span>
+</div>
+<!-- Option 2: Partiellement efficace (SELECTED ACTIVE INSTITUTIONAL STATE) -->
+<div class="p-space-lg rounded-xl bg-surface-bright shadow-md cursor-pointer flex flex-col justify-between relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-2 bg-primary-container"></div>
+<div class="space-y-1 pl-1">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#fef3c7] text-[#92400e]">Partiellement efficace</span>
+<span class="w-4 h-4 rounded-full bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary text-[12px]">check</span>
+</span>
+</div>
+<h4 class="font-label-md text-label-md font-bold text-primary mt-2">Déficiences Non-Critiques</h4>
+<p class="font-caption text-[11px] text-on-surface-variant leading-relaxed">
+                Exceptions isolées détectées (2/25), mais dispositif global opérationnel. Nécessite un plan d'action d'apurement.
+              </p>
+</div>
+<span class="font-caption text-[10px] font-bold text-primary pl-1 mt-space-md">Sélectionné par le contrôleur</span>
+</div>
+<!-- Option 3: Inefficace -->
+<div class="p-space-lg rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer flex flex-col justify-between">
+<div class="space-y-1">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#fee2e2] text-[#991b1b]">Inefficace</span>
+<span class="w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center"></span>
+</div>
+<h4 class="font-label-md text-label-md font-bold text-on-surface mt-2">Défaillance Majeure</h4>
+<p class="font-caption text-[11px] text-on-surface-variant leading-relaxed">
+                Défaillance systémique ou taux d'exception &gt; 15%. Escalade immédiate obligatoire au Comité d'Audit.
+              </p>
+</div>
+<span class="font-caption text-[10px] text-error font-medium mt-space-md">Alerte RCCI immédiate</span>
+</div>
+</div>
+<!-- Synthese & Observations Text Area -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface flex items-center justify-between">
+<span>Synthèse de l'évaluateur &amp; Observations d'audit</span>
+<span class="font-caption text-caption text-on-surface-variant font-normal">Saisie horodatée • Conforme audit trail</span>
+</label>
+<div class="p-space-md rounded-lg bg-surface font-body-sm text-body-sm text-on-surface leading-relaxed shadow-inner">
+            Le test met en évidence 2 exceptions sur 25 éléments testés (taux d'anomalie 8%). Bien que le rapprochement automatisé fonctionne à 92%, la procédure manuelle d'escalade sur les suspens &gt; 48h présente des faiblesses opérationnelles dans le suivi de trésorerie. Une déficience de niveau Moyen (DEF-2025-019) a été consignée pour révision des SLA.
+          </div>
+</div>
+<!-- Linked Deficiency Notification Ribbon -->
+<div class="p-space-md rounded-xl bg-surface-container flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-lg bg-tertiary-container text-on-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm font-bold text-primary">1 Déficience rattachée : DEF-2025-019</span>
+<span class="px-1.5 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed font-caption text-[10px] font-bold">Risque Moyen</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Défaut d'apurement dans les délais légaux des suspens RTGS (Assigné à : Direction de la Trésorerie • Échéance : 15/04/2025).
+            </p>
+</div>
+<button class="text-primary font-label-sm text-label-sm font-semibold hover:underline shrink-0" type="button">
+            Consulter
+          </button>
+</div>
+<!-- Dual Validation Signatures Block -->
+<div class="p-space-lg rounded-xl bg-surface-container-low flex flex-col md:flex-row items-center justify-between gap-space-lg">
+<!-- Signataire 1 -->
+<div class="flex items-center gap-space-md w-full md:w-auto">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold font-label-md">
+              MD
+            </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Mamadou Diallo</span>
+<span class="px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed font-caption text-[10px] font-bold">Visa Apposé</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant">Resp. Contrôle Interne • 21/03/2025 14:32 GMT</span>
+</div>
+</div>
+<div class="hidden md:block w-px h-10 bg-outline-variant/30"></div>
+<!-- Signataire 2 (Revue Indépendante) -->
+<div class="flex items-center gap-space-md w-full md:w-auto">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold font-label-md">
+              AO
+            </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Adesuwa Okonkwo</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-caption text-[10px] font-bold">En attente revue</span>
+</div>
+<span class="font-caption text-caption text-on-surface-variant">RCCI &amp; Contrôle Permanent • Validation finale</span>
+</div>
+</div>
+<button class="h-9 px-space-lg rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-bright transition-colors font-label-sm text-label-sm font-semibold shadow-sm w-full md:w-auto" type="button">
+            Apposer le visa de conformité
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Compliance Sovereign Integrity Footnote -->
+<div class="mt-space-4xl pt-space-lg pb-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-caption text-[11px] bg-surface-container-low px-space-xl rounded-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+<span>Conformité Circulaire BCEAO n°04-2021 Art. 52-62 relative au contrôle interne des établissements de crédit</span>
+</div>
+<div class="flex items-center gap-4 font-mono">
+<span>REF_HASH: SHA256:7f83b165...e392</span>
+<span class="text-secondary font-semibold">Horodatage sécurisé WORM</span>
+</div>
+</div>
+</div></main></div></body></html>

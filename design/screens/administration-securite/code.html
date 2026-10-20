@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary-container": "#1b4332", "surface-tint": "#3f6653", "on-tertiary-fixed-variant": "#673a39", "on-tertiary-fixed": "#331111", "primary-fixed-dim": "#a5d0b9", "on-error-container": "#93000a", "on-surface": "#191c1b", "on-tertiary-container": "#d29895", "background": "#f9faf8", "secondary-fixed": "#b1f0ce", "on-primary-fixed-variant": "#274e3d", "on-error": "#ffffff", "on-primary": "#ffffff", "on-secondary": "#ffffff", "error": "#ba1a1a", "outline-variant": "#c1c8c2", "tertiary-container": "#5a302f", "on-primary-container": "#86af99", "on-tertiary": "#ffffff", "surface-dim": "#d9dad8", "surface-container": "#edeeec", "secondary-container": "#aeeecb", "surface-bright": "#f9faf8", "surface-variant": "#e2e3e1", "primary": "#012d1d", "surface": "#f9faf8", "surface-container-high": "#e7e8e6", "surface-container-lowest": "#ffffff", "tertiary": "#401b1b", "on-secondary-fixed-variant": "#0e5138", "surface-container-low": "#f3f4f2", "inverse-surface": "#2e3130", "surface-container-highest": "#e2e3e1", "inverse-on-surface": "#f0f1ef", "on-secondary-container": "#316e52", "on-secondary-fixed": "#002114", "on-primary-fixed": "#002114", "on-surface-variant": "#414844", "inverse-primary": "#a5d0b9", "tertiary-fixed": "#ffdad8", "secondary-fixed-dim": "#95d4b3", "secondary": "#2c694e", "on-background": "#191c1b", "tertiary-fixed-dim": "#f5b7b4", "error-container": "#ffdad6", "primary-fixed": "#c1ecd4", "outline": "#717973" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "1.25rem", "gutter-desktop": "1.5rem", "space-2xl": "1.5rem", "space-3xl": "2rem", "space-sm": "0.5rem", "space-4xl": "3rem", "margin": "1rem", "margin-desktop": "2rem", "gutter": "1rem", "space-xs": "0.25rem", "space-md": "0.75rem", "space-lg": "1rem" }, "fontFamily": { "headline-xl": ["IBM Plex Sans"], "headline-sm": ["IBM Plex Sans"], "headline-md": ["IBM Plex Sans"], "headline-lg": ["IBM Plex Sans"], "body-md": ["IBM Plex Sans"], "caption": ["IBM Plex Sans"], "label-sm": ["IBM Plex Sans"], "body-sm": ["IBM Plex Sans"], "body-lg": ["IBM Plex Sans"], "label-md": ["IBM Plex Sans"] }, "fontSize": { "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "fontWeight": "400" }], "caption": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-[240px] bg-surface-container-lowest border-r border-outline-variant/60 z-50 flex flex-col justify-between select-none"><div class="flex flex-col flex-1 min-h-0"><div class="h-16 px-space-lg flex items-center gap-space-sm border-b border-outline-variant/50"><div class="w-8 h-8 rounded bg-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div><div class="flex flex-col justify-center min-w-0"><span class="font-headline-sm text-label-md text-primary tracking-tight leading-tight font-semibold truncate">Govern One</span><span class="font-caption text-caption tracking-widest uppercase text-on-surface-variant text-[10px] leading-tight">Prudentiel GRC</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-md"><nav class="space-y-space-md" data-active-classes="bg-secondary-container/40 text-primary-container font-semibold border-l-2 border-primary-container"><div class="space-y-0.5"><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="accueil" href="#"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span>Accueil</span></a></div><div><div class="px-space-md py-1 font-caption text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Réglementation</div><div class="space-y-0.5"><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="packs-reglementaires" href="#"><span class="material-symbols-outlined text-[18px]">menu_book</span><span>Packs réglementaires</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="plan-de-conformite" href="#"><span class="material-symbols-outlined text-[18px]">checklist</span><span>Plan de conformité</span></a></div></div><div><div class="px-space-md py-1 font-caption text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">GRC</div><div class="space-y-0.5"><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="gouvernance" href="#"><span class="material-symbols-outlined text-[18px]">corporate_fare</span><span>Gouvernance</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="risques" href="#"><span class="material-symbols-outlined text-[18px]">crisis_alert</span><span>Risques</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="controle-interne" href="#"><span class="material-symbols-outlined text-[18px]">fact_check</span><span>Contrôle interne</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="conformite-audits" href="#"><span class="material-symbols-outlined text-[18px]">policy</span><span>Conformité &amp; audits</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="anti-corruption" href="#"><span class="material-symbols-outlined text-[18px]">shield_with_heart</span><span>Anti-corruption</span></a></div></div><div><div class="px-space-md py-1 font-caption text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Suivi</div><div class="space-y-0.5"><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="mes-actions" href="#"><span class="material-symbols-outlined text-[18px]">task_alt</span><span>Mes actions</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="preuves-documents" href="#"><span class="material-symbols-outlined text-[18px]">folder_supervised</span><span>Preuves &amp; documents</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="rapports" href="#"><span class="material-symbols-outlined text-[18px]">summarize</span><span>Rapports</span></a></div></div><div><div class="px-space-md py-1 font-caption text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Extensions</div><div class="space-y-0.5"><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tiers" href="#"><span class="material-symbols-outlined text-[18px]">supervised_user_circle</span><span>Tiers</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="cyber-continuite" href="#"><span class="material-symbols-outlined text-[18px]">shield</span><span>Cyber &amp; continuité</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="vie-privee" href="#"><span class="material-symbols-outlined text-[18px]">lock_person</span><span>Vie privée</span></a></div></div></nav></div></div><div class="border-t border-outline-variant/60 p-space-sm bg-surface-container-lowest"><nav class="space-y-0.5 mb-space-sm"><a class="flex items-center justify-between px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="govern-ai" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[18px] text-primary-container">auto_awesome</span><span>Govern AI</span></div><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">IA</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="administration" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Administration</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="support-reglementaire" href="#"><span class="material-symbols-outlined text-[18px]">help_outline</span><span>Support réglementaire</span></a></nav><div class="px-space-md py-space-xs text-[10px] font-caption text-on-surface-variant border-t border-outline-variant/40 pt-space-xs leading-normal"><span class="block font-medium text-on-surface">Govern One v2.4.1</span><span class="text-[9px] opacity-75">ISO 27001 • SOC 2 Type II</span></div></div></aside><div class="pl-[240px]"><header class="fixed top-0 left-[240px] right-0 h-16 bg-surface-container-lowest border-b border-outline-variant/60 z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm border border-outline-variant/70 rounded-lg px-space-md py-1.5 bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-primary-container text-[18px]">account_balance</span><span class="font-label-md text-label-sm text-on-surface font-medium truncate max-w-[260px]">Groupe Atlantique › Filiale Sénégal</span><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span><span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">UEMOA</span></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-space-md text-on-surface-variant text-[18px]">search</span><input class="w-80 h-[38px] pl-9 pr-14 bg-surface-container-lowest border border-outline-variant/70 rounded-lg text-body-sm text-on-surface placeholder-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" placeholder="Rechercher obligation, risque, preuve..." type="text"/><kbd class="absolute right-space-md font-caption text-[11px] text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/50">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-md"><button class="h-[36px] flex items-center gap-space-xs px-space-md rounded-lg bg-surface-container-low border border-outline-variant/60 text-primary-container font-label-md text-label-sm font-semibold hover:bg-secondary-container/30 transition-colors"><span class="material-symbols-outlined text-[16px]">auto_awesome</span><span>Govern AI</span></button><div class="relative"><button aria-label="Notifications" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute top-1 right-1 w-4 h-4 bg-error text-on-error rounded-full text-[10px] font-bold flex items-center justify-center ring-2 ring-surface-container-lowest">3</span></div><div class="h-6 w-px bg-outline-variant/60 mx-1"></div><div class="flex items-center gap-space-sm pl-1 cursor-pointer"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-semibold text-label-sm shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left leading-tight hidden lg:flex"><div class="flex items-center gap-1"><span class="font-label-md text-label-sm font-semibold text-on-surface">Adesuwa Okonkwo</span><span class="material-symbols-outlined text-[14px] text-primary" title="Accréditation eIDAS active">verified</span></div><span class="font-caption text-[11px] text-on-surface-variant truncate max-w-[170px]">Dir. Conformité &amp; Risques</span></div><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span></div></div></header><main class="w-full min-h-screen pt-16 bg-background px-space-xl py-space-xl"><div class="flex flex-col w-full">
+<!-- Dynamic Sidebar Highlighting Script to comply with visual shell constraints -->
+<script>
+    (function highlightActiveSidebar() {
+      const adminNavs = document.querySelectorAll('aside a[data-path="administration"]');
+      adminNavs.forEach(nav => {
+        nav.classList.remove('text-on-surface-variant', 'hover:bg-surface-container-high');
+        nav.classList.add('bg-secondary-container/40', 'text-primary-container', 'font-semibold', 'border-l-2', 'border-primary-container');
+      });
+    })();
+  </script>
+<!-- Page Header Container -->
+<div class="flex flex-col gap-space-lg mb-space-2xl">
+<!-- Fil d'Ariane & Regulatory Badge -->
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant">
+<span>Organisation</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Groupe Atlantique</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface font-semibold">Administration générale</span>
+</nav>
+<div class="flex items-center gap-space-xs px-2.5 py-1 rounded bg-surface-container-low text-on-surface-variant font-caption text-caption border border-outline-variant/60">
+<span class="material-symbols-outlined text-primary-container text-[15px]">verified</span>
+<span class="font-medium">Niveau d'assurance : ISO/IEC 27001:2022 • BCEAO Circulaire 04-2021</span>
+</div>
+</div>
+<!-- Title, Description & Action Buttons -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-xl">
+<div class="flex flex-col max-w-3xl">
+<div class="flex items-center gap-space-sm mb-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Administration &amp; Sécurité du Tenant</h1>
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant tracking-wide uppercase">Multi-Tenant UEMOA</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Supervision des habilitations, conformité des accès RBAC, segmentation multi-filiales et gouvernance des protocoles de sécurité.
+        </p>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<button class="h-9 px-space-md rounded bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-label-md text-label-sm font-medium hover:bg-surface-container-low transition-colors flex items-center gap-space-xs shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">description</span>
+<span>Télécharger politique de sécurité (PDF)</span>
+</button>
+<button class="h-9 px-space-md rounded bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-label-md text-label-sm font-medium hover:bg-surface-container-low transition-colors flex items-center gap-space-xs shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-primary-container">fact_check</span>
+<span>Rapport d'audit de sécurité trimestriel</span>
+</button>
+</div>
+</div>
+<!-- Navigation Tabs Bar -->
+<div class="border-b border-outline-variant/70 -mb-2 overflow-x-auto">
+<nav class="flex items-center gap-space-md min-w-max text-body-sm font-label-md">
+<button class="py-2.5 px-space-sm text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 border-b-2 border-transparent">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span>Utilisateurs</span>
+</button>
+<button class="py-2.5 px-space-sm text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 border-b-2 border-transparent">
+<span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+<span>Rôles &amp; permissions</span>
+</button>
+<button class="py-2.5 px-space-sm text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 border-b-2 border-transparent">
+<span class="material-symbols-outlined text-[18px]">account_balance</span>
+<span>Entités &amp; filiales</span>
+</button>
+<button class="py-2.5 px-space-sm text-primary font-semibold border-b-2 border-primary-container flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary-container">security</span>
+<span>Sécurité &amp; protocoles</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant leading-none">Conforme ISO/BCEAO</span>
+</button>
+<button class="py-2.5 px-space-sm text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 border-b-2 border-transparent">
+<span class="material-symbols-outlined text-[18px]">psychology</span>
+<span>Gouvernance Govern AI</span>
+</button>
+<button class="py-2.5 px-space-sm text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 border-b-2 border-transparent">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+<span>Offre &amp; factures</span>
+</button>
+<button class="py-2.5 px-space-sm text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 border-b-2 border-transparent">
+<span class="material-symbols-outlined text-[18px]">cloud_sync</span>
+<span>Export &amp; réversibilité</span>
+</button>
+</nav>
+</div>
+</div>
+<!-- Main Settings Column Layout -->
+<div class="flex flex-col gap-space-xl max-w-[1400px]">
+<!-- BLOC 1: MFA & Politiques d'accès -->
+<section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-xl flex flex-col gap-space-lg shadow-sm">
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-space-md pb-space-md border-b border-outline-variant/40">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant/60 flex items-center justify-center shrink-0 text-primary-container">
+<span class="material-symbols-outlined text-[24px]">vpn_key</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Authentification multifacteur obligatoire (MFA) &amp; Politiques d'accès</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Obligation de conformité Circulaire BCEAO n°04-2021 et ACPR. Tout utilisateur sans méthode forte enregistrée sera bloqué lors de sa prochaine connexion.
+            </p>
+</div>
+</div>
+<!-- Master Toggle -->
+<div class="flex items-center gap-space-sm shrink-0 bg-surface-container-low/70 px-space-md py-2 rounded-lg border border-outline-variant/50">
+<div class="flex flex-col text-right">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">MFA Global Obligatoire</span>
+<span class="font-caption text-[11px] text-secondary font-medium">Appliqué (100% effectif)</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="toggle-mfa-global" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-outline-variant after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+<!-- MFA Methods and Parameters Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg pt-1">
+<div class="lg:col-span-2 flex flex-col gap-space-md">
+<span class="font-label-md text-label-sm font-semibold text-on-surface uppercase tracking-wider text-[11px]">Méthodes d'authentification forte autorisées</span>
+<div class="flex flex-col gap-2.5">
+<!-- Option 1: FIDO2 -->
+<label class="flex items-start gap-space-md p-space-md rounded-lg border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container-low/40 transition-colors cursor-pointer">
+<input checked="" class="mt-1 w-4 h-4 rounded text-primary-container focus:ring-primary-container accent-primary-container" type="checkbox"/>
+<div class="flex flex-col flex-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Clés de sécurité physiques FIDO2 / WebAuthn (YubiKey)</span>
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary-container text-on-secondary-container">Recommandé banque centrale</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Cryptographie asymétrique inviolable par phishing. Exigence standard pour les administrateurs GRC.</p>
+</div>
+</label>
+<!-- Option 2: TOTP -->
+<label class="flex items-start gap-space-md p-space-md rounded-lg border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container-low/40 transition-colors cursor-pointer">
+<input checked="" class="mt-1 w-4 h-4 rounded text-primary-container focus:ring-primary-container accent-primary-container" type="checkbox"/>
+<div class="flex flex-col flex-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Applications d'authentification TOTP (Microsoft Authenticator, Google Auth)</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-surface-container-high text-on-surface-variant">Conforme</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Génération de codes à usage unique temporisés RFC 6238.</p>
+</div>
+</label>
+<!-- Option 3: SMS/Voice (Disabled) -->
+<label class="flex items-start gap-space-md p-space-md rounded-lg border border-error/20 bg-error-container/10 transition-colors opacity-80 cursor-not-allowed">
+<input class="mt-1 w-4 h-4 rounded text-outline cursor-not-allowed" disabled="" type="checkbox"/>
+<div class="flex flex-col flex-1">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-md text-label-sm font-semibold text-error line-through">SMS / Voix cellulaire non chiffrée</span>
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-error/10 text-error">Interdit</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Interdit par la politique groupe pour l'ensemble des profils à privilèges (faiblesse SIM Swapping).</p>
+</div>
+</label>
+</div>
+</div>
+<!-- Frequency selector card -->
+<div class="bg-surface-container-low/70 border border-outline-variant/50 rounded-lg p-space-lg flex flex-col justify-between">
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Périodicité de ré-authentification forte</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Délai d'invalidation du token fort sur les terminaux de confiance reconnus.</p>
+<div class="mt-space-sm">
+<label class="block font-caption text-caption uppercase text-on-surface-variant mb-1">Fréquence imposée</label>
+<select class="w-full h-[38px] px-space-md bg-surface-container-lowest border border-outline-variant/70 rounded-lg text-body-sm text-on-surface font-medium focus:outline-none focus:border-primary-container">
+<option value="24h">Toutes les 24 heures</option>
+<option selected="" value="7d">Tous les 7 jours pour postes de confiance</option>
+<option value="14d">Tous les 14 jours</option>
+<option value="strict">À chaque session (Zéro confiance)</option>
+</select>
+</div>
+</div>
+<div class="mt-space-md p-space-sm bg-surface-container-lowest rounded border border-outline-variant/40 flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary-container mt-0.5">lock_clock</span>
+<span class="font-caption text-caption text-on-surface-variant leading-tight">
+              Auditée automatiquement lors de la revue d'accréditation semestrielle BCEAO.
+            </span>
+</div>
+</div>
+</div>
+</section>
+<!-- BLOC 2: Fédération SSO Entreprise -->
+<section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-xl flex flex-col gap-space-lg shadow-sm">
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-space-md pb-space-md border-b border-outline-variant/40">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant/60 flex items-center justify-center shrink-0 text-primary-container">
+<span class="material-symbols-outlined text-[24px]">hub</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Fédération d'Identité SSO Entreprise (Azure AD / Okta / PingFederate)</h2>
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                SSO Azure AD Actif &amp; Synchronisé
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Délégation d'authentification centrale via protocole SAML 2.0 et gestion du cycle de vie des comptes par SCIM 2.0.
+            </p>
+</div>
+</div>
+</div>
+<!-- Technical SSO Details -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="p-space-md rounded-lg bg-surface-container-low/50 border border-outline-variant/40 flex flex-col">
+<span class="font-caption text-caption uppercase text-on-surface-variant tracking-wider">Identifiant d'entité (Issuer)</span>
+<span class="font-label-md text-label-sm font-semibold text-on-surface mt-1 truncate" title="https://sts.windows.net/atlantique-bank-grp/">
+            https://sts.windows.net/atlantique-bank-grp/
+          </span>
+<span class="font-caption text-caption text-on-surface-variant mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">domain_verification</span> Tenant Azure ID validé
+          </span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low/50 border border-outline-variant/40 flex flex-col">
+<span class="font-caption text-caption uppercase text-on-surface-variant tracking-wider">URL SSO ACS du Service Provider</span>
+<span class="font-label-md text-label-sm font-semibold text-on-surface mt-1 truncate" title="https://senegal.govern-one.com/saml/sso/consume">
+            https://senegal.govern-one.com/saml/sso/consume
+          </span>
+<span class="font-caption text-caption text-on-surface-variant mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">security</span> Chiffrement SHA-256
+          </span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low/50 border border-outline-variant/40 flex flex-col">
+<span class="font-caption text-caption uppercase text-on-surface-variant tracking-wider">Certificat de signature SAML</span>
+<span class="font-label-md text-label-sm font-semibold text-on-surface mt-1">Valide jusqu'au 18/11/2026</span>
+<span class="font-caption text-caption text-secondary font-medium mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> 624 jours restants
+          </span>
+</div>
+<div class="p-space-md rounded-lg bg-surface-container-low/50 border border-outline-variant/40 flex flex-col">
+<span class="font-caption text-caption uppercase text-on-surface-variant tracking-wider">Provisionnement SCIM 2.0</span>
+<span class="font-label-md text-label-sm font-semibold text-on-surface mt-1">Automatique (actif)</span>
+<span class="font-caption text-caption text-on-surface-variant mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">sync</span> Intervalle : toutes les 15 min
+          </span>
+</div>
+</div>
+<!-- Fallback break-glass policy card -->
+<div class="p-space-md rounded-lg border border-outline-variant/60 bg-surface-container-low/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md max-w-3xl">
+<div class="w-8 h-8 rounded bg-surface-container-high flex items-center justify-center shrink-0 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">lock_reset</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Procédure de Secours d'Urgence (Break-Glass)</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container-high text-on-surface-variant">Règle CISO stricte</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Autoriser la connexion locale par mot de passe + clé matérielle FIDO2 uniquement en cas de panne totale constatée de l'IdP pour les deux comptes d'urgence nominatifs désignés.
+            </p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input class="sr-only peer" id="toggle-break-glass" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-outline-variant after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Action toolbars -->
+<div class="flex flex-wrap items-center gap-space-sm pt-space-xs">
+<button class="h-9 px-space-md rounded bg-surface-container-low border border-outline-variant/70 text-on-surface font-label-md text-label-sm font-medium hover:bg-surface-container transition-colors flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[17px] text-primary-container">network_ping</span>
+<span>Tester la liaison SSO</span>
+</button>
+<button class="h-9 px-space-md rounded bg-surface-container-low border border-outline-variant/70 text-on-surface font-label-md text-label-sm font-medium hover:bg-surface-container transition-colors flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[17px] text-on-surface-variant">schema</span>
+<span>Configurer les attributs de mapping SCIM</span>
+</button>
+<button class="h-9 px-space-md rounded bg-surface-container-low border border-outline-variant/70 text-on-surface font-label-md text-label-sm font-medium hover:bg-surface-container transition-colors flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[17px] text-on-surface-variant">key</span>
+<span>Renouveler le certificat</span>
+</button>
+</div>
+</section>
+<!-- BLOC 3: Délai d'expiration de session & Inactivité -->
+<section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-xl flex flex-col gap-space-lg shadow-sm">
+<div class="flex items-start gap-space-md pb-space-md border-b border-outline-variant/40">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant/60 flex items-center justify-center shrink-0 text-primary-container">
+<span class="material-symbols-outlined text-[24px]">timer</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Délai d'expiration de session &amp; Protection contre l'inactivité</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Gestion du cycle de vie des sessions web ouvertes pour prévenir l'usurpation sur poste de travail non surveillé.
+          </p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+<!-- Inactivity Selector -->
+<div class="p-space-md rounded-lg bg-surface-container-low/40 border border-outline-variant/50 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Déconnexion automatique</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">Norme bancaire</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Délai d'inactivité avant invalidation du jeton de session JWT.</p>
+</div>
+<div class="grid grid-cols-4 gap-2">
+<button class="py-2 text-center rounded border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container font-label-md text-label-sm text-on-surface">10 min</button>
+<button class="py-2 text-center rounded bg-primary-container text-on-primary font-label-md text-label-sm font-semibold shadow-sm">15 min</button>
+<button class="py-2 text-center rounded border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container font-label-md text-label-sm text-on-surface">30 min</button>
+<button class="py-2 text-center rounded border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container font-label-md text-label-sm text-on-surface">60 min</button>
+</div>
+</div>
+<!-- Lock Screen on Tab Change -->
+<div class="p-space-md rounded-lg bg-surface-container-low/40 border border-outline-variant/50 flex items-start justify-between gap-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Verrouillage d'écran à l'arrière-plan</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Verrouillage immédiat d'écran lors du changement d'onglet ou minimisation de la fenêtre du navigateur.
+            </p>
+<span class="font-caption text-caption text-secondary font-medium mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">shield</span> Protection visuelle active
+            </span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+<input checked="" class="sr-only peer" id="toggle-lock-screen" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-outline-variant after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Single Concurrent Session Policy -->
+<div class="p-space-md rounded-lg bg-surface-container-low/40 border border-outline-variant/50 flex items-start justify-between gap-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Sessions concurrentes uniques</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Révocation immédiate des sessions existantes si une nouvelle connexion s'établit avec les mêmes identifiants.
+            </p>
+<span class="font-caption text-caption text-primary-container font-medium mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">verified_user</span> Évite le partage de compte
+            </span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+<input checked="" class="sr-only peer" id="toggle-concurrent-sessions" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-outline-variant after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- BLOC 4: Restrictions Réseau & Allowlist IP -->
+<section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-xl flex flex-col gap-space-lg shadow-sm">
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-space-md pb-space-md border-b border-outline-variant/40">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant/60 flex items-center justify-center shrink-0 text-primary-container">
+<span class="material-symbols-outlined text-[24px]">lan</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Restrictions de périmètre réseau &amp; Filtrage par adresses IP</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Confinement de l'accès aux consoles d'administration et aux données bancaires critiques aux réseaux d'entreprise autorisés.
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0 bg-surface-container-low/70 px-space-md py-2 rounded-lg border border-outline-variant/50">
+<div class="flex flex-col text-right">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Filtrage IP (Allowlist)</span>
+<span class="font-caption text-[11px] text-secondary font-medium">Actif (3 plages autorisées)</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="toggle-ip-filter" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-outline-variant after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+<!-- Allowlist Table -->
+<div class="border border-outline-variant/60 rounded-lg overflow-hidden bg-surface-container-lowest">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant/60 text-on-surface-variant font-caption text-caption uppercase tracking-wider h-10">
+<th class="px-space-md py-2 font-semibold">Plage CIDR / Adresse IP</th>
+<th class="px-space-md py-2 font-semibold">Désignation &amp; Localisation</th>
+<th class="px-space-md py-2 font-semibold">Délivré par / Date</th>
+<th class="px-space-md py-2 font-semibold">Validité</th>
+<th class="px-space-md py-2 font-semibold">Statut</th>
+<th class="px-space-md py-2 text-right font-semibold">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50 font-body-sm text-body-sm text-on-surface">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors h-12">
+<td class="px-space-md py-2 font-semibold font-mono text-primary-container">196.207.241.0/24</td>
+<td class="px-space-md py-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">corporate_fare</span>
+<span>Siège Groupe Atlantique (Dakar, Almadies)</span>
+</div>
+</td>
+<td class="px-space-md py-2 text-on-surface-variant">Admin Principal • 10/01/2025</td>
+<td class="px-space-md py-2 text-on-surface-variant">Permanente</td>
+<td class="px-space-md py-2">
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">Actif</span>
+</td>
+<td class="px-space-md py-2 text-right">
+<button class="w-8 h-8 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors h-12">
+<td class="px-space-md py-2 font-semibold font-mono text-primary-container">154.68.22.0/24</td>
+<td class="px-space-md py-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">vpn_lock</span>
+<span>Filiale Abidjan Plateau (Réseau bancaire VPN)</span>
+</div>
+</td>
+<td class="px-space-md py-2 text-on-surface-variant">SecOps UEMOA • 15/12/2024</td>
+<td class="px-space-md py-2 text-on-surface-variant">Permanente</td>
+<td class="px-space-md py-2">
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">Actif</span>
+</td>
+<td class="px-space-md py-2 text-right">
+<button class="w-8 h-8 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/40 transition-colors h-12">
+<td class="px-space-md py-2 font-semibold font-mono text-primary-container">195.154.120.45/32</td>
+<td class="px-space-md py-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">badge</span>
+<span>Passerelle sécurisée Auditeur Externe (Mandat T1)</span>
+</div>
+</td>
+<td class="px-space-md py-2 text-on-surface-variant">CISO Bureau • 02/01/2025</td>
+<td class="px-space-md py-2 font-medium text-tertiary">Expire le 31/03/2025</td>
+<td class="px-space-md py-2">
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">Temporaire</span>
+</td>
+<td class="px-space-md py-2 text-right">
+<button class="w-8 h-8 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Add IP button footer -->
+<div class="p-space-md bg-surface-container-low/50 border-t border-outline-variant/50 flex justify-between items-center">
+<span class="font-caption text-caption text-on-surface-variant">
+            Toute tentative de connexion en dehors de ces plages sera consignée dans le SIEM central avec alerte de niveau 2.
+          </span>
+<button class="h-[34px] px-space-md rounded bg-surface-container-lowest border border-outline-variant/70 text-on-surface font-label-md text-label-sm font-semibold hover:bg-surface-container transition-colors flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[17px] text-primary-container">add</span>
+<span>Ajouter une plage IP ou un sous-réseau VPN</span>
+</button>
+</div>
+</div>
+</section>
+<!-- BLOC 5: Gouvernance de l'IA Souveraine & Données Confidentielles -->
+<section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-space-xl flex flex-col gap-space-lg shadow-sm">
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-space-md pb-space-md border-b border-outline-variant/40">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low border border-outline-variant/60 flex items-center justify-center shrink-0 text-primary-container">
+<span class="material-symbols-outlined text-[24px]">cognition</span>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Gouvernance de l'IA Souveraine &amp; Usage des données confidentielles</h2>
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Modèle LLM On-Premise / Zone UEMOA &amp; Europe
+              </span>
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary-fixed text-on-primary-fixed-variant">
+                Garantie Zéro Fuite
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Encadrement éthique et conformité des modèles d'assistance algorithmique aux standards de secret bancaire et de protection des données personnelles.
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0 bg-surface-container-low/70 px-space-md py-2 rounded-lg border border-outline-variant/50">
+<div class="flex flex-col text-right">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Govern AI Tenant</span>
+<span class="font-caption text-[11px] text-secondary font-medium">Opérationnel &amp; Souverain</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="toggle-govern-ai" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-outline-variant after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+<!-- Regulatory Commitments Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<!-- Clause 1 -->
+<div class="p-space-md rounded-lg border border-outline-variant/50 bg-surface-container-low/30 flex flex-col gap-1.5">
+<div class="flex items-center gap-2 text-primary-container">
+<span class="material-symbols-outlined text-[18px]">gavel</span>
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Engagement absolu de non-entraînement</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Aucune donnée d'audit, cartographie des risques, pièces justificatives ou informations financières soumises à Govern AI n'est conservée ni utilisée pour réentraîner des modèles publics ou mutualisés.
+          </p>
+<div class="mt-2 pt-2 border-t border-outline-variant/30 flex items-center gap-1.5 font-caption text-caption text-secondary font-medium">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+            Clause contractuelle opposable • Certifiée SOC 2 Type II
+          </div>
+</div>
+<!-- Clause 2 -->
+<div class="p-space-md rounded-lg border border-outline-variant/50 bg-surface-container-low/30 flex flex-col gap-1.5">
+<div class="flex items-center gap-2 text-primary-container">
+<span class="material-symbols-outlined text-[18px]">dns</span>
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Localisation &amp; Souveraineté des calculs</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            Inférence exécutée exclusivement sur notre infrastructure souveraine certifiée ISO 27001 et SecNumCloud. Aucun appel d'API vers des fournisseurs tiers non qualifiés hors zone agréée.
+          </p>
+<div class="mt-2 pt-2 border-t border-outline-variant/30 flex items-center gap-1.5 font-caption text-caption text-secondary font-medium">
+<span class="material-symbols-outlined text-[15px]">location_on</span>
+            Hébergement Datacenter Zone Ouest-Africaine &amp; UE
+          </div>
+</div>
+</div>
+<!-- Mandatory Human in the Loop (Locked) -->
+<div class="p-space-md rounded-lg border border-primary-container/30 bg-secondary-container/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md max-w-3xl">
+<div class="w-8 h-8 rounded bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-sm font-semibold text-primary">Human-in-the-Loop Obligatoire (Supervision RCCI)</span>
+<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary-container text-on-primary">Verrouillé BCEAO</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Exiger obligatoirement la relecture, modification et signature humaine qualifiée d'un Responsable Conformité (RCCI) avant toute adoption d'une recommandation ou remédiation formulée par l'IA.
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant" title="Paramètre verrouillé par la politique réglementaire du Groupe">lock</span>
+<div class="w-11 h-6 bg-primary-container rounded-full relative opacity-90 cursor-not-allowed">
+<div class="w-5 h-5 bg-white rounded-full absolute top-[2px] right-[2px] shadow-sm"></div>
+</div>
+</div>
+</div>
+<!-- WORM Audit Trail & Report Button -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pt-space-xs">
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-primary-container">history_toggle_off</span>
+<span>Journal d'audit IA WORM : Toutes les requêtes, citations juridiques et décisions sont immuables et scellées par horodatage RFC 3161.</span>
+</div>
+<button class="h-9 px-space-md rounded bg-surface-container-low border border-outline-variant/70 text-on-surface font-label-md text-label-sm font-semibold hover:bg-surface-container transition-colors shrink-0 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary-container">verified</span>
+<span>Consulter le rapport de conformité éthique &amp; IA souveraine (PDF)</span>
+</button>
+</div>
+</section>
+<!-- Global Footer Bar: Save & Verification Log -->
+<div class="sticky bottom-4 z-20 bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/80 rounded-xl p-space-md flex flex-col sm:flex-row items-center justify-between gap-space-md shadow-lg">
+<div class="flex items-center gap-space-md">
+<div class="w-8 h-8 rounded-full bg-surface-container-low border border-outline-variant/60 flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Politique de sécurité à jour et conforme</span>
+<span class="font-caption text-caption text-on-surface-variant">
+            Dernière révision homologuée par le CISO Groupe (<span class="font-mono">ciso@groupe-atlantique.com</span>) le <span class="tabular-nums">2025-01-14 16:42:09 UTC</span>
+</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+<button class="h-[38px] px-space-md rounded-lg bg-surface-container-low border border-outline-variant/70 text-on-surface font-label-md text-label-sm font-medium hover:bg-surface-container transition-colors">
+          Annuler modifications
+        </button>
+<button class="h-[38px] px-space-xl rounded-lg bg-primary-container text-on-primary font-label-md text-label-sm font-semibold hover:bg-primary transition-colors flex items-center gap-2 shadow-sm" id="save-policy-btn">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Enregistrer la politique de sécurité</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Interactive notification toast micro-interaction -->
+<div class="fixed bottom-24 right-8 z-50 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300 bg-surface-container-lowest border border-primary-container/40 shadow-xl rounded-lg p-space-md flex items-center gap-space-md" id="toast-notification">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-sm font-semibold text-on-surface">Politique enregistrée avec succès</span>
+<span class="font-caption text-caption text-on-surface-variant">Nouvelle version signée et propagée aux agents de filtrage.</span>
+</div>
+</div>
+<script>
+    document.getElementById('save-policy-btn')?.addEventListener('click', function() {
+      const toast = document.getElementById('toast-notification');
+      if (toast) {
+        toast.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+          toast.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 3500);
+      }
+    });
+  </script>
+</div></main></div></body></html>

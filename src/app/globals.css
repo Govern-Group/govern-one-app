@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens Govern One — « Sovereign Institutional GRC ».
+ * Source : design/DESIGN.md + configuration Tailwind des exports Stitch.
+ * Les noms reprennent ceux des maquettes Stitch : les classes du HTML
+ * exporté (bg-primary-container, text-on-surface-variant, p-space-lg…)
+ * fonctionnent telles quelles.
+ * Ne jamais écrire de couleur en dur dans les composants.
+ */
+
+@theme {
+  /* Couleurs (Material 3, générées par Stitch) */
+  --color-background: #f9faf8;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-inverse-on-surface: #f0f1ef;
+  --color-inverse-primary: #a5d0b9;
+  --color-inverse-surface: #2e3130;
+  --color-on-background: #191c1b;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #93000a;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #86af99;
+  --color-on-primary-fixed: #002114;
+  --color-on-primary-fixed-variant: #274e3d;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #316e52;
+  --color-on-secondary-fixed: #002114;
+  --color-on-secondary-fixed-variant: #0e5138;
+  --color-on-surface: #191c1b;
+  --color-on-surface-variant: #414844;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #d29895;
+  --color-on-tertiary-fixed: #331111;
+  --color-on-tertiary-fixed-variant: #673a39;
+  --color-outline: #717973;
+  --color-outline-variant: #c1c8c2;
+  --color-primary: #012d1d;
+  --color-primary-container: #1b4332;
+  --color-primary-fixed: #c1ecd4;
+  --color-primary-fixed-dim: #a5d0b9;
+  --color-secondary: #2c694e;
+  --color-secondary-container: #aeeecb;
+  --color-secondary-fixed: #b1f0ce;
+  --color-secondary-fixed-dim: #95d4b3;
+  --color-surface: #f9faf8;
+  --color-surface-bright: #f9faf8;
+  --color-surface-container: #edeeec;
+  --color-surface-container-high: #e7e8e6;
+  --color-surface-container-highest: #e2e3e1;
+  --color-surface-container-low: #f3f4f2;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-dim: #d9dad8;
+  --color-surface-tint: #3f6653;
+  --color-surface-variant: #e2e3e1;
+  --color-tertiary: #401b1b;
+  --color-tertiary-container: #5a302f;
+  --color-tertiary-fixed: #ffdad8;
+  --color-tertiary-fixed-dim: #f5b7b4;
+
+  /* Couleurs de marque et sémantiques (DESIGN.md) */
+  --color-forest: #1b4332;
+  --color-forest-dark: #143326;
+  --color-forest-darker: #0e241b;
+  --color-forest-secondary: #2d6a4f;
+  --color-forest-tint: #e8f1ec;
+  --color-canvas: #f7f8f6;
+  --color-ink: #1a1f1c;
+  --color-ink-muted: #5b6660;
+  --color-line: #dde3df;
+  --color-success: #2e7d32;
+  --color-success-tint: #eaf5ea;
+  --color-success-line: #bee3c0;
+  --color-warning: #b7791f;
+  --color-warning-tint: #fef6e7;
+  --color-warning-line: #f6dca6;
+  --color-danger: #b42318;
+  --color-danger-tint: #fdf2f2;
+  --color-danger-line: #fecdca;
+  --color-info: #1d4e89;
+  --color-info-tint: #ebf3fc;
+  --color-info-line: #bed6f6;
+
+  /* Matrice des risques */
+  --color-risk-faible: #cfe8d5;
+  --color-risk-faible-fg: #18522a;
+  --color-risk-modere: #f3e3a0;
+  --color-risk-modere-fg: #705106;
+  --color-risk-eleve: #f2b880;
+  --color-risk-eleve-fg: #7e340d;
+  --color-risk-critique: #b42318;
+  --color-risk-critique-fg: #ffffff;
+
+  /* Typographie : IBM Plex Sans auto-hébergée (@fontsource-variable/ibm-plex-sans) */
+  --font-plex: 'IBM Plex Sans Variable', 'IBM Plex Sans';
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-body-lg: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-body-md: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-body-sm: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-caption: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-md: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-sm: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-xl: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-label-md: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-label-sm: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+  --text-caption: 11px;
+  --text-caption--line-height: 14px;
+  --text-caption--letter-spacing: 0.02em;
+  --text-caption--font-weight: 500;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.015em;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 18px;
+  --text-headline-sm--line-height: 26px;
+  --text-headline-sm--letter-spacing: -0.005em;
+  --text-headline-sm--font-weight: 600;
+  --text-headline-xl: 32px;
+  --text-headline-xl--line-height: 40px;
+  --text-headline-xl--letter-spacing: -0.02em;
+  --text-headline-xl--font-weight: 600;
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.01em;
+  --text-label-sm--font-weight: 500;
+
+  /* Espacements nommés (p-space-lg, gap-gutter…) */
+  --spacing-gutter: 1rem;
+  --spacing-gutter-desktop: 1.5rem;
+  --spacing-margin: 1rem;
+  --spacing-margin-desktop: 2rem;
+  --spacing-space-2xl: 1.5rem;
+  --spacing-space-3xl: 2rem;
+  --spacing-space-4xl: 3rem;
+  --spacing-space-lg: 1rem;
+  --spacing-space-md: 0.75rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-xl: 1.25rem;
+  --spacing-space-xs: 0.25rem;
+
+  /* Rayons : valeurs reprises des exports Stitch (rounded = 2px, rounded-lg = 4px,
+     rounded-xl = 8px, rounded-full = 12px). Les pilules sont proscrites. */
+  --radius: 0.125rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-full: 0.75rem;
+
+  /* Élévations (éléments transitoires uniquement) */
+  --shadow-popover: 0px 4px 12px rgba(27, 67, 50, 0.08);
+  --shadow-modal: 0px 12px 32px rgba(20, 51, 38, 0.12);
+}
+
+@layer base {
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+}
+
+/* Chiffres tabulaires pour montants, ratios, scores, références */
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+/* Icônes : material-symbols/outlined.css, importé dans le layout racine */
+.material-symbols-outlined { user-select: none; }

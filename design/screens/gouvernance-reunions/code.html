@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary-container": "#1b4332", "surface-tint": "#3f6653", "on-tertiary-fixed-variant": "#673a39", "on-tertiary-fixed": "#331111", "primary-fixed-dim": "#a5d0b9", "on-error-container": "#93000a", "on-surface": "#191c1b", "on-tertiary-container": "#d29895", "background": "#f9faf8", "secondary-fixed": "#b1f0ce", "on-primary-fixed-variant": "#274e3d", "on-error": "#ffffff", "on-primary": "#ffffff", "on-secondary": "#ffffff", "error": "#ba1a1a", "outline-variant": "#c1c8c2", "tertiary-container": "#5a302f", "on-primary-container": "#86af99", "on-tertiary": "#ffffff", "surface-dim": "#d9dad8", "surface-container": "#edeeec", "secondary-container": "#aeeecb", "surface-bright": "#f9faf8", "surface-variant": "#e2e3e1", "primary": "#012d1d", "surface": "#f9faf8", "surface-container-high": "#e7e8e6", "surface-container-lowest": "#ffffff", "tertiary": "#401b1b", "on-secondary-fixed-variant": "#0e5138", "surface-container-low": "#f3f4f2", "inverse-surface": "#2e3130", "surface-container-highest": "#e2e3e1", "inverse-on-surface": "#f0f1ef", "on-secondary-container": "#316e52", "on-secondary-fixed": "#002114", "on-primary-fixed": "#002114", "on-surface-variant": "#414844", "inverse-primary": "#a5d0b9", "tertiary-fixed": "#ffdad8", "secondary-fixed-dim": "#95d4b3", "secondary": "#2c694e", "on-background": "#191c1b", "tertiary-fixed-dim": "#f5b7b4", "error-container": "#ffdad6", "primary-fixed": "#c1ecd4", "outline": "#717973" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "1.25rem", "gutter-desktop": "1.5rem", "space-2xl": "1.5rem", "space-3xl": "2rem", "space-sm": "0.5rem", "space-4xl": "3rem", "margin": "1rem", "margin-desktop": "2rem", "gutter": "1rem", "space-xs": "0.25rem", "space-md": "0.75rem", "space-lg": "1rem" }, "fontFamily": { "headline-xl": ["IBM Plex Sans"], "headline-sm": ["IBM Plex Sans"], "headline-md": ["IBM Plex Sans"], "headline-lg": ["IBM Plex Sans"], "body-md": ["IBM Plex Sans"], "caption": ["IBM Plex Sans"], "label-sm": ["IBM Plex Sans"], "body-sm": ["IBM Plex Sans"], "body-lg": ["IBM Plex Sans"], "label-md": ["IBM Plex Sans"] }, "fontSize": { "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "fontWeight": "400" }], "caption": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-[240px] bg-surface-container-lowest border-r border-outline-variant/60 z-50 flex flex-col justify-between select-none"><div class="flex flex-col flex-1 min-h-0"><div class="h-16 px-space-lg flex items-center gap-space-sm border-b border-outline-variant/50"><div class="w-8 h-8 rounded bg-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[20px]">verified_user</span></div><div class="flex flex-col justify-center min-w-0"><span class="font-headline-sm text-label-md text-primary tracking-tight leading-tight font-semibold truncate">Govern One</span><span class="font-caption text-caption tracking-widest uppercase text-on-surface-variant text-[10px] leading-tight">Prudentiel GRC</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-md"><nav class="space-y-space-md" data-active-classes="bg-[#E8F1EC] text-primary-container font-semibold border-l-2 border-primary-container pl-[10px]"><div class="space-y-0.5"><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="accueil" href="#"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span>Accueil</span></a></div><div><div class="px-space-md py-1 font-caption text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Réglementation</div><div class="space-y-0.5"><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="packs-reglementaires" href="#"><span class="material-symbols-outlined text-[18px]">menu_book</span><span>Packs réglementaires</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="plan-de-conformite" href="#"><span class="material-symbols-outlined text-[18px]">checklist</span><span>Plan de conformité</span></a></div></div><div><div class="px-space-md py-1 font-caption text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">GRC</div><div class="space-y-0.5"><a aria-current="page" class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg transition-colors bg-[#E8F1EC] text-primary-container font-semibold border-l-2 border-primary-container pl-[10px]" data-path="gouvernance" href="#"><span class="material-symbols-outlined text-[18px]">corporate_fare</span><span>Gouvernance</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="risques" href="#"><span class="material-symbols-outlined text-[18px]">crisis_alert</span><span>Risques</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="controle-interne" href="#"><span class="material-symbols-outlined text-[18px]">fact_check</span><span>Contrôle interne</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="conformite-audits" href="#"><span class="material-symbols-outlined text-[18px]">policy</span><span>Conformité &amp; audits</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="anti-corruption" href="#"><span class="material-symbols-outlined text-[18px]">shield_with_heart</span><span>Anti-corruption</span></a></div></div><div><div class="px-space-md py-1 font-caption text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Suivi</div><div class="space-y-0.5"><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="mes-actions" href="#"><span class="material-symbols-outlined text-[18px]">task_alt</span><span>Mes actions</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="preuves-documents" href="#"><span class="material-symbols-outlined text-[18px]">folder_supervised</span><span>Preuves &amp; documents</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="rapports" href="#"><span class="material-symbols-outlined text-[18px]">summarize</span><span>Rapports</span></a></div></div><div><div class="px-space-md py-1 font-caption text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Extensions</div><div class="space-y-0.5"><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="tiers" href="#"><span class="material-symbols-outlined text-[18px]">supervised_user_circle</span><span>Tiers</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="cyber-continuite" href="#"><span class="material-symbols-outlined text-[18px]">shield</span><span>Cyber &amp; continuité</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="vie-privee" href="#"><span class="material-symbols-outlined text-[18px]">lock_person</span><span>Vie privée</span></a></div></div></nav></div></div><div class="border-t border-outline-variant/60 p-space-sm bg-surface-container-lowest"><nav class="space-y-0.5 mb-space-sm"><a class="flex items-center justify-between px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="govern-ai" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[18px] text-primary-container">auto_awesome</span><span>Govern AI</span></div><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">IA</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="administration" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Administration</span></a><a class="flex items-center gap-space-md px-space-md py-1.5 rounded-lg text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="support-reglementaire" href="#"><span class="material-symbols-outlined text-[18px]">help_outline</span><span>Support réglementaire</span></a></nav><div class="px-space-md py-space-xs text-[10px] font-caption text-on-surface-variant border-t border-outline-variant/40 pt-space-xs leading-normal"><span class="block font-medium text-on-surface">Govern One v2.4.1</span><span class="text-[9px] opacity-75">ISO 27001 • SOC 2 Type II</span></div></div></aside><div class="pl-[240px]"><header class="fixed top-0 left-[240px] right-0 h-16 bg-surface-container-lowest border-b border-outline-variant/60 z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm border border-outline-variant/70 rounded-lg px-space-md py-1.5 bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-primary-container text-[18px]">account_balance</span><span class="font-label-md text-label-sm text-on-surface font-medium truncate max-w-[260px]">Groupe Atlantique › Filiale Sénégal</span><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span><span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">UEMOA</span></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-space-md text-on-surface-variant text-[18px]">search</span><input class="w-80 h-[38px] pl-9 pr-14 bg-surface-container-lowest border border-outline-variant/70 rounded-lg text-body-sm text-on-surface placeholder-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" placeholder="Rechercher obligation, risque, preuve..." type="text"/><kbd class="absolute right-space-md font-caption text-[11px] text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/50">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-md"><button class="h-[36px] flex items-center gap-space-xs px-space-md rounded-lg bg-surface-container-low border border-outline-variant/60 text-primary-container font-label-md text-label-sm font-semibold hover:bg-secondary-container/30 transition-colors"><span class="material-symbols-outlined text-[16px]">auto_awesome</span><span>Govern AI</span></button><div class="relative"><button aria-label="Notifications" class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute top-1 right-1 w-4 h-4 bg-error text-on-error rounded-full text-[10px] font-bold flex items-center justify-center ring-2 ring-surface-container-lowest">3</span></div><div class="h-6 w-px bg-outline-variant/60 mx-1"></div><div class="flex items-center gap-space-sm pl-1 cursor-pointer"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-semibold text-label-sm shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left leading-tight hidden lg:flex"><div class="flex items-center gap-1"><span class="font-label-md text-label-sm font-semibold text-on-surface">Adesuwa Okonkwo</span><span class="material-symbols-outlined text-[14px] text-primary" title="Accréditation eIDAS active">verified</span></div><span class="font-caption text-[11px] text-on-surface-variant truncate max-w-[170px]">RCCI • Dir. Conformité &amp; Risques</span></div><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span></div></div></header><main class="w-full min-h-screen pt-16 bg-background px-space-xl py-space-xl"><div class="flex flex-col w-full">
+<!-- Module Top Breadcrumb & Header -->
+<div class="flex flex-col gap-space-sm mb-space-lg">
+<!-- Breadcrumb -->
+<nav class="flex items-center gap-space-xs text-caption font-caption text-on-surface-variant">
+<span>Gouvernance d'entreprise</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Instances délibérantes</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Réunions &amp; Comités</span>
+</nav>
+<!-- Header Actions Bar -->
+<div class="flex flex-wrap items-start justify-between gap-space-md">
+<div class="flex flex-col max-w-3xl">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">
+          Gouvernance d'Entreprise &amp; Comitologie
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-relaxed">
+          Supervision des instances statutaires, gestion des séances délibérantes, tenue des votes et conservation immuable des procès-verbaux.
+        </p>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="h-9 px-space-md rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-sm font-medium hover:bg-surface-container-low transition-colors flex items-center gap-space-xs shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">calendar_month</span>
+<span>Calendrier annuel consolidé</span>
+</button>
+<button class="h-9 px-space-md rounded-lg bg-primary-container text-on-primary font-label-md text-label-sm font-medium hover:bg-primary transition-colors flex items-center gap-space-xs shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Planifier une réunion</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Module Horizontal Navigation Tabs -->
+<div class="flex items-center gap-space-md bg-surface-container-lowest px-space-md rounded-lg shadow-sm mb-space-xl">
+<button class="py-3 px-space-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface flex items-center gap-space-xs transition-colors" type="button">
+<span>Instances</span>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-container text-on-surface-variant">4</span>
+</button>
+<button class="py-3 px-space-md text-label-md font-label-md text-primary font-semibold flex items-center gap-space-xs relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary-container" type="button">
+<span>Réunions &amp; Séances</span>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">8</span>
+</button>
+<button class="py-3 px-space-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface flex items-center gap-space-xs transition-colors" type="button">
+<span>Décisions &amp; Mandats</span>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-container text-on-surface-variant">18</span>
+</button>
+<button class="py-3 px-space-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface flex items-center gap-space-xs transition-colors" type="button">
+<span>Politiques &amp; Chartes</span>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-container text-on-surface-variant">12</span>
+</button>
+<button class="py-3 px-space-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface flex items-center gap-space-xs transition-colors" type="button">
+<span>Délégations de pouvoirs</span>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-container text-on-surface-variant">6</span>
+</button>
+</div>
+<!-- 2-Column Work Canvas: Left (360px) + Right (Remaining) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl">
+<!-- LEFT COLUMN: Filtres & Liste des réunions -->
+<div class="lg:col-span-4 xl:col-span-4 flex flex-col gap-space-md">
+<!-- Filter & Search Toolbar -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full h-9 pl-9 pr-space-md bg-surface-container-low rounded-lg text-body-sm text-on-surface placeholder-on-surface-variant focus:outline-none focus:bg-surface-container transition-all" placeholder="Filtrer les séances, PVs, ordres du jour..." type="text"/>
+</div>
+<!-- Filter Chips -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+<button class="px-2.5 py-1 rounded text-caption font-semibold bg-primary-container text-on-primary shrink-0" type="button">Toutes</button>
+<button class="px-2.5 py-1 rounded text-caption font-medium bg-surface-container-low text-on-surface-variant hover:text-on-surface shrink-0" type="button">C.A.</button>
+<button class="px-2.5 py-1 rounded text-caption font-medium bg-surface-container-low text-on-surface-variant hover:text-on-surface shrink-0" type="button">Comité Audit</button>
+<button class="px-2.5 py-1 rounded text-caption font-medium bg-surface-container-low text-on-surface-variant hover:text-on-surface shrink-0" type="button">Comité Risques</button>
+</div>
+</div>
+<!-- Meeting Cards List -->
+<div class="flex flex-col gap-space-sm" role="list">
+<!-- Card 1: ACTIVE / SELECTED -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm relative pl-4 transition-all hover:bg-surface-container-low cursor-pointer">
+<!-- Active Vertical Indicator -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container rounded-l"></div>
+<div class="flex items-center justify-between gap-space-xs mb-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+              En cours de séance
+            </span>
+<span class="font-caption text-caption text-on-surface-variant font-medium">Aujourd'hui</span>
+</div>
+<h3 class="font-headline-sm text-[15px] leading-tight text-primary font-semibold mb-1">
+            Conseil d'Administration — Session Ordinaire T1 2025
+          </h3>
+<div class="flex flex-col gap-1 text-body-sm text-on-surface-variant mb-2.5">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
+<span>15 Mars 2025 • 09:00 - 13:30</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">meeting_room</span>
+<span class="truncate">Salle Walo (Dakar) &amp; Salon Virtuel</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 bg-surface-container-low/60 rounded px-2 py-1.5">
+<span class="text-caption font-semibold text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">group</span>
+              Quorum 85,7% atteint
+            </span>
+<span class="text-caption font-medium text-on-surface-variant">6 points ODJ</span>
+</div>
+</div>
+<!-- Card 2: Clôturée & PV Scellé -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm relative transition-all hover:bg-surface-container-low cursor-pointer">
+<div class="flex items-center justify-between gap-space-xs mb-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-container text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px] text-primary-container">verified</span>
+              Clôturée &amp; PV Scellé
+            </span>
+<span class="font-caption text-caption text-on-surface-variant">28 Fév. 2025</span>
+</div>
+<h3 class="font-headline-sm text-[14px] leading-tight text-on-surface font-semibold mb-1">
+            Comité d'Audit et de Conformité — Revue annuelle
+          </h3>
+<div class="flex items-center gap-1.5 text-body-sm text-on-surface-variant mb-2">
+<span class="material-symbols-outlined text-[16px]">pin_drop</span>
+<span class="truncate">Siège Dakar (Salle Teranga)</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span>4 décisions actées</span>
+<span class="text-secondary font-medium flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">lock</span> eIDAS certifié
+            </span>
+</div>
+</div>
+<!-- Card 3: Clôturée -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm relative transition-all hover:bg-surface-container-low cursor-pointer">
+<div class="flex items-center justify-between gap-space-xs mb-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-container text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px] text-primary-container">check_circle</span>
+              Clôturée &amp; PV Signé
+            </span>
+<span class="font-caption text-caption text-on-surface-variant">10 Jan. 2025</span>
+</div>
+<h3 class="font-headline-sm text-[14px] leading-tight text-on-surface font-semibold mb-1">
+            Comité des Risques — Examen cartographie T4
+          </h3>
+<div class="flex items-center gap-1.5 text-body-sm text-on-surface-variant mb-2">
+<span class="material-symbols-outlined text-[16px]">videocam</span>
+<span>Séance 100% Visioconférence</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span>3 décisions actées</span>
+<span class="font-medium">Quorum 100%</span>
+</div>
+</div>
+<!-- Card 4: Programmée -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm relative transition-all hover:bg-surface-container-low cursor-pointer">
+<div class="flex items-center justify-between gap-space-xs mb-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-container-high text-on-surface">
+<span class="material-symbols-outlined text-[13px]">schedule</span>
+              Programmée
+            </span>
+<span class="font-caption text-caption text-on-surface-variant">22 Avr. 2025</span>
+</div>
+<h3 class="font-headline-sm text-[14px] leading-tight text-on-surface font-semibold mb-1">
+            Conseil d'Administration — Session Extraordinaire
+          </h3>
+<div class="flex items-center gap-1.5 text-body-sm text-on-surface-variant mb-2">
+<span class="material-symbols-outlined text-[16px]">forward_to_inbox</span>
+<span>Convocations &amp; ODJ transmis</span>
+</div>
+<div class="flex items-center justify-between text-caption text-on-surface-variant">
+<span>Objet: Augmentation capital</span>
+<span class="text-on-surface-variant font-medium">J-38</span>
+</div>
+</div>
+</div>
+<!-- Quick Registry Regulatory Box -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col gap-1.5">
+<div class="flex items-center gap-space-xs text-primary font-semibold text-label-sm font-label-md">
+<span class="material-symbols-outlined text-[16px]">balance</span>
+<span>Registre Unique des Délibérations</span>
+</div>
+<p class="font-caption text-caption text-on-surface-variant leading-relaxed">
+          Enregistré sous l'identifiant légal BCEAO/DK-2025-CA-001. Intégrité cryptographique assurée par hachage séquentiel SHA-256.
+        </p>
+</div>
+</div>
+<!-- RIGHT COLUMN: Détail de la séance sélectionnée -->
+<div class="lg:col-span-8 xl:col-span-8 flex flex-col gap-space-xl">
+<!-- Meeting Detail Card Container -->
+<div class="bg-surface-container-lowest rounded-lg p-space-xl shadow-sm flex flex-col gap-space-lg">
+<!-- Header Banner of Selected Meeting -->
+<div class="flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="px-2 py-0.5 rounded text-caption font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">
+                Session Ordinaire
+              </span>
+<span class="px-2 py-0.5 rounded text-caption font-medium bg-surface-container text-on-surface-variant">
+                Réf: CA-2025-S1
+              </span>
+</div>
+<!-- Fast Action Controls -->
+<div class="flex items-center gap-space-xs flex-wrap">
+<button class="h-8 px-space-sm rounded bg-surface-container-low text-on-surface text-caption font-medium hover:bg-surface-container transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">file_download</span>
+<span>Dossier préparatoire (PDF/A - 42 Mo)</span>
+</button>
+<button class="h-8 px-space-sm rounded bg-surface-container-low text-on-surface text-caption font-medium hover:bg-surface-container transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">history_edu</span>
+<span>Générer le PV</span>
+</button>
+<button class="h-8 px-space-md rounded bg-primary-container text-on-primary text-caption font-semibold hover:bg-primary transition-colors flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Figer &amp; sceller le PV (eIDAS)</span>
+</button>
+</div>
+</div>
+<h2 class="font-headline-md text-headline-md text-primary tracking-tight">
+            Conseil d'Administration — Session Ordinaire T1 2025
+          </h2>
+<!-- Metadata Ribbon Grid -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm bg-surface-container-low rounded-lg p-space-md">
+<div class="flex flex-col">
+<span class="text-caption font-caption text-on-surface-variant">Date &amp; Plage horaire</span>
+<span class="text-label-sm font-label-md font-semibold text-on-surface mt-0.5">15 Mars 2025 • 09:00 - 13:30 GMT</span>
+</div>
+<div class="flex flex-col">
+<span class="text-caption font-caption text-on-surface-variant">Lieu &amp; Dispositif</span>
+<span class="text-label-sm font-label-md font-semibold text-on-surface mt-0.5 truncate">Salle Walo &amp; Visio WebRTC</span>
+</div>
+<div class="flex flex-col">
+<span class="text-caption font-caption text-on-surface-variant">Président de Séance</span>
+<span class="text-label-sm font-label-md font-semibold text-on-surface mt-0.5">M. Babacar Ndiaye</span>
+</div>
+<div class="flex flex-col">
+<span class="text-caption font-caption text-on-surface-variant">Secrétaire de Séance</span>
+<span class="text-label-sm font-label-md font-semibold text-on-surface mt-0.5">Mme Adesuwa Okonkwo</span>
+</div>
+</div>
+<!-- Quorum Card with Visual Progress Metric -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-gradient-to-r from-surface-container-lowest via-surface-container-low/40 to-surface-container-lowest">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+<!-- SVG Circular gauge: 85.7% -->
+<svg class="w-12 h-12 transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-primary-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="85.7, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-md text-caption font-semibold text-primary">86%</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-body-lg font-semibold text-on-surface">Quorum Statutaire Atteint : 85,7 %</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">
+<span class="material-symbols-outlined text-[13px]">verified</span>
+                    Valide
+                  </span>
+</div>
+<span class="text-caption font-caption text-on-surface-variant">6 administrateurs sur 7 présents ou valablement représentés (Seuil statutaire requis : 50 %)</span>
+</div>
+</div>
+<div class="shrink-0 flex items-center gap-space-xs text-caption font-caption text-on-surface-variant bg-surface-container px-space-md py-1.5 rounded">
+<span class="material-symbols-outlined text-[16px] text-primary">gavel</span>
+<span>Conforme Statuts &amp; Circulaire BCEAO n°04-2021 Art. 22</span>
+</div>
+</div>
+</div>
+<!-- Section 1: Feuille de présence & Émargement électronique -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<h3 class="font-label-md text-label-md font-semibold text-primary uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+<span>Feuille de présence &amp; Émargement électronique (6 inscrits)</span>
+</h3>
+<span class="text-caption font-caption text-on-surface-variant">Horodatage eIDAS qualifié</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-sm">
+<!-- Administrator 1 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-semibold text-caption shrink-0">
+                BN
+              </div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="text-label-sm font-semibold text-on-surface truncate">Babacar Ndiaye</span>
+<span class="text-caption text-on-surface-variant truncate">Président du Conseil</span>
+<div class="flex items-center gap-1 text-[11px] text-secondary font-medium mt-1">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>Émargé à 08:55 (Siège)</span>
+</div>
+</div>
+</div>
+<!-- Administrator 2 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-tint text-on-primary flex items-center justify-center font-semibold text-caption shrink-0">
+                AT
+              </div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="text-label-sm font-semibold text-on-surface truncate">Aminata Touré</span>
+<span class="text-caption text-on-surface-variant truncate">Administratrice Indépendante</span>
+<div class="flex items-center gap-1 text-[11px] text-secondary font-medium mt-1">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>Émargée à 09:02 (Siège)</span>
+</div>
+</div>
+</div>
+<!-- Administrator 3 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-semibold text-caption shrink-0">
+                JM
+              </div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="text-label-sm font-semibold text-on-surface truncate">Jean-Luc Mensah</span>
+<span class="text-caption text-on-surface-variant truncate">Actionnaire Majoritaire</span>
+<div class="flex items-center gap-1 text-[11px] text-on-surface-variant font-medium mt-1">
+<span class="material-symbols-outlined text-[13px] text-primary">badge</span>
+<span>Représenté (Mandat à B. Ndiaye)</span>
+</div>
+</div>
+</div>
+<!-- Administrator 4 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-secondary text-on-primary flex items-center justify-center font-semibold text-caption shrink-0">
+                MB
+              </div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="text-label-sm font-semibold text-on-surface truncate">Mariama Ba</span>
+<span class="text-caption text-on-surface-variant truncate">Prés. Comité d'Audit</span>
+<div class="flex items-center gap-1 text-[11px] text-secondary font-medium mt-1">
+<span class="material-symbols-outlined text-[13px]">videocam</span>
+<span>Émargée (Visio sécurisée)</span>
+</div>
+</div>
+</div>
+<!-- Administrator 5 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-semibold text-caption shrink-0">
+                MK
+              </div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="text-label-sm font-semibold text-on-surface truncate">Moussa Koné</span>
+<span class="text-caption text-on-surface-variant truncate">Administrateur Exécutif</span>
+<div class="flex items-center gap-1 text-[11px] text-secondary font-medium mt-1">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>Émargé à 08:58 (Siège)</span>
+</div>
+</div>
+</div>
+<!-- Guest / Auditor -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-dim text-on-surface-variant flex items-center justify-center font-semibold text-caption shrink-0">
+                SL
+              </div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="text-label-sm font-semibold text-on-surface truncate">Sophie Lambert</span>
+<span class="text-caption text-on-surface-variant truncate">Commissaire aux Comptes (CAC)</span>
+<div class="flex items-center gap-1 text-[11px] text-on-surface-variant font-medium mt-1">
+<span class="material-symbols-outlined text-[13px]">visibility</span>
+<span>Observatrice consultative</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 2: Ordre du jour & Délibérations (6 points inscrits) -->
+<div class="flex flex-col gap-space-md pt-space-xs">
+<div class="flex items-center justify-between">
+<h3 class="font-label-md text-label-md font-semibold text-primary uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">format_list_numbered</span>
+<span>Ordre du jour, Délibérations &amp; Décisions actées (6 points)</span>
+</h3>
+<button class="text-label-sm font-medium text-secondary hover:text-primary flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Ajouter un point incident</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-md">
+<!-- Point 1 -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="w-6 h-6 rounded bg-primary-container text-on-primary text-caption font-semibold flex items-center justify-center shrink-0">1</span>
+<h4 class="font-headline-sm text-body-lg font-semibold text-on-surface">
+                    Approbation du procès-verbal de la séance ordinaire du 15 décembre 2024
+                  </h4>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant shrink-0">
+                  Exécuté
+                </span>
+</div>
+<div class="flex flex-wrap items-center gap-space-md text-caption text-on-surface-variant pl-8">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">description</span>
+<a class="underline hover:text-primary font-medium text-on-surface" href="#">PV-CA-2024-12-15-vFinal.pdf</a>
+<span class="text-on-surface-variant">(Signé eIDAS)</span>
+</div>
+<div class="flex items-center gap-1 text-secondary font-medium">
+<span class="material-symbols-outlined text-[16px]">how_to_vote</span>
+<span>Adopté à l'unanimité (7 voix Pour, 0 Contre, 0 Abstention)</span>
+</div>
+</div>
+</div>
+<!-- Point 2: Major Regulatory Item -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col gap-space-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<span class="w-6 h-6 rounded bg-primary-container text-on-primary text-caption font-semibold flex items-center justify-center shrink-0 mt-0.5">2</span>
+<div class="flex flex-col">
+<h4 class="font-headline-sm text-body-lg font-semibold text-on-surface leading-tight">
+                      Examen du rapport de conformité prudentielle T4 2024 &amp; Recommandations BCEAO
+                    </h4>
+<span class="text-caption text-on-surface-variant mt-0.5">
+                      Rapporteur: <strong class="text-on-surface font-semibold">Mme Adesuwa Okonkwo (RCCI)</strong> • Durée: 45 min
+                    </span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-container text-on-secondary-container shrink-0">
+                  En délibération
+                </span>
+</div>
+<!-- Attached documents -->
+<div class="flex flex-wrap items-center gap-space-sm pl-8">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest text-caption text-on-surface shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">picture_as_pdf</span>
+<span>Rapport_Conformite_T4_2024.pdf</span>
+<span class="text-[10px] text-on-surface-variant">3.4 Mo</span>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest text-caption text-on-surface shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">table_chart</span>
+<span>Synthese_Ecarts_BCEAO.xlsx</span>
+<span class="text-[10px] text-on-surface-variant">1.1 Mo</span>
+</div>
+</div>
+<!-- Acted Decision Subcard -->
+<div class="ml-8 bg-surface-container-lowest rounded-lg p-space-md flex flex-col gap-space-sm shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary text-on-primary">DÉCISION D-2025-01</span>
+<span class="text-label-sm font-semibold text-primary">Mandat de remédiation prudentielle</span>
+</div>
+<span class="text-caption text-secondary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">thumb_up</span>
+                    Adopté (6 Pour, 1 Abstention)
+                  </span>
+</div>
+<p class="text-body-sm text-on-surface leading-normal">
+                  « Le Conseil d'Administration donne mandat formel à la Direction Générale et à la Direction de la Conformité d'adresser sous un délai impératif de 15 jours calendaires le plan d'actions correctif détaillé au Secrétariat Général de la Commission Bancaire de l'UMOA. »
+                </p>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-2 bg-surface-container-low/50 rounded p-2 text-caption">
+<div>
+<span class="text-on-surface-variant">Porteur d'action:</span>
+<span class="font-semibold text-on-surface ml-1">Direction Générale &amp; RCCI</span>
+</div>
+<div>
+<span class="text-on-surface-variant">Échéance d'exécution:</span>
+<span class="font-semibold text-error ml-1">31 Mars 2025</span>
+</div>
+<div>
+<span class="text-on-surface-variant">Statut d'application:</span>
+<span class="font-semibold text-secondary ml-1">En cours d'exécution</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Point 3: Risk Policy -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col gap-space-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<span class="w-6 h-6 rounded bg-primary-container text-on-primary text-caption font-semibold flex items-center justify-center shrink-0 mt-0.5">3</span>
+<div class="flex flex-col">
+<h4 class="font-headline-sm text-body-lg font-semibold text-on-surface leading-tight">
+                      Adoption de la nouvelle Politique Groupe de Gestion des Risques Tiers &amp; Sous-traitance
+                    </h4>
+<span class="text-caption text-on-surface-variant mt-0.5">
+                      Rapporteur: <strong class="text-on-surface font-semibold">M. Koffi Touré (Chief Risk Officer)</strong> • Cadre DORA &amp; BCEAO
+                    </span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant shrink-0">
+                  Adopté avec réserve
+                </span>
+</div>
+<!-- Attached documents -->
+<div class="flex flex-wrap items-center gap-space-sm pl-8">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest text-caption text-on-surface shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">policy</span>
+<span>Politique_Tiers_v3.0_Draft.pdf</span>
+<span class="text-[10px] text-on-surface-variant">5.8 Mo</span>
+</div>
+</div>
+<!-- Acted Decision Subcard -->
+<div class="ml-8 bg-surface-container-lowest rounded-lg p-space-md flex flex-col gap-space-sm shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary text-on-primary">DÉCISION D-2025-02</span>
+<span class="text-label-sm font-semibold text-primary">Validation sous clause d'audit inopiné Cloud</span>
+</div>
+<span class="text-caption text-secondary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">check</span>
+                    Adopté à l'unanimité
+                  </span>
+</div>
+<p class="text-body-sm text-on-surface leading-normal">
+                  « Approbation de la Politique Groupe sous réserve expresse de l'incorporation d'une clause contractuelle de droit d'audit inopiné et de réversibilité opérationnelle immédiate pour l'ensemble des prestataires informatiques hébergeant des données financières critiques. »
+                </p>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-2 bg-surface-container-low/50 rounded p-2 text-caption">
+<div>
+<span class="text-on-surface-variant">Porteur d'action:</span>
+<span class="font-semibold text-on-surface ml-1">Direction des Risques &amp; DSI</span>
+</div>
+<div>
+<span class="text-on-surface-variant">Échéance d'exécution:</span>
+<span class="font-semibold text-on-surface ml-1">15 Avril 2025</span>
+</div>
+<div>
+<span class="text-on-surface-variant">Statut d'application:</span>
+<span class="font-semibold text-secondary ml-1">Amendement en rédaction</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Remaining Points Accordion Placeholder -->
+<div class="pl-8 flex items-center justify-between py-2 text-body-sm text-on-surface-variant">
+<span class="text-caption font-medium italic">3 autres points inscrits : Examen du budget d'investissement IT, Point sur les litiges prud'homaux, Questions diverses.</span>
+<button class="text-caption font-semibold text-primary flex items-center gap-0.5 hover:underline" type="button">
+<span>Dérouler les points 4 à 6</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Status & Audit Trail Strip -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-sm text-caption font-caption text-on-surface-variant">
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+<span>Conforme OHADA (Acte Uniforme Sociétés Commerciales) &amp; Circulaire BCEAO n°04-2021</span>
+</div>
+<div class="flex items-center gap-1 font-mono text-[11px] text-on-surface">
+<span>SHA-256 :</span>
+<span class="truncate max-w-[180px] bg-surface-container px-1 rounded">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Dernière synchronisation serveur : 15/03/2025 11:42:09 UTC</span>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>
