@@ -4,12 +4,12 @@ import { getCompteursControleInterne, getPlanTests } from "@/lib/api/controle-in
 import { getUtilisateurs } from "@/lib/api/organisation";
 import { ConclusionTest } from "@/features/controle-interne/conclusion-test";
 import { ListeTests } from "@/features/controle-interne/liste-tests";
+import { OngletsControleInterne } from "@/features/controle-interne/onglets";
 import {
   CarteConstats,
   DescriptionProcedure,
   EnTeteExecution,
   EnTetePlanTests,
-  OngletsPlanTests,
   PiedPlanTests,
 } from "@/features/controle-interne/plan-tests";
 import { TableEchantillon } from "@/features/controle-interne/table-echantillon";
@@ -24,7 +24,7 @@ export default async function Page() {
     <PageMain>
       <PageBody>
         <EnTetePlanTests reference={execution.reference} />
-        <OngletsPlanTests compteurs={compteurs} />
+        <OngletsControleInterne actif="tests" compteurs={compteurs} />
         <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
           <div className="flex flex-col gap-space-xl lg:col-span-4">
             <ListeTests tests={plan.tests} testActif={plan.testActif} avancement={plan.avancement} testeurs={testeurs} />

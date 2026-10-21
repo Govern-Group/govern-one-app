@@ -4,6 +4,7 @@
 export type OngletAudit = {
   id: "evaluations" | "programme" | "missions" | "recommandations" | "derogations" | "auditeurs";
   libelle: string;
+  icone: string;
   compteur: string;
   /** Route réelle de l'onglet ; absent = vue pas encore disponible. */
   href?: string;

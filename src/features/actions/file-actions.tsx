@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { BarreOnglets, classeOnglet, IconeOnglet, PastilleOnglet } from "@/components/layout/barre-onglets";
 import { EmptyState, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { ActionOperationnelle, MesActions, NatureObjet, OngletFile, PrioriteFile } from "@/types/actions";
@@ -11,11 +12,11 @@ import { ECHEANCES, OBJETS, PRIORITES, PRIORITE_CRITIQUE } from "./styles";
 
 const PAR_PAGE = 6;
 
-const ONGLETS: { id: OngletFile; libelle: string }[] = [
-  { id: "a-faire", libelle: "À faire" },
-  { id: "a-valider", libelle: "À valider" },
-  { id: "en-retard", libelle: "En retard" },
-  { id: "cloturees", libelle: "Clôturées" },
+const ONGLETS: { id: OngletFile; libelle: string; icone: string }[] = [
+  { id: "a-faire", libelle: "À faire", icone: "pending_actions" },
+  { id: "a-valider", libelle: "À valider", icone: "rule" },
+  { id: "en-retard", libelle: "En retard", icone: "schedule" },
+  { id: "cloturees", libelle: "Clôturées", icone: "task_alt" },
 ];
 
 type FiltreObjet = "tous" | NatureObjet;
@@ -100,39 +101,34 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
   return (
     <>
       <div className="flex flex-col gap-space-md">
-        <div className="flex items-center justify-between flex-wrap gap-space-md bg-surface-container-low p-1.5 rounded-xl">
-          <div role="tablist" aria-label="Files d'actions" className="flex items-center gap-1 overflow-x-auto">
-            {ONGLETS.map((o) => {
-              const actif = o.id === onglet;
-              const retard = o.id === "en-retard";
-              return (
-                <button
-                  key={o.id}
-                  role="tab"
-                  aria-selected={actif}
-                  type="button"
-                  onClick={() => setOnglet(o.id)}
-                  className={cn(
-                    "flex items-center gap-2 px-space-lg py-2 rounded-lg font-label-md text-label-md transition-all",
-                    actif && "bg-surface-container-lowest shadow-xs font-semibold",
-                    actif && !retard && "text-primary",
-                    retard ? "text-error hover:bg-error-container/30" : !actif && "text-on-surface-variant hover:text-on-surface hover:bg-surface-container",
-                  )}
-                >
-                  <span className={cn(retard && "font-medium")}>{o.libelle}</span>
-                  <span
-                    className={cn(
-                      "px-1.5 py-0.5 rounded-full font-caption text-caption tabular",
-                      retard ? "bg-error text-on-error font-bold" : actif ? "bg-secondary-container text-on-secondary-container" : "bg-surface-container-high text-on-surface-variant",
-                    )}
+        <div className="flex flex-wrap items-end justify-between gap-space-md">
+          <div className="min-w-0 flex-1">
+            <BarreOnglets label="Files d'actions" role="tablist">
+              {ONGLETS.map((o) => {
+                const actif = o.id === onglet;
+                const retard = o.id === "en-retard";
+                return (
+                  <button
+                    key={o.id}
+                    role="tab"
+                    aria-selected={actif}
+                    type="button"
+                    onClick={() => setOnglet(o.id)}
+                    className={cn(classeOnglet(actif), retard && !actif && "text-error")}
                   >
-                    {donnees.compteurs[o.id]}
-                  </span>
-                </button>
-              );
-            })}
+                    <IconeOnglet nom={o.icone} actif={actif} />
+                    <span className={cn(retard && !actif && "font-semibold")}>{o.libelle}</span>
+                    {retard ? (
+                      <span className="rounded bg-error px-1.5 py-0.5 text-tiny leading-none font-bold text-on-error tabular">{donnees.compteurs[o.id]}</span>
+                    ) : (
+                      <PastilleOnglet actif={actif}>{donnees.compteurs[o.id]}</PastilleOnglet>
+                    )}
+                  </button>
+                );
+              })}
+            </BarreOnglets>
           </div>
-          <div className="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
+          <div className="flex shrink-0 items-center gap-2 pb-2.5 font-caption text-caption text-on-surface-variant">
             <span className="material-symbols-outlined text-icon-sm">sync</span>
             <span>Dernière synchro GRC : {donnees.derniereSynchro}</span>
           </div>

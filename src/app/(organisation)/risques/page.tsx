@@ -44,8 +44,8 @@ export default async function Page() {
           </div>
         </div>
       </PageBand>
-      <OngletsRegistre onglets={referentiels.onglets} actif="registre" />
       <PageBody>
+        <OngletsRegistre onglets={referentiels.onglets} actif="registre" />
         <KpisRegistre risques={risques} synthese={synthese} />
         <RegistreTable risques={risques} categories={referentiels.categories} entites={referentiels.entites} proprietaires={referentiels.proprietaires} />
         <div className="flex flex-col items-center justify-between gap-space-sm rounded-lg border border-outline-variant/30 bg-surface-container-low p-space-md font-caption text-caption text-outline sm:flex-row">

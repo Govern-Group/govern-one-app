@@ -68,12 +68,12 @@ export const entitesFiltre: EntiteFiltre[] = [
 ];
 
 export const ongletsRisques: OngletRisques[] = [
-  { id: "registre", libelle: "Registre", href: "/risques", compteur: 142 },
-  { id: "cartographie", libelle: "Cartographie (Heatmaps 5×5)", href: "/risques/cartographie" },
-  { id: "kri", libelle: "Indicateurs KRI", compteur: 28 },
-  { id: "incidents", libelle: "Incidents & Pertes", compteur: 14 },
-  { id: "plans", libelle: "Plans de traitement", compteur: 37 },
-  { id: "campagnes", libelle: "Campagnes de revue (T1 2025 en cours)", libelleCourt: "Campagnes de revue" },
+  { id: "registre", libelle: "Registre", icone: "list_alt", href: "/risques", compteur: 142 },
+  { id: "cartographie", libelle: "Cartographie (Heatmaps 5×5)", icone: "grid_view", href: "/risques/cartographie" },
+  { id: "kri", libelle: "Indicateurs KRI", icone: "monitoring", compteur: 28 },
+  { id: "incidents", libelle: "Incidents & Pertes", icone: "report", compteur: 14 },
+  { id: "plans", libelle: "Plans de traitement", icone: "assignment", compteur: 37 },
+  { id: "campagnes", libelle: "Campagnes de revue (T1 2025 en cours)", icone: "event_repeat" },
 ];
 
 /* ------------------------------------------------------------------ */

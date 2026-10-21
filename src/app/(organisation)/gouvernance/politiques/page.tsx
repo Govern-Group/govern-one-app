@@ -6,7 +6,7 @@ import { getEspacePolitiques, getSousSectionsGouvernance } from "@/lib/api/gouve
 import { formatPct } from "@/features/gouvernance/anneau";
 import { EspacePolitiquesClient } from "@/features/gouvernance/espace-politiques";
 import { KpisPolitiquesSection } from "@/features/gouvernance/kpis-politiques";
-import { PastillesGouvernance } from "@/features/gouvernance/navigation";
+import { OngletsGouvernance } from "@/features/gouvernance/navigation";
 
 export const metadata: Metadata = { title: "Gouvernance — politiques" };
 
@@ -54,7 +54,7 @@ export default async function Page() {
             </div>
           </div>
         </header>
-        <PastillesGouvernance sections={sections} actif="politiques" />
+        <OngletsGouvernance sections={sections} actif="politiques" />
         <KpisPolitiquesSection kpis={espace.kpis} formatTaux={formatPct(espace.kpis.attestation.taux)} />
         <EspacePolitiquesClient espace={espace} />
         <footer className="flex flex-col items-center justify-between gap-space-sm border-t border-surface-container pt-space-md font-caption text-caption text-on-surface-variant sm:flex-row">

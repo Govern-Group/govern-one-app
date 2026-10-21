@@ -17,7 +17,7 @@ export default async function Page() {
     <PageMain>
       <PageBody>
         <EnTeteMission mission={mission} />
-        <OngletsAudit onglets={onglets} actif="missions" variante="mission" />
+        <OngletsAudit onglets={onglets} actif="missions" />
         <SyntheseMission mission={mission} chef={chef ? `${chef.prenom} ${chef.nom}` : ""} />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
           <ProgrammeTravail mission={mission} />

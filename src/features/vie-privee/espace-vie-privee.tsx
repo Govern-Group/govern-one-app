@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { BarreOnglets, classeOnglet, PastilleOnglet } from "@/components/layout/barre-onglets";
 import { Icon, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { CategorieBaseLegale, CategorieFinalite, DemandeDroits, ElementOnglet, OngletViePrivee, StatutAipd, Traitement, ViePrivee } from "@/types/vie-privee";
@@ -61,40 +62,43 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
 
   return (
     <>
-      <div ref={ancre} className="flex scroll-mt-20 items-center gap-space-xs overflow-x-auto rounded-lg bg-surface-container p-1 text-body-sm" role="tablist">
-        {donnees.onglets.map((o) => {
-          const actif = o.id === onglet;
-          return (
-            <button
-              key={o.id}
-              type="button"
-              role="tab"
-              aria-selected={actif}
-              onClick={() => setOnglet(o.id)}
-              className={cn(
-                "flex items-center gap-1.5 rounded-md px-space-md py-1.5 whitespace-nowrap",
-                actif
-                  ? "bg-surface-container-lowest font-semibold text-primary shadow-xs"
-                  : "font-medium text-on-surface-variant transition-colors hover:bg-surface-container-lowest/60 hover:text-on-surface",
-              )}
-            >
-              <Icon name={o.icone} size="sm" className={o.critique ? "text-error" : undefined} />
-              <span className={o.critique ? "font-semibold text-error" : undefined}>
-                {o.libelle} ({o.total})
-              </span>
-              {o.pastille && (
+      <div ref={ancre} className="scroll-mt-20">
+        <BarreOnglets label="Vues du registre DPO" role="tablist">
+          {donnees.onglets.map((o) => {
+            const actif = o.id === onglet;
+            return (
+              <button
+                key={o.id}
+                type="button"
+                role="tab"
+                aria-selected={actif}
+                onClick={() => setOnglet(o.id)}
+                className={cn(classeOnglet(actif), o.critique && !actif && "text-error")}
+              >
                 <span
                   className={cn(
-                    "rounded-full px-1.5 font-caption text-tiny font-bold",
-                    o.pastille.ton === "critique" ? "bg-error text-on-error" : "bg-tertiary-fixed text-on-tertiary-fixed",
+                    "material-symbols-outlined text-icon-md",
+                    actif ? "text-primary-container" : o.critique ? "text-error" : undefined,
                   )}
                 >
-                  {o.pastille.libelle}
+                  {o.icone}
                 </span>
-              )}
-            </button>
-          );
-        })}
+                <span className={cn(o.critique && !actif && "font-semibold")}>{o.libelle}</span>
+                <PastilleOnglet actif={actif}>{o.total}</PastilleOnglet>
+                {o.pastille && (
+                  <span
+                    className={cn(
+                      "rounded px-1.5 py-0.5 text-tiny leading-none font-bold",
+                      o.pastille.ton === "critique" ? "bg-error text-on-error" : "bg-tertiary-fixed text-on-tertiary-fixed",
+                    )}
+                  >
+                    {o.pastille.libelle}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </BarreOnglets>
       </div>
 
       <div className="overflow-hidden rounded-xl bg-surface-container-lowest shadow-xs" role="tabpanel">

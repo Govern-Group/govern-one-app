@@ -213,3 +213,4 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
   `src/types|mocks/data|lib/api/administration-<roles|entites|offre|export>.ts`, cohérentes avec l'annuaire (148 comptes), les filiales,
   le catalogue de packs et l'espace Govern AI.
 - Les références réglementaires citées (numéros de circulaires, articles DORA/ACPR) sont plausibles mais non vérifiées.
+- Onglets des autres modules (Risques, Audits, Gouvernance, Contrôle interne, Mes actions, Vie privée) alignés sur le style de l'administration via `src/components/layout/barre-onglets.tsx`.

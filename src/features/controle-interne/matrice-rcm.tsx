@@ -2,16 +2,13 @@ import Link from "next/link";
 import { ToastButton } from "@/components/ui";
 import type { CompteursControleInterne, KpisRcm, MatriceRcm } from "@/types/controle-interne";
 import { BoutonPleinEcran } from "./bouton-plein-ecran";
+import { OngletsControleInterne } from "./onglets";
 
 const BOUTON_SECONDAIRE =
   "h-9 px-space-md rounded bg-surface-container-low text-on-surface hover:bg-surface-container font-label-sm text-label-sm font-medium flex items-center gap-1.5 transition-colors";
-const ONGLET =
-  "px-space-md py-2 rounded-t text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high text-label-sm font-label-sm font-medium transition-colors whitespace-nowrap";
-const COMPTEUR = "ml-1 px-1.5 py-0.5 rounded-full bg-surface-container-highest text-tiny font-bold";
 
 /** Fil d'Ariane, titre, actions et onglets de la matrice risques-contrôles. */
 export function EnTeteMatrice({ compteurs }: { compteurs: CompteursControleInterne }) {
-  const bientot = "Cette vue du module Contrôle interne sera disponible prochainement.";
   return (
     <div className="flex flex-col gap-space-md">
       <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant">
@@ -58,33 +55,7 @@ export function EnTeteMatrice({ compteurs }: { compteurs: CompteursControleInter
           </ToastButton>
         </div>
       </div>
-      <nav aria-label="Vues du contrôle interne" className="mt-space-sm flex items-center gap-space-xs overflow-x-auto pb-1">
-        <ToastButton toast="Bibliothèque des contrôles" toastDescription={bientot} toastTone="info" className={ONGLET}>
-          Bibliothèque des contrôles
-          <span className={COMPTEUR}>{compteurs.controles}</span>
-        </ToastButton>
-        <Link href="/controle-interne/tests" className={ONGLET}>
-          Plan de tests
-          <span className={COMPTEUR}>{compteurs.tests}</span>
-        </Link>
-        <ToastButton toast="Déficiences & Remédiations" toastDescription={bientot} toastTone="info" className={ONGLET}>
-          Déficiences &amp; Remédiations
-          <span className={COMPTEUR}>{compteurs.deficiences}</span>
-        </ToastButton>
-        <ToastButton toast="Auto-évaluation (CSA)" toastDescription={bientot} toastTone="info" className={ONGLET}>
-          Auto-évaluation (CSA)
-          <span className={COMPTEUR}>{compteurs.csa}</span>
-        </ToastButton>
-        <Link
-          href="/controle-interne/matrice"
-          aria-current="page"
-          className="flex items-center gap-2 rounded-t bg-primary-container px-space-md py-2 font-label-sm text-label-sm font-semibold whitespace-nowrap text-on-primary shadow-xs"
-        >
-          <span className="material-symbols-outlined text-icon-sm text-secondary-fixed">grid_view</span>
-          <span>Matrice risques-contrôles (RCM)</span>
-          <span className="h-2 w-2 rounded-full bg-secondary-fixed" />
-        </Link>
-      </nav>
+      <OngletsControleInterne actif="matrice" compteurs={compteurs} />
     </div>
   );
 }

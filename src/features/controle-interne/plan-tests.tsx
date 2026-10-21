@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ToastButton } from "@/components/ui";
-import type { CompteursControleInterne, ExecutionTest, RepartitionConstats } from "@/types/controle-interne";
+import type { ExecutionTest, RepartitionConstats } from "@/types/controle-interne";
 
 /** Fil d'Ariane, titre et actions principales du plan de tests. */
 export function EnTetePlanTests({ reference }: { reference: string }) {
@@ -52,47 +52,6 @@ export function EnTetePlanTests({ reference }: { reference: string }) {
         </div>
       </div>
     </div>
-  );
-}
-
-const ONGLET_INACTIF =
-  "flex items-center gap-2 px-space-lg py-2 rounded-lg font-label-sm text-label-sm font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors whitespace-nowrap";
-const COMPTEUR = "px-1.5 rounded-full bg-surface-container-highest text-on-surface-variant font-caption text-mini font-semibold";
-
-/** Onglets du module (variante « segmentée » du plan de tests). */
-export function OngletsPlanTests({ compteurs }: { compteurs: CompteursControleInterne }) {
-  const bientot = "Cette vue du module Contrôle interne sera disponible prochainement.";
-  return (
-    <nav aria-label="Vues du contrôle interne" className="flex items-center gap-space-xs overflow-x-auto rounded-xl bg-surface-container-low p-1 shadow-xs">
-      <ToastButton toast="Bibliothèque des contrôles" toastDescription={bientot} toastTone="info" className={ONGLET_INACTIF}>
-        <span className="material-symbols-outlined text-icon-md">inventory_2</span>
-        <span>Bibliothèque des contrôles</span>
-        <span className={COMPTEUR}>{compteurs.controles}</span>
-      </ToastButton>
-      <Link
-        href="/controle-interne/tests"
-        aria-current="page"
-        className="flex items-center gap-2 rounded-lg bg-primary-container px-space-lg py-2 font-label-sm text-label-sm font-semibold whitespace-nowrap text-on-primary shadow-xs transition-all"
-      >
-        <span className="material-symbols-outlined text-icon-md">fact_check</span>
-        <span>Plan de tests</span>
-        <span className="rounded-full bg-secondary-fixed px-2 py-0.5 font-caption text-mini font-bold text-on-secondary-fixed">{compteurs.testsLibelle}</span>
-      </Link>
-      <ToastButton toast="Déficiences & Remédiations" toastDescription={bientot} toastTone="info" className={ONGLET_INACTIF}>
-        <span className="material-symbols-outlined text-icon-md">report_problem</span>
-        <span>Déficiences &amp; Remédiations</span>
-        <span className={COMPTEUR}>{compteurs.deficiences}</span>
-      </ToastButton>
-      <ToastButton toast="Auto-évaluation (CSA)" toastDescription={bientot} toastTone="info" className={ONGLET_INACTIF}>
-        <span className="material-symbols-outlined text-icon-md">checklist</span>
-        <span>Auto-évaluation (CSA)</span>
-        <span className={COMPTEUR}>{compteurs.csa}</span>
-      </ToastButton>
-      <Link href="/controle-interne/matrice" className={ONGLET_INACTIF}>
-        <span className="material-symbols-outlined text-icon-md">grid_view</span>
-        <span>Matrice risques-contrôles (RCM)</span>
-      </Link>
-    </nav>
   );
 }
 

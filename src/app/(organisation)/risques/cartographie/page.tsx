@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageBand, PageBody, PageMain } from "@/components/layout/page";
 import { ToastButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { getCartographie, getReferentielsRisques, getRisques } from "@/lib/api/risques";
-import { FilAriane, OngletInactif } from "@/features/risques/commun";
+import { FilAriane, OngletsRegistre } from "@/features/risques/commun";
 import { CartographieInteractive } from "@/features/risques/cartographie-interactive";
 
 export const metadata: Metadata = { title: "Risques — cartographie" };
 
-const ONGLET = "px-space-md py-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors flex items-center gap-1.5 whitespace-nowrap";
 const PILULE = "flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-1.5 rounded-lg shadow-xs";
 
 export default async function Page() {
@@ -64,32 +62,8 @@ export default async function Page() {
               </ToastButton>
             </div>
           </div>
-          <div className="mt-space-md flex items-center gap-space-xs overflow-x-auto">
-            {onglets.map((o) => {
-              if (o.id === "cartographie")
-                return (
-                  <Link key={o.id} href="/risques/cartographie" aria-current="page" className="flex items-center gap-1.5 rounded-lg bg-secondary-container/30 px-space-md py-2 font-label-sm text-label-sm font-bold whitespace-nowrap text-primary shadow-xs transition-colors">
-                    <span className="material-symbols-outlined text-icon-sm text-primary">grid_view</span>
-                    <span>{o.libelle}</span>
-                    <span className="rounded bg-primary px-1.5 font-caption text-mini font-semibold text-on-primary">Actif</span>
-                  </Link>
-                );
-              const contenu = (
-                <>
-                  <span>{o.libelleCourt ?? o.libelle}</span>
-                  {o.compteur !== undefined && <span className="rounded bg-surface-container-high px-1.5 font-caption text-mini text-on-surface-variant tabular">{o.compteur}</span>}
-                </>
-              );
-              return o.href ? (
-                <Link key={o.id} href={o.href} className={ONGLET}>
-                  {contenu}
-                </Link>
-              ) : (
-                <OngletInactif key={o.id} className={ONGLET}>
-                  {contenu}
-                </OngletInactif>
-              );
-            })}
+          <div className="mt-space-md">
+            <OngletsRegistre onglets={onglets} actif="cartographie" />
           </div>
         </PageBand>
         <PageBand className="flex flex-wrap items-center justify-between gap-space-md bg-surface-container-low py-space-sm">

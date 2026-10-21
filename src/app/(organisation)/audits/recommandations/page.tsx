@@ -14,7 +14,7 @@ export default async function Page() {
     <PageMain>
       <PageBody>
         <EnTeteRecommandations />
-        <OngletsAudit onglets={onglets} actif="recommandations" variante="recommandations" />
+        <OngletsAudit onglets={onglets} actif="recommandations" />
         <KpisRecommandations kpis={suivi.kpis} />
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-xl items-start">
           <KanbanRecommandations colonnes={suivi.colonnes} recommandations={suivi.recommandations} missionsActives={suivi.kpis.missionsActives} />

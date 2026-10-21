@@ -73,8 +73,7 @@ export type EntiteFiltre = { id: FilialeId | "groupe"; libelle: string };
 export type OngletRisques = {
   id: "registre" | "cartographie" | "kri" | "incidents" | "plans" | "campagnes";
   libelle: string;
-  /** Libellé court (barre d'onglets de la cartographie). */
-  libelleCourt?: string;
+  icone: string;
   href?: string;
   compteur?: number;
 };

@@ -2,12 +2,12 @@ import type { MissionAudit, OngletAudit, SuiviRecommandations } from "@/types/au
 
 /** Onglets du module Conformité & audits (compteurs du registre 2025). */
 export const ongletsAudit: OngletAudit[] = [
-  { id: "evaluations", libelle: "Évaluations", compteur: "12" },
-  { id: "programme", libelle: "Programme d'audit", compteur: "2025" },
-  { id: "missions", libelle: "Missions", compteur: "6", href: "/audits/missions" },
-  { id: "recommandations", libelle: "Recommandations", compteur: "28", href: "/audits/recommandations" },
-  { id: "derogations", libelle: "Dérogations", compteur: "4" },
-  { id: "auditeurs", libelle: "Auditeurs externes", compteur: "3 actifs" },
+  { id: "evaluations", libelle: "Évaluations", icone: "fact_check", compteur: "12" },
+  { id: "programme", libelle: "Programme d'audit", icone: "event_note", compteur: "2025" },
+  { id: "missions", libelle: "Missions", icone: "policy", compteur: "6", href: "/audits/missions" },
+  { id: "recommandations", libelle: "Recommandations", icone: "task_alt", compteur: "28", href: "/audits/recommandations" },
+  { id: "derogations", libelle: "Dérogations", icone: "gavel", compteur: "4" },
+  { id: "auditeurs", libelle: "Auditeurs externes", icone: "group", compteur: "3 actifs" },
 ];
 
 /** Mission AUD-2025-03 — Audit général LCB-FT de la filiale Sénégal. */
