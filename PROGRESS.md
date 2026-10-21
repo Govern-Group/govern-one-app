@@ -175,3 +175,4 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
   organisation (Adesuwa Okonkwo, liens vers /profil), Startup Edition (Sarah Diallo : tableau de bord, parcours, risques, passeport)
   et partenaire (Mamadou Ndiaye : cohortes, commissions, bascule vers la vue client). Ces deux espaces n'ont pas de page profil :
   leurs menus ne renvoient que vers des routes existantes. Identités servies par `getSessionEspace()` (module `profil`).
+- Startup Edition : le bloc utilisateur (Sarah Diallo) est retiré du bas de la barre latérale ; l'utilisateur apparaît désormais dans la barre du haut (nom, fonction et menu de compte).

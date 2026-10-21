@@ -107,25 +107,6 @@ export async function StartupShell({ children }: { children: ReactNode }) {
               ))}
             </nav>
           </div>
-          <div className="bg-surface-container-low p-space-md">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-space-sm">
-                <div className="relative">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
-                    <Icon name="person" className="text-on-primary" />
-                  </div>
-                  <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-secondary ring-2 ring-surface-container-lowest" />
-                </div>
-                <div className="overflow-hidden">
-                  <p className="truncate text-label-sm font-semibold text-on-surface">Sarah Diallo</p>
-                  <p className="truncate text-caption text-on-surface-variant">Co-fondatrice &amp; CEO</p>
-                </div>
-              </div>
-              <button type="button" aria-label="Paramètres du compte" className="p-space-xs text-on-surface-variant transition-colors hover:text-primary">
-                <Icon name="tune" size="lg" />
-              </button>
-            </div>
-          </div>
         </aside>
         <div className="pl-72">
           <header className="fixed top-0 right-0 left-72 z-40 flex h-16 items-center justify-between bg-surface/90 px-space-xl shadow-hairline backdrop-blur-xl">
@@ -163,7 +144,7 @@ export async function StartupShell({ children }: { children: ReactNode }) {
                 <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny font-bold text-on-error">2</span>
               </button>
               <div className="pl-space-sm">
-                <MenuUtilisateur {...session} entrees={MENU_COMPTE} nomVisible="jamais" />
+                <MenuUtilisateur {...session} entrees={MENU_COMPTE} />
               </div>
             </div>
           </header>
