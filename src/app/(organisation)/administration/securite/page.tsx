@@ -1,8 +1,68 @@
 import type { Metadata } from "next";
-import { EcranAImplementer } from "@/components/layout/ecran-a-implementer";
+import { ToastButton } from "@/components/ui";
+import { getPolitiqueSecurite } from "@/lib/api/administration";
+import { OngletsSecurite } from "@/features/administration/onglets";
+import { PolitiqueSecuriteFormulaire } from "@/features/administration/politique-securite";
 
 export const metadata: Metadata = { title: "Administration — sécurité" };
 
-export default function Page() {
-  return <EcranAImplementer titre="Administration — sécurité" maquette="design/screens/administration-securite" />;
+const BOUTON_EN_TETE =
+  "flex h-9 items-center gap-space-xs rounded border border-outline-variant/70 bg-surface-container-lowest px-space-md font-label-md text-label-sm font-medium text-on-surface shadow-xs transition-colors hover:bg-surface-container-low";
+
+export default async function Page() {
+  const politique = await getPolitiqueSecurite();
+  return (
+    <main className="min-h-screen w-full bg-background px-space-xl py-space-xl pt-16">
+      <div className="flex w-full flex-col">
+        <div className="mb-space-2xl flex flex-col gap-space-lg">
+          <div className="flex flex-wrap items-center justify-between gap-space-md">
+            <nav aria-label="Fil d'Ariane" className="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant">
+              <span>Organisation</span>
+              <span className="material-symbols-outlined text-icon-xs">chevron_right</span>
+              <span>Groupe Atlantique</span>
+              <span className="material-symbols-outlined text-icon-xs">chevron_right</span>
+              <span className="font-semibold text-on-surface">Administration générale</span>
+            </nav>
+            <div className="flex items-center gap-space-xs rounded border border-outline-variant/60 bg-surface-container-low px-2.5 py-1 font-caption text-caption text-on-surface-variant">
+              <span className="material-symbols-outlined text-icon-sm text-primary-container">verified</span>
+              <span className="font-medium">Niveau d&apos;assurance : {politique.niveauAssurance}</span>
+            </div>
+          </div>
+          <div className="flex flex-col justify-between gap-space-xl xl:flex-row xl:items-center">
+            <div className="flex max-w-3xl flex-col">
+              <div className="mb-1 flex items-center gap-space-sm">
+                <h1 className="font-headline-lg text-headline-lg tracking-tight text-on-surface">Administration &amp; Sécurité du Tenant</h1>
+                <span className="rounded bg-secondary-fixed px-2 py-0.5 text-mini font-semibold tracking-wide text-on-secondary-fixed-variant uppercase">
+                  Multi-Tenant UEMOA
+                </span>
+              </div>
+              <p className="font-body-md text-body-md leading-relaxed text-on-surface-variant">
+                Supervision des habilitations, conformité des accès RBAC, segmentation multi-filiales et gouvernance des protocoles de sécurité.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-space-sm">
+              <ToastButton
+                toast="Téléchargement de la politique de sécurité"
+                toastDescription="PSSI Groupe Atlantique — version homologuée du 14/01/2025 (PDF)."
+                className={BOUTON_EN_TETE}
+              >
+                <span className="material-symbols-outlined text-icon-md text-on-surface-variant">description</span>
+                <span>Télécharger politique de sécurité (PDF)</span>
+              </ToastButton>
+              <ToastButton
+                toast="Rapport d'audit trimestriel"
+                toastDescription="Le rapport de sécurité du T1 2025 est en cours de génération."
+                className={BOUTON_EN_TETE}
+              >
+                <span className="material-symbols-outlined text-icon-md text-primary-container">fact_check</span>
+                <span>Rapport d&apos;audit de sécurité trimestriel</span>
+              </ToastButton>
+            </div>
+          </div>
+          <OngletsSecurite />
+        </div>
+        <PolitiqueSecuriteFormulaire politique={politique} />
+      </div>
+    </main>
+  );
 }
