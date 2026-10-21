@@ -224,3 +224,21 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
   alertes (échéance, conflit SoD), détail et acte signé, chaîne de délégation, création / révocation / prolongation contrôlées.
 - Date de situation commune : 15/03/2025 (séance CA-2025-S1). Les compteurs des onglets sont respectés et calculés depuis les données.
   Personnages ajoutés hors annuaire (DG Ibrahima Sarr, administrateurs…) et références réglementaires plausibles mais non vérifiées.
+
+## Risques : quatre nouveaux onglets (itération 8)
+- `/risques/kri` : 28 indicateurs clés de risque rattachés au registre (dont KRI-SEC-01 et KRI-SEC-04 de la fiche R-052), statut calculé
+  depuis les seuils (vigilance / limite de tolérance, sens défavorable hausse ou baisse), couverture par catégorie, limites franchies,
+  tableau filtrable avec courbe 6 mois, tiroir de détail (graphique, historique) et saisie d'une mesure qui recalcule le statut.
+- `/risques/incidents` : base de 14 incidents et pertes 2025 classés selon les 7 catégories Bâle II, montants en M FCFA (brut, récupérations,
+  net), consommation de l'enveloppe d'appétence (750 M FCFA, hypothèse), pertes par catégorie, évolution mensuelle, tiroir de détail
+  (causes, mesures, déclaration au superviseur) et formulaire « Déclarer un incident ».
+- `/risques/plans` : 37 plans dérivés du registre (tous les risques résiduels critiques et élevés, plus les modérés à 8/25 dont le plan
+  est avancé à moins de 80 %) ; statut, avancement et retard lus dans le libellé de plan du registre, stratégie COSO (réduire / transférer /
+  éviter), score cible, budget, actions générées depuis des modèles par catégorie (actions réelles de la fiche R-052), lignes dépliables.
+- `/risques/campagnes` : campagne T1 2025 cohérente avec le registre (94 %, 134/142 revues validées, 8 en validation, clôture 31/03, J-14),
+  frise des phases, avancement par propriétaire et par entité, campagnes précédentes, file de validation de 2nde ligne
+  (valider / renvoyer / tout valider) et liste complète paginée.
+- Communs : `src/features/risques/vue-commune.tsx` (en-tête, cartes indicateurs, pied de traçabilité), `filtres-vue.tsx` (filtres),
+  `src/lib/format.ts` (nombres et montants au format français), `src/lib/kri.ts` (statut d'un KRI, partagé serveur / client).
+- Date de situation : 17/03/2025. Les compteurs des onglets (28, 14, 37) sont calculés depuis les données. Montants, seuils et
+  références réglementaires plausibles mais fictifs.
