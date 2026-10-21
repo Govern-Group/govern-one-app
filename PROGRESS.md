@@ -177,3 +177,4 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
   leurs menus ne renvoient que vers des routes existantes. Identités servies par `getSessionEspace()` (module `profil`).
 - Startup Edition : le bloc utilisateur (Sarah Diallo) est retiré du bas de la barre latérale ; l'utilisateur apparaît désormais dans la barre du haut (nom, fonction et menu de compte).
 - Espace organisation : « Administration » retiré de la barre latérale (accessible depuis le menu utilisateur de la barre du haut).
+- Espace organisation : « Support réglementaire » retiré de la barre latérale (l'aide reste disponible dans le menu utilisateur).

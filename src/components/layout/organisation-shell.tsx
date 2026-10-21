@@ -112,10 +112,7 @@ function BarreLaterale() {
         </div>
       </div>
       <div className="border-t border-outline-variant/60 bg-surface-container-lowest p-space-sm">
-        <nav aria-label="Outils" className="mb-space-sm space-y-0.5">
-          <Entree lien={{ label: "Support réglementaire", icon: "help_outline" }} />
-        </nav>
-        <div className="border-t border-outline-variant/40 px-space-md py-space-xs pt-space-xs text-tiny leading-normal text-on-surface-variant">
+        <div className="px-space-md py-space-xs text-tiny leading-normal text-on-surface-variant">
           <span className="block font-medium text-on-surface">Govern One v2.4.1</span>
           <span className="text-micro opacity-75">ISO 27001 • SOC 2 Type II</span>
         </div>
