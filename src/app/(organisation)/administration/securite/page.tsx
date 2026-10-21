@@ -16,27 +16,27 @@ export default async function Page() {
     <PageMain>
       <PageBody>
         <header className="flex flex-col gap-space-sm">
-          <div className="flex flex-wrap items-center justify-between gap-space-md">
-            <nav aria-label="Fil d'Ariane" className="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant">
-              <span>Organisation</span>
-              <span className="material-symbols-outlined text-icon-xs">chevron_right</span>
-              <span>Groupe Atlantique</span>
-              <span className="material-symbols-outlined text-icon-xs">chevron_right</span>
-              <span className="font-semibold text-on-surface">Administration générale</span>
-            </nav>
-            <div className="flex items-center gap-space-xs rounded border border-outline-variant/60 bg-surface-container-low px-2.5 py-1 font-caption text-caption text-on-surface-variant">
+          <nav aria-label="Fil d'Ariane" className="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant">
+            <span>Organisation</span>
+            <span className="material-symbols-outlined text-icon-xs">chevron_right</span>
+            <span>Groupe Atlantique</span>
+            <span className="material-symbols-outlined text-icon-xs">chevron_right</span>
+            <span className="font-semibold text-on-surface">Administration générale</span>
+          </nav>
+          <div className="flex flex-col gap-space-sm md:flex-row md:items-center md:justify-between md:gap-space-md">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-space-sm gap-y-1">
+              <h1 className="font-headline-lg text-headline-lg tracking-tight text-on-surface">Administration &amp; Sécurité du Tenant</h1>
+              <span className="rounded bg-secondary-fixed px-2 py-0.5 text-mini font-semibold tracking-wide text-on-secondary-fixed-variant uppercase">
+                Multi-Tenant UEMOA
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-space-xs self-start rounded border border-outline-variant/60 bg-surface-container-low px-2.5 py-1 font-caption md:self-center text-caption text-on-surface-variant">
               <span className="material-symbols-outlined text-icon-sm text-primary-container">verified</span>
               <span className="font-medium">Niveau d&apos;assurance : {politique.niveauAssurance}</span>
             </div>
           </div>
           <div className="flex flex-col justify-between gap-space-lg xl:flex-row xl:items-end">
             <div className="flex min-w-0 max-w-3xl flex-1 flex-col">
-              <div className="mb-1 flex items-center gap-space-sm">
-                <h1 className="font-headline-lg text-headline-lg tracking-tight text-on-surface">Administration &amp; Sécurité du Tenant</h1>
-                <span className="rounded bg-secondary-fixed px-2 py-0.5 text-mini font-semibold tracking-wide text-on-secondary-fixed-variant uppercase">
-                  Multi-Tenant UEMOA
-                </span>
-              </div>
               <p className="font-body-md text-body-md leading-relaxed text-on-surface-variant">
                 Supervision des habilitations, conformité des accès RBAC, segmentation multi-filiales et gouvernance des protocoles de sécurité.
               </p>

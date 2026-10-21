@@ -201,3 +201,4 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
 - Contrôle : 27 routes × 2 états — contenu aligné sur la barre, aucun débordement horizontal, aucune erreur.
 - Administration : onglet « Gouvernance Govern AI » retiré des deux écrans (utilisateurs, sécurité).
 - Administration : un seul composant d'onglets (`OngletsAdministration`, style souligné de l'écran sécurité) pour tous les écrans du module ; pastille de l'onglet actif passée en prop (« 148 membres », « Conforme ISO/BCEAO »).
+- Administration — sécurité : badge « Niveau d'assurance » déplacé du fil d'Ariane à l'extrémité droite de la ligne du titre.
