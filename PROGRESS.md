@@ -199,3 +199,4 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
   Classes partagées dans `src/components/layout/repli.ts`.
 - Préférence mémorisée dans le navigateur (`localStorage`, par utilisateur), restaurée après chargement ; le rendu serveur est déplié.
 - Contrôle : 27 routes × 2 états — contenu aligné sur la barre, aucun débordement horizontal, aucune erreur.
+- Administration : onglet « Gouvernance Govern AI » retiré des deux écrans (utilisateurs, sécurité).

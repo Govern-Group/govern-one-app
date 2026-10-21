@@ -9,7 +9,6 @@ const ONGLETS: Onglet[] = [
   { id: "roles", libelle: "Rôles & permissions", icones: { utilisateurs: "shield_person", securite: "admin_panel_settings" } },
   { id: "entites", libelle: "Entités & filiales", icones: { utilisateurs: "domain", securite: "account_balance" } },
   { id: "securite", libelle: "Sécurité & protocoles", href: "/administration/securite", icones: { utilisateurs: "vpn_key", securite: "security" } },
-  { id: "govern-ai", libelle: "Gouvernance Govern AI", href: "/govern-ai", icones: { utilisateurs: "neurology", securite: "psychology" } },
   { id: "offre", libelle: "Offre & factures", icones: { utilisateurs: "receipt_long", securite: "receipt_long" } },
   { id: "export", libelle: "Export & réversibilité", icones: { utilisateurs: "sync_alt", securite: "cloud_sync" } },
 ];
