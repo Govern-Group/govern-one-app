@@ -113,7 +113,6 @@ function BarreLaterale() {
       </div>
       <div className="border-t border-outline-variant/60 bg-surface-container-lowest p-space-sm">
         <nav aria-label="Outils" className="mb-space-sm space-y-0.5">
-          <Entree lien={{ href: "/administration/utilisateurs", label: "Administration", icon: "settings", match: ["/administration"] }} />
           <Entree lien={{ label: "Support réglementaire", icon: "help_outline" }} />
         </nav>
         <div className="border-t border-outline-variant/40 px-space-md py-space-xs pt-space-xs text-tiny leading-normal text-on-surface-variant">
