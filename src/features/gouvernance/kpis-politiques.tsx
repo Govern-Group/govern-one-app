@@ -4,7 +4,7 @@ import type { KpisPolitiques } from "@/types/gouvernance";
 
 function CarteKpi({ libelle, valeur, icone, iconeClasse, pied }: { libelle: string; valeur: ReactNode; icone: string; iconeClasse: string; pied: ReactNode }) {
   return (
-    <div className="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-lg shadow-xs">
+    <div className="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-start justify-between">
         <div className="flex flex-col">
           <span className="font-caption text-caption font-medium tracking-wider text-on-surface-variant uppercase">{libelle}</span>
@@ -14,7 +14,7 @@ function CarteKpi({ libelle, valeur, icone, iconeClasse, pied }: { libelle: stri
           <span className="material-symbols-outlined text-icon-lg">{icone}</span>
         </div>
       </div>
-      <div className="-mx-space-lg mt-space-md -mb-space-lg flex items-center justify-between rounded-b-xl bg-surface-container-low/60 px-space-lg pt-space-sm pb-space-sm">{pied}</div>
+      <div className="-mx-space-xl mt-space-md -mb-space-xl flex items-center justify-between rounded-b-xl bg-surface-container-low/60 px-space-xl pt-space-sm pb-space-sm">{pied}</div>
     </div>
   );
 }
@@ -25,7 +25,7 @@ const VALEUR = "tabular font-headline-md text-headline-md font-semibold";
 export function KpisPolitiquesSection({ kpis, formatTaux }: { kpis: KpisPolitiques; formatTaux: string }) {
   const conforme = kpis.attestation.taux >= kpis.attestation.seuil;
   return (
-    <div className="mb-space-xl grid grid-cols-1 gap-space-lg sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-space-xl sm:grid-cols-2 lg:grid-cols-4">
       <CarteKpi
         libelle="Référentiel en vigueur"
         valeur={<span className={cn(VALEUR, "mt-1 text-on-surface")}>{kpis.referentiel.valeur}</span>}

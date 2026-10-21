@@ -84,7 +84,7 @@ export function EspacePreuves({ donnees, kpis }: { donnees: BibliothequePreuves;
   const prochainId = `DOC-${8834 + ajoutes + 1}`;
 
   return (
-    <div className="flex flex-col w-full space-y-space-xl">
+    <>
       <div className="flex flex-col gap-space-sm">
         <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
           <Link href="/actions" className="hover:text-primary transition-colors">
@@ -99,7 +99,7 @@ export function EspacePreuves({ donnees, kpis }: { donnees: BibliothequePreuves;
             Bibliothèque des Preuves &amp; Documents
           </span>
         </nav>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
           <div className="space-y-1">
             <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Bibliothèque des Preuves &amp; Documents Probatoires</h1>
             <p className="font-body-sm text-body-sm text-on-surface-variant max-w-4xl">
@@ -127,8 +127,8 @@ export function EspacePreuves({ donnees, kpis }: { donnees: BibliothequePreuves;
         </div>
       </div>
       {kpis}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
-        <div className="lg:col-span-3 bg-surface-container-lowest rounded-xl shadow-xs flex flex-col overflow-hidden">
+      <div className="grid grid-cols-1 2xl:grid-cols-12 gap-space-xl items-start">
+        <div className="2xl:col-span-3 bg-surface-container-lowest rounded-xl shadow-xs flex flex-col overflow-hidden">
           <div className="p-space-md bg-surface-container-low flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-icon-lg">account_tree</span>
@@ -183,7 +183,7 @@ export function EspacePreuves({ donnees, kpis }: { donnees: BibliothequePreuves;
             </div>
           </div>
         </div>
-        <div className="lg:col-span-9 bg-surface-container-lowest rounded-xl shadow-xs overflow-hidden flex flex-col">
+        <div className="min-w-0 2xl:col-span-9 bg-surface-container-lowest rounded-xl shadow-xs overflow-hidden flex flex-col">
           <div className="p-space-md bg-surface-bright flex flex-col gap-space-md">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-md">
               <div className="flex items-center gap-2">
@@ -343,7 +343,7 @@ export function EspacePreuves({ donnees, kpis }: { donnees: BibliothequePreuves;
           </div>
         </div>
       </div>
-      <div className="p-space-md bg-surface-container-lowest rounded-xl shadow-xs flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-caption text-caption">
+      <div className="px-space-xl py-space-md bg-surface-container-lowest rounded-xl shadow-xs flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-caption text-caption">
         <div className="flex items-center gap-space-md flex-wrap">
           <div className="flex items-center gap-1.5 text-primary font-semibold">
             <span className="material-symbols-outlined text-secondary text-icon-sm">verified</span>
@@ -363,7 +363,7 @@ export function EspacePreuves({ donnees, kpis }: { donnees: BibliothequePreuves;
         </div>
       </div>
       <ModaleVersement ouverte={modale} onFermer={() => setModale(false)} formulaire={donnees.formulaire} prochainId={prochainId} onVerser={verser} />
-    </div>
+    </>
   );
 }
 
@@ -451,7 +451,7 @@ function LignePiece({
             <button
               type="button"
               onClick={() => toast({ title: "Ouverture en lecture seule", description: `${p.nom} — copie certifiée conforme.`, tone: "info" })}
-              className="font-label-md text-label-md font-semibold text-primary hover:underline cursor-pointer text-left"
+              className="font-label-md text-label-md font-semibold text-primary hover:underline cursor-pointer text-left wrap-anywhere"
             >
               {p.nom}
             </button>

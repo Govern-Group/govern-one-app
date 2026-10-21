@@ -148,3 +148,14 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
 | externe-questionnaire | fait | Compteur Q2.2 réel (475) au lieu de 542. |
 
 Écarts transversaux : barre latérale organisation de 240 px partout (certaines maquettes : 256 px) ; la police IBM Plex Sans variable auto-hébergée provoque de légers retours à la ligne différents de la police statique Google des maquettes.
+
+## Régularisation des marges et paddings (itération 2)
+- Gabarit commun `src/components/layout/page.tsx` : `PageMain` (zone sous la barre du haut), `PageBody` (gouttière `px-space-xl`
+  identique à la barre du haut, `py-space-xl`, `gap-space-xl` entre blocs), `PageBand` (bandeau pleine largeur, même gouttière) ;
+  variante `externe` (`max-w-content` centré, `px-gutter-desktop`, comme l'en-tête externe). Utilisé par les 28 pages.
+- Plus aucun `max-w-*`/`mx-auto` de page, ni marge externe sur les blocs de premier niveau ; grilles et colonnes en `gap-space-xl` ;
+  cartes de premier niveau en `p-space-xl` ; barre du haut partenaire passée en `px-space-xl`.
+- Correction : `pt-16` écrasait `py-space-xl` sur plusieurs pages (contenu collé à la barre du haut) : 20 px partout désormais.
+- En-têtes de page (titre + actions) empilés sous 1536 px (`2xl:flex-row`) quand les actions comprimaient le titre sur 3 à 5 lignes ;
+  /preuves : arborescence des dossiers au-dessus du tableau sous 1536 px et noms de fichiers sécables.
+- Écart assumé vis-à-vis des maquettes : l'espacement suit désormais ce gabarit unique plutôt que les variations propres à chaque maquette.

@@ -5,7 +5,7 @@ import type { CanalSignalement } from "@/types/externe";
 export function GarantiesSignalement({ canal }: { canal: CanalSignalement }) {
   const { hero, garanties } = canal;
   return (
-    <section id="garanties" className="mb-space-3xl w-full scroll-mt-24">
+    <section id="garanties" className="w-full scroll-mt-24">
       <div className="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="absolute top-0 left-0 h-full w-2 bg-primary" />
         <div className="grid grid-cols-1 items-center gap-space-xl lg:grid-cols-12">

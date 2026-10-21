@@ -22,7 +22,7 @@ export function EnTeteRecommandations() {
           Suivi des Recommandations &amp; Accès Tiers
         </span>
       </nav>
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pt-1">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md pt-1">
         <div className="space-y-1">
           <h1 className="font-headline-lg text-headline-lg text-primary font-bold tracking-tight">Tableau de Bord &amp; Suivi des Recommandations d&apos;Audit</h1>
           <p className="font-body-md text-body-md text-on-surface-variant max-w-4xl">
@@ -52,13 +52,13 @@ export function EnTeteRecommandations() {
   );
 }
 
-const CARTE = "bg-surface-container-lowest p-space-lg rounded shadow-xs flex flex-col justify-between";
+const CARTE = "bg-surface-container-lowest p-space-xl rounded shadow-xs flex flex-col justify-between";
 const ETIQUETTE = "font-caption text-caption uppercase tracking-wider font-semibold";
 
 /** Quatre indicateurs de synthèse. */
 export function KpisRecommandations({ kpis }: { kpis: SuiviRecommandations["kpis"] }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-xl">
       <div className={CARTE}>
         <div className="flex items-center justify-between text-on-surface-variant">
           <span className={ETIQUETTE}>Total Recommandations</span>
@@ -86,7 +86,7 @@ export function KpisRecommandations({ kpis }: { kpis: SuiviRecommandations["kpis
           <div className="bg-secondary h-1.5 rounded-full" style={{ width: `${kpis.tauxRealisation}%` }} />
         </div>
       </div>
-      <div className="bg-error-container text-on-error-container p-space-lg rounded shadow-xs flex flex-col justify-between">
+      <div className="bg-error-container text-on-error-container p-space-xl rounded shadow-xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="font-caption text-caption uppercase tracking-wider font-bold text-error">Recommandations en Retard</span>
           <span className="material-symbols-outlined text-icon-xl text-error">error</span>

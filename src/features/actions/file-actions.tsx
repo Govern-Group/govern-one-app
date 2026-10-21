@@ -99,7 +99,7 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
 
   return (
     <>
-      <div className="flex flex-col gap-space-md mb-space-lg">
+      <div className="flex flex-col gap-space-md">
         <div className="flex items-center justify-between flex-wrap gap-space-md bg-surface-container-low p-1.5 rounded-xl">
           <div role="tablist" aria-label="Files d'actions" className="flex items-center gap-1 overflow-x-auto">
             {ONGLETS.map((o) => {
@@ -137,7 +137,7 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
             <span>Dernière synchro GRC : {donnees.derniereSynchro}</span>
           </div>
         </div>
-        <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-xs flex flex-wrap items-center justify-between gap-space-md">
+        <div className="px-space-xl py-space-md rounded-xl bg-surface-container-lowest shadow-xs flex flex-wrap items-center justify-between gap-space-md">
           <div className="flex-1 min-w-65 max-w-md relative flex items-center">
             <span className="material-symbols-outlined absolute left-3 text-outline text-icon-md">filter_alt</span>
             <input
@@ -165,7 +165,7 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
         <div className="lg:col-span-7 flex flex-col rounded-xl bg-surface-container-lowest shadow-xs overflow-hidden">
           <div className="px-space-lg py-3 bg-surface-container-low flex items-center justify-between">
             <div className="flex items-center gap-2">

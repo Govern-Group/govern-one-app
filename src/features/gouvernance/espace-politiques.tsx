@@ -230,8 +230,8 @@ export function EspacePolitiquesClient({ espace }: { espace: EspacePolitiques })
 
   return (
     <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
-      <div className="space-y-space-md lg:col-span-7 xl:col-span-8">
-        <div className="flex flex-col items-center justify-between gap-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-xs sm:flex-row">
+      <div className="flex flex-col gap-space-xl lg:col-span-7 xl:col-span-8">
+        <div className="flex flex-col items-center justify-between gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs sm:flex-row">
           <div className="relative w-full sm:w-72">
             <span className="material-symbols-outlined absolute top-2.5 left-3 text-icon-md text-on-surface-variant">search</span>
             <input
@@ -408,7 +408,7 @@ export function EspacePolitiquesClient({ espace }: { espace: EspacePolitiques })
         </div>
       </div>
 
-      <div className="space-y-space-md lg:col-span-5 xl:col-span-4">
+      <div className="flex flex-col gap-space-xl lg:col-span-5 xl:col-span-4">
         <PanneauPolitique key={selection.code} politique={selection} seuil={seuil} />
       </div>
     </div>

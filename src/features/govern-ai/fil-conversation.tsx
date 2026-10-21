@@ -15,7 +15,7 @@ const BOUTON_GRIS =
 export function EnteteConversation({ titre, date, corpus }: { titre: string; date: string; corpus: string }) {
   const toast = useToast();
   return (
-    <div className="rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+    <div className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex flex-col justify-between gap-space-sm pb-space-sm sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
@@ -90,7 +90,7 @@ export function ReponseAssistant({
   const [revue, setRevue] = useState<Revue>("a-revoir");
   const toast = useToast();
   return (
-    <div className={cn("rounded-xl bg-surface-container-lowest p-space-lg shadow-xs", revue === "rejetee" && "opacity-60")}>
+    <div className={cn("rounded-xl bg-surface-container-lowest p-space-xl shadow-xs", revue === "rejetee" && "opacity-60")}>
       <div className="flex flex-col justify-between gap-space-sm pb-space-md sm:flex-row sm:items-center">
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 rounded-full bg-secondary-container px-2.5 py-1 text-caption font-bold text-on-secondary-container shadow-xs">
@@ -238,7 +238,7 @@ export function ZoneSaisie({
   const vide = !texte.trim();
   return (
     <form
-      className="sticky bottom-4 z-20 rounded-xl bg-surface-container-lowest p-space-md shadow-xs"
+      className="sticky bottom-4 z-20 rounded-xl bg-surface-container-lowest p-space-xl shadow-xs"
       onSubmit={(e) => {
         e.preventDefault();
         if (vide) {

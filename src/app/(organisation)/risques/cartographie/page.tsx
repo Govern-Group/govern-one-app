@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageBand, PageBody, PageMain } from "@/components/layout/page";
 import { ToastButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { getCartographie, getReferentielsRisques, getRisques } from "@/lib/api/risques";
@@ -26,9 +27,9 @@ export default async function Page() {
     { titre: "Dépassements Seuil d'Appétence", valeur: k.depassements, valeurClassName: "text-error", note: "Nécessite arbitrage CA", noteClassName: "text-error font-semibold", icone: "emergency_home", iconeClassName: "bg-tertiary-fixed text-on-tertiary-fixed" },
   ];
   return (
-    <main className="min-h-screen w-full bg-background pt-16">
+    <PageMain>
       <div className="flex w-full flex-col">
-        <div className="bg-surface-container-lowest px-space-xl pt-space-md pb-space-sm">
+        <PageBand className="bg-surface-container-lowest pt-space-md pb-space-sm">
           <div className="mb-space-xs flex items-center justify-between">
             <FilAriane courant="Cartographie & Heatmaps" iconeClassName="text-icon-2xs" />
             <div className="flex items-center gap-space-xs">
@@ -36,7 +37,7 @@ export default async function Page() {
               <span className="font-caption text-caption font-semibold tracking-wider text-secondary uppercase">{carto.referentiel}</span>
             </div>
           </div>
-          <div className="flex flex-col justify-between gap-space-md py-space-xs lg:flex-row lg:items-center">
+          <div className="flex flex-col justify-between gap-space-md py-space-xs lg:flex-row lg:items-end">
             <div className="max-w-3xl">
               <h1 className="font-headline-lg text-headline-lg font-bold tracking-tight text-primary">Cartographie Comparée des Risques (Inhérent vs Résiduel)</h1>
               <p className="mt-0.5 font-body-md text-body-md text-on-surface-variant">
@@ -90,8 +91,8 @@ export default async function Page() {
               );
             })}
           </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-space-md bg-surface-container-low px-space-xl py-space-sm">
+        </PageBand>
+        <PageBand className="flex flex-wrap items-center justify-between gap-space-md bg-surface-container-low py-space-sm">
           <div className="flex flex-wrap items-center gap-space-md">
             {filtres.map((f) => (
               <ToastButton
@@ -118,10 +119,12 @@ export default async function Page() {
             <span className="rounded bg-error-container px-2 py-0.5 font-caption text-caption font-bold text-on-error-container">Score max toléré = {carto.seuilAppetence}</span>
             <div className="h-2 w-2 animate-pulse rounded-full bg-secondary" />
           </div>
-        </div>
-        <div className="grid grid-cols-1 gap-space-md px-space-xl py-space-md md:grid-cols-4">
+        </PageBand>
+      </div>
+      <PageBody>
+        <div className="grid grid-cols-1 gap-space-xl md:grid-cols-4">
           {kpis.map((c) => (
-            <div key={c.titre} className="flex items-center justify-between rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+            <div key={c.titre} className="flex items-center justify-between rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
               <div>
                 <span className="font-caption text-caption font-semibold text-outline uppercase">{c.titre}</span>
                 <div className="mt-1 flex items-baseline gap-space-xs">
@@ -136,7 +139,7 @@ export default async function Page() {
           ))}
         </div>
         <CartographieInteractive carto={carto} risques={risques} />
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

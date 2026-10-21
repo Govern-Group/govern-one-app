@@ -42,37 +42,35 @@ export function OngletsPasseport({ horodatage }: { horodatage: string }) {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   return (
-    <section className="sticky top-16 z-30 w-full bg-surface-container-lowest shadow-xs">
-      <div className="mx-auto flex max-w-content-md items-center justify-between px-space-3xl">
-        <div role="tablist" aria-label="Sections du passeport" className="flex gap-space-md overflow-x-auto">
-          {ONGLETS.map((o) => {
-            const estActif = o.id === actif;
-            return (
-              <button
-                key={o.id}
-                type="button"
-                role="tab"
-                aria-selected={estActif}
-                onClick={() => aller(o.id)}
-                className={cn(
-                  "inline-flex items-center gap-space-xs px-space-sm py-space-md text-label-md transition-colors",
-                  estActif ? "rounded-t-lg bg-surface-container-low font-semibold text-primary" : "text-on-surface-variant hover:text-primary",
-                )}
-              >
-                <Icon name={o.icone} size="lg" className={cn(estActif && "text-secondary")} />
-                <span>{o.libelle}</span>
-                {estActif && <span className="h-2 w-2 rounded-full bg-secondary" />}
-                {o.pastille && <span className="rounded bg-surface-container px-1.5 py-0.5 text-caption text-on-surface-variant">{o.pastille}</span>}
-              </button>
-            );
-          })}
-        </div>
-        <div className="hidden items-center gap-space-sm text-caption text-on-surface-variant xl:flex">
-          <span>Horodatage SHA-256 :</span>
-          <code className="rounded bg-surface-container px-2 py-0.5 font-mono text-primary">{horodatage}</code>
-        </div>
+    <div className="flex items-center justify-between">
+      <div role="tablist" aria-label="Sections du passeport" className="flex gap-space-md overflow-x-auto">
+        {ONGLETS.map((o) => {
+          const estActif = o.id === actif;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              role="tab"
+              aria-selected={estActif}
+              onClick={() => aller(o.id)}
+              className={cn(
+                "inline-flex items-center gap-space-xs px-space-sm py-space-md text-label-md transition-colors",
+                estActif ? "rounded-t-lg bg-surface-container-low font-semibold text-primary" : "text-on-surface-variant hover:text-primary",
+              )}
+            >
+              <Icon name={o.icone} size="lg" className={cn(estActif && "text-secondary")} />
+              <span>{o.libelle}</span>
+              {estActif && <span className="h-2 w-2 rounded-full bg-secondary" />}
+              {o.pastille && <span className="rounded bg-surface-container px-1.5 py-0.5 text-caption text-on-surface-variant">{o.pastille}</span>}
+            </button>
+          );
+        })}
       </div>
-    </section>
+      <div className="hidden items-center gap-space-sm text-caption text-on-surface-variant xl:flex">
+        <span>Horodatage SHA-256 :</span>
+        <code className="rounded bg-surface-container px-2 py-0.5 font-mono text-primary">{horodatage}</code>
+      </div>
+    </div>
   );
 }
 
@@ -93,7 +91,7 @@ export function PartageSecurise({ partage }: { partage: PasseportStartup["partag
     });
   };
   return (
-    <div id="partage-securise" className="scroll-mt-32 rounded-xl bg-surface-container-lowest p-space-2xl shadow-md">
+    <div id="partage-securise" className="scroll-mt-32 rounded-xl bg-surface-container-lowest p-space-xl shadow-md">
       <div className="flex items-center justify-between border-b border-surface-container-high pb-space-md">
         <div className="flex items-center gap-space-xs">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary-container text-on-secondary-container">
@@ -229,7 +227,7 @@ export function AccesDataroomListe({ acces: initial }: { acces: AccesDataroom[] 
     }
   };
   return (
-    <div className="rounded-xl bg-surface-container-lowest p-space-2xl shadow-md">
+    <div className="rounded-xl bg-surface-container-lowest p-space-xl shadow-md">
       <div className="mb-space-md flex items-center justify-between">
         <div>
           <h3 className="text-headline-sm text-primary">Accès Dataroom en Cours</h3>

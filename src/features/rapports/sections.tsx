@@ -12,7 +12,7 @@ import type {
 } from "@/types/rapports";
 
 const TON_TEXTE: Record<TonIndicateur, string> = { primary: "text-primary", secondary: "text-secondary", tertiary: "text-tertiary" };
-const CARTE = "space-y-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-xs";
+const CARTE = "space-y-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs";
 const TITRE_CARTE = "text-headline-sm font-bold text-primary";
 
 function LienDetail({ href, children }: { href: string; children: string }) {
@@ -27,9 +27,9 @@ function LienDetail({ href, children }: { href: string; children: string }) {
 /** Quatre indicateurs clés de l'aperçu consolidé. */
 export function IndicateursRapport({ indicateurs }: { indicateurs: IndicateurRapport[] }) {
   return (
-    <section className="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
+    <section className="grid grid-cols-1 gap-space-xl sm:grid-cols-2 lg:grid-cols-4">
       {indicateurs.map((k) => (
-        <div key={k.id} className="space-y-1 rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+        <div key={k.id} className="space-y-1 rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
           <div className="flex items-center justify-between text-caption text-outline">
             <span className="text-mini font-semibold tracking-wider uppercase">{k.libelle}</span>
             <Icon name={k.icone} size="md" className={TON_TEXTE[k.iconeTon]} />
@@ -251,7 +251,7 @@ export function Remediations({ segments, filiales }: { segments: SegmentRemediat
 /** Notice méthodologique, signataire et empreinte cryptographique du rapport. */
 export function NoticeSection({ notice, signataire }: { notice: NoticeMethodologique; signataire: string }) {
   return (
-    <section className="space-y-space-md rounded-xl bg-surface-container-low p-space-lg shadow-xs">
+    <section className="space-y-space-md rounded-xl bg-surface-container-low p-space-xl shadow-xs">
       <div className="flex flex-col justify-between gap-space-lg md:flex-row md:items-start">
         <div className="max-w-2xl space-y-space-xs">
           <div className="flex items-center gap-2">

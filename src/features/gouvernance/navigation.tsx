@@ -24,7 +24,7 @@ function Entree({ section, className, children, actif }: { section: SousSectionG
 /** Onglets soulignés de l'écran Réunions & Séances. */
 export function OngletsGouvernance({ sections, actif }: Props) {
   return (
-    <nav aria-label="Sous-sections gouvernance" className="mb-space-xl flex items-center gap-space-md rounded-lg bg-surface-container-lowest px-space-md shadow-xs">
+    <nav aria-label="Sous-sections gouvernance" className="flex items-center gap-space-md rounded-lg bg-surface-container-lowest shadow-xs">
       {sections.map((s) => {
         const estActif = s.id === actif;
         return (
@@ -58,7 +58,7 @@ export function OngletsGouvernance({ sections, actif }: Props) {
 /** Onglets en pastilles de l'écran Politiques & Chartes. */
 export function PastillesGouvernance({ sections, actif }: Props) {
   return (
-    <div className="mb-space-xl rounded-xl bg-surface-container-lowest p-1.5 shadow-xs">
+    <div className="rounded-xl bg-surface-container-lowest p-1.5 shadow-xs">
       <nav aria-label="Sous-sections gouvernance" className="flex items-center gap-1 overflow-x-auto font-label-md text-label-md">
         {sections.map((s) => {
           const estActif = s.id === actif;

@@ -26,7 +26,7 @@ export function EnTeteMission({ mission }: { mission: MissionAudit }) {
           {mission.id} ({mission.libelleCourt})
         </span>
       </nav>
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg pt-1">
+      <div className="flex flex-col 2xl:flex-row 2xl:items-end justify-between gap-space-lg pt-1">
         <div className="max-w-4xl space-y-1">
           <div className="flex items-center gap-space-sm flex-wrap">
             <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">
@@ -205,8 +205,8 @@ export function ProgrammeTravail({ mission }: { mission: MissionAudit }) {
   const { programme, preuves } = mission;
   const pct = Math.round((programme.realises / programme.total) * 100);
   return (
-    <div className="lg:col-span-4 flex flex-col space-y-space-md">
-      <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-xs space-y-space-md">
+    <div className="lg:col-span-4 flex flex-col gap-space-xl">
+      <section className="bg-surface-container-lowest rounded-xl p-space-xl shadow-xs space-y-space-md">
         <div className="space-y-space-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -267,7 +267,7 @@ export function ProgrammeTravail({ mission }: { mission: MissionAudit }) {
           <span>Ajouter une ligne au programme de travail</span>
         </ToastButton>
       </section>
-      <section className="bg-surface-container-lowest rounded-xl p-space-md shadow-xs space-y-3">
+      <section className="bg-surface-container-lowest rounded-xl p-space-xl shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <span className="font-caption text-caption uppercase tracking-wider font-semibold text-on-surface-variant">Preuves d&apos;audit rattachées</span>
           <Link href="/preuves" className="font-caption text-caption font-bold text-primary hover:underline tabular">

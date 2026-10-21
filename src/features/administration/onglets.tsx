@@ -32,8 +32,8 @@ function Entree({ onglet, className, children }: { onglet: Onglet; className: st
 /** Variante « carte » de l'écran utilisateurs. */
 export function OngletsUtilisateurs({ totalMembres }: { totalMembres: number }) {
   return (
-    <div className="mb-space-lg w-full rounded-t-lg bg-surface-container-lowest shadow-xs">
-      <nav aria-label="Administration" className="flex items-center gap-space-lg overflow-x-auto px-space-lg">
+    <div className="w-full rounded-t-lg bg-surface-container-lowest shadow-xs">
+      <nav aria-label="Administration" className="flex items-center gap-space-lg overflow-x-auto px-space-xl">
         {ONGLETS.map((o) => {
           const actif = o.id === "utilisateurs";
           return (
@@ -63,7 +63,7 @@ export function OngletsUtilisateurs({ totalMembres }: { totalMembres: number }) 
 /** Variante « soulignée » de l'écran sécurité. */
 export function OngletsSecurite() {
   return (
-    <div className="-mb-2 overflow-x-auto border-b border-outline-variant/70">
+    <div className="overflow-x-auto border-b border-outline-variant/70">
       <nav aria-label="Administration" className="flex min-w-max items-center gap-space-md font-label-md text-body-sm">
         {ONGLETS.map((o) => {
           const actif = o.id === "securite";

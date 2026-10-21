@@ -96,7 +96,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
             <span className="font-mono text-mini text-outline">ID: {plan.identifiant}</span>
           </div>
         </div>
-        <div className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-center">
+        <div className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-end">
           <div className="space-y-1">
             <h1 className="text-headline-md font-semibold tracking-tight text-primary">Plan de Conformité Réglementaire</h1>
             <p className="text-body-sm text-on-surface-variant">Matrice d&apos;alignement opérationnel, rattachement des risques, contrôles et preuves auditables.</p>
@@ -184,7 +184,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 items-start gap-space-lg lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
         <aside className="flex flex-col overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container-lowest shadow-xs lg:col-span-4">
           <div className="space-y-space-sm border-b border-outline-variant/50 bg-surface-container-lowest p-space-md">
             <div className="flex items-center justify-between">

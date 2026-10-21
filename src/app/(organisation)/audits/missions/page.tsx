@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBody, PageMain } from "@/components/layout/page";
 import { notFound } from "next/navigation";
 import { getMissionAudit, getOngletsAudit } from "@/lib/api/audits";
 import { getUtilisateur } from "@/lib/api/organisation";
@@ -13,8 +14,8 @@ export default async function Page() {
   if (!mission) notFound();
   const chef = await getUtilisateur(mission.equipe.chefId);
   return (
-    <main className="w-full pt-16 bg-surface px-space-xl py-space-xl flex-1 max-w-content-sm mx-auto">
-      <div className="flex flex-col w-full space-y-space-xl">
+    <PageMain>
+      <PageBody>
         <EnTeteMission mission={mission} />
         <OngletsAudit onglets={onglets} actif="missions" variante="mission" />
         <SyntheseMission mission={mission} chef={chef ? `${chef.prenom} ${chef.nom}` : ""} />
@@ -23,7 +24,7 @@ export default async function Page() {
           <TableauConstats constats={mission.constats} />
         </div>
         <RegistreMission mission={mission} />
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

@@ -31,7 +31,7 @@ export function Historique({
   const visibles = terme ? sessions.filter((s) => `${s.titre} ${s.meta}`.toLowerCase().includes(terme)) : sessions;
 
   return (
-    <aside className="flex flex-col gap-space-md xl:col-span-3">
+    <aside className="flex flex-col gap-space-xl xl:col-span-3">
       <button
         type="button"
         onClick={onNouvelle}
@@ -40,7 +40,7 @@ export function Historique({
         <Icon name="add_circle" size="md" />
         <span>Nouvelle requête d&apos;analyse</span>
       </button>
-      <div className="flex flex-col rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+      <div className="flex flex-col rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex items-center justify-between pb-space-sm">
           <span className={TITRE_CARTE}>
             <Icon name="history" size="sm" className="text-outline" />
@@ -102,7 +102,7 @@ export function Historique({
           })}
         </div>
       </div>
-      <div className="flex flex-col rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+      <div className="flex flex-col rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex items-center justify-between pb-space-sm">
           <span className={TITRE_CARTE}>
             <Icon name="tune" size="sm" className="text-outline" />

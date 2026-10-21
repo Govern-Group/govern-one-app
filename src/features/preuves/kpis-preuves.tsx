@@ -11,11 +11,11 @@ const TONS: Record<KpiPreuves["ton"], { icone: string; valeur: string; unite: st
 /** Quatre indicateurs du coffre-fort numérique. */
 export function KpisPreuves({ kpis }: { kpis: KpiPreuves[] }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-xl">
       {kpis.map((k) => {
         const t = TONS[k.ton];
         return (
-          <div key={k.libelle} className="bg-surface-container-lowest p-space-lg rounded-xl flex flex-col justify-between shadow-xs relative overflow-hidden group">
+          <div key={k.libelle} className="bg-surface-container-lowest p-space-xl rounded-xl flex flex-col justify-between shadow-xs relative overflow-hidden group">
             <div className="flex items-center justify-between">
               <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">{k.libelle}</span>
               <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center", t.icone)}>

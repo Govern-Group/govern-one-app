@@ -126,7 +126,7 @@ export function RegistreTable({ risques, categories, entites, proprietaires }: P
 
   return (
     <>
-      <div className="space-y-space-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-space-md shadow-xs">
+      <div className="space-y-space-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="grid grid-cols-1 items-center gap-space-sm md:grid-cols-12">
           <div className="relative md:col-span-4">
             <span className="material-symbols-outlined absolute top-1/2 left-3 -translate-y-1/2 text-icon-md text-outline">search</span>
@@ -338,7 +338,7 @@ export function RegistreTable({ risques, categories, entites, proprietaires }: P
             </tbody>
           </table>
         </div>
-        <div className="flex flex-col items-center justify-between gap-space-md border-t border-outline-variant/40 bg-surface-container-low/60 px-space-lg py-space-md sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-space-md border-t border-outline-variant/40 bg-surface-container-low/60 px-space-xl py-space-md sm:flex-row">
           <div className="flex items-center gap-space-md font-caption text-caption text-on-surface-variant">
             <span>
               Affichage de{" "}

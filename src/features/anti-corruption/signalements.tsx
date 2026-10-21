@@ -6,8 +6,8 @@ import type { OngletAntiCorruption } from "@/types/anti-corruption";
 /** En-tête de la console Déontologue : fil d'Ariane, titre et actions d'export. */
 export function EnTeteSignalements() {
   return (
-    <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-space-lg">
-      <div className="flex flex-col space-y-1">
+    <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-space-lg">
+      <div className="flex min-w-0 flex-1 flex-col space-y-1">
         <nav aria-label="Fil d'ariane" className="flex items-center gap-1.5 font-caption text-caption text-on-surface-variant">
           <Link href="/accueil" className="hover:text-primary transition-colors">
             GRC
@@ -29,7 +29,7 @@ export function EnTeteSignalements() {
           d&apos;Alerte, BCEAO &amp; ISO 37001).
         </p>
       </div>
-      <div className="flex items-center gap-space-sm shrink-0 self-start">
+      <div className="flex items-center gap-space-sm shrink-0">
         <ToastButton
           toast="Export du registre anonymisé lancé"
           toastDescription="PDF scellé (SHA-256) disponible dans quelques instants."
@@ -48,7 +48,7 @@ export function EnTeteSignalements() {
           <span>Rapport d&apos;activité annuel CODIR</span>
         </ToastButton>
       </div>
-    </div>
+    </header>
   );
 }
 
@@ -107,7 +107,7 @@ export function OngletsAntiCorruption({ onglets }: { onglets: OngletAntiCorrupti
 /** Bandeau d'accès restreint chiffré. */
 export function BandeauAccesRestreint({ referent }: { referent: string }) {
   return (
-    <div className="rounded-lg bg-surface-container-highest p-space-md shadow-xs">
+    <div className="rounded-lg bg-surface-container-highest p-space-xl shadow-xs">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
         <div className="flex items-start gap-space-sm">
           <div className="w-8 h-8 rounded bg-primary-container text-secondary-fixed flex items-center justify-center shrink-0">
@@ -140,7 +140,7 @@ export function BandeauAccesRestreint({ referent }: { referent: string }) {
 /** Pied de page réglementaire de la console. */
 export function PiedSignalements() {
   return (
-    <footer className="rounded-lg bg-surface-container-lowest p-space-md shadow-xs">
+    <footer className="rounded-lg bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-caption text-caption">
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-secondary text-icon-sm">verified_user</span>

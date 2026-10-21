@@ -155,7 +155,7 @@ export function CartographieInteractive({ carto, risques }: { carto: Cartographi
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-space-xl px-space-xl pb-space-lg xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-space-xl xl:grid-cols-2">
         <div className="flex flex-col rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
           <div className="-mx-space-xl -mt-space-xl mb-space-md flex items-start justify-between rounded-t-xl bg-surface-container-low/50 p-space-xl pb-space-md">
             <div>
@@ -190,168 +190,166 @@ export function CartographieInteractive({ carto, risques }: { carto: Cartographi
         </div>
       </div>
 
-      <div className="px-space-xl pb-space-2xl">
-        <div className="overflow-hidden rounded-xl bg-surface-container-lowest shadow-xs">
-          <div className="flex flex-col justify-between gap-space-md bg-surface-container-low p-space-lg md:flex-row md:items-center">
-            <div className="flex items-center gap-space-md">
-              <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", critique ? "bg-error-container text-on-error-container" : "bg-surface-container text-primary")}>
-                <span className="material-symbols-outlined text-icon-2xl">{critique ? "crisis_alert" : "grid_view"}</span>
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-space-sm">
-                  <h3 className="font-headline-sm text-headline-sm font-bold text-primary">
-                    Risques positionnés dans la cellule sélectionnée ({libelleCarte} P:{p} × I:{i} — {NIVEAU_CASE(score)})
-                  </h3>
-                  <span className={cn("rounded px-2 py-0.5 font-caption text-caption font-bold uppercase", critique ? "bg-error text-on-error" : "bg-surface-container-high text-on-surface")}>
-                    Score {libelleCarte} : {score}
-                  </span>
-                </div>
-                {depassements > 0 ? (
-                  <p className="mt-0.5 flex items-center gap-1 font-body-sm text-body-sm font-medium text-error">
-                    <span className="material-symbols-outlined text-icon-sm">report</span>
-                    <span>
-                      {depassements} risque{depassements > 1 ? "s" : ""} résiduel{depassements > 1 ? "s" : ""} dépasse{depassements > 1 ? "nt" : ""} actuellement le seuil d&apos;appétence fixé par le Conseil d&apos;Administration (Score {score} &gt; Seuil {carto.seuilAppetence}).
-                    </span>
-                  </p>
-                ) : (
-                  <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-                    {liste.length} risque{liste.length > 1 ? "s" : ""} du registre dans cette cellule, sous le seuil d&apos;appétence du Conseil.
-                  </p>
-                )}
-              </div>
+      <div className="overflow-hidden rounded-xl bg-surface-container-lowest shadow-xs">
+        <div className="flex flex-col justify-between gap-space-md bg-surface-container-low p-space-xl md:flex-row md:items-center">
+          <div className="flex items-center gap-space-md">
+            <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", critique ? "bg-error-container text-on-error-container" : "bg-surface-container text-primary")}>
+              <span className="material-symbols-outlined text-icon-2xl">{critique ? "crisis_alert" : "grid_view"}</span>
             </div>
-            <div className="flex items-center gap-space-sm self-end md:self-auto">
-              <button
-                className="flex h-8 items-center gap-1 rounded-lg bg-surface-container px-3 font-label-sm text-label-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
-                type="button"
-                onClick={() => toast({ title: `Cellule P${p} × I${i} filtrée`, description: `${liste.length} risque(s) affiché(s).`, tone: "info" })}
-              >
-                <span className="material-symbols-outlined text-icon-sm">filter_list</span>
-                <span>Filtrer cette cellule</span>
-              </button>
-              <button
-                className="flex h-8 items-center gap-1 rounded-lg bg-primary px-3 font-label-sm text-label-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary/90"
-                type="button"
-                onClick={() => toast({ title: "Plan d'atténuation assigné", description: `Notification envoyée aux propriétaires des ${liste.length} risque(s).` })}
-              >
-                <span className="material-symbols-outlined text-icon-sm">assignment_add</span>
-                <span>Assigner plan d&apos;atténuation</span>
-              </button>
+            <div>
+              <div className="flex flex-wrap items-center gap-space-sm">
+                <h3 className="font-headline-sm text-headline-sm font-bold text-primary">
+                  Risques positionnés dans la cellule sélectionnée ({libelleCarte} P:{p} × I:{i} — {NIVEAU_CASE(score)})
+                </h3>
+                <span className={cn("rounded px-2 py-0.5 font-caption text-caption font-bold uppercase", critique ? "bg-error text-on-error" : "bg-surface-container-high text-on-surface")}>
+                  Score {libelleCarte} : {score}
+                </span>
+              </div>
+              {depassements > 0 ? (
+                <p className="mt-0.5 flex items-center gap-1 font-body-sm text-body-sm font-medium text-error">
+                  <span className="material-symbols-outlined text-icon-sm">report</span>
+                  <span>
+                    {depassements} risque{depassements > 1 ? "s" : ""} résiduel{depassements > 1 ? "s" : ""} dépasse{depassements > 1 ? "nt" : ""} actuellement le seuil d&apos;appétence fixé par le Conseil d&apos;Administration (Score {score} &gt; Seuil {carto.seuilAppetence}).
+                  </span>
+                </p>
+              ) : (
+                <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
+                  {liste.length} risque{liste.length > 1 ? "s" : ""} du registre dans cette cellule, sous le seuil d&apos;appétence du Conseil.
+                </p>
+              )}
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="h-10 bg-surface-container font-caption text-caption font-semibold tracking-wider text-outline uppercase">
-                  <th className="w-28 px-space-md py-2">Code Réf.</th>
-                  <th className="min-w-80 px-space-md py-2">Intitulé du Risque &amp; Description</th>
-                  <th className="w-48 px-space-md py-2">Propriétaire / Resp.</th>
-                  <th className="w-36 px-space-md py-2 text-center">Contrôles Actifs</th>
-                  <th className="w-44 px-space-md py-2">Indicateur KRI</th>
-                  <th className="w-48 px-space-md py-2">Plan d&apos;atténuation</th>
-                  <th className="w-32 px-space-md py-2 text-right">Actions</th>
+          <div className="flex items-center gap-space-sm self-end md:self-auto">
+            <button
+              className="flex h-8 items-center gap-1 rounded-lg bg-surface-container px-3 font-label-sm text-label-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
+              type="button"
+              onClick={() => toast({ title: `Cellule P${p} × I${i} filtrée`, description: `${liste.length} risque(s) affiché(s).`, tone: "info" })}
+            >
+              <span className="material-symbols-outlined text-icon-sm">filter_list</span>
+              <span>Filtrer cette cellule</span>
+            </button>
+            <button
+              className="flex h-8 items-center gap-1 rounded-lg bg-primary px-3 font-label-sm text-label-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary/90"
+              type="button"
+              onClick={() => toast({ title: "Plan d'atténuation assigné", description: `Notification envoyée aux propriétaires des ${liste.length} risque(s).` })}
+            >
+              <span className="material-symbols-outlined text-icon-sm">assignment_add</span>
+              <span>Assigner plan d&apos;atténuation</span>
+            </button>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="h-10 bg-surface-container font-caption text-caption font-semibold tracking-wider text-outline uppercase">
+                <th className="w-28 px-space-md py-2">Code Réf.</th>
+                <th className="min-w-80 px-space-md py-2">Intitulé du Risque &amp; Description</th>
+                <th className="w-48 px-space-md py-2">Propriétaire / Resp.</th>
+                <th className="w-36 px-space-md py-2 text-center">Contrôles Actifs</th>
+                <th className="w-44 px-space-md py-2">Indicateur KRI</th>
+                <th className="w-48 px-space-md py-2">Plan d&apos;atténuation</th>
+                <th className="w-32 px-space-md py-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant/30 font-body-sm text-body-sm">
+              {liste.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-space-md py-space-xl text-center font-caption text-caption text-outline">
+                    Aucun risque du registre n&apos;est positionné dans cette cellule.
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-outline-variant/30 font-body-sm text-body-sm">
-                {liste.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="px-space-md py-space-xl text-center font-caption text-caption text-outline">
-                      Aucun risque du registre n&apos;est positionné dans cette cellule.
+              )}
+              {liste.map((r, n) => {
+                const tousEfficaces = r.controles > 0 && r.controlesEfficaces === r.controles;
+                const majorite = r.controlesEfficaces * 2 > r.controles;
+                return (
+                  <tr key={r.id} className="transition-colors hover:bg-surface-container-low">
+                    <td className="px-space-md py-3 font-mono font-bold text-primary">
+                      <Link href={`/risques/${r.id}`} className="rounded bg-surface-container px-2 py-0.5 text-primary">
+                        {r.id}
+                      </Link>
                     </td>
-                  </tr>
-                )}
-                {liste.map((r, n) => {
-                  const tousEfficaces = r.controles > 0 && r.controlesEfficaces === r.controles;
-                  const majorite = r.controlesEfficaces * 2 > r.controles;
-                  return (
-                    <tr key={r.id} className="transition-colors hover:bg-surface-container-low">
-                      <td className="px-space-md py-3 font-mono font-bold text-primary">
-                        <Link href={`/risques/${r.id}`} className="rounded bg-surface-container px-2 py-0.5 text-primary">
-                          {r.id}
-                        </Link>
-                      </td>
-                      <td className="px-space-md py-3">
-                        <Link href={`/risques/${r.id}`} className="block font-label-md text-label-md font-semibold text-on-surface hover:text-primary">
-                          {r.libelle}
-                        </Link>
-                        <div className="mt-0.5 line-clamp-1 font-caption text-caption text-outline">{r.description}</div>
-                      </td>
-                      <td className="px-space-md py-3">
-                        <div className="flex items-center gap-2">
-                          <div
-                            className={cn(
-                              "flex h-6 w-6 items-center justify-center rounded-full font-caption text-mini font-bold",
-                              n % 2 === 0 ? "bg-secondary-fixed text-on-secondary-fixed" : "bg-primary-fixed text-on-primary-fixed",
-                            )}
-                          >
-                            {r.proprietaire.initiales}
-                          </div>
-                          <div>
-                            <div className="font-label-sm text-label-sm font-semibold text-on-surface">{r.proprietaire.nom}</div>
-                            <div className="font-caption text-caption text-outline">{r.proprietaire.fonction}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-space-md py-3 text-center">
+                    <td className="px-space-md py-3">
+                      <Link href={`/risques/${r.id}`} className="block font-label-md text-label-md font-semibold text-on-surface hover:text-primary">
+                        {r.libelle}
+                      </Link>
+                      <div className="mt-0.5 line-clamp-1 font-caption text-caption text-outline">{r.description}</div>
+                    </td>
+                    <td className="px-space-md py-3">
+                      <div className="flex items-center gap-2">
                         <div
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-label-sm text-label-sm font-bold",
-                            r.controles === 0 ? "bg-error-container text-on-error-container" : majorite || tousEfficaces ? "bg-secondary-container/40 text-on-secondary-container" : "bg-surface-container text-on-surface",
+                            "flex h-6 w-6 items-center justify-center rounded-full font-caption text-mini font-bold",
+                            n % 2 === 0 ? "bg-secondary-fixed text-on-secondary-fixed" : "bg-primary-fixed text-on-primary-fixed",
                           )}
                         >
-                          <span className={cn("material-symbols-outlined text-icon-xs", r.controles === 0 ? "text-error" : majorite ? "text-secondary" : "text-outline")}>
-                            {r.controles === 0 ? "report" : majorite ? "verified" : "rule"}
-                          </span>
-                          <span>
-                            {r.controlesEfficaces} / {r.controles} efficaces
-                          </span>
+                          {r.proprietaire.initiales}
                         </div>
-                      </td>
-                      <td className="px-space-md py-3">
-                        {r.kri ? (
-                          <div className="flex items-center gap-1.5">
-                            <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", r.kri.alerte ? "animate-ping bg-error" : "bg-secondary")} />
-                            <div>
-                              <span className={cn("font-label-sm text-label-sm font-bold", r.kri.alerte ? "text-error" : "text-on-surface")}>{r.kri.libelle}</span>
-                              <div className="font-caption text-caption text-outline">{r.kri.detail}</div>
-                            </div>
-                          </div>
-                        ) : (
-                          <span className="font-caption text-caption text-outline">—</span>
+                        <div>
+                          <div className="font-label-sm text-label-sm font-semibold text-on-surface">{r.proprietaire.nom}</div>
+                          <div className="font-caption text-caption text-outline">{r.proprietaire.fonction}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-space-md py-3 text-center">
+                      <div
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-label-sm text-label-sm font-bold",
+                          r.controles === 0 ? "bg-error-container text-on-error-container" : majorite || tousEfficaces ? "bg-secondary-container/40 text-on-secondary-container" : "bg-surface-container text-on-surface",
                         )}
-                      </td>
-                      <td className="px-space-md py-3">
-                        <span
-                          className={cn(
-                            "rounded px-2 py-1 font-caption text-caption font-bold",
-                            r.attenuation?.urgent ? "bg-error-container text-on-error-container" : "bg-surface-container-high text-on-surface",
-                          )}
-                        >
-                          {r.attenuation?.libelle ?? r.plan.libelle}
+                      >
+                        <span className={cn("material-symbols-outlined text-icon-xs", r.controles === 0 ? "text-error" : majorite ? "text-secondary" : "text-outline")}>
+                          {r.controles === 0 ? "report" : majorite ? "verified" : "rule"}
                         </span>
-                      </td>
-                      <td className="px-space-md py-3 text-right">
-                        <Link
-                          href={`/risques/${r.id}`}
-                          className="inline-flex h-8 items-center gap-1 rounded-md bg-surface-container px-2.5 font-label-sm text-label-sm font-semibold text-primary transition-colors hover:bg-surface-container-high"
-                        >
-                          <span>Détail</span>
-                          <span className="material-symbols-outlined text-icon-xs">arrow_forward</span>
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        <span>
+                          {r.controlesEfficaces} / {r.controles} efficaces
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-space-md py-3">
+                      {r.kri ? (
+                        <div className="flex items-center gap-1.5">
+                          <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", r.kri.alerte ? "animate-ping bg-error" : "bg-secondary")} />
+                          <div>
+                            <span className={cn("font-label-sm text-label-sm font-bold", r.kri.alerte ? "text-error" : "text-on-surface")}>{r.kri.libelle}</span>
+                            <div className="font-caption text-caption text-outline">{r.kri.detail}</div>
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="font-caption text-caption text-outline">—</span>
+                      )}
+                    </td>
+                    <td className="px-space-md py-3">
+                      <span
+                        className={cn(
+                          "rounded px-2 py-1 font-caption text-caption font-bold",
+                          r.attenuation?.urgent ? "bg-error-container text-on-error-container" : "bg-surface-container-high text-on-surface",
+                        )}
+                      >
+                        {r.attenuation?.libelle ?? r.plan.libelle}
+                      </span>
+                    </td>
+                    <td className="px-space-md py-3 text-right">
+                      <Link
+                        href={`/risques/${r.id}`}
+                        className="inline-flex h-8 items-center gap-1 rounded-md bg-surface-container px-2.5 font-label-sm text-label-sm font-semibold text-primary transition-colors hover:bg-surface-container-high"
+                      >
+                        <span>Détail</span>
+                        <span className="material-symbols-outlined text-icon-xs">arrow_forward</span>
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex flex-col justify-between gap-space-sm border-t border-outline-variant/30 bg-surface-container-low/60 px-space-xl py-space-md sm:flex-row sm:items-center">
+          <div className="flex items-center gap-space-xs font-caption text-caption text-outline">
+            <span className="material-symbols-outlined text-icon-sm text-secondary">verified_user</span>
+            <span>{carto.methodologie}</span>
           </div>
-          <div className="flex flex-col justify-between gap-space-sm border-t border-outline-variant/30 bg-surface-container-low/60 p-space-md sm:flex-row sm:items-center">
-            <div className="flex items-center gap-space-xs font-caption text-caption text-outline">
-              <span className="material-symbols-outlined text-icon-sm text-secondary">verified_user</span>
-              <span>{carto.methodologie}</span>
-            </div>
-            <div className="font-mono font-caption text-caption text-outline">{carto.horodatage}</div>
-          </div>
+          <div className="font-mono font-caption text-caption text-outline">{carto.horodatage}</div>
         </div>
       </div>
     </>

@@ -13,7 +13,7 @@ const COMPTEUR = "ml-1 px-1.5 py-0.5 rounded-full bg-surface-container-highest t
 export function EnTeteMatrice({ compteurs }: { compteurs: CompteursControleInterne }) {
   const bientot = "Cette vue du module Contrôle interne sera disponible prochainement.";
   return (
-    <div className="mb-space-2xl flex flex-col gap-space-md">
+    <div className="flex flex-col gap-space-md">
       <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant">
         <Link href="/controle-interne/tests" className="cursor-pointer transition-colors hover:text-primary">
           Contrôle Interne
@@ -27,7 +27,7 @@ export function EnTeteMatrice({ compteurs }: { compteurs: CompteursControleInter
           Matrice Risques-Contrôles (RCM)
         </span>
       </nav>
-      <div className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-end">
         <div className="flex max-w-3xl flex-col gap-1">
           <div className="flex items-center gap-space-sm">
             <h1 className="font-headline-lg text-headline-lg tracking-tight text-primary">Matrice d&apos;Alignement Risques-Contrôles (RCM)</h1>
@@ -89,13 +89,13 @@ export function EnTeteMatrice({ compteurs }: { compteurs: CompteursControleInter
   );
 }
 
-const CARTE = "p-space-lg rounded-xl bg-surface-container-lowest shadow-xs flex flex-col justify-between relative overflow-hidden";
+const CARTE = "p-space-xl rounded-xl bg-surface-container-lowest shadow-xs flex flex-col justify-between relative overflow-hidden";
 
 /** Cinq indicateurs de couverture et d'efficacité de la RCM. */
 export function KpisMatrice({ kpis }: { kpis: KpisRcm }) {
   const { risquesCartographies: cartographies, risquesCouverts: couverts, orphelins, efficacite, automatisation } = kpis;
   return (
-    <div className="mb-space-2xl grid grid-cols-1 gap-space-md md:grid-cols-2 xl:grid-cols-5">
+    <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-5">
       <div className={CARTE}>
         <div className="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
           <span>Risques Cartographiés</span>
@@ -124,7 +124,7 @@ export function KpisMatrice({ kpis }: { kpis: KpisRcm }) {
           <div className="h-full bg-secondary" style={{ width: `${couverts.pourcentage}%` }} />
         </div>
       </div>
-      <div className="relative flex flex-col justify-between overflow-hidden rounded-xl bg-error-container p-space-lg text-on-error-container shadow-xs">
+      <div className="relative flex flex-col justify-between overflow-hidden rounded-xl bg-error-container p-space-xl text-on-error-container shadow-xs">
         <div className="flex items-center justify-between font-label-sm text-label-sm font-semibold">
           <div className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-icon-md text-error">warning</span>

@@ -66,7 +66,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
   };
 
   return (
-    <div key={version} className="flex max-w-content-xs flex-col gap-space-xl">
+    <div key={version} className="flex flex-col gap-space-xl">
       {/* MFA & politiques d'accès */}
       <section className={SECTION}>
         <EnTeteSection
@@ -432,7 +432,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
       </section>
 
       {/* Barre d'enregistrement */}
-      <div className="sticky bottom-4 z-20 flex flex-col items-center justify-between gap-space-md rounded-xl border border-outline-variant/80 bg-surface-container-lowest/95 p-space-md shadow-lg backdrop-blur-md sm:flex-row">
+      <div className="sticky bottom-4 z-20 flex flex-col items-center justify-between gap-space-md rounded-xl border border-outline-variant/80 bg-surface-container-lowest/95 px-space-xl py-space-md shadow-lg backdrop-blur-md sm:flex-row">
         <div className="flex items-center gap-space-md">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-outline-variant/60 bg-surface-container-low text-primary-container">
             <span className="material-symbols-outlined text-icon-md">verified</span>

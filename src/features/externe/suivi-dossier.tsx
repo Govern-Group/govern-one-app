@@ -44,8 +44,8 @@ export function SuiviDossier({ dossier, acces }: Props) {
   };
 
   return (
-    <div id="suivi" className="mx-auto flex w-full max-w-3xl scroll-mt-24 flex-col gap-space-2xl">
-      <div className="flex flex-col gap-space-xl rounded-xl bg-surface-container-lowest p-space-2xl shadow-xs">
+    <div id="suivi" className="flex w-full scroll-mt-24 flex-col gap-space-xl">
+      <div className="flex flex-col gap-space-xl rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex items-center gap-space-md">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-container text-on-primary">
             <Icon name="vpn_key" size="3xl" />

@@ -61,7 +61,7 @@ export function DetailAction({ action }: { action: ActionOperationnelle }) {
   };
 
   return (
-    <div className="lg:col-span-5 flex flex-col gap-space-md sticky top-20">
+    <div className="lg:col-span-5 flex flex-col gap-space-xl sticky top-20">
       <div className="rounded-xl bg-surface-container-lowest shadow-xs p-space-xl flex flex-col gap-space-lg">
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">

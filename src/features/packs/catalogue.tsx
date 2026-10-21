@@ -194,7 +194,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
 
   return (
     <>
-      <section className="space-y-space-md rounded bg-surface-container-lowest p-space-md shadow-outline">
+      <section className="space-y-space-md rounded bg-surface-container-lowest p-space-xl shadow-outline">
         <div className="flex flex-col items-stretch justify-between gap-space-md lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Icon name="search" size="lg" className="absolute top-1/2 left-space-md -translate-y-1/2 text-on-surface-variant" />
@@ -292,7 +292,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
           />
         </section>
       ) : vue === "grille" ? (
-        <section id="catalog-grid" className="grid grid-cols-1 gap-space-lg md:grid-cols-2 xl:grid-cols-3">
+        <section id="catalog-grid" className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-3">
           {visibles.map((pack) => (
             <article
               key={pack.id}

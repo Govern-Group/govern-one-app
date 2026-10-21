@@ -11,8 +11,8 @@ const ATTRIBUT = "flex items-center justify-between rounded bg-surface-container
 /** Colonne droite : source officielle de la citation sélectionnée et couverture réglementaire. */
 export function PanneauSource({ source, couverture }: { source: SourceOfficielle; couverture: EspaceGovernAI["couverture"] }) {
   return (
-    <aside className="flex flex-col gap-space-md xl:col-span-4">
-      <div className="rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+    <aside className="flex flex-col gap-space-xl xl:col-span-4">
+      <div className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex items-center justify-between pb-space-sm">
           <div className="flex items-center gap-2">
             <Icon name="menu_book" size="lg" className="text-secondary" />
@@ -109,7 +109,7 @@ export function PanneauSource({ source, couverture }: { source: SourceOfficielle
           </div>
         </div>
       </div>
-      <div className="rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+      <div className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex items-center justify-between pb-space-xs">
           <span className="text-label-sm font-semibold text-on-surface">{couverture.titre}</span>
           <span className="text-caption font-bold text-secondary tabular">{couverture.pourcentage}%</span>

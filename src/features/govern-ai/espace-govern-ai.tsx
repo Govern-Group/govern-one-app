@@ -77,7 +77,7 @@ export function EspaceGovernAIVue({ espace, auteur, initiales }: { espace: Espac
   };
 
   return (
-    <div className="grid w-full grid-cols-1 items-start gap-space-md xl:grid-cols-12">
+    <div className="grid w-full grid-cols-1 items-start gap-space-xl xl:grid-cols-12">
       <Historique
         sessions={espace.sessions}
         totalSessions={espace.totalSessions}
@@ -87,9 +87,9 @@ export function EspaceGovernAIVue({ espace, auteur, initiales }: { espace: Espac
         onChoisir={choisirSession}
         onNouvelle={nouvelle}
       />
-      <div className="flex flex-col gap-space-md xl:col-span-5">
+      <div className="flex flex-col gap-space-xl xl:col-span-5">
         <EnteteConversation titre={entete.titre} date={entete.date} corpus={entete.corpus} />
-        <div className="flex flex-col gap-space-md" aria-live="polite">
+        <div className="flex flex-col gap-space-xl" aria-live="polite">
           {messages.map((m) =>
             m.role === "utilisateur" ? (
               <BulleUtilisateur key={m.id} message={m} />

@@ -141,8 +141,8 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
 
   return (
     <>
-      <div className="mb-space-xl flex flex-col gap-space-md">
-        <div className="flex flex-col items-stretch justify-between gap-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-xs xl:flex-row xl:items-center">
+      <div className="flex flex-col gap-space-md">
+        <div className="flex flex-col items-stretch justify-between gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs xl:flex-row xl:items-center">
           <div className="relative min-w-70 flex-1">
             <span className="material-symbols-outlined absolute top-2.5 left-3 text-icon-md text-outline">search</span>
             <input
@@ -212,7 +212,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
         </div>
       </div>
 
-      <div id="matrice-rcm" className="mb-space-2xl flex w-full flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-md">
+      <div id="matrice-rcm" className="flex w-full flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-md">
         <div className="relative overflow-x-auto">
           {vue === "matrice" ? (
             <table className="w-full min-w-325 border-collapse text-left">
@@ -472,7 +472,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
           aria-live="polite"
           aria-label={`Inspection du risque ${inspection.risqueId}`}
           className={cn(
-            "mb-space-2xl rounded-xl bg-surface-container-lowest p-space-xl shadow-md transition-all duration-300",
+            "rounded-xl bg-surface-container-lowest p-space-xl shadow-md transition-all duration-300",
             eclair && "ring-2 ring-primary-container",
           )}
         >

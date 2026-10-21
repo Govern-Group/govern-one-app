@@ -24,7 +24,7 @@ export function EnTeteFiche({ fiche }: { fiche: FicheRisque }) {
   const r = fiche.risque;
   const critique = r.residuel.niveau === "critique";
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-6 shadow-xs lg:flex-row lg:items-start lg:justify-between">
+    <div className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-space-xl shadow-xs 2xl:flex-row 2xl:items-start 2xl:justify-between">
       <div className="flex max-w-4xl flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <span
@@ -104,7 +104,7 @@ export function AlerteAppetence({ fiche }: { fiche: FicheRisque }) {
   if (!fiche.alerte) return null;
   const a = fiche.alerte;
   return (
-    <div className="relative flex flex-col items-start justify-between gap-4 overflow-hidden rounded-xl bg-error-container px-3 py-2 text-on-error-container shadow-xs sm:flex-row sm:items-center">
+    <div className="relative flex flex-col items-start justify-between gap-4 overflow-hidden rounded-xl bg-error-container px-space-xl py-space-md text-on-error-container shadow-xs sm:flex-row sm:items-center">
       <div className="flex items-start gap-3.5">
         <div className="mt-0.5 shrink-0 rounded bg-error p-2 text-on-error sm:mt-0">
           <span className="material-symbols-outlined text-icon-xl">warning</span>
@@ -211,7 +211,7 @@ export function Evaluation({ fiche }: { fiche: FicheRisque }) {
 
 function Section({ icone, titre, droite, children, entete }: { icone: string; titre: string; droite?: ReactNode; children: ReactNode; entete?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-5 rounded-xl bg-surface-container-lowest p-6 shadow-xs">
+    <div className="flex flex-col gap-5 rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       {entete ?? (
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -447,7 +447,7 @@ export function PlanTraitement({ fiche }: { fiche: FicheRisque }) {
 
 function Panneau({ icone, titre, compteur, children }: { icone: string; titre: string; compteur?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-5 shadow-xs">
+    <div className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-icon-lg text-primary-container">{icone}</span>

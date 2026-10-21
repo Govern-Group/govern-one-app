@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PageBand } from "@/components/layout/page";
 import { cn } from "@/lib/cn";
 import type { OngletRisques } from "@/types/risques";
 
@@ -34,7 +35,7 @@ export function OngletInactif({ className, children }: { className: string; chil
 export function OngletsRegistre({ onglets, actif }: { onglets: OngletRisques[]; actif: OngletRisques["id"] }) {
   const base = "flex items-center gap-2 py-3 px-1 border-b-2 font-label-md text-label-md transition-colors whitespace-nowrap";
   return (
-    <div className="border-b border-outline-variant/40 bg-surface-container-lowest px-gutter-desktop">
+    <PageBand className="border-b border-outline-variant/40 bg-surface-container-lowest">
       <div className="flex items-center gap-space-xl overflow-x-auto">
         {onglets.map((o) => {
           const estActif = o.id === actif;
@@ -69,6 +70,6 @@ export function OngletsRegistre({ onglets, actif }: { onglets: OngletRisques[]; 
           );
         })}
       </div>
-    </div>
+    </PageBand>
   );
 }

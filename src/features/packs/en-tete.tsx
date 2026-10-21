@@ -5,7 +5,7 @@ type Indicateurs = { disponibles: number; actives: number; obligationsCouvertes:
 /** Titre du catalogue et actions institutionnelles rapides. */
 export function EnTeteCatalogue() {
   return (
-    <header className="flex flex-col justify-between gap-space-lg pb-space-sm xl:flex-row xl:items-end">
+    <header className="flex flex-col justify-between gap-space-lg xl:flex-row xl:items-end">
       <div className="max-w-3xl space-y-1">
         <div className="flex items-center gap-space-xs text-label-sm font-semibold tracking-wider text-primary uppercase">
           <Icon name="verified" size="sm" />
@@ -49,9 +49,9 @@ export function IndicateursCatalogue({ indicateurs }: { indicateurs: Indicateurs
     { icone: "rule_folder", fond: "bg-surface-container-low text-on-surface-variant", valeur: indicateurs.obligationsCouvertes, ton: "text-on-surface", libelle: "Obligations couvertes" },
   ];
   return (
-    <section aria-label="Indicateurs clés du catalogue" className="grid grid-cols-2 gap-space-md md:grid-cols-4">
+    <section aria-label="Indicateurs clés du catalogue" className="grid grid-cols-2 gap-space-xl md:grid-cols-4">
       {tuiles.map((t) => (
-        <div key={t.libelle} className="flex items-center gap-space-md rounded bg-surface-container-lowest p-space-md shadow-outline">
+        <div key={t.libelle} className="flex items-center gap-space-md rounded bg-surface-container-lowest p-space-xl shadow-outline">
           <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded ${t.fond}`}>
             <Icon name={t.icone} size="xl" />
           </div>
@@ -61,7 +61,7 @@ export function IndicateursCatalogue({ indicateurs }: { indicateurs: Indicateurs
           </div>
         </div>
       ))}
-      <div className="flex items-center gap-space-md rounded bg-surface-container-lowest p-space-md shadow-outline">
+      <div className="flex items-center gap-space-md rounded bg-surface-container-lowest p-space-xl shadow-outline">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-secondary-container/20 text-primary-container">
           <Icon name="published_with_changes" size="xl" />
         </div>
@@ -77,7 +77,7 @@ export function IndicateursCatalogue({ indicateurs }: { indicateurs: Indicateurs
 /** Clause de non-responsabilité en pied de catalogue. */
 export function ClauseCatalogue() {
   return (
-    <footer className="mt-space-2xl flex flex-col items-start justify-between gap-space-lg rounded bg-surface-container-low p-space-lg shadow-outline md:flex-row md:items-center">
+    <footer className="flex flex-col items-start justify-between gap-space-lg rounded bg-surface-container-low p-space-xl shadow-outline md:flex-row md:items-center">
       <div className="flex max-w-4xl items-start gap-space-md">
         <Icon name="gavel" size="2xl" className="mt-0.5 shrink-0 text-primary-container" />
         <div className="space-y-0.5">

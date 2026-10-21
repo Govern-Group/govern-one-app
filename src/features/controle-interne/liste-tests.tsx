@@ -62,7 +62,7 @@ export function ListeTests({
   }, [tests, periode, recherche, testeurs]);
 
   return (
-    <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-xs">
+    <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-center justify-between pb-space-sm">
         <div className="flex w-full items-center gap-1 rounded-lg bg-surface-container p-1" role="tablist" aria-label="Période de la campagne">
           {PERIODES.map((p) => {

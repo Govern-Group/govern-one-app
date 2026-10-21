@@ -10,42 +10,40 @@ const BOUTON_TONAL = "bg-surface-container text-on-surface hover:bg-surface-cont
 export function EnTetePasseport({ lienEphemere }: { lienEphemere: string }) {
   const fil = ["Startup Edition", "Passeport & Due Diligence"];
   return (
-    <section className="w-full bg-surface-container-low px-space-3xl py-space-xl">
-      <div className="mx-auto flex max-w-content-md flex-col justify-between gap-space-lg md:flex-row md:items-center">
-        <div className="flex flex-col gap-1">
-          <nav aria-label="Fil d'Ariane" className="flex items-center gap-space-xs text-caption text-on-surface-variant">
-            {fil.map((f) => (
-              <span key={f} className="contents">
-                <span>{f}</span>
-                <span>›</span>
-              </span>
-            ))}
-            <span className="font-semibold text-primary">Passeport de Maturité Investisseur</span>
-          </nav>
-          <div className="flex items-center gap-space-md">
-            <h1 className="text-headline-lg tracking-tight text-primary">Passeport de Maturité Numérique</h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-space-sm py-0.5 text-label-sm font-semibold text-on-secondary-container">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-secondary" />
-              Actif &amp; Opposable eIDAS
+    <div className="flex flex-col justify-between gap-space-lg md:flex-row md:items-end">
+      <div className="flex flex-col gap-1">
+        <nav aria-label="Fil d'Ariane" className="flex items-center gap-space-xs text-caption text-on-surface-variant">
+          {fil.map((f) => (
+            <span key={f} className="contents">
+              <span>{f}</span>
+              <span>›</span>
             </span>
-          </div>
-          <p className="text-body-sm text-on-surface-variant">
-            Attestation souveraine de gouvernance et conformité OHADA / UEMOA • Émission certifiée pour investisseurs et banques centrales.
-          </p>
+          ))}
+          <span className="font-semibold text-primary">Passeport de Maturité Investisseur</span>
+        </nav>
+        <div className="flex items-center gap-space-md">
+          <h1 className="text-headline-lg tracking-tight text-primary">Passeport de Maturité Numérique</h1>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-space-sm py-0.5 text-label-sm font-semibold text-on-secondary-container">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-secondary" />
+            Actif &amp; Opposable eIDAS
+          </span>
         </div>
-        <div className="flex flex-wrap items-center gap-space-sm">
-          <BoutonLienEphemere lien={lienEphemere} />
-          <ToastButton
-            toast="Certificat scellé téléchargé"
-            toastDescription="PDF horodaté eIDAS avec QR code de vérification."
-            className={cn("inline-flex items-center gap-space-xs rounded-lg px-space-md py-space-sm text-label-md transition-all", BOUTON_PRINCIPAL)}
-          >
-            <Icon name="workspace_premium" size="md" />
-            <span>Télécharger le certificat scellé (PDF)</span>
-          </ToastButton>
-        </div>
+        <p className="text-body-sm text-on-surface-variant">
+          Attestation souveraine de gouvernance et conformité OHADA / UEMOA • Émission certifiée pour investisseurs et banques centrales.
+        </p>
       </div>
-    </section>
+      <div className="flex flex-wrap items-center gap-space-sm">
+        <BoutonLienEphemere lien={lienEphemere} />
+        <ToastButton
+          toast="Certificat scellé téléchargé"
+          toastDescription="PDF horodaté eIDAS avec QR code de vérification."
+          className={cn("inline-flex items-center gap-space-xs rounded-lg px-space-md py-space-sm text-label-md transition-all", BOUTON_PRINCIPAL)}
+        >
+          <Icon name="workspace_premium" size="md" />
+          <span>Télécharger le certificat scellé (PDF)</span>
+        </ToastButton>
+      </div>
+    </div>
   );
 }
 
@@ -114,7 +112,7 @@ function QrSceau() {
 export function CertificatPasseport({ p }: { p: PasseportStartup }) {
   const { profil, maturite: m } = p;
   return (
-    <div id="passeport-officiel" className="relative scroll-mt-32 overflow-hidden rounded-xl bg-surface-container-lowest p-space-3xl shadow-xl">
+    <div id="passeport-officiel" className="relative scroll-mt-32 overflow-hidden rounded-xl bg-surface-container-lowest p-space-xl shadow-xl">
       <div className="pointer-events-none absolute -right-24 -bottom-24 h-96 w-96 rounded-full bg-linear-to-tr from-secondary/5 via-primary/5 to-transparent" />
       <div className="absolute top-0 right-0 left-0 h-2 bg-linear-to-r from-primary via-secondary to-primary-container" />
       <div className="flex items-start justify-between gap-space-lg rounded-lg bg-surface-container-low/40 p-space-lg pb-space-xl">
@@ -261,7 +259,7 @@ export function CertificatPasseport({ p }: { p: PasseportStartup }) {
 /** Barre d'impression / export sous le certificat. */
 export function BarreExport() {
   return (
-    <div className="flex items-center justify-between rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+    <div className="flex items-center justify-between rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-center gap-space-xs text-caption text-on-surface-variant">
         <Icon name="print" size="md" className="text-secondary" />
         <span>Imprimable directement pour comités de crédit ou assemblées générales</span>
@@ -319,7 +317,7 @@ function Evenement({ e }: { e: EvenementJournal }) {
 /** Journal des consultations investisseurs. */
 export function JournalConsultations({ journal, statistiques: s }: Pick<PasseportStartup, "journal" | "statistiques">) {
   return (
-    <div className="rounded-xl bg-surface-container-lowest p-space-2xl shadow-md">
+    <div className="rounded-xl bg-surface-container-lowest p-space-xl shadow-md">
       <div className="mb-space-md flex items-center justify-between">
         <div>
           <h3 className="text-headline-sm text-primary">Signaux d&apos;Intérêt VC &amp; Journal Live</h3>
@@ -350,7 +348,7 @@ export function JournalConsultations({ journal, statistiques: s }: Pick<Passepor
 /** Aperçu du mémo Due Diligence 1-page. */
 export function MemoDueDiligence() {
   return (
-    <div id="memo-due-diligence" className="mt-space-3xl scroll-mt-32 rounded-xl border-t-4 border-secondary bg-surface-container-lowest p-space-2xl shadow-md">
+    <div id="memo-due-diligence" className="scroll-mt-32 rounded-xl border-t-4 border-secondary bg-surface-container-lowest p-space-xl shadow-md">
       <div className="flex flex-col items-start justify-between gap-space-lg md:flex-row md:items-center">
         <div className="flex items-start gap-space-md">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-container-low text-primary">

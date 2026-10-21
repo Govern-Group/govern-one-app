@@ -4,14 +4,14 @@ import { LancerReevaluation } from "./lancer-reevaluation";
 
 const BOUTON_SECONDAIRE =
   "flex items-center gap-space-xs px-space-md h-9 rounded bg-surface-container-lowest text-on-surface text-label-sm font-label-sm hover:bg-surface-container transition-colors shadow-xs";
-const CARTE_BASE = "rounded-xl p-space-md shadow-xs flex flex-col justify-between";
+const CARTE_BASE = "rounded-xl p-space-xl shadow-xs flex flex-col justify-between";
 const CARTE = `${CARTE_BASE} bg-surface-container-lowest`;
 const LIBELLE_KPI = "font-caption text-caption uppercase tracking-wider font-semibold";
 
 /** Fil d'Ariane, titre et actions principales du registre. */
 export function EnTeteTiers({ destinataire }: { destinataire: Tiers }) {
   return (
-    <div className="mb-space-lg flex flex-col gap-space-xs pt-space-xs">
+    <div className="flex flex-col gap-space-xs">
       <div className="flex items-center gap-space-xs font-caption text-caption text-outline">
         <span>Extensions</span>
         <span>/</span>
@@ -19,7 +19,7 @@ export function EnTeteTiers({ destinataire }: { destinataire: Tiers }) {
         <span>/</span>
         <span className="font-semibold text-primary">Registre &amp; Due Diligences</span>
       </div>
-      <div className="mt-space-xs flex flex-col justify-between gap-space-md lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-space-lg 2xl:flex-row 2xl:items-end">
         <div className="flex max-w-4xl flex-col">
           <div className="flex items-center gap-space-sm">
             <span className="h-6 w-2.5 rounded-xs bg-primary-container" />
@@ -75,7 +75,7 @@ export function KpisRegistreTiers({ kpis }: { kpis: KpisTiers }) {
   );
   const PIED = "mt-space-md flex items-center justify-between pt-space-xs text-body-sm";
   return (
-    <div className="mb-space-lg grid grid-cols-1 gap-space-md md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 lg:grid-cols-4">
       <div className={CARTE}>
         <div className="flex items-start justify-between">
           <div className="flex flex-col">
@@ -153,7 +153,7 @@ export function KpisRegistreTiers({ kpis }: { kpis: KpisTiers }) {
 /** Encadré de rappel réglementaire sous le registre. */
 export function RappelReglementaire({ rappel }: { rappel: RegistreTiers["rappel"] }) {
   return (
-    <div className="flex items-start gap-space-sm rounded-xl bg-surface-container-low p-space-md shadow-xs">
+    <div className="flex items-start gap-space-sm rounded-xl bg-surface-container-low p-space-xl shadow-xs">
       <Icon name="policy" size="xl" className="mt-0.5 shrink-0 text-secondary" />
       <div className="flex flex-col text-body-sm">
         <div className="flex items-center gap-space-xs font-label-sm text-label-sm font-semibold text-primary">
@@ -168,7 +168,7 @@ export function RappelReglementaire({ rappel }: { rappel: RegistreTiers["rappel"
 /** Pied de page de certification du registre. */
 export function CertificationRegistre({ certification: c }: { certification: RegistreTiers["certification"] }) {
   return (
-    <div className="mt-space-2xl flex flex-col items-center justify-between gap-space-xs border-t border-surface-container pt-space-md font-caption text-caption text-outline md:flex-row">
+    <div className="flex flex-col items-center justify-between gap-space-xs border-t border-surface-container pt-space-md font-caption text-caption text-outline md:flex-row">
       <div className="flex items-center gap-2">
         <Icon name="verified_user" size="sm" className="text-secondary" />
         <span>{c.texte}</span>

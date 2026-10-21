@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBody, PageMain } from "@/components/layout/page";
 import { ToastButton } from "@/components/ui";
 import { getPolitiqueSecurite } from "@/lib/api/administration";
 import { OngletsSecurite } from "@/features/administration/onglets";
@@ -12,9 +13,9 @@ const BOUTON_EN_TETE =
 export default async function Page() {
   const politique = await getPolitiqueSecurite();
   return (
-    <main className="min-h-screen w-full bg-background px-space-xl py-space-xl pt-16">
-      <div className="flex w-full flex-col">
-        <div className="mb-space-2xl flex flex-col gap-space-lg">
+    <PageMain>
+      <PageBody>
+        <header className="flex flex-col gap-space-sm">
           <div className="flex flex-wrap items-center justify-between gap-space-md">
             <nav aria-label="Fil d'Ariane" className="flex items-center gap-space-xs font-caption text-caption text-on-surface-variant">
               <span>Organisation</span>
@@ -28,8 +29,8 @@ export default async function Page() {
               <span className="font-medium">Niveau d&apos;assurance : {politique.niveauAssurance}</span>
             </div>
           </div>
-          <div className="flex flex-col justify-between gap-space-xl xl:flex-row xl:items-center">
-            <div className="flex max-w-3xl flex-col">
+          <div className="flex flex-col justify-between gap-space-lg xl:flex-row xl:items-end">
+            <div className="flex min-w-0 max-w-3xl flex-1 flex-col">
               <div className="mb-1 flex items-center gap-space-sm">
                 <h1 className="font-headline-lg text-headline-lg tracking-tight text-on-surface">Administration &amp; Sécurité du Tenant</h1>
                 <span className="rounded bg-secondary-fixed px-2 py-0.5 text-mini font-semibold tracking-wide text-on-secondary-fixed-variant uppercase">
@@ -59,10 +60,10 @@ export default async function Page() {
               </ToastButton>
             </div>
           </div>
-          <OngletsSecurite />
-        </div>
+        </header>
+        <OngletsSecurite />
         <PolitiqueSecuriteFormulaire politique={politique} />
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

@@ -38,7 +38,7 @@ export function FormulaireSignalement({ canal, onEmettre }: { canal: CanalSignal
   };
 
   return (
-    <form className="flex flex-col gap-space-2xl" onSubmit={emettre}>
+    <form className="flex flex-col gap-space-xl" onSubmit={emettre}>
       <section className={CARTE}>
         <EnTeteEtape etape={1} rubrique="Confidentialité de la déclaration" titre="Choisissez votre niveau de protection" />
         <div className="grid grid-cols-1 gap-space-lg md:grid-cols-2">

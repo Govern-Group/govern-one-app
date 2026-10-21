@@ -86,7 +86,7 @@ function CarteConstat({ constat: c }: { constat: Constat }) {
   const crit = CRITICITE[c.criticite];
   const statut = STATUT[c.statut];
   return (
-    <article id={c.id} className="bg-surface-container-lowest rounded-xl p-space-lg shadow-xs hover:shadow-md transition-shadow relative space-y-space-md">
+    <article id={c.id} className="bg-surface-container-lowest rounded-xl p-space-xl shadow-xs hover:shadow-md transition-shadow relative space-y-space-md">
       <div className={cn("absolute top-0 left-0 bottom-0 w-1.5 rounded-l-xl", crit.barre)} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pl-2">
         <div className="flex items-center gap-2 flex-wrap">
@@ -165,8 +165,8 @@ export function TableauConstats({ constats }: { constats: Constat[] }) {
     { id: "valide", libelle: `Contradictoire validé (${compte("valide")})` },
   ];
   return (
-    <div className="lg:col-span-8 flex flex-col space-y-space-md">
-      <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-xs space-y-space-md">
+    <div className="lg:col-span-8 flex flex-col gap-space-xl">
+      <section className="bg-surface-container-lowest rounded-xl p-space-xl shadow-xs space-y-space-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -202,7 +202,7 @@ export function TableauConstats({ constats }: { constats: Constat[] }) {
           </button>
         </div>
       </section>
-      <div className="space-y-space-md">
+      <div className="flex flex-col gap-space-xl">
         {liste.map((c) => (
           <CarteConstat key={c.id} constat={c} />
         ))}

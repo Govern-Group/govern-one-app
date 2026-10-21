@@ -39,7 +39,7 @@ function Surtitre({ segments }: { segments: string[] }) {
 /** Bandeau de bienvenue. */
 export function BanniereAccueil({ profil, maturite, etapeActive }: { profil: StartupProfil; maturite: Maturite; etapeActive: number }) {
   return (
-    <div className={cn("relative overflow-hidden p-space-2xl", CARTE)}>
+    <div className={cn("relative overflow-hidden p-space-xl", CARTE)}>
       <div className="pointer-events-none absolute -top-16 -right-16 h-80 w-80 rounded-full bg-secondary-container/20 blur-3xl" />
       <div className="pointer-events-none absolute right-1/3 -bottom-20 h-64 w-64 rounded-full bg-primary-fixed/30 blur-2xl" />
       <div className="relative flex flex-col justify-between gap-space-xl xl:flex-row xl:items-center">
@@ -85,7 +85,7 @@ const BARRE_DOMAINE: Record<TonDomaine, string> = {
 /** Carte « Niveau de Maturité GRC ». */
 export function CarteMaturite({ maturite: m, domaines }: { maturite: Maturite; domaines: DomaineMaturite[] }) {
   return (
-    <div className={cn("flex flex-col justify-between space-y-space-xl p-space-2xl lg:col-span-7", CARTE)}>
+    <div className={cn("flex flex-col justify-between space-y-space-xl p-space-xl lg:col-span-7", CARTE)}>
       <div className="space-y-space-md">
         <div className="flex items-start justify-between gap-space-md">
           <div>
@@ -159,7 +159,7 @@ export function CartePasseport({ passeport: p }: { passeport: ResumePasseport })
     { valeur: p.nonConformitesCritiques, libelle: "Non-conformité critique", ton: "text-primary" },
   ];
   return (
-    <div className={cn("flex flex-col justify-between space-y-space-lg p-space-2xl lg:col-span-5", CARTE)}>
+    <div className={cn("flex flex-col justify-between space-y-space-lg p-space-xl lg:col-span-5", CARTE)}>
       <div className="space-y-space-md">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
@@ -357,7 +357,7 @@ const ETAPES = { complete: EtapeComplete, "en-cours": EtapeEnCours, "a-venir": E
 /** Parcours guidé en 6 étapes (ancre #parcours). */
 export function ParcoursGuide({ etapes, etapeActive }: { etapes: EtapeParcours[]; etapeActive: number }) {
   return (
-    <section id="parcours" className={cn("scroll-mt-20 space-y-space-xl p-space-2xl", CARTE)}>
+    <section id="parcours" className={cn("scroll-mt-20 space-y-space-xl p-space-xl", CARTE)}>
       <div className="flex flex-col justify-between gap-space-sm sm:flex-row sm:items-center">
         <div>
           <Surtitre segments={["Méthodologie Éprouvée", "Roadmap Réglementaire"]} />
@@ -428,7 +428,7 @@ function LigneRisque({ risque: r }: { risque: RisqueStartup }) {
 /** Registre des risques simplifié (ancre #risques). */
 export function RegistreRisques({ risques, catalogue, modeles }: { risques: RisqueStartup[]; catalogue: number; modeles: number }) {
   return (
-    <section id="risques" className={cn("scroll-mt-20 space-y-space-lg p-space-2xl", CARTE)}>
+    <section id="risques" className={cn("scroll-mt-20 space-y-space-lg p-space-xl", CARTE)}>
       <div className="flex flex-col justify-between gap-space-md sm:flex-row sm:items-center">
         <div>
           <Surtitre segments={["Cartographie Prêt-à-l'emploi", "FinTech Edition"]} />
@@ -604,7 +604,7 @@ export function PiedStartup() {
     "Juridictions UEMOA, CEMAC & OHADA",
   ];
   return (
-    <div className="py-space-lg text-center text-caption text-outline">
+    <div className="text-center text-caption text-outline">
       <div className="flex flex-wrap items-center justify-center gap-space-sm">
         <span className="inline-flex items-center gap-1">
           <Icon name="verified_user" size="xs" className="text-secondary" />

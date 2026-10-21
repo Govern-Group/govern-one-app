@@ -68,7 +68,7 @@ export function ReleveCommissions({ periodes, releves, commissions, certificatio
 
   return (
     <>
-      <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-xs">
+      <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex flex-col items-stretch justify-between gap-space-md lg:flex-row lg:items-center">
           <div role="tablist" aria-label="Période" className="flex items-center gap-1 overflow-x-auto rounded-lg bg-surface-container-low p-1">
             {periodes.map((p) => (
@@ -130,8 +130,8 @@ export function ReleveCommissions({ periodes, releves, commissions, certificatio
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 items-start gap-space-2xl 2xl:grid-cols-12">
-        <div className="flex flex-col gap-space-md 2xl:col-span-8">
+      <div className="grid grid-cols-1 items-start gap-space-xl 2xl:grid-cols-12">
+        <div className="flex flex-col gap-space-xl 2xl:col-span-8">
           <div className="overflow-hidden rounded-xl bg-surface-container-lowest shadow-xs">
             <div className="flex items-center justify-between bg-surface-container-low/40 px-space-xl py-space-md">
               <div className="flex items-center gap-2">

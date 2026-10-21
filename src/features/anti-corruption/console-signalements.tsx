@@ -234,8 +234,8 @@ export function ConsoleSignalementsVue({ signalements, selectionInitiale, dernie
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
-      <div className="lg:col-span-5 flex flex-col space-y-space-md">
-        <div className="bg-surface-container-lowest rounded-lg p-space-md shadow-xs flex flex-col space-y-space-sm">
+      <div className="lg:col-span-5 flex flex-col gap-space-xl">
+        <div className="bg-surface-container-lowest rounded-lg p-space-xl shadow-xs flex flex-col space-y-space-sm">
           <div className="flex items-center justify-between">
             <span className="font-label-md text-label-md font-semibold text-primary">Saisines &amp; Dossiers en cours</span>
             <span className="font-caption text-caption text-on-surface-variant">Dernière synchro horodatée : {derniereSynchro}</span>
@@ -282,7 +282,7 @@ export function ConsoleSignalementsVue({ signalements, selectionInitiale, dernie
         </div>
       </div>
 
-      <div className="lg:col-span-7 flex flex-col space-y-space-md">
+      <div className="lg:col-span-7 flex flex-col gap-space-xl">
         <div className="bg-surface-container-lowest rounded-lg p-space-xl shadow-xs flex flex-col space-y-space-md">
           <div className="flex flex-col space-y-2">
             <div className="flex items-center justify-between flex-wrap gap-2">

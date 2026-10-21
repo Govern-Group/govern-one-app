@@ -5,7 +5,7 @@ import type { KpisMesActions } from "@/types/actions";
 /** Fil d'Ariane, titre et actions globales de l'écran « Mes actions ». */
 export function EnTeteMesActions() {
   return (
-    <div className="flex flex-col gap-space-sm mb-space-2xl">
+    <div className="flex flex-col gap-space-sm">
       <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 text-on-surface-variant font-caption text-caption uppercase tracking-wider">
         <span>Suivi</span>
         <span className="text-outline-variant">›</span>
@@ -49,7 +49,7 @@ export function EnTeteMesActions() {
 
 function Carte({ titre, icone, fondIcone, iconeClasse, children }: { titre: string; icone: string; fondIcone: string; iconeClasse: string; children: ReactNode }) {
   return (
-    <div className="p-space-lg rounded-xl bg-surface-container-lowest shadow-xs flex flex-col justify-between">
+    <div className="p-space-xl rounded-xl bg-surface-container-lowest shadow-xs flex flex-col justify-between">
       <div className="flex items-center justify-between">
         <span className="font-caption text-caption text-on-surface-variant uppercase tracking-wider">{titre}</span>
         <div className={`w-7 h-7 rounded-lg ${fondIcone} flex items-center justify-center`}>
@@ -74,7 +74,7 @@ function Valeur({ valeur, unite, valeurClasse = "text-primary", uniteClasse = "t
 export function KpisMesActionsSection({ kpis }: { kpis: KpisMesActions }) {
   const { aMaCharge, enAttenteVisa, echeancesImminentes, completion } = kpis;
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-lg mb-space-2xl">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-xl">
       <Carte titre="Actions à ma charge" icone="assignment_ind" fondIcone="bg-surface-container" iconeClasse="text-secondary">
         <Valeur valeur={aMaCharge.valeur} unite="actives" />
         <div className="mt-2 flex items-center gap-1.5 font-caption text-caption text-on-tertiary-fixed-variant">

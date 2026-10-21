@@ -288,8 +288,8 @@ export function KanbanRecommandations({
   };
 
   return (
-    <div className="xl:col-span-8 flex flex-col space-y-space-md">
-      <div className="bg-surface-container-lowest p-space-md rounded shadow-xs flex flex-wrap items-center justify-between gap-space-sm">
+    <div className="xl:col-span-8 flex flex-col gap-space-xl">
+      <div className="bg-surface-container-lowest p-space-xl rounded shadow-xs flex flex-wrap items-center justify-between gap-space-sm">
         <div className="flex flex-wrap items-center gap-space-sm">
           <div className="relative flex items-center">
             <span className="material-symbols-outlined absolute left-2.5 text-outline text-icon-md">search</span>

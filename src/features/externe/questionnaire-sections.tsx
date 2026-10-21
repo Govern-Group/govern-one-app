@@ -5,7 +5,7 @@ import type { QuestionnaireTiers } from "@/types/externe";
 /** Bandeau de session sécurisée en tête du questionnaire. */
 export function BandeauSessionTiers({ q }: { q: QuestionnaireTiers }) {
   return (
-    <div className="mb-space-xl w-full rounded-lg bg-surface-container-low px-gutter-desktop py-space-sm">
+    <div className="w-full rounded-lg bg-surface-container-low px-space-xl py-space-sm">
       <div className="flex flex-col justify-between gap-space-sm sm:flex-row sm:items-center">
         <div className="flex items-center gap-space-sm">
           <Icon name="verified_user" className="text-secondary" />
@@ -28,7 +28,7 @@ export function BandeauSessionTiers({ q }: { q: QuestionnaireTiers }) {
 export function EnTeteDossierTiers({ q }: { q: QuestionnaireTiers }) {
   const { dossier, prestataire, referent, exposition } = q;
   return (
-    <div className="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-2xl shadow-xs">
+    <div className="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="absolute top-0 right-0 left-0 h-1 bg-primary" />
       <div className="mb-space-xl flex flex-col justify-between gap-space-lg md:flex-row md:items-start">
         <div>

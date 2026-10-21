@@ -10,7 +10,7 @@ export function AlerteVersion({ alerte }: { alerte: PlanConformite["alerte"] }) 
   const [visible, setVisible] = useState(true);
   if (!visible) return null;
   return (
-    <aside className="flex flex-col items-start justify-between gap-space-md rounded-xl border border-warning-line bg-warning-tint px-space-lg py-space-md text-warning shadow-xs transition-all sm:flex-row sm:items-center">
+    <aside className="flex flex-col items-start justify-between gap-space-md rounded-xl border border-warning-line bg-warning-tint px-space-xl py-space-md text-warning shadow-xs transition-all sm:flex-row sm:items-center">
       <div className="flex min-w-0 items-start gap-space-md sm:items-center">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-warning-tint text-warning">
           <Icon name="notification_important" size="lg" />

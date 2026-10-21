@@ -122,7 +122,7 @@ export function PartenaireShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
         <div className="pl-72">
-          <header className="fixed top-0 right-0 left-72 z-40 flex h-16 items-center justify-between gap-space-lg border-b border-outline-variant/40 bg-surface/90 px-space-lg backdrop-blur-md">
+          <header className="fixed top-0 right-0 left-72 z-40 flex h-16 items-center justify-between gap-space-lg border-b border-outline-variant/40 bg-surface/90 px-space-xl backdrop-blur-md">
             <div className="flex max-w-xl flex-1 items-center gap-space-md">
               <div className="relative w-full">
                 <Icon name="search" className="absolute top-1/2 left-3 -translate-y-1/2 text-outline" />

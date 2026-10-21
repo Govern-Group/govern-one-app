@@ -215,7 +215,7 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-space-2xl rounded-xl bg-surface-container-lowest p-space-2xl shadow-xs">
+          <div className="flex flex-col gap-space-2xl rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
             <div className="flex flex-col justify-between gap-space-sm pb-space-lg sm:flex-row sm:items-center">
               <div>
                 <span className="text-caption font-semibold tracking-wider text-secondary uppercase">{q.sectionActive.surtitre}</span>

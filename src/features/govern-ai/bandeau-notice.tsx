@@ -7,7 +7,7 @@ const PASTILLE = "flex items-center gap-1.5 rounded-lg bg-surface-container-lowe
 export function BandeauNotice({ notice, usage }: Pick<EspaceGovernAI, "notice" | "usage">) {
   const pct = (usage.utilisees / usage.quota) * 100;
   return (
-    <section className="w-full rounded-xl bg-surface-container-low p-space-md shadow-xs">
+    <section className="w-full rounded-xl bg-surface-container-low px-space-xl py-space-md shadow-xs">
       <div className="flex flex-col justify-between gap-space-md lg:flex-row lg:items-center">
         <div className="flex min-w-0 items-center gap-space-sm">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-container text-secondary">

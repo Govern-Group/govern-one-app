@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageBody, PageMain } from "@/components/layout/page";
 import { Icon } from "@/components/ui";
 import { getUtilisateur } from "@/lib/api/organisation";
 import { getApercuRapport } from "@/lib/api/rapports";
@@ -14,10 +15,10 @@ export default async function Page() {
   const apercu = await getApercuRapport();
   const signataire = await getUtilisateur(apercu.notice.signataireId);
   return (
-    <main className="relative min-h-screen w-full bg-surface px-space-lg pt-16">
-      <div className="flex w-full flex-col pb-space-4xl">
-        <header className="mb-space-lg py-space-lg">
-          <div className="flex flex-col gap-space-lg lg:flex-row lg:items-start lg:justify-between">
+    <PageMain>
+      <PageBody>
+        <header>
+          <div className="flex flex-col gap-space-lg 2xl:flex-row 2xl:items-end 2xl:justify-between">
             <div className="max-w-4xl space-y-space-xs">
               <nav aria-label="Fil d'Ariane" className="mb-1 flex items-center gap-space-xs text-label-sm text-outline">
                 <Link href="/actions" className="transition-colors hover:text-primary">
@@ -38,7 +39,7 @@ export default async function Page() {
                 opposables.
               </p>
             </div>
-            <div className="flex shrink-0 flex-col items-start gap-space-xs lg:items-end">
+            <div className="flex shrink-0 flex-col items-start gap-space-xs 2xl:items-end">
               <BarreExport formats={apercu.formats} />
               <div className="flex items-center gap-1.5 text-caption text-outline">
                 <Icon name="verified" size="xs" className="text-secondary" />
@@ -47,11 +48,11 @@ export default async function Page() {
             </div>
           </div>
         </header>
-        <div className="grid grid-cols-1 items-start gap-space-lg xl:grid-cols-12">
-          <aside className="space-y-space-lg xl:col-span-3">
+        <div className="grid grid-cols-1 items-start gap-space-xl xl:grid-cols-12">
+          <aside className="flex flex-col gap-space-xl xl:col-span-3">
             <BibliothequeModeles modeles={apercu.modeles} selectionInitiale={apercu.modeleSelectionneId} planifies={apercu.planifies} />
           </aside>
-          <div className="space-y-space-lg xl:col-span-9">
+          <div className="flex flex-col gap-space-xl xl:col-span-9">
             <PerimetreConsolidation
               entites={apercu.perimetre}
               synchronisation={apercu.synchronisation}
@@ -60,9 +61,9 @@ export default async function Page() {
               variationGlobale={apercu.variationGlobale}
             />
             <IndicateursRapport indicateurs={apercu.indicateurs} />
-            <section className="space-y-space-lg">
+            <section className="flex flex-col gap-space-xl">
               <TendanceSection tendance={apercu.tendance} />
-              <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-space-xl lg:grid-cols-2">
                 <FamillesRisques familles={apercu.familles} />
                 <Remediations segments={apercu.remediations.segments} filiales={apercu.remediations.filiales} />
               </div>
@@ -70,7 +71,7 @@ export default async function Page() {
             <NoticeSection notice={apercu.notice} signataire={signataire ? `${signataire.prenom} ${signataire.nom}` : ""} />
           </div>
         </div>
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

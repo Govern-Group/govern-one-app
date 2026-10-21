@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageBody, PageMain } from "@/components/layout/page";
 import { ToastButton } from "@/components/ui";
 import { getAnnuaireUtilisateurs } from "@/lib/api/administration";
 import { AnnuaireUtilisateursVue } from "@/features/administration/annuaire-utilisateurs";
@@ -11,10 +12,10 @@ export default async function Page() {
   const annuaire = await getAnnuaireUtilisateurs();
   const { onboarding } = annuaire;
   return (
-    <main className="min-h-screen w-full bg-background px-space-xl py-space-xl pt-16">
-      <div className="flex w-full flex-col">
-        <div className="mb-space-xl flex flex-col justify-between gap-space-md lg:flex-row lg:items-center">
-          <div className="space-y-1">
+    <PageMain>
+      <PageBody>
+        <header className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-end">
+          <div className="min-w-0 flex-1 space-y-1">
             <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
               <span>Organisation</span>
               <span className="material-symbols-outlined text-icon-2xs opacity-70">chevron_right</span>
@@ -27,7 +28,7 @@ export default async function Page() {
               Supervision des habilitations, conformité des accès RBAC, segmentation multi-filiales et gouvernance des protocoles de sécurité.
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-space-sm self-start lg:self-center">
+          <div className="flex shrink-0 items-center gap-space-sm">
             <ToastButton
               toast="Export du journal d'accès lancé"
               toastDescription="Le fichier CSV des connexions des 90 derniers jours est en cours de génération."
@@ -45,11 +46,11 @@ export default async function Page() {
               <span>Inviter des utilisateurs</span>
             </ToastButton>
           </div>
-        </div>
+        </header>
 
         <OngletsUtilisateurs totalMembres={annuaire.totalMembres} />
 
-        <div className="mb-space-lg flex w-full flex-col justify-between gap-space-md rounded-lg bg-surface-container-lowest p-space-md shadow-xs md:flex-row md:items-center">
+        <div className="flex w-full flex-col justify-between gap-space-md rounded-lg bg-surface-container-lowest p-space-xl shadow-xs md:flex-row md:items-center">
           <div className="flex items-center gap-space-md">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-secondary-fixed">
               <span className="material-symbols-outlined text-icon-xl text-on-secondary-fixed-variant">domain_verification</span>
@@ -85,7 +86,7 @@ export default async function Page() {
         </div>
 
         <AnnuaireUtilisateursVue annuaire={annuaire} />
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

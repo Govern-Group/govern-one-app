@@ -4,7 +4,7 @@ import type { RisqueDetaille, SyntheseRegistre } from "@/types/risques";
 
 function Carte({ titre, icone, iconeClassName, children, pied }: { titre: string; icone: string; iconeClassName: string; children: ReactNode; pied: ReactNode }) {
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-space-lg shadow-xs">
+    <div className="flex flex-col justify-between rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-center justify-between">
         <span className="font-label-sm text-label-sm font-semibold tracking-wider text-outline uppercase">{titre}</span>
         <span className={cn("flex h-8 w-8 items-center justify-center rounded-lg", iconeClassName)}>
@@ -29,7 +29,7 @@ export function KpisRegistre({ risques, synthese }: { risques: RisqueDetaille[];
   )} cyber • ${nb((r) => r.categorie === "gouv" || r.categorie === "aml")} conf.`;
   const { couverture: cv, campagne: cp } = synthese;
   return (
-    <div className="grid grid-cols-1 gap-space-lg md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-4">
       <Carte titre="Total Risques Actifs" icone="dataset" iconeClassName="bg-surface-container text-secondary" pied={<div className={cn(PIED, "truncate")} title={repartition}>{repartition}</div>}>
         <span className="font-headline-xl text-headline-xl font-bold tracking-tight text-primary tabular">{risques.length}</span>
         <span className="font-caption text-caption font-medium text-secondary">Portefeuille N-1: {synthese.totalPrecedent}</span>

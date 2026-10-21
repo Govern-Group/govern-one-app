@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBody, PageMain } from "@/components/layout/page";
 import { getCompteursControleInterne, getPlanTests } from "@/lib/api/controle-interne";
 import { getUtilisateurs } from "@/lib/api/organisation";
 import { ConclusionTest } from "@/features/controle-interne/conclusion-test";
@@ -20,12 +21,12 @@ export default async function Page() {
   const testeurs = Object.fromEntries(utilisateurs.map((u) => [u.id, { nom: `${u.prenom} ${u.nom}`, initiales: u.initiales }]));
   const { execution } = plan;
   return (
-    <main className="w-full flex-1 bg-surface px-space-xl py-space-xl pt-16">
-      <div className="flex w-full flex-col">
+    <PageMain>
+      <PageBody>
         <EnTetePlanTests reference={execution.reference} />
         <OngletsPlanTests compteurs={compteurs} />
-        <div className="grid grid-cols-1 items-start gap-space-2xl lg:grid-cols-12">
-          <div className="flex flex-col gap-space-lg lg:col-span-4">
+        <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
+          <div className="flex flex-col gap-space-xl lg:col-span-4">
             <ListeTests tests={plan.tests} testActif={plan.testActif} avancement={plan.avancement} testeurs={testeurs} />
             <CarteConstats constats={plan.constats} />
           </div>
@@ -37,7 +38,7 @@ export default async function Page() {
           </div>
         </div>
         <PiedPlanTests pied={execution.pied} />
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

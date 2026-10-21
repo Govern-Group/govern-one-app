@@ -10,7 +10,7 @@ const BOUTON_SECONDAIRE = "flex h-10 items-center gap-2 rounded-lg bg-surface-co
 /** En-tête du programme de commissions et actions. */
 export function EnTeteCommissions({ programme }: { programme: ProgrammeCommissions }) {
   return (
-    <div className="flex flex-col justify-between gap-space-xl rounded-xl bg-surface-container-lowest p-space-2xl shadow-xs xl:flex-row xl:items-start">
+    <div className="flex flex-col justify-between gap-space-lg rounded-xl bg-surface-container-lowest p-space-xl shadow-xs xl:flex-row xl:items-end">
       <div className="flex max-w-3xl flex-col gap-space-xs">
         <div className="flex items-center gap-2">
           <span className="text-caption font-semibold tracking-wider text-secondary uppercase">{programme.programme}</span>
@@ -20,7 +20,7 @@ export function EnTeteCommissions({ programme }: { programme: ProgrammeCommissio
         <h1 className="text-headline-lg tracking-tight text-primary">Commissions &amp; Rétribution Partenaire</h1>
         <p className="text-body-md text-on-surface-variant">{programme.description}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-space-sm self-start xl:self-center">
+      <div className="flex flex-wrap items-center gap-space-sm self-start xl:self-end">
         <ToastButton toast="Simulateur de commissions" toastDescription="Le simulateur de rétribution sera disponible prochainement." toastTone="info" className={BOUTON_SECONDAIRE}>
           <Icon name="calculate" className="text-secondary" />
           <span>Simulateur</span>
@@ -67,7 +67,7 @@ export function KpisCommissions({ programme }: { programme: ProgrammeCommissions
   const attente = programme.commissions.filter((c) => c.statut !== "versee").reduce((s, c) => s + (c.montantHT * c.taux) / 100, 0);
   const ratio = pourcent(conversions.converties, conversions.total);
   return (
-    <div className="grid grid-cols-1 gap-space-lg md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-4">
       <CarteKpi
         titre="Commissions cumulées 2027"
         icone="payments"
@@ -143,7 +143,7 @@ export function KpisCommissions({ programme }: { programme: ProgrammeCommissions
 /** Encadré de certification des rétributions. */
 export function CertificationRetributions() {
   return (
-    <div className="flex items-start gap-space-md rounded-xl bg-surface-container-low p-space-lg">
+    <div className="flex items-start gap-space-md rounded-xl bg-surface-container-low p-space-xl">
       <Icon name="verified" size="2xl" className="mt-0.5 text-secondary" />
       <div className="flex flex-col gap-1">
         <span className="text-label-md font-semibold text-primary">Certification et Traçabilité des Rétributions Réglementaires</span>

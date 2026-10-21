@@ -76,7 +76,7 @@ export function FicheObligation({ obligation: o, statut, onStatut }: { obligatio
   const s = STATUTS[statut];
   const validees = o.preuves.filter((p) => p.statut === "Validée").length;
   return (
-    <div className="space-y-space-lg lg:col-span-8">
+    <div className="flex flex-col gap-space-xl lg:col-span-8">
       <article className="space-y-space-md rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-space-sm">
           <div className="flex flex-wrap items-center gap-2">
@@ -172,7 +172,7 @@ export function FicheObligation({ obligation: o, statut, onStatut }: { obligatio
         </div>
       </article>
 
-      <section className="grid grid-cols-1 gap-space-md md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-space-xl md:grid-cols-2">
         <CarteLiens
           icone="crisis_alert"
           titre="Risques liés"

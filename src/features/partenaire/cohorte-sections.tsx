@@ -12,7 +12,7 @@ const decimal = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits
 /** Fil d'Ariane, titre de la cohorte et actions principales. */
 export function EnTeteCohorte({ cohorte }: { cohorte: Cohorte }) {
   return (
-    <div className="flex flex-col gap-space-md bg-surface-container-lowest px-space-2xl py-space-xl">
+    <div className="flex flex-col gap-space-md">
       <nav aria-label="Fil d'Ariane" className="flex items-center gap-space-xs text-caption text-outline">
         <span>Espace Partenaire</span>
         <Icon name="chevron_right" size="xs" />
@@ -22,7 +22,7 @@ export function EnTeteCohorte({ cohorte }: { cohorte: Cohorte }) {
         <Icon name="chevron_right" size="xs" />
         <span className="font-semibold text-on-surface">{cohorte.nom}</span>
       </nav>
-      <div className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-space-lg 2xl:flex-row 2xl:items-end">
         <div className="space-y-1">
           <div className="flex items-center gap-space-sm">
             <h1 className="text-headline-lg tracking-tight text-primary">{cohorte.titre}</h1>
@@ -30,7 +30,7 @@ export function EnTeteCohorte({ cohorte }: { cohorte: Cohorte }) {
           </div>
           <p className="max-w-4xl text-body-md text-on-surface-variant">{cohorte.description}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-space-sm self-start lg:self-center">
+        <div className="flex flex-wrap items-center gap-space-sm self-start lg:self-end">
           <ToastButton
             toast="Export du rapport de cohorte lancé"
             toastDescription="Le rapport PDF/XLSX sera disponible dans quelques instants."
@@ -63,7 +63,7 @@ export function EnTeteCohorte({ cohorte }: { cohorte: Cohorte }) {
 
 function CarteKpi({ titre, pastille, pastilleClasse = PASTILLE_OK, children }: { titre: string; pastille: string; pastilleClasse?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-lg">
+    <div className="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-xl">
       <div className="mb-space-sm flex items-center justify-between">
         <span className="text-label-sm font-semibold tracking-wider text-outline uppercase">{titre}</span>
         <span className={cn(PASTILLE, pastilleClasse)}>{pastille}</span>
@@ -77,7 +77,7 @@ function CarteKpi({ titre, pastille, pastilleClasse = PASTILLE_OK, children }: {
 export function KpisCohorte({ cohorte }: { cohorte: Cohorte }) {
   const { startupsActives, maturiteMoyenne, diagnostics, inactives } = cohorte.kpis;
   return (
-    <div className="grid grid-cols-1 gap-space-md md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-4">
       <CarteKpi titre="Startups Actives" pastille={startupsActives.variation}>
         <div className="mb-space-xs flex items-baseline gap-space-xs">
           <span className="tabular text-headline-xl font-bold tracking-tight text-on-surface">{startupsActives.valeur}</span>
@@ -279,7 +279,7 @@ export function EvolutionMaturite({ cohorte }: { cohorte: Cohorte }) {
 /** Rappel de la politique de souveraineté des données de cohorte. */
 export function PolitiqueSouverainete() {
   return (
-    <div className="mb-space-2xl flex items-start gap-space-md rounded-xl bg-surface-container-lowest p-space-lg">
+    <div className="flex items-start gap-space-md rounded-xl bg-surface-container-lowest p-space-xl">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary-fixed">
         <Icon name="verified" size="xl" className="text-secondary" />
       </div>

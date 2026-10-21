@@ -96,9 +96,9 @@ export function AnnuaireUtilisateursVue({ annuaire }: { annuaire: AnnuaireUtilis
     toast({ title: "Page non disponible", description: "Seule la première page de l'annuaire est chargée en démonstration.", tone: "info" });
 
   return (
-    <div className="grid grid-cols-1 items-start gap-space-lg xl:grid-cols-12">
-      <div className={cn("flex flex-col gap-space-md", compteOuvert ? "xl:col-span-7" : "xl:col-span-12")}>
-        <div className="flex flex-col gap-space-md rounded-lg bg-surface-container-lowest p-space-md shadow-xs">
+    <div className="grid grid-cols-1 items-start gap-space-xl xl:grid-cols-12">
+      <div className={cn("flex flex-col gap-space-xl", compteOuvert ? "xl:col-span-7" : "xl:col-span-12")}>
+        <div className="flex flex-col gap-space-md rounded-lg bg-surface-container-lowest p-space-xl shadow-xs">
           <div className="flex flex-col items-center justify-between gap-space-sm md:flex-row">
             <div className="relative w-full md:w-80">
               <span className="material-symbols-outlined absolute top-2.5 left-space-md text-icon-md text-on-surface-variant">search</span>

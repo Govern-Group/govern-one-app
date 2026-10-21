@@ -64,7 +64,7 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
   const lienQuestionnaire = tiers.questionnaireToken ? `/externe/questionnaire/${tiers.questionnaireToken}` : null;
   const libelleQuestions = `Voir détails (${d.nombreQuestions} questions)`;
   return (
-    <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+    <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-start justify-between border-b border-surface-container pb-space-sm">
         <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-2">

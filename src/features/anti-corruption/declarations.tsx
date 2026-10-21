@@ -14,23 +14,33 @@ const STATUTS: Record<StatutDeclaration, { libelle: string; icone: string; class
 export function EnTeteDeclarations({ enAttente }: { enAttente: number }) {
   return (
     <header className="flex flex-col gap-space-sm bg-surface-container-lowest p-space-xl rounded-xl shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-space-md">
-        <nav aria-label="Fil d'ariane" className="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
-          <Link href="/accueil" className="hover:text-primary transition-colors">
-            GRC
-          </Link>
-          <span className="text-outline-variant font-bold">›</span>
-          <Link href="/anti-corruption/signalements" className="hover:text-primary transition-colors">
-            Dispositif Anti-corruption &amp; Déontologie
-          </Link>
-          <span className="text-outline-variant font-bold">›</span>
-          <span className="text-on-surface font-medium">Espace Collaborateur</span>
-          <span className="text-outline-variant font-bold">›</span>
-          <span aria-current="page" className="text-primary font-semibold">
-            Déclarations &amp; Attestations
-          </span>
-        </nav>
-        <div className="flex items-center gap-space-sm">
+      <nav aria-label="Fil d'ariane" className="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
+        <Link href="/accueil" className="hover:text-primary transition-colors">
+          GRC
+        </Link>
+        <span className="text-outline-variant font-bold">›</span>
+        <Link href="/anti-corruption/signalements" className="hover:text-primary transition-colors">
+          Dispositif Anti-corruption &amp; Déontologie
+        </Link>
+        <span className="text-outline-variant font-bold">›</span>
+        <span className="text-on-surface font-medium">Espace Collaborateur</span>
+        <span className="text-outline-variant font-bold">›</span>
+        <span aria-current="page" className="text-primary font-semibold">
+          Déclarations &amp; Attestations
+        </span>
+      </nav>
+      <div className="flex flex-col justify-between gap-space-lg 2xl:flex-row 2xl:items-end">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <span className="material-symbols-outlined text-primary text-icon-2xl">verified</span>
+            <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Espace Collaborateur : Déclarations Éthiques &amp; Cadeaux</h1>
+          </div>
+          <p className="font-body-sm text-body-sm text-on-surface-variant max-w-4xl">
+            Enregistrement obligatoire des avantages, marques d&apos;hospitalité et prévention des conflits d&apos;intérêts (Circulaire BCEAO n°04-2021 &amp;
+            Loi Anti-corruption).
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-space-sm">
           <div className="inline-flex items-center gap-1.5 px-space-md py-1 rounded bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm font-semibold">
             <span className="w-2 h-2 rounded-full bg-secondary" />
             <span>
@@ -48,16 +58,6 @@ export function EnTeteDeclarations({ enAttente }: { enAttente: number }) {
           </ToastButton>
         </div>
       </div>
-      <div className="flex flex-col gap-1 mt-1">
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-icon-2xl">verified</span>
-          <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Espace Collaborateur : Déclarations Éthiques &amp; Cadeaux</h1>
-        </div>
-        <p className="font-body-sm text-body-sm text-on-surface-variant max-w-4xl">
-          Enregistrement obligatoire des avantages, marques d&apos;hospitalité et prévention des conflits d&apos;intérêts (Circulaire BCEAO n°04-2021 &amp;
-          Loi Anti-corruption).
-        </p>
-      </div>
     </header>
   );
 }
@@ -65,7 +65,7 @@ export function EnTeteDeclarations({ enAttente }: { enAttente: number }) {
 /** Volet d'action prioritaire : campagne annuelle et signalement de conflit d'intérêts. */
 export function VoletPrioritaire({ campagne }: { campagne: EspaceDeclarations["campagne"] }) {
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl">
       <div className="lg:col-span-7 bg-surface-container-lowest p-space-xl rounded-xl shadow-xs flex flex-col justify-between relative overflow-hidden">
         <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-secondary-fixed/30 rounded-full blur-2xl pointer-events-none" />
         <div className="flex flex-col gap-space-sm relative z-10">
@@ -161,7 +161,7 @@ function CarteHistorique({ declaration }: { declaration: DeclarationCadeau }) {
 /** Panneau latéral : historique récent et contact déontologique. */
 export function PanneauHistorique({ historique, contact }: Pick<EspaceDeclarations, "historique" | "contact">) {
   return (
-    <aside className="xl:col-span-4 flex flex-col gap-space-lg">
+    <aside className="xl:col-span-4 flex flex-col gap-space-xl">
       <div className="bg-surface-container-lowest p-space-xl rounded-xl shadow-xs flex flex-col gap-space-md">
         <div className="flex items-center justify-between pb-space-sm bg-surface-container-low -mx-space-xl -mt-space-xl p-space-xl rounded-t-xl">
           <div className="flex items-center gap-2">
@@ -189,7 +189,7 @@ export function PanneauHistorique({ historique, contact }: Pick<EspaceDeclaratio
           Accéder à l&apos;archive complète des 3 dernières années
         </ToastButton>
       </div>
-      <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-xs flex flex-col gap-2">
+      <div className="bg-surface-container-lowest p-space-xl rounded-xl shadow-xs flex flex-col gap-2">
         <div className="flex items-center gap-2 text-primary">
           <span className="material-symbols-outlined text-icon-lg">support_agent</span>
           <span className="font-label-md text-label-md font-semibold">Besoin d&apos;un arbitrage déontologique ?</span>
@@ -212,7 +212,7 @@ export function PanneauHistorique({ historique, contact }: Pick<EspaceDeclaratio
 /** Pied de page : horodatage cryptographique et empreinte du registre. */
 export function PiedDeclarations({ horodatage }: Pick<EspaceDeclarations, "horodatage">) {
   return (
-    <footer className="bg-surface-container-low p-space-md rounded-xl flex flex-wrap items-center justify-between gap-space-sm text-on-surface-variant font-caption text-caption">
+    <footer className="bg-surface-container-low p-space-xl rounded-xl flex flex-wrap items-center justify-between gap-space-sm text-on-surface-variant font-caption text-caption">
       <div className="flex items-center gap-2">
         <span className="material-symbols-outlined text-secondary text-icon-sm">fingerprint</span>
         <span>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBody, PageMain } from "@/components/layout/page";
 import { getCompteursControleInterne, getMatriceRcm } from "@/lib/api/controle-interne";
 import { getFiliales } from "@/lib/api/organisation";
 import { MatriceInteractive } from "@/features/controle-interne/matrice-interactive";
@@ -14,8 +15,8 @@ export default async function Page() {
     { valeur: "groupe", libelle: "Groupe Atlantique • Consolidé" },
   ];
   return (
-    <main className="w-full flex-1 bg-surface px-space-xl py-space-xl pt-16">
-      <div className="flex w-full flex-col">
+    <PageMain>
+      <PageBody>
         <EnTeteMatrice compteurs={compteurs} />
         <KpisMatrice kpis={matrice.kpis} />
         <MatriceInteractive
@@ -27,7 +28,7 @@ export default async function Page() {
           perimetres={perimetres}
         />
         <PiedMatrice pied={matrice.pied} />
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageBody, PageMain } from "@/components/layout/page";
 import { getCanalSignalement, getOrganisationsSignalement } from "@/lib/api/externe";
 import { CanalSignalementVues } from "@/features/externe/canal-signalement";
 import { GarantiesSignalement, SessionSignalement } from "@/features/externe/signalement-sections";
@@ -24,12 +25,12 @@ async function Canal({ params }: { params: Promise<{ organisation: string }> }) 
 
 export default function Page({ params }: PageProps<"/externe/signalement/[organisation]">) {
   return (
-    <main className="mx-auto w-full max-w-content grow bg-background px-gutter-desktop py-space-2xl pt-20">
-      <div className="flex w-full flex-col">
+    <PageMain variant="externe">
+      <PageBody variant="externe">
         <Suspense>
           <Canal params={params} />
         </Suspense>
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

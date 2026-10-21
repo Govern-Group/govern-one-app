@@ -100,9 +100,9 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
   ];
 
   return (
-    <div className="grid grid-cols-1 items-start gap-space-lg xl:grid-cols-12">
-      <div className={cn("flex flex-col gap-space-md", selectionne ? "xl:col-span-8" : "xl:col-span-12")}>
-        <div className="flex flex-col gap-space-sm rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+    <div className="grid grid-cols-1 items-start gap-space-xl xl:grid-cols-12">
+      <div className={cn("flex flex-col gap-space-xl", selectionne ? "xl:col-span-8" : "xl:col-span-12")}>
+        <div className="flex flex-col gap-space-sm rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
           <div className="flex flex-col justify-between gap-space-sm md:flex-row md:items-center">
             <div className="relative min-w-55 flex-1">
               <Icon name="search" size="md" className="absolute top-2.5 left-3 text-outline" />
@@ -356,7 +356,7 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
         {children}
       </div>
       {selectionne && (
-        <div className="flex flex-col gap-space-md xl:col-span-4">
+        <div className="flex flex-col gap-space-xl xl:col-span-4">
           <DossierTiers key={selectionne.id} tiers={selectionne} onFermer={() => setSelection(null)} />
         </div>
       )}

@@ -5,7 +5,7 @@ import type { CompteursControleInterne, ExecutionTest, RepartitionConstats } fro
 /** Fil d'Ariane, titre et actions principales du plan de tests. */
 export function EnTetePlanTests({ reference }: { reference: string }) {
   return (
-    <div className="mb-space-2xl flex flex-col gap-space-sm">
+    <div className="flex flex-col gap-space-sm">
       <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
         <Link href="/controle-interne/tests" className="cursor-pointer transition-colors hover:text-primary">
           Contrôle Interne
@@ -19,7 +19,7 @@ export function EnTetePlanTests({ reference }: { reference: string }) {
           Exécution {reference}
         </span>
       </nav>
-      <div className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-end">
         <div className="space-y-1">
           <div className="flex items-center gap-space-sm">
             <h1 className="font-headline-lg text-headline-lg font-bold tracking-tight text-primary">Dispositif de Contrôle Interne &amp; Campagnes de Tests</h1>
@@ -63,7 +63,7 @@ const COMPTEUR = "px-1.5 rounded-full bg-surface-container-highest text-on-surfa
 export function OngletsPlanTests({ compteurs }: { compteurs: CompteursControleInterne }) {
   const bientot = "Cette vue du module Contrôle interne sera disponible prochainement.";
   return (
-    <nav aria-label="Vues du contrôle interne" className="mb-space-2xl flex items-center gap-space-xs overflow-x-auto rounded-xl bg-surface-container-low p-1 shadow-xs">
+    <nav aria-label="Vues du contrôle interne" className="flex items-center gap-space-xs overflow-x-auto rounded-xl bg-surface-container-low p-1 shadow-xs">
       <ToastButton toast="Bibliothèque des contrôles" toastDescription={bientot} toastTone="info" className={ONGLET_INACTIF}>
         <span className="material-symbols-outlined text-icon-md">inventory_2</span>
         <span>Bibliothèque des contrôles</span>
@@ -99,7 +99,7 @@ export function OngletsPlanTests({ compteurs }: { compteurs: CompteursControleIn
 /** Carte « Répartition des constats T1 ». */
 export function CarteConstats({ constats }: { constats: RepartitionConstats }) {
   return (
-    <div className="rounded-xl bg-surface-container-lowest p-space-lg shadow-xs">
+    <div className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <h4 className="mb-space-sm font-caption text-caption font-bold tracking-wider text-on-surface-variant uppercase">{constats.titre}</h4>
       <div className="grid grid-cols-2 gap-space-sm">
         <div className="rounded-lg bg-surface-container-low p-space-md">
@@ -218,7 +218,7 @@ export function DescriptionProcedure({ execution }: { execution: ExecutionTest }
 /** Pied de page réglementaire (référence, empreinte et horodatage). */
 export function PiedPlanTests({ pied }: { pied: ExecutionTest["pied"] }) {
   return (
-    <div className="mt-space-4xl flex flex-col items-center justify-between gap-space-md rounded-xl bg-surface-container-low px-space-xl pt-space-lg pb-space-lg font-caption text-mini text-on-surface-variant sm:flex-row">
+    <div className="flex flex-col items-center justify-between gap-space-md rounded-xl bg-surface-container-low px-space-xl pt-space-lg pb-space-lg font-caption text-mini text-on-surface-variant sm:flex-row">
       <div className="flex items-center gap-2">
         <span className="material-symbols-outlined text-icon-sm text-primary">verified</span>
         <span>{pied.reference}</span>

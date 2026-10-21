@@ -25,7 +25,7 @@ export function BibliothequeModeles({
     : modeles;
 
   return (
-    <div className="space-y-space-md rounded-xl bg-surface-container-lowest p-space-md shadow-xs">
+    <div className="space-y-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="space-y-space-xs">
         <div className="flex items-center justify-between">
           <span className="text-mini font-bold tracking-wider text-primary uppercase">Bibliothèque des Modèles</span>

@@ -30,7 +30,7 @@ export function ProfilUtilisateur({ compte, onFermer }: { compte: CompteUtilisat
 
   return (
     <aside aria-label={`Profil de ${nom}`} className="sticky top-20 flex flex-col overflow-hidden rounded-lg bg-surface-container-lowest shadow-xs xl:col-span-5">
-      <div className="flex items-start justify-between bg-surface-container-low p-space-md">
+      <div className="flex items-start justify-between bg-surface-container-low p-space-xl">
         <div className="flex items-center gap-space-md">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-container text-headline-sm font-bold text-on-primary shadow-xs">
             {compte.initiales}
@@ -69,7 +69,7 @@ export function ProfilUtilisateur({ compte, onFermer }: { compte: CompteUtilisat
         </div>
       </div>
 
-      <div key={version} className="space-y-space-lg overflow-y-auto p-space-md">
+      <div key={version} className="space-y-space-lg overflow-y-auto p-space-xl">
         <div className="space-y-space-sm">
           <div className="flex items-center justify-between">
             <h3 className={TITRE}>
@@ -200,7 +200,7 @@ export function ProfilUtilisateur({ compte, onFermer }: { compte: CompteUtilisat
         </div>
       </div>
 
-      <div className="mt-auto flex items-center justify-end gap-space-sm bg-surface-container-low p-space-md">
+      <div className="mt-auto flex items-center justify-end gap-space-sm bg-surface-container-low p-space-xl">
         <button
           type="button"
           onClick={() => {

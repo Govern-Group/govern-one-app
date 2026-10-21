@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBody, PageMain } from "@/components/layout/page";
 import { getActionsPrioritaires } from "@/lib/api/actions";
 import { getUtilisateur } from "@/lib/api/organisation";
 import { getCockpit } from "@/lib/api/tableau-de-bord";
@@ -19,11 +20,11 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 export default async function Page() {
   const [cockpit, { actions, total }, utilisateur] = await Promise.all([getCockpit(), getActionsPrioritaires(), getUtilisateur("u-okonkwo")]);
   return (
-    <main className="min-h-screen w-full bg-background px-space-xl py-space-xl pt-16">
-      <div className="flex w-full flex-col">
+    <PageMain>
+      <PageBody>
         <EnTeteCockpit prenom={utilisateur?.prenom ?? ""} session={cockpit.session} />
         <KpisCockpitSection kpis={cockpit.kpis} />
-        <div className="mb-space-xl grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
           <div className="flex flex-col gap-space-xl lg:col-span-8">
             <ConformitePacks packs={cockpit.packs} total={cockpit.nombrePacks} />
             <MatriceThermique matrice={cockpit.matrice} />
@@ -38,7 +39,7 @@ export default async function Page() {
           <ActionsPrioritaires actions={actions} total={total} />
           <SupervisionFiliales filiales={cockpit.filiales} />
         </div>
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

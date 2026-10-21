@@ -16,8 +16,8 @@ export function AccesAuditeurs({
   const toast = useToast();
   const [revoque, setRevoque] = useState(false);
   return (
-    <div className="xl:col-span-4 flex flex-col space-y-space-md">
-      <section className="bg-surface-container-lowest p-space-lg rounded shadow-xs flex flex-col space-y-space-md">
+    <div className="xl:col-span-4 flex flex-col gap-space-xl">
+      <section className="bg-surface-container-lowest p-space-xl rounded shadow-xs flex flex-col space-y-space-md">
         <div className="flex items-start gap-space-sm pb-space-sm">
           <div className="w-10 h-10 rounded bg-primary-container text-on-primary flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-icon-2xl">vpn_lock</span>

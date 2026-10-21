@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageBody, PageMain } from "@/components/layout/page";
 import { getQuestionnaireTiers, getTokensQuestionnaire } from "@/lib/api/externe";
 import { BandeauSessionTiers, ColonneTiers, EnTeteDossierTiers } from "@/features/externe/questionnaire-sections";
 import { QuestionnaireTiersInteractif } from "@/features/externe/questionnaire-tiers";
@@ -27,12 +28,12 @@ async function Questionnaire({ params }: { params: Promise<{ token: string }> })
 
 export default function Page({ params }: PageProps<"/externe/questionnaire/[token]">) {
   return (
-    <main className="mx-auto w-full max-w-content grow bg-background px-gutter-desktop py-space-2xl pt-20">
-      <div className="flex w-full flex-col pb-28">
+    <PageMain variant="externe">
+      <PageBody variant="externe" className="pb-28">
         <Suspense>
           <Questionnaire params={params} />
         </Suspense>
-      </div>
-    </main>
+      </PageBody>
+    </PageMain>
   );
 }

@@ -84,8 +84,8 @@ export function CanalSignalementVues({ canal, garanties, session }: Props) {
 
   return (
     <>
-      <section className="mb-space-2xl w-full">
-        <div className="flex flex-col items-center justify-between gap-space-lg rounded-xl bg-surface-container-low p-space-md shadow-xs lg:flex-row">
+      <section className="w-full">
+        <div className="flex flex-col items-center justify-between gap-space-lg rounded-xl bg-surface-container-low p-space-xl shadow-xs lg:flex-row">
           <div className="flex w-full items-center gap-space-md lg:w-auto">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-xs">
               <Icon name="account_balance" size="lg" />
@@ -124,9 +124,9 @@ export function CanalSignalementVues({ canal, garanties, session }: Props) {
       </section>
       {garanties}
       {vue === "nouveau" ? (
-        <div className="flex w-full flex-col gap-space-2xl lg:grid lg:grid-cols-12">
+        <div className="flex w-full flex-col gap-space-xl lg:grid lg:grid-cols-12">
           {session}
-          <div className="flex flex-col gap-space-2xl lg:col-span-8">
+          <div className="flex flex-col gap-space-xl lg:col-span-8">
             <FormulaireSignalement canal={canal} onEmettre={() => setRecepisseOuvert(true)} />
           </div>
         </div>

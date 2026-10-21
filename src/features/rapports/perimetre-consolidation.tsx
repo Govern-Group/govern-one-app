@@ -41,7 +41,7 @@ export function PerimetreConsolidation({
   };
 
   return (
-    <section className="space-y-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-xs">
+    <section className="space-y-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex flex-col justify-between gap-space-md lg:flex-row lg:items-center">
         <div className="flex items-center gap-space-md">
           <span className="flex items-center gap-1.5 text-label-md font-bold text-primary">

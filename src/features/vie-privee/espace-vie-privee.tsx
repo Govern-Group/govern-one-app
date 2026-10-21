@@ -61,7 +61,7 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
 
   return (
     <>
-      <div ref={ancre} className="mb-space-lg flex scroll-mt-20 items-center gap-space-xs overflow-x-auto rounded-lg bg-surface-container p-1 text-body-sm" role="tablist">
+      <div ref={ancre} className="flex scroll-mt-20 items-center gap-space-xs overflow-x-auto rounded-lg bg-surface-container p-1 text-body-sm" role="tablist">
         {donnees.onglets.map((o) => {
           const actif = o.id === onglet;
           return (
@@ -97,10 +97,10 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
         })}
       </div>
 
-      <div className="mb-space-2xl overflow-hidden rounded-xl bg-surface-container-lowest shadow-xs" role="tabpanel">
+      <div className="overflow-hidden rounded-xl bg-surface-container-lowest shadow-xs" role="tabpanel">
         {onglet === "registre" ? (
           <>
-            <div className="flex flex-col justify-between gap-space-md bg-surface-container-lowest p-space-lg md:flex-row md:items-center">
+            <div className="flex flex-col justify-between gap-space-md bg-surface-container-lowest p-space-xl md:flex-row md:items-center">
               <div className="flex flex-1 items-center gap-space-sm">
                 <div className="relative w-72">
                   <Icon name="search" size="md" className="absolute top-2.5 left-2.5 text-outline" />
@@ -263,8 +263,8 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
       </div>
 
       <div className="grid grid-cols-1 gap-space-xl lg:grid-cols-12">
-        <div className="flex flex-col gap-space-md lg:col-span-5">
-          <div className="flex h-full flex-col justify-between rounded-xl bg-surface-container-lowest p-space-lg shadow-xs">
+        <div className="flex flex-col gap-space-xl lg:col-span-5">
+          <div className="flex h-full flex-col justify-between rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
             <div>
               <div className="flex items-center justify-between pb-space-sm">
                 <div className="flex items-center gap-2">
@@ -322,7 +322,7 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
             </div>
           </div>
         </div>
-        <div className="flex flex-col gap-space-md lg:col-span-7">{incident}</div>
+        <div className="flex flex-col gap-space-xl lg:col-span-7">{incident}</div>
       </div>
     </>
   );

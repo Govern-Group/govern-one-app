@@ -4,14 +4,14 @@ import type { KpisViePrivee, ViePrivee } from "@/types/vie-privee";
 import { CompteARebours } from "./compte-a-rebours";
 
 const BOUTON = "flex items-center gap-1.5 px-space-md py-2 rounded font-label-sm text-label-sm shadow-xs transition-colors";
-const CARTE = "p-space-lg rounded-xl shadow-xs flex flex-col justify-between";
+const CARTE = "p-space-xl rounded-xl shadow-xs flex flex-col justify-between";
 const LIBELLE = "font-caption text-caption uppercase tracking-wider font-semibold";
 const PIED = "mt-space-md pt-space-xs flex items-center justify-between font-caption text-caption";
 
 /** Fil d'Ariane, titre et actions du registre DPO. */
 export function EnTeteViePrivee() {
   return (
-    <div className="mb-space-lg flex flex-col gap-space-sm pt-space-md">
+    <div className="flex flex-col gap-space-sm">
       <div className="flex items-center gap-space-xs font-caption text-caption text-outline">
         <span>Extensions</span>
         <span>&gt;</span>
@@ -19,8 +19,8 @@ export function EnTeteViePrivee() {
         <span>&gt;</span>
         <span className="font-semibold text-primary">Registre des Traitements &amp; DPO</span>
       </div>
-      <div className="flex flex-col gap-space-md lg:flex-row lg:items-start lg:justify-between">
-        <div className="max-w-4xl space-y-1">
+      <div className="flex flex-col gap-space-lg 2xl:flex-row 2xl:items-end 2xl:justify-between">
+        <div className="min-w-0 max-w-4xl flex-1 space-y-1">
           <div className="flex items-center gap-space-sm">
             <h1 className="font-headline-lg text-headline-lg tracking-tight text-primary">Gouvernance des Données Personnelles &amp; Conformité Vie Privée</h1>
             <span className="inline-flex items-center gap-1 rounded bg-primary/10 px-2 py-0.5 font-caption text-caption font-semibold text-primary">
@@ -33,7 +33,7 @@ export function EnTeteViePrivee() {
             droits avec forclusion légale et protocole de notification des violations de données sous 72h.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-space-sm self-start">
+        <div className="flex shrink-0 items-center gap-space-sm">
           <ToastButton
             className={`${BOUTON} bg-surface-container-lowest text-on-surface hover:bg-surface-container`}
             toast="Export du registre DPO"
@@ -74,7 +74,7 @@ export function KpisRegistreDpo({ kpis: k }: { kpis: KpisViePrivee }) {
     </div>
   );
   return (
-    <div className="mb-space-xl grid grid-cols-1 gap-space-md md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 lg:grid-cols-4">
       <div className={`${CARTE} bg-surface-container-lowest`}>
         <div className="flex items-center justify-between">
           <span className={`${LIBELLE} text-outline`}>Cartographie</span>
@@ -155,7 +155,7 @@ export function IncidentViolation({ violation: v }: { violation: ViePrivee["viol
   const faites = v.checklist.filter((e) => e.faite).length;
   const pourcentage = Math.round((faites / v.checklist.length) * 100);
   return (
-    <div id="violation-72h" className="flex h-full scroll-mt-20 flex-col justify-between rounded-xl bg-surface-container-lowest p-space-lg shadow-xs">
+    <div id="violation-72h" className="flex h-full scroll-mt-20 flex-col justify-between rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div>
         <div className="flex items-center justify-between pb-space-sm">
           <div className="flex items-center gap-2">
@@ -248,7 +248,7 @@ export function IncidentViolation({ violation: v }: { violation: ViePrivee["viol
 /** Bandeau de certification du registre. */
 export function CertificationDpo({ certification: c }: { certification: ViePrivee["certification"] }) {
   return (
-    <div className="mt-space-3xl flex flex-col items-center justify-between gap-space-md rounded-xl bg-surface-container-low px-space-lg pt-space-md pb-space-lg font-caption text-caption text-outline md:flex-row">
+    <div className="flex flex-col items-center justify-between gap-space-md rounded-xl bg-surface-container-low p-space-xl font-caption text-caption text-outline md:flex-row">
       <div className="flex items-center gap-space-sm">
         <Icon name="verified" size="lg" className="text-primary" />
         <div className="flex flex-col">

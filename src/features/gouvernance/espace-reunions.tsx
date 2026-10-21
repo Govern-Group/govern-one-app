@@ -98,9 +98,9 @@ export function EspaceReunionsClient({ espace }: { espace: EspaceReunions }) {
   const active = espace.seances.find((s) => s.id === activeId) ?? espace.seances[0];
 
   return (
-    <div className="grid grid-cols-1 gap-space-xl lg:grid-cols-12">
-      <div className="flex flex-col gap-space-md lg:col-span-4 xl:col-span-4">
-        <div className="flex flex-col gap-space-sm rounded-lg bg-surface-container-lowest p-space-md shadow-xs">
+    <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
+      <div className="flex flex-col gap-space-xl lg:col-span-4">
+        <div className="flex flex-col gap-space-sm rounded-lg bg-surface-container-lowest p-space-xl shadow-xs">
           <div className="relative">
             <span className="material-symbols-outlined absolute top-1/2 left-space-md -translate-y-1/2 text-icon-md text-on-surface-variant">search</span>
             <input
@@ -139,7 +139,7 @@ export function EspaceReunionsClient({ espace }: { espace: EspaceReunions }) {
           )}
         </div>
 
-        <div className="flex flex-col gap-1.5 rounded-lg bg-surface-container-low p-space-md">
+        <div className="flex flex-col gap-1.5 rounded-lg bg-surface-container-low p-space-xl">
           <div className="flex items-center gap-space-xs font-label-md text-label-sm font-semibold text-primary">
             <span className="material-symbols-outlined text-icon-sm">balance</span>
             <span>{espace.registre.titre}</span>
@@ -148,9 +148,9 @@ export function EspaceReunionsClient({ espace }: { espace: EspaceReunions }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-space-xl lg:col-span-8 xl:col-span-8">
+      <div className="flex flex-col gap-space-xl lg:col-span-8">
         <DetailSeance key={active.id} seance={active} />
-        <div className="flex flex-col justify-between gap-space-sm rounded-lg bg-surface-container-lowest p-space-md font-caption text-caption text-on-surface-variant shadow-xs md:flex-row md:items-center">
+        <div className="flex flex-col justify-between gap-space-sm rounded-lg bg-surface-container-lowest p-space-xl font-caption text-caption text-on-surface-variant shadow-xs md:flex-row md:items-center">
           <div className="flex flex-wrap items-center gap-space-md">
             <div className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-icon-sm text-primary">verified_user</span>

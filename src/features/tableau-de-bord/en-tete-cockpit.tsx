@@ -18,7 +18,7 @@ export function EnTeteCockpit({ prenom, session }: Props) {
   const toast = useToast();
   const [inspection, setInspection] = useState(false);
   return (
-    <header className="mb-space-xl flex w-full flex-col justify-between gap-space-lg rounded-xl bg-surface-container-lowest p-space-xl shadow-xs xl:flex-row xl:items-center">
+    <header className="flex w-full flex-col justify-between gap-space-lg rounded-xl bg-surface-container-lowest p-space-xl shadow-xs 2xl:flex-row 2xl:items-center">
       <div className="flex flex-col space-y-1">
         <div className="flex flex-wrap items-center gap-space-sm">
           <span className="rounded bg-primary-container px-2 py-0.5 text-mini font-semibold tracking-wider text-on-primary uppercase">Cockpit Prudentiel Consolidé</span>
