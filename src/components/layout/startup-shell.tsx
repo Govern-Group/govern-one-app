@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
+import { getNotifications } from "@/lib/api/notifications";
+import { MenuNotifications } from "./menu-notifications";
 import { getSessionEspace } from "@/lib/api/profil";
 import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
@@ -71,7 +73,7 @@ function Entree({ lien }: { lien: Lien }) {
 
 /** Cadre de la Startup Edition : barre latérale 288 px et barre du haut. */
 export async function StartupShell({ children }: { children: ReactNode }) {
-  const session = await getSessionEspace("startup");
+  const [session, notifications] = await Promise.all([getSessionEspace("startup"), getNotifications("startup")]);
   return (
     <ToastProvider>
       <div className="min-h-screen bg-surface text-body-md text-on-surface antialiased">
@@ -139,10 +141,7 @@ export async function StartupShell({ children }: { children: ReactNode }) {
                 <Icon name="auto_awesome" size="sm" />
                 <span className="text-label-sm font-semibold">Govern AI</span>
               </button>
-              <button type="button" aria-label="Notifications" className="relative rounded-lg p-space-xs text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface">
-                <Icon name="notifications" size="xl" />
-                <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny font-bold text-on-error">2</span>
-              </button>
+              <MenuNotifications notifications={notifications} variante="startup" />
               <div className="pl-space-sm">
                 <MenuUtilisateur {...session} entrees={MENU_COMPTE} />
               </div>

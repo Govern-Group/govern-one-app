@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
+import { getNotifications } from "@/lib/api/notifications";
+import { MenuNotifications } from "./menu-notifications";
 import { getProfilCourant } from "@/lib/api/profil";
 import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
@@ -122,7 +124,7 @@ function BarreLaterale() {
 }
 
 async function BarreDuHaut() {
-  const { utilisateur, compte, complement, filiale } = await getProfilCourant();
+  const [{ utilisateur, compte, complement, filiale }, notifications] = await Promise.all([getProfilCourant(), getNotifications("organisation")]);
   return (
     <header className="fixed top-0 right-0 left-sidebar z-40 flex h-16 items-center justify-between border-b border-outline-variant/60 bg-surface-container-lowest px-space-xl">
       <div className="flex items-center gap-space-lg">
@@ -156,12 +158,7 @@ async function BarreDuHaut() {
           <Icon name="auto_awesome" size="sm" />
           <span>Govern AI</span>
         </NavLink>
-        <div className="relative">
-          <button type="button" aria-label="Notifications" className="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high">
-            <Icon name="notifications" size="lg" />
-          </button>
-          <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny font-bold text-on-error ring-2 ring-surface-container-lowest">3</span>
-        </div>
+        <MenuNotifications notifications={notifications} variante="organisation" parametresHref="/profil#preferences" />
         <div className="mx-1 h-6 w-px bg-outline-variant/60" />
         <MenuUtilisateur
           prenom={utilisateur.prenom}

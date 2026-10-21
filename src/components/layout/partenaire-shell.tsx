@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
+import { getNotifications } from "@/lib/api/notifications";
+import { MenuNotifications } from "./menu-notifications";
 import { getSessionEspace } from "@/lib/api/profil";
 import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
@@ -63,7 +65,7 @@ function Entree({ lien }: { lien: Lien }) {
 
 /** Cadre de l'espace partenaire (incubateurs, Business Unit). */
 export async function PartenaireShell({ children }: { children: ReactNode }) {
-  const session = await getSessionEspace("partenaire");
+  const [session, notifications] = await Promise.all([getSessionEspace("partenaire"), getNotifications("partenaire")]);
   return (
     <ToastProvider>
       <div className="min-h-screen bg-surface text-body-md text-on-surface antialiased">
@@ -162,10 +164,7 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
                 <span className="hidden md:inline">Inviter une startup</span>
               </button>
               <div className="mx-1 h-5 w-px bg-outline-variant/60" />
-              <button type="button" aria-label="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-high">
-                <Icon name="notifications" size="lg" />
-                <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny leading-none font-bold text-on-error">3</span>
-              </button>
+              <MenuNotifications notifications={notifications} variante="partenaire" />
               <MenuUtilisateur {...session} entrees={MENU_COMPTE} nomVisible="2xl" />
             </div>
           </header>

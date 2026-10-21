@@ -178,3 +178,13 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
 - Startup Edition : le bloc utilisateur (Sarah Diallo) est retiré du bas de la barre latérale ; l'utilisateur apparaît désormais dans la barre du haut (nom, fonction et menu de compte).
 - Espace organisation : « Administration » retiré de la barre latérale (accessible depuis le menu utilisateur de la barre du haut).
 - Espace organisation : « Support réglementaire » retiré de la barre latérale (l'aide reste disponible dans le menu utilisateur).
+
+## Menu de notifications (itération 4)
+- La cloche des trois barres du haut ouvre un menu de notifications (`src/components/layout/menu-notifications.tsx`) :
+  compteur de non lues (pastille et en-tête), filtre Toutes / Non lues, « Tout marquer comme lu », pastille lu/non lu par
+  notification, clic → page concernée (notification marquée lue), état vide, lien « Paramètres de notification »
+  (`/profil#preferences`, espace organisation). L'état lu/non lu persiste pendant la navigation (porté par le cadre).
+- Données : module `notifications` (`getNotifications(espace)`), 6 notifications organisation (3 non lues), 4 Startup (2), 4 partenaire (3),
+  cohérentes avec les écrans (R-052, circulaire BCEAO n°04-2025, ACT-CYBER-101, SIG-2025-04, AUD-2025-03, Kemet Health AI…).
+- Logique d'ouverture/fermeture des menus de la barre du haut mutualisée dans `use-menu-deroulant.ts` (clic extérieur, Échap,
+  changement de page, focus et flèches clavier), utilisée par le menu utilisateur et le menu de notifications.
