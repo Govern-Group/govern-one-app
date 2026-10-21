@@ -61,3 +61,17 @@ export type ProfilUtilisateur = {
   compte: CompteUtilisateur;
   complement: ProfilComplement;
 };
+
+/** Espace applicatif disposant de son propre compte connecté. */
+export type EspaceSession = "startup" | "partenaire";
+
+/** Identité du compte connecté dans un espace Startup ou partenaire (affichée par le menu utilisateur). */
+export type IdentiteSession = {
+  prenom: string;
+  nom: string;
+  initiales: string;
+  fonction: string;
+  email: string;
+  role: string;
+  entite: string;
+};

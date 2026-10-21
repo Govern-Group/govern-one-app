@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
+import { getSessionEspace } from "@/lib/api/profil";
+import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
 
 type Lien = { href?: string; label: string; icon: string; badge?: ReactNode; match?: string[] };
@@ -20,6 +22,16 @@ const NAVIGATION: Lien[] = [
   { label: "Reporting investisseur", icon: "finance" },
   { label: "Mon équipe", icon: "group" },
   { label: "Aide & Support", icon: "help_center" },
+];
+
+/** Entrées du menu utilisateur de la Startup Edition. */
+const MENU_COMPTE: EntreeMenu[][] = [
+  [
+    { href: "/startup", label: "Tableau de bord", icon: "grid_view", description: "Cockpit et parcours guidé" },
+    { href: "/startup#parcours", label: "Mon parcours", icon: "route", description: "Étape 2/6 en cours" },
+    { href: "/startup#risques", label: "Mes risques", icon: "warning", description: "Registre simplifié" },
+  ],
+  [{ href: "/startup/passeport", label: "Passeport de maturité", icon: "approval", description: "Partage sécurisé investisseurs" }],
 ];
 
 const LIEN = "flex items-center justify-between px-space-md py-space-sm rounded-lg transition-colors";
@@ -58,7 +70,8 @@ function Entree({ lien }: { lien: Lien }) {
 }
 
 /** Cadre de la Startup Edition : barre latérale 288 px et barre du haut. */
-export function StartupShell({ children }: { children: ReactNode }) {
+export async function StartupShell({ children }: { children: ReactNode }) {
+  const session = await getSessionEspace("startup");
   return (
     <ToastProvider>
       <div className="min-h-screen bg-surface text-body-md text-on-surface antialiased">
@@ -149,10 +162,8 @@ export function StartupShell({ children }: { children: ReactNode }) {
                 <Icon name="notifications" size="xl" />
                 <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny font-bold text-on-error">2</span>
               </button>
-              <div className="flex items-center gap-space-xs pl-space-sm">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
-                  <Icon name="person" className="text-on-primary" />
-                </div>
+              <div className="pl-space-sm">
+                <MenuUtilisateur {...session} entrees={MENU_COMPTE} nomVisible="jamais" />
               </div>
             </div>
           </header>

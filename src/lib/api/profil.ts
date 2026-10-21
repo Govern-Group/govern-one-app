@@ -1,8 +1,8 @@
 import { cacheLife } from "next/cache";
-import { complementsProfil, utilisateurConnecteId } from "@/mocks/data/profil";
+import { complementsProfil, sessionsEspaces, utilisateurConnecteId } from "@/mocks/data/profil";
 import { getAnnuaireUtilisateurs } from "@/lib/api/administration";
 import { getFiliale, getUtilisateur } from "@/lib/api/organisation";
-import type { ProfilUtilisateur } from "@/types/profil";
+import type { EspaceSession, ProfilUtilisateur } from "@/types/profil";
 
 /** Profil de l'utilisateur connecté : fiche collaborateur, compte d'administration et préférences. */
 export async function getProfilCourant(): Promise<ProfilUtilisateur> {
@@ -14,4 +14,11 @@ export async function getProfilCourant(): Promise<ProfilUtilisateur> {
   if (!utilisateur || !compte || !complement) throw new Error("Profil de l'utilisateur connecté introuvable");
   const filiale = await getFiliale(utilisateur.filiale);
   return { utilisateur, filiale, compte, complement };
+}
+
+/** Compte connecté d'un espace Startup Edition ou partenaire. */
+export async function getSessionEspace(espace: EspaceSession) {
+  "use cache";
+  cacheLife("hours");
+  return sessionsEspaces[espace];
 }

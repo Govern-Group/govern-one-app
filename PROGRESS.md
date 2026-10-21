@@ -171,3 +171,7 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
 - Données : module `profil` (`src/types|mocks/data|lib/api/profil.ts`) ; `getProfilCourant()` réunit la fiche collaborateur
   (`organisation`), le compte d'administration (`administration`) et les compléments de profil — mêmes données que l'écran
   Administration — utilisateurs. Govern AI retiré de la barre latérale (accessible depuis la barre du haut).
+- Le menu utilisateur est générique (entrées et affichage du nom passés en props) et présent dans les trois cadres :
+  organisation (Adesuwa Okonkwo, liens vers /profil), Startup Edition (Sarah Diallo : tableau de bord, parcours, risques, passeport)
+  et partenaire (Mamadou Ndiaye : cohortes, commissions, bascule vers la vue client). Ces deux espaces n'ont pas de page profil :
+  leurs menus ne renvoient que vers des routes existantes. Identités servies par `getSessionEspace()` (module `profil`).

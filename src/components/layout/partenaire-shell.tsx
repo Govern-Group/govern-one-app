@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
+import { getSessionEspace } from "@/lib/api/profil";
+import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
 
 type Lien = { href?: string; label: string; icon: string };
@@ -23,6 +25,15 @@ const NAVIGATION: Section[] = [
       { label: "Support", icon: "support_agent" },
     ],
   },
+];
+
+/** Entrées du menu utilisateur de l'espace partenaire. */
+const MENU_COMPTE: EntreeMenu[][] = [
+  [
+    { href: "/partenaire/cohortes", label: "Cohortes", icon: "folder_shared", description: "Pilotage de la Cohorte 2027" },
+    { href: "/partenaire/commissions", label: "Commissions", icon: "receipt_long", description: "Relevés et paliers de rétribution" },
+  ],
+  [{ href: "/accueil", label: "Basculer vers Vue Client", icon: "swap_horiz" }],
 ];
 
 const LIEN = "flex items-center gap-space-md px-space-sm py-space-xs rounded-lg transition-colors text-label-md";
@@ -51,7 +62,8 @@ function Entree({ lien }: { lien: Lien }) {
 }
 
 /** Cadre de l'espace partenaire (incubateurs, Business Unit). */
-export function PartenaireShell({ children }: { children: ReactNode }) {
+export async function PartenaireShell({ children }: { children: ReactNode }) {
+  const session = await getSessionEspace("partenaire");
   return (
     <ToastProvider>
       <div className="min-h-screen bg-surface text-body-md text-on-surface antialiased">
@@ -154,15 +166,7 @@ export function PartenaireShell({ children }: { children: ReactNode }) {
                 <Icon name="notifications" size="lg" />
                 <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny leading-none font-bold text-on-error">3</span>
               </button>
-              <div className="flex items-center gap-2.5 pl-1">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
-                  <Icon name="person" className="text-on-primary" />
-                </div>
-                <div className="hidden text-left leading-tight 2xl:block">
-                  <p className="truncate text-label-sm font-semibold text-on-surface">Mamadou Ndiaye</p>
-                  <p className="truncate text-caption text-on-surface-variant">Head of Incubation</p>
-                </div>
-              </div>
+              <MenuUtilisateur {...session} entrees={MENU_COMPTE} nomVisible="2xl" />
             </div>
           </header>
           {children}

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
 import { getProfilCourant } from "@/lib/api/profil";
-import { MenuUtilisateur } from "./menu-utilisateur";
+import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
 
 type Lien = { href?: string; label: string; icon: string; match?: string[] };
@@ -42,6 +42,19 @@ const NAVIGATION: Section[] = [
       { href: "/vie-privee", label: "Vie privée", icon: "lock_person" },
     ],
   },
+];
+
+/** Entrées du menu utilisateur de l'espace organisation. */
+const MENU_COMPTE: EntreeMenu[][] = [
+  [
+    { href: "/profil", label: "Mon profil", icon: "account_circle", description: "Identité, rôles et habilitations" },
+    { href: "/profil#securite", label: "Sécurité du compte", icon: "shield_lock", description: "MFA, sessions, certificat eIDAS" },
+    { href: "/profil#preferences", label: "Préférences", icon: "tune", description: "Langue, notifications, affichage" },
+  ],
+  [
+    { href: "/actions", label: "Mes actions", icon: "task_alt" },
+    { href: "/administration/utilisateurs", label: "Administration", icon: "settings" },
+  ],
 ];
 
 const LIEN = "flex items-center gap-space-md px-space-md py-1.5 rounded-lg transition-colors";
@@ -162,6 +175,8 @@ async function BarreDuHaut() {
           email={utilisateur.email}
           role={compte.profil.badge}
           entite={filiale?.nomCourt ?? ""}
+          entrees={MENU_COMPTE}
+          verifie={compte.eidas}
         />
       </div>
     </header>

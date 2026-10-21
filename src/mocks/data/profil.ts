@@ -1,4 +1,4 @@
-import type { ProfilComplement } from "@/types/profil";
+import type { EspaceSession, IdentiteSession, ProfilComplement } from "@/types/profil";
 
 /** Identifiant du collaborateur connecté (session simulée). */
 export const utilisateurConnecteId = "u-okonkwo";
@@ -44,3 +44,25 @@ export const complementsProfil: ProfilComplement[] = [
     indicateurs: { actionsOuvertes: 14, validationsEnAttente: 5, preuvesDeposees: 37, tauxCloture: 82 },
   },
 ];
+
+/** Comptes connectés des espaces Startup Edition et partenaire. */
+export const sessionsEspaces: Record<EspaceSession, IdentiteSession> = {
+  startup: {
+    prenom: "Sarah",
+    nom: "Diallo",
+    initiales: "SD",
+    fonction: "Co-fondatrice & CEO",
+    email: "sarah.diallo@paywave.africa",
+    role: "Fondatrice",
+    entite: "PayWave Africa SAS",
+  },
+  partenaire: {
+    prenom: "Mamadou",
+    nom: "Ndiaye",
+    initiales: "MN",
+    fonction: "Head of Incubation",
+    email: "mamadou.ndiaye@orangefab.sn",
+    role: "Partner Plus",
+    entite: "Orange Fab Sénégal",
+  },
+};
