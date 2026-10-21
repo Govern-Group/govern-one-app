@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
 import { getNotifications } from "@/lib/api/notifications";
+import { BoutonRepli, CadreRepliable } from "./barre-repliable";
 import { MenuNotifications } from "./menu-notifications";
 import { getProfilCourant } from "@/lib/api/profil";
 import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
+import { REPLI } from "./repli";
 
 type Lien = { href?: string; label: string; icon: string; match?: string[] };
 type Section = { titre?: string; liens: Lien[] };
@@ -59,7 +61,7 @@ const MENU_COMPTE: EntreeMenu[][] = [
   ],
 ];
 
-const LIEN = "flex items-center gap-space-md px-space-md py-1.5 rounded-lg transition-colors";
+const LIEN = `flex items-center gap-space-md px-space-md py-1.5 rounded-lg transition-colors ${REPLI.centre}`;
 const LIEN_ACTIF = "bg-secondary-container/40 text-primary-container font-semibold border-l-2 border-primary-container";
 const LIEN_INACTIF = "text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface";
 
@@ -68,18 +70,18 @@ function Entree({ lien }: { lien: Lien }) {
   const contenu = (
     <>
       <Icon name={lien.icon} />
-      <span>{lien.label}</span>
+      <span className={REPLI.masque}>{lien.label}</span>
     </>
   );
   if (!lien.href) {
     return (
-      <span aria-disabled="true" title="Bientôt disponible" className={`${LIEN} ${LIEN_INACTIF} cursor-default`}>
+      <span aria-disabled="true" title={`${lien.label} — bientôt disponible`} className={`${LIEN} ${LIEN_INACTIF} cursor-default`}>
         {contenu}
       </span>
     );
   }
   return (
-    <NavLink href={lien.href} match={lien.match} className={LIEN} activeClassName={LIEN_ACTIF} inactiveClassName={LIEN_INACTIF}>
+    <NavLink href={lien.href} match={lien.match} title={lien.label} className={LIEN} activeClassName={LIEN_ACTIF} inactiveClassName={LIEN_INACTIF}>
       {contenu}
     </NavLink>
   );
@@ -87,13 +89,13 @@ function Entree({ lien }: { lien: Lien }) {
 
 function BarreLaterale() {
   return (
-    <aside className="fixed top-0 left-0 z-50 flex h-screen w-sidebar flex-col justify-between border-r border-outline-variant/60 bg-surface-container-lowest select-none">
+    <aside className={`fixed top-0 left-0 z-50 flex h-screen ${REPLI.barre} flex-col justify-between border-r border-outline-variant/60 bg-surface-container-lowest select-none`}>
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex h-16 items-center gap-space-sm border-b border-outline-variant/50 px-space-lg">
+        <div className={`flex h-16 items-center gap-space-sm border-b border-outline-variant/50 px-space-lg ${REPLI.centre}`}>
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-primary-container">
             <Icon name="verified_user" size="lg" className="text-on-primary" />
           </div>
-          <div className="flex min-w-0 flex-col justify-center">
+          <div className={`flex min-w-0 flex-col justify-center ${REPLI.masque}`}>
             <span className="truncate text-label-md leading-tight font-semibold tracking-tight text-primary">Govern One</span>
             <span className="text-tiny leading-tight tracking-widest text-on-surface-variant uppercase">Prudentiel GRC</span>
           </div>
@@ -102,7 +104,7 @@ function BarreLaterale() {
           <nav aria-label="Navigation principale" className="space-y-space-md">
             {NAVIGATION.map((section, i) => (
               <div key={section.titre ?? i}>
-                {section.titre && <div className="px-space-md py-1 text-mini font-semibold tracking-wider text-on-surface-variant uppercase">{section.titre}</div>}
+                {section.titre && <div className={`px-space-md py-1 text-mini font-semibold tracking-wider text-on-surface-variant uppercase ${REPLI.masque}`}>{section.titre}</div>}
                 <div className="space-y-0.5">
                   {section.liens.map((lien) => (
                     <Entree key={lien.label} lien={lien} />
@@ -114,7 +116,8 @@ function BarreLaterale() {
         </div>
       </div>
       <div className="border-t border-outline-variant/60 bg-surface-container-lowest p-space-sm">
-        <div className="px-space-md py-space-xs text-tiny leading-normal text-on-surface-variant">
+        <BoutonRepli />
+        <div className={`px-space-md py-space-xs text-tiny leading-normal text-on-surface-variant ${REPLI.masque}`}>
           <span className="block font-medium text-on-surface">Govern One v2.4.1</span>
           <span className="text-micro opacity-75">ISO 27001 • SOC 2 Type II</span>
         </div>
@@ -126,7 +129,7 @@ function BarreLaterale() {
 async function BarreDuHaut() {
   const [{ utilisateur, compte, complement, filiale }, notifications] = await Promise.all([getProfilCourant(), getNotifications("organisation")]);
   return (
-    <header className="fixed top-0 right-0 left-sidebar z-40 flex h-16 items-center justify-between border-b border-outline-variant/60 bg-surface-container-lowest px-space-xl">
+    <header className={`fixed top-0 right-0 ${REPLI.barreDuHaut} z-40 flex h-16 items-center justify-between border-b border-outline-variant/60 bg-surface-container-lowest px-space-xl`}>
       <div className="flex items-center gap-space-lg">
         <button
           type="button"
@@ -176,17 +179,17 @@ async function BarreDuHaut() {
   );
 }
 
-/** Cadre de l'espace organisation : barre latérale 240 px et barre du haut fixes. */
+/** Cadre de l'espace organisation : barre latérale repliable (240 px / 72 px) et barre du haut fixes. */
 export function OrganisationShell({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-background text-on-surface antialiased">
+      <CadreRepliable className="bg-background text-on-surface antialiased">
         <BarreLaterale />
-        <div className="pl-sidebar">
+        <div className={REPLI.contenu}>
           <BarreDuHaut />
           {children}
         </div>
-      </div>
+      </CadreRepliable>
     </ToastProvider>
   );
 }

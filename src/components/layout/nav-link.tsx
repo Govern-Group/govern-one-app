@@ -14,16 +14,18 @@ type Props = {
   className: string;
   activeClassName: string;
   inactiveClassName: string;
+  /** Info-bulle (utile quand la barre latérale repliée n'affiche que l'icône). */
+  title?: string;
   children: ReactNode;
 };
 
 /** Lien de navigation dont l'état actif suit la route courante. */
-export function NavLink({ href, match, exact, className, activeClassName, inactiveClassName, children }: Props) {
+export function NavLink({ href, match, exact, className, activeClassName, inactiveClassName, title, children }: Props) {
   const pathname = usePathname();
   const prefixes = match ?? [href];
   const actif = prefixes.some((p) => pathname === p || (!exact && pathname.startsWith(p + "/")));
   return (
-    <Link href={href} aria-current={actif ? "page" : undefined} className={cn(className, actif ? activeClassName : inactiveClassName)}>
+    <Link href={href} title={title} aria-current={actif ? "page" : undefined} className={cn(className, actif ? activeClassName : inactiveClassName)}>
       {children}
     </Link>
   );

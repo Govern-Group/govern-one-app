@@ -179,6 +179,7 @@
   /* Dimensions de structure */
   --spacing-sidebar: 240px;
   --spacing-sidebar-wide: 288px;
+  --spacing-sidebar-collapsed: 72px;
   --spacing-input: 38px;
   --spacing-control-sm: 34px;
   --container-content: 1600px;

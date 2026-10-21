@@ -188,3 +188,14 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
   cohérentes avec les écrans (R-052, circulaire BCEAO n°04-2025, ACT-CYBER-101, SIG-2025-04, AUD-2025-03, Kemet Health AI…).
 - Logique d'ouverture/fermeture des menus de la barre du haut mutualisée dans `use-menu-deroulant.ts` (clic extérieur, Échap,
   changement de page, focus et flèches clavier), utilisée par le menu utilisateur et le menu de notifications.
+
+## Barre latérale repliable (itération 5)
+- Les trois cadres (organisation 240 px, Startup et partenaire 288 px) ont une barre latérale repliable à 72 px
+  (`--spacing-sidebar-collapsed`, largeur prévue par DESIGN.md) : bouton « Replier / Déplier le menu » en bas de la barre.
+- Repliée : icônes seules centrées avec info-bulle (libellé), titres de section, encarts (plan, incubateur, Account Executive,
+  version) et badges masqués ; logo et sélecteur d'entité réduits à leur pictogramme.
+- `CadreRepliable` (`src/components/layout/barre-repliable.tsx`) expose la variable `--largeur-barre` utilisée par la barre latérale,
+  la barre du haut fixe et le décalage du contenu : toutes les pages s'adaptent sans modification (transition 200 ms).
+  Classes partagées dans `src/components/layout/repli.ts`.
+- Préférence mémorisée dans le navigateur (`localStorage`, par utilisateur), restaurée après chargement ; le rendu serveur est déplié.
+- Contrôle : 27 routes × 2 états — contenu aligné sur la barre, aucun débordement horizontal, aucune erreur.

@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
 import { getNotifications } from "@/lib/api/notifications";
+import { BoutonRepli, CadreRepliable } from "./barre-repliable";
 import { MenuNotifications } from "./menu-notifications";
 import { getSessionEspace } from "@/lib/api/profil";
 import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
+import { REPLI } from "./repli";
 
 type Lien = { href?: string; label: string; icon: string };
 type Section = { titre: string; liens: Lien[] };
@@ -38,7 +40,7 @@ const MENU_COMPTE: EntreeMenu[][] = [
   [{ href: "/accueil", label: "Basculer vers Vue Client", icon: "swap_horiz" }],
 ];
 
-const LIEN = "flex items-center gap-space-md px-space-sm py-space-xs rounded-lg transition-colors text-label-md";
+const LIEN = `flex items-center gap-space-md px-space-sm py-space-xs rounded-lg transition-colors text-label-md ${REPLI.centre}`;
 const LIEN_ACTIF = "bg-primary-container text-on-primary font-semibold";
 const LIEN_INACTIF = "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface";
 
@@ -46,59 +48,60 @@ function Entree({ lien }: { lien: Lien }) {
   const contenu = (
     <>
       <Icon name={lien.icon} size="lg" />
-      <span>{lien.label}</span>
+      <span className={REPLI.masque}>{lien.label}</span>
     </>
   );
   if (!lien.href) {
     return (
-      <span aria-disabled="true" title="Bientôt disponible" className={`${LIEN} ${LIEN_INACTIF} cursor-default`}>
+      <span aria-disabled="true" title={`${lien.label} — bientôt disponible`} className={`${LIEN} ${LIEN_INACTIF} cursor-default`}>
         {contenu}
       </span>
     );
   }
   return (
-    <NavLink href={lien.href} className={LIEN} activeClassName={LIEN_ACTIF} inactiveClassName={LIEN_INACTIF}>
+    <NavLink href={lien.href} title={lien.label} className={LIEN} activeClassName={LIEN_ACTIF} inactiveClassName={LIEN_INACTIF}>
       {contenu}
     </NavLink>
   );
 }
 
-/** Cadre de l'espace partenaire (incubateurs, Business Unit). */
+/** Cadre de l'espace partenaire (incubateurs, Business Unit) : barre latérale repliable (288 px / 72 px). */
 export async function PartenaireShell({ children }: { children: ReactNode }) {
   const [session, notifications] = await Promise.all([getSessionEspace("partenaire"), getNotifications("partenaire")]);
   return (
     <ToastProvider>
-      <div className="min-h-screen bg-surface text-body-md text-on-surface antialiased">
-        <aside className="fixed top-0 left-0 z-50 flex h-full w-72 flex-col justify-between border-r border-outline-variant/50 bg-surface-container-lowest">
+      <CadreRepliable largeur="large" className="bg-surface text-body-md text-on-surface antialiased">
+        <aside className={`fixed top-0 left-0 z-50 flex h-full ${REPLI.barre} flex-col justify-between border-r border-outline-variant/50 bg-surface-container-lowest`}>
           <div className="flex flex-col">
-            <div className="flex h-16 items-center justify-between border-b border-outline-variant/40 px-space-lg">
+            <div className={`flex h-16 items-center justify-between border-b border-outline-variant/40 px-space-lg ${REPLI.centre}`}>
               <div className="flex items-center gap-space-sm">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-container">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-container">
                   <Icon name="shield_with_house" size="lg" className="text-on-primary" />
                 </div>
-                <div>
+                <div className={REPLI.masque}>
                   <span className="block text-headline-sm leading-tight tracking-tight text-primary">Govern One</span>
                   <span className="block text-caption font-semibold tracking-wider text-secondary uppercase">Espace Partenaire</span>
                 </div>
               </div>
-              <span className="rounded bg-secondary-fixed px-space-xs py-0.5 text-tiny font-semibold tracking-wider text-on-secondary-fixed-variant uppercase">Partner Plus</span>
+              <span className={`rounded bg-secondary-fixed px-space-xs py-0.5 text-tiny font-semibold tracking-wider text-on-secondary-fixed-variant uppercase ${REPLI.masque}`}>Partner Plus</span>
             </div>
             <button
               type="button"
-              className="flex items-center justify-between border-b border-outline-variant/30 bg-surface-container-low/60 px-space-lg py-space-md text-left"
+              title="Orange Fab Sénégal — Hub Afrique de l&apos;Ouest"
+              className={`flex items-center justify-between border-b border-outline-variant/30 bg-surface-container-low/60 px-space-lg py-space-md text-left ${REPLI.centre}`}
             >
               <span className="flex items-center gap-space-sm">
                 <span className="flex h-7 w-7 items-center justify-center rounded bg-surface-container-high text-caption font-bold text-primary">OF</span>
-                <span className="overflow-hidden">
+                <span className={`overflow-hidden ${REPLI.masque}`}>
                   <span className="block truncate text-label-sm leading-tight font-semibold text-on-surface">Orange Fab Sénégal</span>
                   <span className="block truncate text-caption text-on-surface-variant">Hub Afrique de l&apos;Ouest</span>
                 </span>
               </span>
-              <Icon name="unfold_more" className="text-outline" />
+              <Icon name="unfold_more" className={`text-outline ${REPLI.masque}`} />
             </button>
             {NAVIGATION.map((section) => (
               <div key={section.titre} className="px-space-md py-space-sm">
-                <p className="px-space-sm py-space-xs text-caption font-semibold tracking-wider text-outline uppercase">{section.titre}</p>
+                <p className={`px-space-sm py-space-xs text-caption font-semibold tracking-wider text-outline uppercase ${REPLI.masque}`}>{section.titre}</p>
                 <nav aria-label={section.titre} className="space-y-0.5">
                   {section.liens.map((lien) => (
                     <Entree key={lien.label} lien={lien} />
@@ -108,7 +111,8 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
             ))}
           </div>
           <div className="space-y-space-sm border-t border-outline-variant/40 p-space-md">
-            <div className="rounded-lg border border-outline-variant/40 bg-surface-container-low p-space-sm">
+            <BoutonRepli />
+            <div className={`rounded-lg border border-outline-variant/40 bg-surface-container-low p-space-sm ${REPLI.masque}`}>
               <div className="mb-1.5 flex items-center justify-between">
                 <span className="text-caption font-semibold text-on-surface-variant uppercase">Account Executive</span>
                 <span className="h-2 w-2 rounded-full bg-secondary" />
@@ -124,19 +128,19 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             <div className="space-y-0.5 pt-1">
-              <span aria-disabled="true" title="Bientôt disponible" className="flex items-center justify-between rounded px-space-sm py-1 text-caption text-on-surface-variant">
-                <span>Passeport Investisseur API</span>
+              <span aria-disabled="true" title="Passeport Investisseur API — bientôt disponible" className={`flex items-center justify-between rounded px-space-sm py-1 text-caption text-on-surface-variant ${REPLI.centre}`}>
+                <span className={REPLI.masque}>Passeport Investisseur API</span>
                 <Icon name="open_in_new" size="xs" />
               </span>
-              <NavLink href="/accueil" className="flex items-center justify-between rounded px-space-sm py-1 text-caption transition-colors" activeClassName="" inactiveClassName="text-on-surface-variant hover:text-on-surface">
-                <span>Basculer vers Vue Client</span>
+              <NavLink href="/accueil" title="Basculer vers Vue Client" className={`flex items-center justify-between rounded px-space-sm py-1 text-caption transition-colors ${REPLI.centre}`} activeClassName="" inactiveClassName="text-on-surface-variant hover:text-on-surface">
+                <span className={REPLI.masque}>Basculer vers Vue Client</span>
                 <Icon name="swap_horiz" size="xs" />
               </NavLink>
             </div>
           </div>
         </aside>
-        <div className="pl-72">
-          <header className="fixed top-0 right-0 left-72 z-40 flex h-16 items-center justify-between gap-space-lg border-b border-outline-variant/40 bg-surface/90 px-space-xl backdrop-blur-md">
+        <div className={REPLI.contenu}>
+          <header className={`fixed top-0 right-0 ${REPLI.barreDuHaut} z-40 flex h-16 items-center justify-between gap-space-lg border-b border-outline-variant/40 bg-surface/90 px-space-xl backdrop-blur-md`}>
             <div className="flex max-w-xl flex-1 items-center gap-space-md">
               <div className="relative w-full">
                 <Icon name="search" className="absolute top-1/2 left-3 -translate-y-1/2 text-outline" />
@@ -170,7 +174,7 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
           </header>
           {children}
         </div>
-      </div>
+      </CadreRepliable>
     </ToastProvider>
   );
 }
