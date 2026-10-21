@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 
 const base = process.env.BASE_URL ?? "http://localhost:3000";
 const routes = [
-  "/accueil", "/packs", "/plan-conformite", "/gouvernance/reunions", "/gouvernance/politiques",
+  "/accueil", "/packs", "/plan-conformite", "/gouvernance/instances", "/gouvernance/reunions", "/gouvernance/decisions", "/gouvernance/politiques", "/gouvernance/delegations",
   "/risques", "/risques/cartographie", "/risques/R-052", "/controle-interne/tests", "/controle-interne/matrice",
   "/audits/missions", "/audits/recommandations", "/anti-corruption/declarations", "/anti-corruption/signalements",
   "/actions", "/preuves", "/rapports", "/govern-ai", "/tiers", "/vie-privee",

@@ -14,11 +14,11 @@ import type {
 
 /** Sous-sections du module Gouvernance (onglets communs). */
 export const sousSections: SousSectionGouvernance[] = [
-  { id: "instances", libelle: "Instances", icone: "account_balance", nombre: 4 },
+  { id: "instances", libelle: "Instances", icone: "account_balance", nombre: 4, href: "/gouvernance/instances" },
   { id: "reunions", libelle: "Réunions & Séances", icone: "event_note", nombre: 8, href: "/gouvernance/reunions" },
-  { id: "decisions", libelle: "Décisions & Mandats", icone: "gavel", nombre: 18 },
+  { id: "decisions", libelle: "Décisions & Mandats", icone: "gavel", nombre: 18, href: "/gouvernance/decisions" },
   { id: "politiques", libelle: "Politiques & Chartes", icone: "policy", nombre: 24, href: "/gouvernance/politiques" },
-  { id: "delegations", libelle: "Délégations de pouvoirs", icone: "assignment_ind", nombre: 6 },
+  { id: "delegations", libelle: "Délégations de pouvoirs", icone: "assignment_ind", nombre: 6, href: "/gouvernance/delegations" },
 ];
 
 /* ------------------------------------------------------------------ */

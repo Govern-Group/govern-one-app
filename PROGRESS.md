@@ -214,3 +214,13 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
   le catalogue de packs et l'espace Govern AI.
 - Les références réglementaires citées (numéros de circulaires, articles DORA/ACPR) sont plausibles mais non vérifiées.
 - Onglets des autres modules (Risques, Audits, Gouvernance, Contrôle interne, Mes actions, Vie privée) alignés sur le style de l'administration via `src/components/layout/barre-onglets.tsx`.
+
+## Gouvernance : trois nouveaux onglets (itération 7)
+- `/gouvernance/instances` : 4 instances (CA, Comité d'Audit et de Conformité, Comité des Risques, Comité des Rémunérations & Nominations),
+  composition détaillée, mandats arrivant à échéance, attributions, calendrier 2025 (séances existantes), évaluation annuelle.
+- `/gouvernance/decisions` : registre de 18 décisions et mandats (dont D-2025-01 et D-2025-02 lues dans les séances existantes),
+  filtres, tri, tiroir de détail (vote, livrables, jalons, preuves, historique), relance et marquage « exécutée ».
+- `/gouvernance/delegations` : 6 délégations de pouvoirs et de signature (dont DEL-2025-04 et DEL-2025-02 du profil),
+  alertes (échéance, conflit SoD), détail et acte signé, chaîne de délégation, création / révocation / prolongation contrôlées.
+- Date de situation commune : 15/03/2025 (séance CA-2025-S1). Les compteurs des onglets sont respectés et calculés depuis les données.
+  Personnages ajoutés hors annuaire (DG Ibrahima Sarr, administrateurs…) et références réglementaires plausibles mais non vérifiées.
