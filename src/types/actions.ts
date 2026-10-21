@@ -15,3 +15,118 @@ export type Action = {
   /** Libellé du statut tel qu'affiché (ex. « En retard de 4j »). */
   statutLibelle: string;
 };
+
+/* ------------------------------------------------------------------ */
+/* Écran « Mes actions » : file de travail opérationnelle               */
+/* ------------------------------------------------------------------ */
+
+/** Onglets de la file de travail. */
+export type OngletFile = "a-faire" | "a-valider" | "en-retard" | "cloturees";
+
+export type PrioriteFile = "urgente" | "haute" | "critique" | "moyenne";
+
+/** Nature de l'objet GRC auquel l'action est rattachée. */
+export type NatureObjet = "risque" | "recommandation" | "obligation" | "deficience" | "injonction" | "politique";
+
+/** Objet GRC à l'origine de l'action (risque, recommandation d'audit, obligation…). */
+export type ObjetRattache = {
+  nature: NatureObjet;
+  /** Pictogramme affiché devant le libellé (ex. « 🛡️ »). */
+  pictogramme: string;
+  /** Libellé court de la puce (ex. « Risque R-052 »). */
+  libelle: string;
+  /** Précision affichée en petit (ex. « (Ransomware Core Banking) »). */
+  precision?: string;
+  /** Libellé complet dans le panneau de détail. */
+  libelleDetail: string;
+  /** Route de l'objet (ex. « /risques/R-052 »). */
+  href: string;
+};
+
+/** Ton visuel de l'échéance dans la file. */
+export type TonEcheance = "imminente" | "alerte" | "normale" | "retard";
+
+/** Indicateur d'avancement affiché à droite de la ligne. */
+export type SuiviFile =
+  | { type: "progression"; libelle: string; valeur: number; ton: "secondary" | "primary" }
+  | { type: "preuve"; libelle: string }
+  | { type: "statut"; libelle: string }
+  | { type: "escalade"; libelle: string };
+
+/** Pièce justificative déjà jointe à une action. */
+export type PreuveJointe = {
+  nom: string;
+  icone: string;
+  taille: string;
+  /** Mention de validation (ex. « SHA-256 eIDAS horodaté »). */
+  mention: string;
+  /** Vrai si la mention porte l'icône de certificat. */
+  certifiee?: boolean;
+};
+
+/** Message du fil d'avancement et d'échanges d'audit. */
+export type EchangeAction = {
+  auteur: string;
+  date: string;
+  message: string;
+  /** Vrai pour les messages du validateur (fond vert pâle). */
+  validateur?: boolean;
+};
+
+/** Personne affichée dans le panneau de détail. */
+export type IntervenantAction = { initiales: string; libelle: string };
+
+/** Action de la file de travail « Mes actions ». */
+export type ActionOperationnelle = {
+  id: string;
+  /** Onglets dans lesquels l'action apparaît. */
+  onglets: OngletFile[];
+  objet: ObjetRattache;
+  priorite: PrioriteFile;
+  titre: string;
+  /** Titre condensé du panneau de détail. */
+  titreCourt: string;
+  /** Échéance affichée (ex. « 25/03/2025 (J-7 restants) »). */
+  echeanceLibelle: string;
+  echeance: string;
+  tonEcheance: TonEcheance;
+  /** Responsable affiché dans la file (ex. « M. Koffi Touré »). */
+  responsable: string;
+  suivi: SuiviFile;
+  /** Ligne mise en évidence comme critique (fond rouge pâle, titre rouge). */
+  critique?: boolean;
+  /** Détail affiché dans le panneau de droite. */
+  detail: {
+    executant: IntervenantAction;
+    validateur: IntervenantAction;
+    description: string;
+    avancement: number;
+    debut: string;
+    /** Référentiel des preuves attendues (ex. « Norme ISO 27001 / BCEAO »). */
+    referentielPreuves: string;
+    /** Aide du dépôt de livrable. */
+    aideDepot: string;
+    preuves: PreuveJointe[];
+    echanges: EchangeAction[];
+    /** Empreinte abrégée du journal d'intégrité. */
+    hash: string;
+  };
+};
+
+/** Indicateurs en tête de l'écran « Mes actions ». */
+export type KpisMesActions = {
+  aMaCharge: { valeur: number; prioritaires: number };
+  enAttenteVisa: { valeur: number; circuit: string };
+  echeancesImminentes: { valeur: number; alerte: string };
+  completion: { valeur: number; libelle: string; variation: string };
+};
+
+export type MesActions = {
+  kpis: KpisMesActions;
+  /** Effectif de chaque onglet (toutes pages confondues). */
+  compteurs: Record<OngletFile, number>;
+  derniereSynchro: string;
+  /** Date du jour de la session (JJ/MM/AAAA), base des filtres d'échéance. */
+  dateReference: string;
+  actions: ActionOperationnelle[];
+};

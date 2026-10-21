@@ -1,0 +1,307 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { EmptyState, useToast } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import type { ActionOperationnelle, MesActions, NatureObjet, OngletFile, PrioriteFile } from "@/types/actions";
+import { DetailAction } from "./detail-action";
+import { MenuFiltre } from "./menu-filtre";
+import { ECHEANCES, OBJETS, PRIORITES, PRIORITE_CRITIQUE } from "./styles";
+
+const PAR_PAGE = 6;
+
+const ONGLETS: { id: OngletFile; libelle: string }[] = [
+  { id: "a-faire", libelle: "À faire" },
+  { id: "a-valider", libelle: "À valider" },
+  { id: "en-retard", libelle: "En retard" },
+  { id: "cloturees", libelle: "Clôturées" },
+];
+
+type FiltreObjet = "tous" | NatureObjet;
+type FiltrePriorite = "toutes" | PrioriteFile;
+type FiltreEcheance = "trimestre" | "mois" | "semaine" | "toutes";
+
+const OPTIONS_OBJET = [
+  { valeur: "tous" as FiltreObjet, libelle: "Tous les objets" },
+  ...(Object.keys(OBJETS) as NatureObjet[]).map((n) => ({ valeur: n as FiltreObjet, libelle: OBJETS[n].libelle })),
+];
+const OPTIONS_PRIORITE: { valeur: FiltrePriorite; libelle: string }[] = [
+  { valeur: "toutes", libelle: "Toutes" },
+  { valeur: "critique", libelle: "Critique" },
+  { valeur: "urgente", libelle: "Urgente" },
+  { valeur: "haute", libelle: "Haute" },
+  { valeur: "moyenne", libelle: "Moyenne" },
+];
+const OPTIONS_ECHEANCE: { valeur: FiltreEcheance; libelle: string }[] = [
+  { valeur: "trimestre", libelle: "Ce trimestre" },
+  { valeur: "mois", libelle: "Ce mois-ci" },
+  { valeur: "semaine", libelle: "< 7 jours" },
+  { valeur: "toutes", libelle: "Toutes" },
+];
+
+/** « JJ/MM/AAAA » → horodatage (minuit UTC). */
+function versDate(jjmmaaaa: string) {
+  const [j, m, a] = jjmmaaaa.split("/").map(Number);
+  return Date.UTC(a, m - 1, j);
+}
+
+const JOUR = 86_400_000;
+
+/** Filtre d'échéance relatif à la date de session (les actions échues restent visibles). */
+function dansFenetre(action: ActionOperationnelle, filtre: FiltreEcheance, reference: string) {
+  if (filtre === "toutes") return true;
+  const ref = versDate(reference);
+  const echeance = versDate(action.echeance);
+  if (filtre === "semaine") return echeance - ref <= 7 * JOUR;
+  if (filtre === "mois") {
+    const d = new Date(ref);
+    return echeance <= Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0);
+  }
+  // Trimestre glissant : 90 jours à compter de la date de session.
+  return echeance - ref <= 90 * JOUR;
+}
+
+/** Onglets, filtres, file d'actions sélectionnable et panneau de détail. */
+export function FileActions({ donnees }: { donnees: MesActions }) {
+  const toast = useToast();
+  const [onglet, setOnglet] = useState<OngletFile>("a-faire");
+  const [recherche, setRecherche] = useState("");
+  const [objet, setObjet] = useState<FiltreObjet>("tous");
+  const [priorite, setPriorite] = useState<FiltrePriorite>("toutes");
+  const [echeance, setEcheance] = useState<FiltreEcheance>("trimestre");
+  const [selection, setSelection] = useState(donnees.actions[0]?.id ?? "");
+
+  const filtresActifs = recherche.trim() !== "" || objet !== "tous" || priorite !== "toutes" || echeance !== "trimestre";
+
+  const visibles = useMemo(() => {
+    const q = recherche.trim().toLowerCase();
+    return donnees.actions.filter(
+      (a) =>
+        a.onglets.includes(onglet) &&
+        (objet === "tous" || a.objet.nature === objet) &&
+        (priorite === "toutes" || a.priorite === priorite) &&
+        dansFenetre(a, echeance, donnees.dateReference) &&
+        (!q || [a.id, a.titre, a.objet.libelle, a.responsable].some((t) => t.toLowerCase().includes(q))),
+    );
+  }, [donnees, onglet, objet, priorite, echeance, recherche]);
+
+  const page = visibles.slice(0, PAR_PAGE);
+  const total = filtresActifs ? visibles.length : Math.max(donnees.compteurs[onglet], visibles.length);
+  const active = page.find((a) => a.id === selection) ?? page[0];
+
+  const reinitialiser = () => {
+    setRecherche("");
+    setObjet("tous");
+    setPriorite("toutes");
+    setEcheance("trimestre");
+  };
+
+  return (
+    <>
+      <div className="flex flex-col gap-space-md mb-space-lg">
+        <div className="flex items-center justify-between flex-wrap gap-space-md bg-surface-container-low p-1.5 rounded-xl">
+          <div role="tablist" aria-label="Files d'actions" className="flex items-center gap-1 overflow-x-auto">
+            {ONGLETS.map((o) => {
+              const actif = o.id === onglet;
+              const retard = o.id === "en-retard";
+              return (
+                <button
+                  key={o.id}
+                  role="tab"
+                  aria-selected={actif}
+                  type="button"
+                  onClick={() => setOnglet(o.id)}
+                  className={cn(
+                    "flex items-center gap-2 px-space-lg py-2 rounded-lg font-label-md text-label-md transition-all",
+                    actif && "bg-surface-container-lowest shadow-xs font-semibold",
+                    actif && !retard && "text-primary",
+                    retard ? "text-error hover:bg-error-container/30" : !actif && "text-on-surface-variant hover:text-on-surface hover:bg-surface-container",
+                  )}
+                >
+                  <span className={cn(retard && "font-medium")}>{o.libelle}</span>
+                  <span
+                    className={cn(
+                      "px-1.5 py-0.5 rounded-full font-caption text-caption tabular",
+                      retard ? "bg-error text-on-error font-bold" : actif ? "bg-secondary-container text-on-secondary-container" : "bg-surface-container-high text-on-surface-variant",
+                    )}
+                  >
+                    {donnees.compteurs[o.id]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
+            <span className="material-symbols-outlined text-icon-sm">sync</span>
+            <span>Dernière synchro GRC : {donnees.derniereSynchro}</span>
+          </div>
+        </div>
+        <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-xs flex flex-wrap items-center justify-between gap-space-md">
+          <div className="flex-1 min-w-65 max-w-md relative flex items-center">
+            <span className="material-symbols-outlined absolute left-3 text-outline text-icon-md">filter_alt</span>
+            <input
+              value={recherche}
+              onChange={(e) => setRecherche(e.target.value)}
+              aria-label="Rechercher une action"
+              className="w-full h-9 pl-9 pr-4 rounded-lg bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-hidden focus:ring-1 focus:ring-primary-container"
+              placeholder="Rechercher une action, un code objet..."
+              type="text"
+            />
+          </div>
+          <div className="flex items-center gap-space-sm flex-wrap">
+            <MenuFiltre libelle="Objet" valeur={objet} options={OPTIONS_OBJET} onChange={setObjet} />
+            <MenuFiltre libelle="Priorité" valeur={priorite} options={OPTIONS_PRIORITE} onChange={setPriorite} />
+            <MenuFiltre libelle="Échéance" icone="calendar_today" valeur={echeance} options={OPTIONS_ECHEANCE} onChange={setEcheance} />
+            <button
+              className="h-9 px-3 rounded-lg bg-surface hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-colors"
+              title="Réinitialiser filtres"
+              aria-label="Réinitialiser filtres"
+              type="button"
+              onClick={reinitialiser}
+            >
+              <span className="material-symbols-outlined text-icon-md">restart_alt</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+        <div className="lg:col-span-7 flex flex-col rounded-xl bg-surface-container-lowest shadow-xs overflow-hidden">
+          <div className="px-space-lg py-3 bg-surface-container-low flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="font-label-md text-label-md font-semibold text-primary">Actions Prioritaires Assignées</span>
+              <span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-caption text-caption">{page.length} affichées</span>
+            </div>
+            <div className="flex items-center gap-3 font-caption text-caption text-on-surface-variant">
+              <span>Tri par criticité temporelle</span>
+              <span className="material-symbols-outlined text-icon-xs">swap_vert</span>
+            </div>
+          </div>
+          {page.length === 0 ? (
+            <EmptyState icon="filter_alt_off" title="Aucune action ne correspond" description="Modifiez la recherche ou réinitialisez les filtres." />
+          ) : (
+            <div className="flex flex-col" id="action-queue">
+              {page.map((a) => (
+                <LigneAction key={a.id} action={a} selectionnee={a.id === active?.id} onSelect={() => setSelection(a.id)} />
+              ))}
+            </div>
+          )}
+          <div className="px-space-lg py-3 bg-surface-container-low flex items-center justify-between text-on-surface-variant font-caption text-caption">
+            <span className="tabular">
+              {page.length ? `Affichage de 1 à ${page.length} sur ${total} actions` : "Aucune action affichée"}
+            </span>
+            <div className="flex items-center gap-1">
+              <button className="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-40" disabled type="button" aria-label="Page précédente">
+                <span className="material-symbols-outlined text-icon-sm">chevron_left</span>
+              </button>
+              <span className="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-bold">1</span>
+              <button
+                className="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-40"
+                type="button"
+                aria-label="Page suivante"
+                disabled={total <= page.length}
+                onClick={() => toast({ title: "Page suivante", description: "Données de démonstration : seule la première page est disponible.", tone: "info" })}
+              >
+                <span className="material-symbols-outlined text-icon-sm">chevron_right</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        {active && <DetailAction key={active.id} action={active} />}
+      </div>
+    </>
+  );
+}
+
+/** Ligne de la file : cliquer la sélectionne et affiche son détail à droite. */
+function LigneAction({ action: a, selectionnee, onSelect }: { action: ActionOperationnelle; selectionnee: boolean; onSelect: () => void }) {
+  const ech = ECHEANCES[a.tonEcheance];
+  const Titre = selectionnee ? "h2" : "h3";
+  return (
+    <div
+      onClick={onSelect}
+      className={cn(
+        "p-space-lg transition-all cursor-pointer relative",
+        selectionnee
+          ? "bg-secondary-container/20 hover:bg-secondary-container/30"
+          : a.critique
+            ? "bg-error-container/20 hover:bg-error-container/30"
+            : "bg-surface-container-lowest hover:bg-surface-container-low",
+      )}
+    >
+      {selectionnee && <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-container rounded-r" />}
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-start justify-between gap-space-md">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span
+              className={cn(
+                "font-caption text-caption font-bold px-2 py-0.5 rounded uppercase tracking-wider tabular",
+                selectionnee ? "bg-primary-container text-on-primary" : a.critique ? "bg-error text-on-error" : "bg-surface-container-high text-on-surface-variant",
+              )}
+            >
+              {a.id}
+            </span>
+            <Link
+              href={a.objet.href}
+              onClick={(e) => e.stopPropagation()}
+              className={cn("inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-caption text-caption font-medium hover:underline", OBJETS[a.objet.nature].classes)}
+            >
+              <span aria-hidden>{a.objet.pictogramme}</span>
+              <span>{a.objet.libelle}</span>
+              {a.objet.precision && <span className="text-on-surface-variant text-tiny">{a.objet.precision}</span>}
+            </Link>
+          </div>
+          <span className={cn("px-2.5 py-0.5 rounded-full font-caption text-caption shrink-0", a.critique ? PRIORITE_CRITIQUE : PRIORITES[a.priorite].classes)}>
+            {PRIORITES[a.priorite].libelle}
+          </span>
+        </div>
+        <Titre
+          className={cn(
+            "leading-snug",
+            selectionnee ? "font-headline-sm text-headline-sm text-primary font-semibold" : "font-label-md text-label-md font-semibold",
+            !selectionnee && (a.critique ? "text-error" : "text-on-surface"),
+          )}
+        >
+          <button type="button" onClick={onSelect} aria-pressed={selectionnee} className="text-left">
+            {a.titre}
+          </button>
+        </Titre>
+        <div className="flex items-center justify-between flex-wrap gap-space-sm pt-1">
+          <div className="flex items-center gap-3">
+            <span className={cn("inline-flex items-center gap-1.5 rounded font-caption text-caption tabular", ech.classes)}>
+              <span className="material-symbols-outlined text-icon-xs">{ech.icone}</span>
+              <span>{a.echeanceLibelle}</span>
+            </span>
+            <span className="font-body-sm text-body-sm text-on-surface-variant">Resp: {a.responsable}</span>
+          </div>
+          <Suivi action={a} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Suivi({ action: { suivi } }: { action: ActionOperationnelle }) {
+  switch (suivi.type) {
+    case "progression":
+      return (
+        <div className="flex items-center gap-2">
+          <span className={cn("font-caption text-caption font-medium tabular", suivi.ton === "secondary" ? "text-secondary" : "text-on-surface-variant")}>{suivi.libelle}</span>
+          <div className="w-16 bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
+            <div className={cn("h-1.5 rounded-full", suivi.ton === "secondary" ? "bg-secondary" : "bg-primary-container")} style={{ width: `${suivi.valeur}%` }} />
+          </div>
+        </div>
+      );
+    case "preuve":
+      return (
+        <div className="flex items-center gap-1.5 text-on-surface-variant font-caption text-caption">
+          <span className="material-symbols-outlined text-icon-xs text-secondary">inventory_2</span>
+          <span>{suivi.libelle}</span>
+        </div>
+      );
+    case "statut":
+      return <span className="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption">{suivi.libelle}</span>;
+    case "escalade":
+      return <span className="px-2.5 py-0.5 rounded bg-error-container text-on-error-container font-caption text-caption font-bold uppercase">{suivi.libelle}</span>;
+  }
+}
