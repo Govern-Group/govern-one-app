@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
+import { getProfilCourant } from "@/lib/api/profil";
+import { MenuUtilisateur } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
 
 type Lien = { href?: string; label: string; icon: string; match?: string[] };
@@ -110,7 +112,8 @@ function BarreLaterale() {
   );
 }
 
-function BarreDuHaut() {
+async function BarreDuHaut() {
+  const { utilisateur, compte, complement, filiale } = await getProfilCourant();
   return (
     <header className="fixed top-0 right-0 left-sidebar z-40 flex h-16 items-center justify-between border-b border-outline-variant/60 bg-surface-container-lowest px-space-xl">
       <div className="flex items-center gap-space-lg">
@@ -151,19 +154,15 @@ function BarreDuHaut() {
           <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny font-bold text-on-error ring-2 ring-surface-container-lowest">3</span>
         </div>
         <div className="mx-1 h-6 w-px bg-outline-variant/60" />
-        <div className="flex cursor-pointer items-center gap-space-sm pl-1">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary shadow-xs">
-            <Icon name="person" className="text-on-primary" />
-          </div>
-          <div className="hidden flex-col text-left leading-tight lg:flex">
-            <div className="flex items-center gap-1">
-              <span className="text-label-sm font-semibold text-on-surface">Adesuwa Okonkwo</span>
-              <Icon name="verified" size="xs" className="text-primary" title="Accréditation eIDAS active" />
-            </div>
-            <span className="max-w-42.5 truncate text-mini text-on-surface-variant">Dir. Conformité &amp; Risques</span>
-          </div>
-          <Icon name="expand_more" size="sm" className="text-on-surface-variant" />
-        </div>
+        <MenuUtilisateur
+          prenom={utilisateur.prenom}
+          nom={utilisateur.nom}
+          initiales={utilisateur.initiales}
+          fonction={complement.fonctionEntete}
+          email={utilisateur.email}
+          role={compte.profil.badge}
+          entite={filiale?.nomCourt ?? ""}
+        />
       </div>
     </header>
   );

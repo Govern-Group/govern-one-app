@@ -159,3 +159,15 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
 - En-têtes de page (titre + actions) empilés sous 1536 px (`2xl:flex-row`) quand les actions comprimaient le titre sur 3 à 5 lignes ;
   /preuves : arborescence des dossiers au-dessus du tableau sous 1536 px et noms de fichiers sécables.
 - Écart assumé vis-à-vis des maquettes : l'espacement suit désormais ce gabarit unique plutôt que les variations propres à chaque maquette.
+
+## Menu utilisateur et page profil (itération 3)
+- Barre du haut (espace organisation) : le bloc utilisateur ouvre un menu de compte (`src/components/layout/menu-utilisateur.tsx`) :
+  identité, rôle et entité, Mon profil, Sécurité du compte (`/profil#securite`), Préférences (`/profil#preferences`), Mes actions,
+  Administration, Aide & support et Se déconnecter (notifications simulées). Fermeture au clic extérieur, sur Échap et au changement
+  de page ; navigation au clavier (flèches).
+- Nouvelle route `/profil` (sans maquette Stitch, construite avec le design system) : carte d'identité et indicateurs, informations
+  personnelles éditables, rôles et matrice d'habilitations, préférences (langue, fuseau, canaux de notification), sécurité du compte
+  (MFA, certificat eIDAS, sessions révocables), délégations, activité récente.
+- Données : module `profil` (`src/types|mocks/data|lib/api/profil.ts`) ; `getProfilCourant()` réunit la fiche collaborateur
+  (`organisation`), le compte d'administration (`administration`) et les compléments de profil — mêmes données que l'écran
+  Administration — utilisateurs. Govern AI retiré de la barre latérale (accessible depuis la barre du haut).

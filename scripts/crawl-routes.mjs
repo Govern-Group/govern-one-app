@@ -10,7 +10,7 @@ const routes = [
   "/actions", "/preuves", "/rapports", "/govern-ai", "/tiers", "/vie-privee",
   "/administration/utilisateurs", "/administration/securite", "/startup", "/startup/passeport",
   "/partenaire/cohortes", "/partenaire/commissions", "/externe/signalement/groupe-atlantique",
-  "/externe/questionnaire/qst-orange-cloud-2025", "/dev/composants",
+  "/externe/questionnaire/qst-orange-cloud-2025", "/profil", "/dev/composants",
 ];
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome" });
