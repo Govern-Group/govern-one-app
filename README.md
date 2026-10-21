@@ -10,8 +10,7 @@ npm run dev
 Puis ouvrir http://localhost:3000.
 
 ## Statut
-Initialisation : arborescence, routes et design tokens en place. Chaque page affiche
-un écran provisoire qui pointe vers sa maquette Stitch. Aucune logique métier.
+Les 28 écrans des maquettes Stitch sont implémentés (données mockées). Suivi détaillé : `PROGRESS.md`.
 
 ## Écrans
 | Route | Écran | Maquette |

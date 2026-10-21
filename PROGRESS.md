@@ -4,13 +4,14 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
 
 ## Phases
 - [x] Phase 0 — Plan
-- [ ] Phase 1 — Design system (`src/components/ui`, page `/dev/composants`)
-- [ ] Phase 2 — Cadres (`src/components/layout`)
-- [ ] Phase 3 — Types, mocks, API
-- [ ] Phase 4 — Écrans
-- [ ] Phase 5 — Contrôle final
+- [x] Phase 1 — Design system (`src/components/ui`, page `/dev/composants`)
+- [x] Phase 2 — Cadres (`src/components/layout`)
+- [x] Phase 3 — Types, mocks, API (un fichier par module dans src/types, src/mocks/data, src/lib/api)
+- [x] Phase 4 — Écrans (28/28)
+- [x] Phase 5 — Contrôle final
 
 ## Outillage
+- `scripts/crawl-routes.mjs` : parcourt toutes les routes (statut HTTP, erreurs console, pages vides, liens internes cassés).
 - `scripts/visual-compare.mjs <slug> <route>` : capture pleine page à 1280 px (Chrome installé, via `playwright-core`)
   et tranches côte à côte maquette | implémentation dans `.captures/<slug>/` (ignoré par git).
 - Toutes les maquettes ont été rendues à 1280 px de large (barre latérale de 240 px ≈ 18,75 % de l'image).
@@ -18,63 +19,63 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
 ## Composants à créer (`src/components/ui`)
 | Composant | Statut |
 | --- | --- |
-| Icon (Material Symbols, tailles tokenisées) | à faire |
-| Button (primary, secondary, ghost, danger, outline-primary ; tailles sm/md) | à faire |
-| IconButton | à faire |
-| Badge (tons neutral, success, warning, danger, info, primary, ai…) | à faire |
-| StatusBadge (statuts métier → ton) | à faire |
-| RiskChip (Faible, Modéré, Élevé, Critique + score) | à faire |
-| KpiCard | à faire |
-| Card / CardHeader | à faire |
-| DataTable (en-têtes, lignes, cellules, pagination) | à faire |
-| Pagination | à faire |
-| FilterBar | à faire |
-| Tabs (client) | à faire |
-| Breadcrumb | à faire |
-| PageHeader | à faire |
-| Stepper | à faire |
-| ProgressBar | à faire |
-| Drawer (client) | à faire |
-| Modal (client) | à faire |
-| Toast (client) | à faire |
-| Avatar (initiales / icône) | à faire |
-| Input, Select, Textarea, Checkbox, Radio, Toggle | à faire |
-| SearchBar | à faire |
-| EmptyState | à faire |
-| Heatmap (matrice 5 × 5) | à faire |
-| AiTag | à faire |
+| Icon (Material Symbols, tailles tokenisées) | fait |
+| Button (primary, secondary, ghost, danger, outline-primary ; tailles sm/md) | fait |
+| IconButton | fait |
+| Badge (tons neutral, success, warning, danger, info, primary, ai…) | fait |
+| StatusBadge (statuts métier → ton) | fait |
+| RiskChip (Faible, Modéré, Élevé, Critique + score) | fait |
+| KpiCard | fait |
+| Card / CardHeader | fait |
+| DataTable (en-têtes, lignes, cellules, pagination) | fait |
+| Pagination | fait |
+| FilterBar | fait |
+| Tabs (client) | fait |
+| Breadcrumb | fait |
+| PageHeader | fait |
+| Stepper | fait |
+| ProgressBar | fait |
+| Drawer (client) | fait |
+| Modal (client) | fait |
+| Toast (client) | fait |
+| Avatar (initiales / icône) | fait |
+| Input, Select, Textarea, Checkbox, Radio, Toggle | fait |
+| SearchBar | fait |
+| EmptyState | fait |
+| Heatmap (matrice 5 × 5) | fait |
+| AiTag | fait |
 
 ## Écrans
 | # | Slug | Route | Statut |
 | --- | --- | --- | --- |
-| 1 | tableau-de-bord | `/accueil` | à faire |
-| 2 | packs-catalogue | `/packs` | à faire |
-| 3 | plan-conformite | `/plan-conformite` | à faire |
-| 4 | gouvernance-reunions | `/gouvernance/reunions` | à faire |
-| 5 | gouvernance-politiques | `/gouvernance/politiques` | à faire |
-| 6 | risques-registre | `/risques` | à faire |
-| 7 | risques-cartographie | `/risques/cartographie` | à faire |
-| 8 | risques-fiche | `/risques/[riskId]` | à faire |
-| 9 | controle-interne-tests | `/controle-interne/tests` | à faire |
-| 10 | controle-interne-matrice | `/controle-interne/matrice` | à faire |
-| 11 | audits-mission | `/audits/missions` | à faire |
-| 12 | audits-recommandations | `/audits/recommandations` | à faire |
-| 13 | anti-corruption-declarations | `/anti-corruption/declarations` | à faire |
-| 14 | anti-corruption-signalements | `/anti-corruption/signalements` | à faire |
-| 15 | mes-actions | `/actions` | à faire |
-| 16 | preuves-documents | `/preuves` | à faire |
-| 17 | rapports | `/rapports` | à faire |
-| 18 | govern-ai | `/govern-ai` | à faire |
-| 19 | tiers | `/tiers` | à faire |
-| 20 | vie-privee | `/vie-privee` | à faire |
-| 21 | administration-utilisateurs | `/administration/utilisateurs` | à faire |
-| 22 | administration-securite | `/administration/securite` | à faire |
-| 23 | startup-accueil | `/startup` | à faire |
-| 24 | startup-passeport | `/startup/passeport` | à faire |
-| 25 | partenaire-cohortes | `/partenaire/cohortes` | à faire |
-| 26 | partenaire-commissions | `/partenaire/commissions` | à faire |
-| 27 | externe-signalement | `/externe/signalement/[organisation]` | à faire |
-| 28 | externe-questionnaire | `/externe/questionnaire/[token]` | à faire |
+| 1 | tableau-de-bord | `/accueil` | fait |
+| 2 | packs-catalogue | `/packs` | fait |
+| 3 | plan-conformite | `/plan-conformite` | fait |
+| 4 | gouvernance-reunions | `/gouvernance/reunions` | fait |
+| 5 | gouvernance-politiques | `/gouvernance/politiques` | fait |
+| 6 | risques-registre | `/risques` | fait |
+| 7 | risques-cartographie | `/risques/cartographie` | fait |
+| 8 | risques-fiche | `/risques/[riskId]` | fait |
+| 9 | controle-interne-tests | `/controle-interne/tests` | fait |
+| 10 | controle-interne-matrice | `/controle-interne/matrice` | fait |
+| 11 | audits-mission | `/audits/missions` | fait |
+| 12 | audits-recommandations | `/audits/recommandations` | fait |
+| 13 | anti-corruption-declarations | `/anti-corruption/declarations` | fait |
+| 14 | anti-corruption-signalements | `/anti-corruption/signalements` | fait |
+| 15 | mes-actions | `/actions` | fait |
+| 16 | preuves-documents | `/preuves` | fait |
+| 17 | rapports | `/rapports` | fait |
+| 18 | govern-ai | `/govern-ai` | fait |
+| 19 | tiers | `/tiers` | fait |
+| 20 | vie-privee | `/vie-privee` | fait |
+| 21 | administration-utilisateurs | `/administration/utilisateurs` | fait |
+| 22 | administration-securite | `/administration/securite` | fait |
+| 23 | startup-accueil | `/startup` | fait |
+| 24 | startup-passeport | `/startup/passeport` | fait |
+| 25 | partenaire-cohortes | `/partenaire/cohortes` | fait |
+| 26 | partenaire-commissions | `/partenaire/commissions` | fait |
+| 27 | externe-signalement | `/externe/signalement/[organisation]` | fait |
+| 28 | externe-questionnaire | `/externe/questionnaire/[token]` | fait |
 
 ## Décisions
 1. **Valeurs arbitraires des maquettes → tokens.** Les exports Stitch utilisent `text-[18px]`, `bg-[#F3E3A0]`,
@@ -97,7 +98,53 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
    restent prérendues ; routes dynamiques avec `generateStaticParams` à partir des mocks.
 5. **Dépendance ajoutée** : `playwright-core` (devDependency) pour la boucle de vérification visuelle ; utilise le
    navigateur Chrome déjà installé (aucun téléchargement de navigateur).
-6. **Commits** : un commit initial du socle existant (le dépôt n'en avait aucun), puis un commit par écran.
+6. **Composant ajouté** : `ToastButton` (bouton dont l'action simulée se conclut par une notification) et `ToastProvider` monté dans chaque cadre.
+7. **Liens externes** : « Suivre un dossier », « Garanties légales » pointent vers des ancres de la page de signalement ; « Mon parcours » / « Mes risques » (Startup) vers des ancres de /startup.
+8. **Parallélisation** : les écrans sont répartis par module entre sous-agents ; chacun ne modifie que src/features/<module>, src/types|mocks/data|lib/api/<module>.ts et ses pages. Seul l'agent principal modifie src/components/ui, layout, globals.css et PROGRESS.md, et fait les commits.
+9. **Commits** : un commit initial du socle existant (le dépôt n'en avait aucun), puis un commit par écran (ou par module quand deux écrans partagent leurs données).
+10. **Typographie française** : espace insécable ajoutée avant « : » quand la maquette l'omettait.
+11. **Éléments sans route** (onglets « Instances », « KRI », « Bibliothèque »…, exports, envois) : rendus à l'identique ; onglets désactivés (« Bientôt disponible »), actions simulées par une notification.
+12. **Maquettes incohérentes** : les compteurs sont calculés à partir des données (5 constats d'audit annoncés → 5 cartes ; « Tous (6) » signalements → 6 dossiers ; 142 risques au registre, dont 7 repris des maquettes et 135 générés de façon déterministe).
+13. **Seuils de criticité des risques** : Critique ≥ 17, Élevé 10–16, Modéré 5–9 (seule grille compatible avec toutes les pastilles des maquettes risques).
+14. **Routes dynamiques** : lecture de `params` sous `<Suspense>` (Partial Prefetching), `generateStaticParams` sur les mocks, identifiant inconnu → `notFound()`.
+15. **Variantes locales** créées par module faute de variante dans `src/components/ui` : interrupteurs de tailles diverses, menus de filtre « Libellé : valeur ▾ », menus ⋮, onglets à pastilles, anneau de progression, tiroir et modale à en-tête personnalisé. Candidats à intégrer au design system lors d'une itération ultérieure.
 
-## Écarts restants
-_(rempli au fil de la phase 4)_
+## Contrôle final (phase 5)
+- `npm run build` : succès, aucun avertissement. `npm run lint` : 0 erreur, 0 avertissement. `tsc --noEmit` : 0 erreur.
+- `node scripts/crawl-routes.mjs` : 29 routes en 200, 0 erreur console, 0 page vide, 52 liens internes vérifiés, 0 lien cassé.
+- Couleurs hexadécimales dans src/ hors globals.css : aucune (seule occurrence : le texte « Session Certifiée #884-27A »). Aucune valeur arbitraire en px.
+- Recapture des 28 écrans à 1280 px et comparaison aux maquettes : aucune régression.
+
+## Tableau final
+| Écran | Statut | Écarts restants |
+| --- | --- | --- |
+| tableau-de-bord | fait | Retours à la ligne liés à la police (titre d'accueil, libellés de packs). |
+| packs-catalogue | fait | Aucun visible (la maquette inclut le tiroir fermé hors champ, d'où sa largeur de 1 856 px). |
+| plan-conformite | fait | Contenu ~15 px plus bas ; 129/165 conservé (plan de l'entité Sénégal), le tableau de bord consolidé affiche 142/165. |
+| gouvernance-reunions | fait | Onglet « Politiques & Chartes » : 24 (référentiel réel) au lieu de 12. |
+| gouvernance-politiques | fait | Barre « Réseau d'agences » à 70 % (53/76 calculé) au lieu de 78 %. |
+| risques-registre | fait | 25 lignes par page (valeur du sélecteur de la maquette) au lieu des 6 dessinées : page plus longue ; 6 premières lignes identiques. |
+| risques-cartographie | fait | Case P4×I5 : R-052 et R-134 (R-087 a un résiduel de 12/25). |
+| risques-fiche | fait | Retours à la ligne uniquement. |
+| controle-interne-tests | fait | Retours à la ligne ; page 40–70 px moins haute. |
+| controle-interne-matrice | fait | Retours à la ligne uniquement. |
+| audits-mission | fait | 5e carte constat ajoutée (5 annoncés, 4 dessinés). |
+| audits-recommandations | fait | Retours à la ligne uniquement. |
+| anti-corruption-declarations | fait | Retours à la ligne uniquement. |
+| anti-corruption-signalements | fait | 6 dossiers listés (« Tous (6) ») au lieu de 4 dessinés. |
+| mes-actions | fait | ACT-CYBER-101 porte deux libellés différents selon les maquettes (conservés tels quels). |
+| preuves-documents | fait | 8e dossier racine ajouté (« 8 dossiers racines » annoncés, 7 dessinés). |
+| rapports | fait | Case à cocher verte (token) au lieu du bleu navigateur. |
+| govern-ai | fait | Compteur de saisie réel (0 / 2000) au lieu de 42. |
+| tiers | fait | Retours à la ligne uniquement. |
+| vie-privee | fait | Retours à la ligne uniquement. |
+| administration-utilisateurs | fait | « Adesuwa » (référentiel commun) au lieu de « Adesua ». |
+| administration-securite | fait | Lignes RBAC ~2 px plus hautes. |
+| startup-accueil | fait | Retours à la ligne uniquement. |
+| startup-passeport | fait | Retours à la ligne uniquement. |
+| partenaire-cohortes | fait | Retours à la ligne uniquement. |
+| partenaire-commissions | fait | Retours à la ligne uniquement. |
+| externe-signalement | fait | En dev, une organisation inconnue affiche la 404 avec un statut HTTP 200 (streaming sous Suspense). |
+| externe-questionnaire | fait | Compteur Q2.2 réel (475) au lieu de 542. |
+
+Écarts transversaux : barre latérale organisation de 240 px partout (certaines maquettes : 256 px) ; la police IBM Plex Sans variable auto-hébergée provoque de légers retours à la ligne différents de la police statique Google des maquettes.
