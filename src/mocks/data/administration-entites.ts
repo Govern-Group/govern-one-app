@@ -1,0 +1,147 @@
+import type { EntiteAdministration, SeuilEntite } from "@/types/administration-entites";
+
+/** Seuils de matérialité et d'escalade, exprimés dans la devise de l'entité. */
+const seuils = (devise: string, incident: number, declaration: number): SeuilEntite[] => [
+  { id: "incident", libelle: "Matérialité d'un incident opérationnel", valeur: incident, unite: devise, aide: "Au-delà : déclaration au Comité des risques sous 24 h." },
+  { id: "declaration", libelle: "Déclaration d'opération en espèces", valeur: declaration, unite: devise, aide: "Seuil de déclaration systématique à la cellule de renseignement financier." },
+  { id: "escalade", libelle: "Escalade d'un risque résiduel", valeur: 17, unite: "/ 25", aide: "Score critique : remontée automatique au RCCI Groupe." },
+];
+
+/**
+ * Entités juridiques du Groupe Atlantique administrées dans le tenant.
+ * Les 148 comptes du tenant se répartissent entre les 5 entités (22 + 64 + 34 + 19 + 9).
+ */
+export const entitesAdministration: EntiteAdministration[] = [
+  {
+    id: "groupe",
+    fiche: {
+      id: "groupe",
+      nom: "Groupe Atlantique",
+      nomCourt: "Holding Groupe",
+      site: "Siège — Dakar, Almadies",
+      juridiction: "UEMOA",
+      regulateur: "Commission Bancaire de l'UMOA (surveillance consolidée)",
+    },
+    responsableId: "u-okonkwo",
+    type: "Compagnie financière holding",
+    ville: "Dakar",
+    agrement: "CF-SN-2016-004",
+    formeJuridique: "SA à conseil d'administration",
+    utilisateurs: 22,
+    administrateurs: 3,
+    packs: [
+      { id: "bceao-gouvernance", etat: "actif" },
+      { id: "bale-icaap", etat: "actif" },
+    ],
+    consolidation: { statut: "consolidante", libelle: "Entité consolidante", detail: "Tête du périmètre de surveillance consolidée BCEAO", detention: "—" },
+    derniereRevue: "14/01/2025",
+    parametres: {
+      fuseau: "Africa/Dakar",
+      devise: "XOF",
+      seuils: seuils("XOF", 50_000_000, 15_000_000),
+      sso: { mode: "herite", fournisseur: "Azure AD Groupe (SAML 2.0)", domaine: "groupe-atlantique.sn", scim: true, derniereSynchro: "il y a 6 min" },
+      isolation: { cloisonnementStrict: false, remonteeConsolidation: true, cleDediee: true, residence: "Dakar — souverain (UEMOA)" },
+    },
+  },
+  {
+    id: "senegal",
+    responsableId: "u-ba",
+    parent: "groupe",
+    type: "Banque universelle",
+    ville: "Dakar",
+    agrement: "K0112",
+    formeJuridique: "SA — établissement de crédit",
+    utilisateurs: 64,
+    administrateurs: 4,
+    packs: [
+      { id: "bceao-gouvernance", etat: "actif" },
+      { id: "lcb-ft-uemoa", etat: "actif" },
+      { id: "bale-icaap", etat: "actif" },
+      { id: "cdp-rgpd", etat: "actif" },
+      { id: "dora-cyber", etat: "beta" },
+    ],
+    consolidation: { statut: "integration-globale", libelle: "Intégration globale", detail: "Comptes T1 2025 remontés et validés", detention: "100 %" },
+    derniereRevue: "14/01/2025",
+    parametres: {
+      fuseau: "Africa/Dakar",
+      devise: "XOF",
+      seuils: seuils("XOF", 50_000_000, 15_000_000),
+      sso: { mode: "herite", fournisseur: "Azure AD Groupe (SAML 2.0)", domaine: "groupe-atlantique.sn", scim: true, derniereSynchro: "il y a 6 min" },
+      isolation: { cloisonnementStrict: false, remonteeConsolidation: true, cleDediee: true, residence: "Dakar — souverain (UEMOA)" },
+    },
+  },
+  {
+    id: "cote-ivoire",
+    responsable: { prenom: "Aya", nom: "Kouassi", initiales: "AK", fonction: "Responsable Conformité Filiale", email: "a.kouassi@atlantique-bank.ci" },
+    parent: "groupe",
+    type: "Banque commerciale",
+    ville: "Abidjan",
+    agrement: "A0158",
+    formeJuridique: "SA — établissement de crédit",
+    utilisateurs: 34,
+    administrateurs: 2,
+    packs: [
+      { id: "bceao-gouvernance", etat: "actif" },
+      { id: "lcb-ft-uemoa", etat: "actif" },
+    ],
+    consolidation: { statut: "integration-globale", libelle: "Intégration globale", detail: "Comptes T1 2025 remontés et validés", detention: "92,4 %" },
+    derniereRevue: "21/01/2025",
+    parametres: {
+      fuseau: "Africa/Abidjan",
+      devise: "XOF",
+      seuils: seuils("XOF", 50_000_000, 15_000_000),
+      sso: { mode: "dedie", fournisseur: "Okta Filiale CI (SAML 2.0)", domaine: "atlantique-bank.ci", scim: true, derniereSynchro: "il y a 14 min" },
+      isolation: { cloisonnementStrict: true, remonteeConsolidation: true, cleDediee: false, residence: "Abidjan — souverain (UEMOA)" },
+    },
+  },
+  {
+    id: "cameroun",
+    responsable: { prenom: "Jean-Paul", nom: "Mbarga", initiales: "JM", fonction: "Directeur Conformité Filiale", email: "jp.mbarga@atlantique-bank.cm" },
+    parent: "groupe",
+    type: "Banque commerciale",
+    ville: "Douala",
+    agrement: "D-2014/218",
+    formeJuridique: "SA — établissement de crédit",
+    utilisateurs: 19,
+    administrateurs: 2,
+    packs: [
+      { id: "cobac-controle-interne", etat: "en-cours" },
+      { id: "gabac-lcb-ft-cemac", etat: "en-cours" },
+    ],
+    consolidation: { statut: "surveillance", libelle: "Sous surveillance", detail: "Audit COBAC en cours — remontée T1 retardée", detention: "100 %" },
+    derniereRevue: "03/02/2025",
+    parametres: {
+      fuseau: "Africa/Douala",
+      devise: "XAF",
+      seuils: seuils("XAF", 50_000_000, 10_000_000),
+      sso: { mode: "dedie", fournisseur: "Azure AD Filiale CM (OIDC)", domaine: "atlantique-bank.cm", scim: false, derniereSynchro: "manuelle — 28/01/2025" },
+      isolation: { cloisonnementStrict: true, remonteeConsolidation: true, cleDediee: true, residence: "Douala — souverain (CEMAC)" },
+    },
+  },
+  {
+    id: "paris",
+    responsable: { prenom: "Hélène", nom: "Marchand", initiales: "HM", fonction: "Correspondante Conformité Europe", email: "h.marchand@atlantique-group.eu" },
+    parent: "groupe",
+    type: "Bureau de représentation",
+    ville: "Paris",
+    agrement: "REP-ACPR-20453",
+    formeJuridique: "Bureau de représentation (CMF L.511-19)",
+    utilisateurs: 9,
+    administrateurs: 1,
+    packs: [
+      { id: "bceao-gouvernance", etat: "actif" },
+      { id: "cdp-rgpd", etat: "actif" },
+      { id: "dora-cyber", etat: "beta" },
+      { id: "acpr-controle-interne", etat: "en-cours" },
+    ],
+    consolidation: { statut: "rattache", libelle: "Rattaché à la holding", detail: "Sans bilan propre — charges refacturées", detention: "—" },
+    derniereRevue: "10/01/2025",
+    parametres: {
+      fuseau: "Europe/Paris",
+      devise: "EUR",
+      seuils: seuils("EUR", 75_000, 10_000),
+      sso: { mode: "herite", fournisseur: "Azure AD Groupe (SAML 2.0)", domaine: "atlantique-group.eu", scim: true, derniereSynchro: "il y a 6 min" },
+      isolation: { cloisonnementStrict: true, remonteeConsolidation: true, cleDediee: false, residence: "Paris — SecNumCloud (UE)" },
+    },
+  },
+];

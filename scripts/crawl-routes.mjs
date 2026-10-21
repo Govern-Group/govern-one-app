@@ -8,7 +8,7 @@ const routes = [
   "/risques", "/risques/cartographie", "/risques/R-052", "/controle-interne/tests", "/controle-interne/matrice",
   "/audits/missions", "/audits/recommandations", "/anti-corruption/declarations", "/anti-corruption/signalements",
   "/actions", "/preuves", "/rapports", "/govern-ai", "/tiers", "/vie-privee",
-  "/administration/utilisateurs", "/administration/securite", "/startup", "/startup/passeport",
+  "/administration/utilisateurs", "/administration/roles", "/administration/entites", "/administration/securite", "/administration/offre", "/administration/export", "/startup", "/startup/passeport",
   "/partenaire/cohortes", "/partenaire/commissions", "/externe/signalement/groupe-atlantique",
   "/externe/questionnaire/qst-orange-cloud-2025", "/profil", "/dev/composants",
 ];

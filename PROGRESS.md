@@ -202,3 +202,14 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
 - Administration : onglet « Gouvernance Govern AI » retiré des deux écrans (utilisateurs, sécurité).
 - Administration : un seul composant d'onglets (`OngletsAdministration`, style souligné de l'écran sécurité) pour tous les écrans du module ; pastille de l'onglet actif passée en prop (« 148 membres », « Conforme ISO/BCEAO »).
 - Administration — sécurité : badge « Niveau d'assurance » déplacé du fil d'Ariane à l'extrémité droite de la ligne du titre.
+
+## Administration : quatre nouveaux onglets (itération 6)
+- Nouvelles routes (sans maquette Stitch, construites avec le design system dans le style des écrans d'administration) :
+  `/administration/roles` (catalogue RBAC de 8 rôles / 148 membres, matrice éditable, séparation des tâches, journal des droits),
+  `/administration/entites` (organigramme du groupe, fiche et paramètres par entité, synthèse packs × entités),
+  `/administration/offre` (offre Enterprise, consommation, modules et packs, comparaison des offres, factures, paiement masqué),
+  `/administration/export` (plan de réversibilité, assistant d'export avec progression simulée, historique, planifications, API, test annuel).
+- En-tête commun `EnTeteAdministration` (`src/features/administration/en-tete.tsx`) pour les six écrans du module ; données dans
+  `src/types|mocks/data|lib/api/administration-<roles|entites|offre|export>.ts`, cohérentes avec l'annuaire (148 comptes), les filiales,
+  le catalogue de packs et l'espace Govern AI.
+- Les références réglementaires citées (numéros de circulaires, articles DORA/ACPR) sont plausibles mais non vérifiées.

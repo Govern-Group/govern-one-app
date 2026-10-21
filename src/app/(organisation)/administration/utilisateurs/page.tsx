@@ -4,6 +4,7 @@ import { PageBody, PageMain } from "@/components/layout/page";
 import { ToastButton } from "@/components/ui";
 import { getAnnuaireUtilisateurs } from "@/lib/api/administration";
 import { AnnuaireUtilisateursVue } from "@/features/administration/annuaire-utilisateurs";
+import { BOUTON_EN_TETE, BOUTON_EN_TETE_PRINCIPAL, EnTeteAdministration } from "@/features/administration/en-tete";
 import { OngletsAdministration } from "@/features/administration/onglets";
 
 export const metadata: Metadata = { title: "Administration — utilisateurs" };
@@ -14,39 +15,28 @@ export default async function Page() {
   return (
     <PageMain>
       <PageBody>
-        <header className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-end">
-          <div className="min-w-0 flex-1 space-y-1">
-            <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
-              <span>Organisation</span>
-              <span className="material-symbols-outlined text-icon-2xs opacity-70">chevron_right</span>
-              <span>Groupe Atlantique</span>
-              <span className="material-symbols-outlined text-icon-2xs opacity-70">chevron_right</span>
-              <span className="font-semibold text-primary">Administration générale</span>
-            </nav>
-            <h1 className="font-headline-lg text-headline-lg tracking-tight text-primary">Administration &amp; Sécurité du Tenant</h1>
-            <p className="max-w-3xl font-body-md text-body-md text-on-surface-variant">
-              Supervision des habilitations, conformité des accès RBAC, segmentation multi-filiales et gouvernance des protocoles de sécurité.
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-space-sm">
-            <ToastButton
-              toast="Export du journal d'accès lancé"
-              toastDescription="Le fichier CSV des connexions des 90 derniers jours est en cours de génération."
-              className="flex h-input items-center gap-2 rounded bg-surface-container-lowest px-space-md font-label-md text-label-md text-on-surface shadow-xs transition-colors hover:bg-surface-container"
-            >
-              <span className="material-symbols-outlined text-icon-md text-on-surface-variant">download</span>
-              <span>Exporter journal d&apos;accès (CSV)</span>
-            </ToastButton>
-            <ToastButton
-              toast="Lien d'invitation généré"
-              toastDescription="Partagez-le aux collaborateurs à inviter (validité 7 jours, MFA exigée à l'activation)."
-              className="flex h-input items-center gap-2 rounded bg-primary-container px-space-md font-label-md text-label-md text-on-primary shadow-xs transition-colors hover:bg-primary"
-            >
-              <span className="material-symbols-outlined text-icon-md">person_add</span>
-              <span>Inviter des utilisateurs</span>
-            </ToastButton>
-          </div>
-        </header>
+        <EnTeteAdministration
+          actions={
+            <>
+              <ToastButton
+                toast="Export du journal d'accès lancé"
+                toastDescription="Le fichier CSV des connexions des 90 derniers jours est en cours de génération."
+                className={BOUTON_EN_TETE}
+              >
+                <span className="material-symbols-outlined text-icon-md text-on-surface-variant">download</span>
+                <span>Exporter journal d&apos;accès (CSV)</span>
+              </ToastButton>
+              <ToastButton
+                toast="Lien d'invitation généré"
+                toastDescription="Partagez-le aux collaborateurs à inviter (validité 7 jours, MFA exigée à l'activation)."
+                className={BOUTON_EN_TETE_PRINCIPAL}
+              >
+                <span className="material-symbols-outlined text-icon-md">person_add</span>
+                <span>Inviter des utilisateurs</span>
+              </ToastButton>
+            </>
+          }
+        />
 
         <OngletsAdministration actif="utilisateurs" pastille={`${annuaire.totalMembres} membres`} />
 
