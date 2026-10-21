@@ -98,18 +98,6 @@ function BarreLaterale() {
       </div>
       <div className="border-t border-outline-variant/60 bg-surface-container-lowest p-space-sm">
         <nav aria-label="Outils" className="mb-space-sm space-y-0.5">
-          <NavLink
-            href="/govern-ai"
-            className="flex items-center justify-between rounded-lg px-space-md py-1.5 text-body-sm transition-colors"
-            activeClassName={LIEN_ACTIF}
-            inactiveClassName={LIEN_INACTIF}
-          >
-            <span className="flex items-center gap-space-md">
-              <Icon name="auto_awesome" className="text-primary-container" />
-              <span>Govern AI</span>
-            </span>
-            <span className="rounded bg-secondary-fixed px-1.5 py-0.5 text-tiny font-semibold text-on-secondary-fixed-variant">IA</span>
-          </NavLink>
           <Entree lien={{ href: "/administration/utilisateurs", label: "Administration", icon: "settings", match: ["/administration"] }} />
           <Entree lien={{ label: "Support réglementaire", icon: "help_outline" }} />
         </nav>
