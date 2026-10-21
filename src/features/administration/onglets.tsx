@@ -1,86 +1,54 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-type Onglet = { id: string; libelle: string; href?: string; icones: { utilisateurs: string; securite: string } };
+type IdOnglet = "utilisateurs" | "roles" | "entites" | "securite" | "offre" | "export";
+type Onglet = { id: IdOnglet; libelle: string; href?: string; icone: string };
 
 /** Sous-navigation de l'administration ; les entrées sans écran sont désactivées (« Bientôt disponible »). */
 const ONGLETS: Onglet[] = [
-  { id: "utilisateurs", libelle: "Utilisateurs", href: "/administration/utilisateurs", icones: { utilisateurs: "group", securite: "group" } },
-  { id: "roles", libelle: "Rôles & permissions", icones: { utilisateurs: "shield_person", securite: "admin_panel_settings" } },
-  { id: "entites", libelle: "Entités & filiales", icones: { utilisateurs: "domain", securite: "account_balance" } },
-  { id: "securite", libelle: "Sécurité & protocoles", href: "/administration/securite", icones: { utilisateurs: "vpn_key", securite: "security" } },
-  { id: "offre", libelle: "Offre & factures", icones: { utilisateurs: "receipt_long", securite: "receipt_long" } },
-  { id: "export", libelle: "Export & réversibilité", icones: { utilisateurs: "sync_alt", securite: "cloud_sync" } },
+  { id: "utilisateurs", libelle: "Utilisateurs", href: "/administration/utilisateurs", icone: "group" },
+  { id: "roles", libelle: "Rôles & permissions", icone: "admin_panel_settings" },
+  { id: "entites", libelle: "Entités & filiales", icone: "account_balance" },
+  { id: "securite", libelle: "Sécurité & protocoles", href: "/administration/securite", icone: "security" },
+  { id: "offre", libelle: "Offre & factures", icone: "receipt_long" },
+  { id: "export", libelle: "Export & réversibilité", icone: "cloud_sync" },
 ];
 
-function Entree({ onglet, className, children }: { onglet: Onglet; className: string; children: React.ReactNode }) {
-  if (!onglet.href) {
-    return (
-      <span aria-disabled="true" title="Bientôt disponible" className={cn(className, "cursor-default")}>
-        {children}
-      </span>
-    );
-  }
-  return (
-    <Link href={onglet.href} className={className}>
-      {children}
-    </Link>
-  );
-}
+type Props = {
+  actif: IdOnglet;
+  /** Pastille affichée à côté de l'onglet actif (ex. « 148 membres », « Conforme ISO/BCEAO »). */
+  pastille?: string;
+};
 
-/** Variante « carte » de l'écran utilisateurs. */
-export function OngletsUtilisateurs({ totalMembres }: { totalMembres: number }) {
-  return (
-    <div className="w-full rounded-t-lg bg-surface-container-lowest shadow-xs">
-      <nav aria-label="Administration" className="flex items-center gap-space-lg overflow-x-auto px-space-xl">
-        {ONGLETS.map((o) => {
-          const actif = o.id === "utilisateurs";
-          return (
-            <Entree
-              key={o.id}
-              onglet={o}
-              className={cn(
-                "flex shrink-0 items-center gap-2 px-1 py-3.5 font-label-md text-label-md",
-                actif ? "border-b-2 border-primary-container font-semibold text-primary-container" : "text-on-surface-variant transition-colors hover:text-on-surface",
-              )}
-            >
-              <span className="material-symbols-outlined text-icon-md">{o.icones.utilisateurs}</span>
-              <span>{o.libelle}</span>
-              {actif && (
-                <span className="rounded bg-secondary-container px-2 py-0.5 text-mini font-semibold text-on-secondary-container tabular">
-                  {totalMembres} membres
-                </span>
-              )}
-            </Entree>
-          );
-        })}
-      </nav>
-    </div>
-  );
-}
-
-/** Variante « soulignée » de l'écran sécurité. */
-export function OngletsSecurite() {
+/** Onglets de l'administration, soulignés sur le fond de page, identiques sur tous les écrans du module. */
+export function OngletsAdministration({ actif, pastille }: Props) {
   return (
     <div className="overflow-x-auto border-b border-outline-variant/70">
       <nav aria-label="Administration" className="flex min-w-max items-center gap-space-md font-label-md text-body-sm">
         {ONGLETS.map((o) => {
-          const actif = o.id === "securite";
-          return (
-            <Entree
-              key={o.id}
-              onglet={o}
-              className={cn(
-                "flex items-center border-b-2 px-space-sm py-2.5",
-                actif ? "gap-2 border-primary-container font-semibold text-primary" : "gap-1.5 border-transparent text-on-surface-variant transition-colors hover:text-on-surface",
-              )}
-            >
-              <span className={cn("material-symbols-outlined text-icon-md", actif && "text-primary-container")}>{o.icones.securite}</span>
+          const estActif = o.id === actif;
+          const classes = cn(
+            "flex items-center border-b-2 px-space-sm py-2.5",
+            estActif ? "gap-2 border-primary-container font-semibold text-primary" : "gap-1.5 border-transparent text-on-surface-variant transition-colors hover:text-on-surface",
+            !o.href && "cursor-default",
+          );
+          const contenu = (
+            <>
+              <span className={cn("material-symbols-outlined text-icon-md", estActif && "text-primary-container")}>{o.icone}</span>
               <span>{o.libelle}</span>
-              {actif && (
-                <span className="rounded bg-secondary-fixed px-1.5 py-0.5 text-tiny leading-none font-semibold text-on-secondary-fixed-variant">Conforme ISO/BCEAO</span>
+              {estActif && pastille && (
+                <span className="rounded bg-secondary-fixed px-1.5 py-0.5 text-tiny leading-none font-semibold text-on-secondary-fixed-variant tabular">{pastille}</span>
               )}
-            </Entree>
+            </>
+          );
+          return o.href ? (
+            <Link key={o.id} href={o.href} aria-current={estActif ? "page" : undefined} className={classes}>
+              {contenu}
+            </Link>
+          ) : (
+            <span key={o.id} aria-disabled="true" title="Bientôt disponible" className={classes}>
+              {contenu}
+            </span>
           );
         })}
       </nav>

@@ -4,7 +4,7 @@ import { PageBody, PageMain } from "@/components/layout/page";
 import { ToastButton } from "@/components/ui";
 import { getAnnuaireUtilisateurs } from "@/lib/api/administration";
 import { AnnuaireUtilisateursVue } from "@/features/administration/annuaire-utilisateurs";
-import { OngletsUtilisateurs } from "@/features/administration/onglets";
+import { OngletsAdministration } from "@/features/administration/onglets";
 
 export const metadata: Metadata = { title: "Administration — utilisateurs" };
 
@@ -48,7 +48,7 @@ export default async function Page() {
           </div>
         </header>
 
-        <OngletsUtilisateurs totalMembres={annuaire.totalMembres} />
+        <OngletsAdministration actif="utilisateurs" pastille={`${annuaire.totalMembres} membres`} />
 
         <div className="flex w-full flex-col justify-between gap-space-md rounded-lg bg-surface-container-lowest p-space-xl shadow-xs md:flex-row md:items-center">
           <div className="flex items-center gap-space-md">

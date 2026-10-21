@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageBody, PageMain } from "@/components/layout/page";
 import { ToastButton } from "@/components/ui";
 import { getPolitiqueSecurite } from "@/lib/api/administration";
-import { OngletsSecurite } from "@/features/administration/onglets";
+import { OngletsAdministration } from "@/features/administration/onglets";
 import { PolitiqueSecuriteFormulaire } from "@/features/administration/politique-securite";
 
 export const metadata: Metadata = { title: "Administration — sécurité" };
@@ -61,7 +61,7 @@ export default async function Page() {
             </div>
           </div>
         </header>
-        <OngletsSecurite />
+        <OngletsAdministration actif="securite" pastille="Conforme ISO/BCEAO" />
         <PolitiqueSecuriteFormulaire politique={politique} />
       </PageBody>
     </PageMain>

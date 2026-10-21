@@ -200,3 +200,4 @@ Mémoire de travail de l'implémentation. Mise à jour après chaque étape.
 - Préférence mémorisée dans le navigateur (`localStorage`, par utilisateur), restaurée après chargement ; le rendu serveur est déplié.
 - Contrôle : 27 routes × 2 états — contenu aligné sur la barre, aucun débordement horizontal, aucune erreur.
 - Administration : onglet « Gouvernance Govern AI » retiré des deux écrans (utilisateurs, sécurité).
+- Administration : un seul composant d'onglets (`OngletsAdministration`, style souligné de l'écran sécurité) pour tous les écrans du module ; pastille de l'onglet actif passée en prop (« 148 membres », « Conforme ISO/BCEAO »).
