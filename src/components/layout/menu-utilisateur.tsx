@@ -22,15 +22,18 @@ type Props = {
   nomVisible?: "lg" | "2xl" | "jamais";
   /** Pastille « accréditation eIDAS » à côté du nom. */
   verifie?: boolean;
+  /** Déconnexion réelle (session de l’API) ; sinon notification de démonstration. */
+  deconnexionReelle?: boolean;
 };
 
 /** Bloc utilisateur de la barre du haut, ouvrant un menu de compte au clic. */
-export function MenuUtilisateur({ prenom, nom, initiales, fonction, email, role, entite, entrees, nomVisible = "lg", verifie }: Props) {
+export function MenuUtilisateur({ prenom, nom, initiales, fonction, email, role, entite, entrees, nomVisible = "lg", verifie, deconnexionReelle }: Props) {
   const { ouvert, setOuvert, conteneur, surToucheMenu } = useMenuDeroulant();
   const menuId = useId();
   const toast = useToast();
 
-  const entree = "flex w-full items-center gap-space-md rounded-lg px-space-md py-space-sm text-left text-body-sm text-on-surface transition-colors hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-hidden";
+  const entree =
+    "flex w-full items-center gap-space-md rounded-lg px-space-md py-space-sm text-left text-body-sm text-on-surface transition-colors hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-hidden";
 
   return (
     <div ref={conteneur} className="relative">
@@ -111,6 +114,12 @@ export function MenuUtilisateur({ prenom, nom, initiales, fonction, email, role,
               className={cn(entree, "text-danger hover:bg-danger-tint focus:bg-danger-tint")}
               onClick={() => {
                 setOuvert(false);
+                if (deconnexionReelle) {
+                  // /deconnexion est un Route Handler (efface le cookie de session) : navigation complète voulue.
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                  window.location.assign("/deconnexion");
+                  return;
+                }
                 toast({ title: "Déconnexion simulée", description: "Aucune authentification réelle dans cette démonstration.", tone: "warning" });
               }}
             >

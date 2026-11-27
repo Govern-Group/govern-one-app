@@ -35,7 +35,8 @@ const PLAN: Record<TonPlan, { point: string; texte: string }> = {
   alerte: { point: "bg-error", texte: "font-semibold text-error" },
 };
 
-const SELECT = "w-full h-9 pl-2.5 pr-8 bg-surface border border-outline-variant/70 rounded-md font-body-sm text-body-sm text-on-surface appearance-none focus:outline-hidden focus:border-primary-container cursor-pointer";
+const SELECT =
+  "w-full h-9 pl-2.5 pr-8 bg-surface border border-outline-variant/70 rounded-md font-body-sm text-body-sm text-on-surface appearance-none focus:outline-hidden focus:border-primary-container cursor-pointer";
 const PAGE = "w-8 h-8 rounded border border-outline-variant/50 bg-surface flex items-center justify-center";
 const PAGE_ACTIVE = "w-8 h-8 rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-bold flex items-center justify-center shadow-xs";
 const PAGE_LIBRE = "hover:bg-surface-container text-on-surface transition-colors";
@@ -66,6 +67,11 @@ function pagesVisibles(page: number, total: number): (number | "…")[] {
 }
 
 /** Filtres, tableau et pagination du registre des risques. */
+/** Risque identifié mais pas encore coté (score 0) : pas de niveau affiché. */
+function NonCote() {
+  return <span className="inline-flex rounded border border-dashed border-outline-variant px-2 py-0.5 text-label-sm text-on-surface-variant">Non coté</span>;
+}
+
 export function RegistreTable({ risques, categories, entites, proprietaires }: Props) {
   const toast = useToast();
   const [recherche, setRecherche] = useState("");
@@ -81,23 +87,25 @@ export function RegistreTable({ risques, categories, entites, proprietaires }: P
     const q = recherche.trim().toLowerCase();
     return risques.filter(
       (r) =>
-        (!q || [r.id, r.libelle, r.description, r.proprietaire.nom, r.categorieLibelle].some((t) => t.toLowerCase().includes(q))) &&
+        (!q || [r.reference ?? r.id, r.libelle, r.description, r.proprietaire.nom, r.categorieLibelle].some((t) => t.toLowerCase().includes(q))) &&
         (!categorie || r.categorie === categorie) &&
         (entite === "groupe" || r.entites.includes(entite as (typeof r.entites)[number])) &&
         (!proprietaire || r.proprietaireId === proprietaire) &&
-        (!niveau || r.residuel.niveau === niveau),
+        (!niveau || (r.residuel.score > 0 && r.residuel.niveau === niveau)),
     );
   }, [risques, recherche, categorie, entite, proprietaire, niveau]);
 
   const nbPages = Math.max(1, Math.ceil(filtres.length / taille));
   const pageCourante = Math.min(page, nbPages);
   const lignes = filtres.slice((pageCourante - 1) * taille, pageCourante * taille);
-  const compte = (n: NiveauRisque) => filtres.filter((r) => r.residuel.niveau === n).length;
+  const compte = (n: NiveauRisque) => filtres.filter((r) => r.residuel.score > 0 && r.residuel.niveau === n).length;
 
-  const changer = <T,>(set: (v: T) => void) => (v: T) => {
-    set(v);
-    setPage(1);
-  };
+  const changer =
+    <T,>(set: (v: T) => void) =>
+    (v: T) => {
+      set(v);
+      setPage(1);
+    };
   const reinitialiser = () => {
     setRecherche("");
     setCategorie("");
@@ -218,16 +226,36 @@ export function RegistreTable({ risques, categories, entites, proprietaires }: P
                     onChange={basculerTout}
                   />
                 </th>
-                <th className="w-20 px-3" scope="col">ID</th>
-                <th className="min-w-70 px-4" scope="col">Libellé du Risque &amp; Portée</th>
-                <th className="min-w-35 px-3" scope="col">Catégorie</th>
-                <th className="min-w-45 px-3" scope="col">Propriétaire</th>
-                <th className="min-w-30 px-3 text-center" scope="col">Inhérent</th>
-                <th className="min-w-32.5 px-3 text-center" scope="col">Résiduel</th>
-                <th className="w-16 px-2 text-center" scope="col">Tend.</th>
-                <th className="min-w-27.5 px-3 text-center" scope="col">Contrôles</th>
-                <th className="min-w-42.5 px-3" scope="col">Plan de traitement</th>
-                <th className="w-12 px-2 text-center" scope="col">Actions</th>
+                <th className="w-20 px-3" scope="col">
+                  ID
+                </th>
+                <th className="min-w-70 px-4" scope="col">
+                  Libellé du Risque &amp; Portée
+                </th>
+                <th className="min-w-35 px-3" scope="col">
+                  Catégorie
+                </th>
+                <th className="min-w-45 px-3" scope="col">
+                  Propriétaire
+                </th>
+                <th className="min-w-30 px-3 text-center" scope="col">
+                  Inhérent
+                </th>
+                <th className="min-w-32.5 px-3 text-center" scope="col">
+                  Résiduel
+                </th>
+                <th className="w-16 px-2 text-center" scope="col">
+                  Tend.
+                </th>
+                <th className="min-w-27.5 px-3 text-center" scope="col">
+                  Contrôles
+                </th>
+                <th className="min-w-42.5 px-3" scope="col">
+                  Plan de traitement
+                </th>
+                <th className="w-12 px-2 text-center" scope="col">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/30 font-body-sm text-body-sm text-on-surface">
@@ -245,14 +273,11 @@ export function RegistreTable({ risques, categories, entites, proprietaires }: P
                 return (
                   <tr
                     key={r.id}
-                    className={cn(
-                      "group transition-colors",
-                      alerte ? "border-l-4 border-l-error bg-error-container/10 hover:bg-error-container/20" : "hover:bg-surface-container-low/40",
-                    )}
+                    className={cn("group transition-colors", alerte ? "border-l-4 border-l-error bg-error-container/10 hover:bg-error-container/20" : "hover:bg-surface-container-low/40")}
                   >
                     <td className="px-3 text-center">
                       <input
-                        aria-label={`Sélectionner risque ${r.id}`}
+                        aria-label={`Sélectionner risque ${r.reference ?? r.id}`}
                         className="h-4 w-4 cursor-pointer rounded border-outline-variant/80 text-primary-container focus:ring-0"
                         type="checkbox"
                         checked={selection.has(r.id)}
@@ -260,7 +285,7 @@ export function RegistreTable({ risques, categories, entites, proprietaires }: P
                       />
                     </td>
                     <td className={cn("px-3 font-mono font-semibold", alerte ? "text-error" : "text-primary")}>
-                      <Link href={`/risques/${r.id}`}>{r.id}</Link>
+                      <Link href={`/risques/${r.id}`}>{r.reference ?? r.id}</Link>
                     </td>
                     <td className="px-4 py-3">
                       {alerte ? (
@@ -271,19 +296,14 @@ export function RegistreTable({ risques, categories, entites, proprietaires }: P
                           <span className="shrink-0 rounded px-1.5 text-tiny leading-tight font-bold text-on-error uppercase bg-error">Dépassement CA</span>
                         </div>
                       ) : (
-                        <Link
-                          href={`/risques/${r.id}`}
-                          className="block font-label-md text-label-md font-semibold text-on-surface transition-colors group-hover:text-primary"
-                        >
+                        <Link href={`/risques/${r.id}`} className="block font-label-md text-label-md font-semibold text-on-surface transition-colors group-hover:text-primary">
                           {r.libelle}
                         </Link>
                       )}
                       <div className={cn("mt-0.5 line-clamp-1 font-caption text-caption", alerte ? "text-on-surface-variant" : "text-outline")}>{r.description}</div>
                     </td>
                     <td className="px-3">
-                      <span className="inline-flex items-center rounded bg-surface-container-high px-2 py-0.5 text-mini font-semibold text-on-surface-variant">
-                        {r.categorieLibelle}
-                      </span>
+                      <span className="inline-flex items-center rounded bg-surface-container-high px-2 py-0.5 text-mini font-semibold text-on-surface-variant">{r.categorieLibelle}</span>
                     </td>
                     <td className="px-3">
                       <div className="flex items-center gap-2">
@@ -296,11 +316,9 @@ export function RegistreTable({ risques, categories, entites, proprietaires }: P
                         </div>
                       </div>
                     </td>
+                    <td className="px-3 text-center">{r.inherent.score > 0 ? <RiskChip niveau={r.inherent.niveau} score={r.inherent.score} className="whitespace-normal" /> : <NonCote />}</td>
                     <td className="px-3 text-center">
-                      <RiskChip niveau={r.inherent.niveau} score={r.inherent.score} className="whitespace-normal" />
-                    </td>
-                    <td className="px-3 text-center">
-                      <RiskChip niveau={r.residuel.niveau} score={r.residuel.score} className={cn("whitespace-normal", alerte && "shadow-xs")} />
+                      {r.residuel.score > 0 ? <RiskChip niveau={r.residuel.niveau} score={r.residuel.score} className={cn("whitespace-normal", alerte && "shadow-xs")} /> : <NonCote />}
                     </td>
                     <td className="px-2 text-center" title={t.titre}>
                       <span className={cn("material-symbols-outlined text-icon-md", t.classe)}>{t.icone}</span>
@@ -371,14 +389,7 @@ export function RegistreTable({ risques, categories, entites, proprietaires }: P
                 ["chevron_left", pageCourante - 1, "Page précédente"],
               ] as const
             ).map(([icone, cible, label]) => (
-              <button
-                key={icone}
-                aria-label={label}
-                className={cn(PAGE, pageCourante === 1 ? PAGE_BLOQUEE : PAGE_LIBRE)}
-                disabled={pageCourante === 1}
-                type="button"
-                onClick={() => setPage(cible)}
-              >
+              <button key={icone} aria-label={label} className={cn(PAGE, pageCourante === 1 ? PAGE_BLOQUEE : PAGE_LIBRE)} disabled={pageCourante === 1} type="button" onClick={() => setPage(cible)}>
                 <span className="material-symbols-outlined text-icon-sm">{icone}</span>
               </button>
             ))}

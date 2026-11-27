@@ -58,10 +58,7 @@ export function PacksCarte({ packs }: { packs: PackOffre[] }) {
         titre={<span id="titre-packs">Packs réglementaires</span>}
         description={`${packs.filter((p) => p.etat === "inclus").length} inclus, ${options.length} en option (${formatXof(coutOptions)} HT / an), ${packs.filter((p) => p.etat === "essai").length} en essai.`}
       >
-        <Link
-          href="/packs"
-          className="flex items-center gap-1 font-label-md text-label-sm font-semibold whitespace-nowrap text-primary-container transition-colors hover:text-primary"
-        >
+        <Link href="/packs" className="flex items-center gap-1 font-label-md text-label-sm font-semibold whitespace-nowrap text-primary-container transition-colors hover:text-primary">
           <span>Catalogue des packs</span>
           <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
         </Link>

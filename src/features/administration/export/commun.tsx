@@ -7,7 +7,8 @@ export const SECTION = "flex min-w-0 flex-col gap-space-lg rounded-xl border bor
 export const SOUS_CARTE = "rounded-lg border border-outline-variant/50 bg-surface-container-low/40 p-space-md";
 export const TITRE_CARTE = "font-label-md text-label-sm font-semibold text-on-surface";
 export const SURTITRE = "font-caption text-caption tracking-wider text-on-surface-variant uppercase";
-export const BOUTON = "flex h-9 items-center gap-space-xs rounded border border-outline-variant/70 bg-surface-container-low px-space-md font-label-md text-label-sm font-medium text-on-surface transition-colors hover:bg-surface-container";
+export const BOUTON =
+  "flex h-9 items-center gap-space-xs rounded border border-outline-variant/70 bg-surface-container-low px-space-md font-label-md text-label-sm font-medium text-on-surface transition-colors hover:bg-surface-container";
 export const BOUTON_ICONE = "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface";
 export const ETIQUETTE = "inline-flex items-center gap-1 rounded px-2 py-0.5 text-mini font-semibold whitespace-nowrap";
 

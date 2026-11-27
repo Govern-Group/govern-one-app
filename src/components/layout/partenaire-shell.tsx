@@ -87,7 +87,7 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
             </div>
             <button
               type="button"
-              title="Orange Fab Sénégal — Hub Afrique de l&apos;Ouest"
+              title="Orange Fab Sénégal — Hub Afrique de l'Ouest"
               className={`flex items-center justify-between border-b border-outline-variant/30 bg-surface-container-low/60 px-space-lg py-space-md text-left ${REPLI.centre}`}
             >
               <span className="flex items-center gap-space-sm">
@@ -128,11 +128,21 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             <div className="space-y-0.5 pt-1">
-              <span aria-disabled="true" title="Passeport Investisseur API — bientôt disponible" className={`flex items-center justify-between rounded px-space-sm py-1 text-caption text-on-surface-variant ${REPLI.centre}`}>
+              <span
+                aria-disabled="true"
+                title="Passeport Investisseur API — bientôt disponible"
+                className={`flex items-center justify-between rounded px-space-sm py-1 text-caption text-on-surface-variant ${REPLI.centre}`}
+              >
                 <span className={REPLI.masque}>Passeport Investisseur API</span>
                 <Icon name="open_in_new" size="xs" />
               </span>
-              <NavLink href="/accueil" title="Basculer vers Vue Client" className={`flex items-center justify-between rounded px-space-sm py-1 text-caption transition-colors ${REPLI.centre}`} activeClassName="" inactiveClassName="text-on-surface-variant hover:text-on-surface">
+              <NavLink
+                href="/accueil"
+                title="Basculer vers Vue Client"
+                className={`flex items-center justify-between rounded px-space-sm py-1 text-caption transition-colors ${REPLI.centre}`}
+                activeClassName=""
+                inactiveClassName="text-on-surface-variant hover:text-on-surface"
+              >
                 <span className={REPLI.masque}>Basculer vers Vue Client</span>
                 <Icon name="swap_horiz" size="xs" />
               </NavLink>
@@ -140,7 +150,9 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
         <div className={REPLI.contenu}>
-          <header className={`fixed top-0 right-0 ${REPLI.barreDuHaut} z-40 flex h-16 items-center justify-between gap-space-lg border-b border-outline-variant/40 bg-surface/90 px-space-xl backdrop-blur-md`}>
+          <header
+            className={`fixed top-0 right-0 ${REPLI.barreDuHaut} z-40 flex h-16 items-center justify-between gap-space-lg border-b border-outline-variant/40 bg-surface/90 px-space-xl backdrop-blur-md`}
+          >
             <div className="flex max-w-xl flex-1 items-center gap-space-md">
               <div className="relative w-full">
                 <Icon name="search" className="absolute top-1/2 left-3 -translate-y-1/2 text-outline" />
@@ -150,7 +162,9 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
                   placeholder="Rechercher une startup, une cohorte, un deal, une commission..."
                   className="h-9 w-full rounded-lg border border-outline-variant/50 bg-surface-container-lowest pr-14 pl-9 text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-hidden"
                 />
-                <kbd className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-outline-variant bg-surface-container-high px-1.5 py-0.5 text-tiny font-semibold text-on-surface-variant">Ctrl+K</kbd>
+                <kbd className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-outline-variant bg-surface-container-high px-1.5 py-0.5 text-tiny font-semibold text-on-surface-variant">
+                  Ctrl+K
+                </kbd>
               </div>
               <button type="button" className="hidden items-center gap-1.5 rounded-lg border border-outline-variant/50 bg-surface-container-low px-space-sm py-1 xl:flex">
                 <Icon name="flag" size="sm" className="text-secondary" />
@@ -159,7 +173,10 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             <div className="flex items-center gap-space-sm">
-              <button type="button" className="flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md text-label-sm text-on-surface transition-colors hover:bg-surface-container-low">
+              <button
+                type="button"
+                className="flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-space-md text-label-sm text-on-surface transition-colors hover:bg-surface-container-low"
+              >
                 <Icon name="add" />
                 <span className="hidden lg:inline">Enregistrer une opportunité</span>
               </button>

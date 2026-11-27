@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
 import { getNotifications } from "@/lib/api/notifications";
 import { BoutonRepli, CadreRepliable } from "./barre-repliable";
 import { MenuNotifications } from "./menu-notifications";
-import { getProfilCourant } from "@/lib/api/profil";
+import { getIdentiteConnectee } from "@/lib/api/session";
 import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
+import { RechercheGlobale } from "./recherche-globale";
 import { REPLI } from "./repli";
 
 type Lien = { href?: string; label: string; icon: string; match?: string[] };
@@ -60,6 +61,18 @@ const MENU_COMPTE: EntreeMenu[][] = [
     { href: "/administration/utilisateurs", label: "Administration", icon: "settings" },
   ],
 ];
+
+/** Mode API : pas de préférences modifiables ni de certificat eIDAS ; l’administration suppose la permission d’y accéder. */
+function menuCompte(reelle: boolean, administrateur: boolean): EntreeMenu[][] {
+  if (!reelle) return MENU_COMPTE;
+  return [
+    [
+      { href: "/profil", label: "Mon profil", icon: "account_circle", description: "Identité, rôles et habilitations" },
+      { href: "/profil#securite", label: "Sécurité du compte", icon: "shield_lock", description: "Double authentification, sessions" },
+    ],
+    [{ href: "/actions", label: "Mes actions", icon: "task_alt" }, ...(administrateur ? [{ href: "/administration/utilisateurs", label: "Administration", icon: "settings" }] : [])],
+  ];
+}
 
 const LIEN = `flex items-center gap-space-md px-space-md py-1.5 rounded-lg transition-colors ${REPLI.centre}`;
 const LIEN_ACTIF = "bg-secondary-container/40 text-primary-container font-semibold border-l-2 border-primary-container";
@@ -127,29 +140,22 @@ function BarreLaterale() {
 }
 
 async function BarreDuHaut() {
-  const [{ utilisateur, compte, complement, filiale }, notifications] = await Promise.all([getProfilCourant(), getNotifications("organisation")]);
+  // Identité d'abord : sa lecture du cookie rend le rendu dynamique avant la lecture en cache des notifications
+  // (en parallèle, le cache horodatait pendant le prérendu : erreur « Date.now() while prerendering »).
+  const moi = await getIdentiteConnectee();
+  const notifications = await getNotifications("organisation");
   return (
     <header className={`fixed top-0 right-0 ${REPLI.barreDuHaut} z-40 flex h-16 items-center justify-between border-b border-outline-variant/60 bg-surface-container-lowest px-space-xl`}>
       <div className="flex items-center gap-space-lg">
-        <button
-          type="button"
-          className="flex items-center gap-space-sm rounded-lg border border-outline-variant/70 bg-surface-container-low px-space-md py-1.5 transition-colors hover:bg-surface-container"
-        >
-          <Icon name="account_balance" className="text-primary-container" />
-          <span className="max-w-65 truncate text-label-sm font-medium text-on-surface">Groupe Atlantique › Filiale Sénégal</span>
-          <Icon name="expand_more" size="sm" className="text-on-surface-variant" />
-          <span className="ml-1 rounded bg-secondary-fixed px-1.5 py-0.5 text-tiny font-semibold text-on-secondary-fixed-variant">UEMOA</span>
-        </button>
-        <div className="relative flex items-center">
-          <Icon name="search" className="absolute left-space-md text-on-surface-variant" />
-          <input
-            type="search"
-            aria-label="Recherche globale"
-            placeholder="Rechercher obligation, risque, preuve..."
-            className="h-input w-80 rounded-lg border border-outline-variant/70 bg-surface-container-lowest pr-14 pl-9 text-body-sm text-on-surface transition-all placeholder:text-on-surface-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-hidden"
-          />
-          <kbd className="absolute right-space-md rounded border border-outline-variant/50 bg-surface-container px-1.5 py-0.5 text-mini text-on-surface-variant">Ctrl+K</kbd>
-        </div>
+        {moi.perimetre && (
+          // Périmètre de l’utilisateur connecté (lecture seule : l’API ne propose pas de bascule d’entité).
+          <div title="Votre périmètre" className="flex items-center gap-space-sm rounded-lg border border-outline-variant/70 bg-surface-container-low px-space-md py-1.5">
+            <Icon name="account_balance" className="text-primary-container" />
+            <span className="max-w-65 truncate text-label-sm font-medium text-on-surface">{moi.perimetre}</span>
+            {moi.zone && <span className="ml-1 rounded bg-secondary-fixed px-1.5 py-0.5 text-tiny font-semibold text-on-secondary-fixed-variant">{moi.zone}</span>}
+          </div>
+        )}
+        <RechercheGlobale />
       </div>
       <div className="flex items-center gap-space-md">
         <NavLink
@@ -161,22 +167,31 @@ async function BarreDuHaut() {
           <Icon name="auto_awesome" size="sm" />
           <span>Govern AI</span>
         </NavLink>
-        <MenuNotifications notifications={notifications} variante="organisation" parametresHref="/profil#preferences" />
+        <MenuNotifications notifications={notifications} variante="organisation" parametresHref={moi.reelle ? undefined : "/profil#preferences"} />
         <div className="mx-1 h-6 w-px bg-outline-variant/60" />
         <MenuUtilisateur
-          prenom={utilisateur.prenom}
-          nom={utilisateur.nom}
-          initiales={utilisateur.initiales}
-          fonction={complement.fonctionEntete}
-          email={utilisateur.email}
-          role={compte.profil.badge}
-          entite={filiale?.nomCourt ?? ""}
-          entrees={MENU_COMPTE}
-          verifie={compte.eidas}
+          prenom={moi.prenom}
+          nom={moi.nom}
+          initiales={moi.initiales}
+          fonction={moi.fonction}
+          email={moi.email}
+          role={moi.role}
+          entite={moi.entite}
+          entrees={menuCompte(
+            moi.reelle,
+            moi.permissions.some((p) => p.startsWith("users.") || p.startsWith("settings.")),
+          )}
+          verifie={moi.verifie}
+          deconnexionReelle={moi.reelle}
         />
       </div>
     </header>
   );
+}
+
+/** Barre du haut vide le temps de lire la session (même hauteur, pas de saut de mise en page). */
+function BarreDuHautAttente() {
+  return <header className={`fixed top-0 right-0 ${REPLI.barreDuHaut} z-40 h-16 border-b border-outline-variant/60 bg-surface-container-lowest`} />;
 }
 
 /** Cadre de l'espace organisation : barre latérale repliable (240 px / 72 px) et barre du haut fixes. */
@@ -186,7 +201,9 @@ export function OrganisationShell({ children }: { children: ReactNode }) {
       <CadreRepliable className="bg-background text-on-surface antialiased">
         <BarreLaterale />
         <div className={REPLI.contenu}>
-          <BarreDuHaut />
+          <Suspense fallback={<BarreDuHautAttente />}>
+            <BarreDuHaut />
+          </Suspense>
           {children}
         </div>
       </CadreRepliable>

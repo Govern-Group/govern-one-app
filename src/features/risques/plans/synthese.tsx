@@ -7,17 +7,12 @@ import { CARTE, CarteKpi, PIED_KPI, TITRE_CARTE, ValeurKpi } from "../vue-commun
 import { STATUT_PLAN, STRATEGIE } from "./commun";
 
 /** Indicateurs de synthèse des plans de traitement. */
-export function KpisPlans({ synthese }: { synthese: PortefeuillePlans["synthese"] }) {
+export function KpisPlans({ synthese, reel = false }: { synthese: PortefeuillePlans["synthese"]; /** Données de l’API : libellés sans budget ni seuils des maquettes. */ reel?: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-4">
-      <CarteKpi
-        titre="Plans actifs"
-        icone="assignment"
-        iconeClassName="bg-surface-container text-secondary"
-        pied={<div className={PIED_KPI}>{synthese.actions} actions de traitement rattachées</div>}
-      >
+      <CarteKpi titre="Plans actifs" icone="assignment" iconeClassName="bg-surface-container text-secondary" pied={<div className={PIED_KPI}>{synthese.actions} actions de traitement rattachées</div>}>
         <ValeurKpi>{synthese.total}</ValeurKpi>
-        <span className="font-caption text-caption font-medium text-secondary">risques critiques, élevés et modérés hauts</span>
+        <span className="font-caption text-caption font-medium text-secondary">{reel ? "plans Brouillon et actifs" : "risques critiques, élevés et modérés hauts"}</span>
       </CarteKpi>
       <CarteKpi
         titre="Urgences & plans à définir"
@@ -32,7 +27,7 @@ export function KpisPlans({ synthese }: { synthese: PortefeuillePlans["synthese"
         titre="Plans en retard"
         icone="schedule"
         iconeClassName="bg-warning-tint text-warning"
-        pied={<div className={PIED_KPI}>Relance automatique des responsables à J+3</div>}
+        pied={<div className={PIED_KPI}>{reel ? "Relances automatiques à J-7, J et escalade à J+7" : "Relance automatique des responsables à J+3"}</div>}
       >
         <ValeurKpi className="text-warning">{synthese.retards}</ValeurKpi>
         <span className="font-caption text-caption font-medium text-outline">échéances dépassées</span>
@@ -43,8 +38,8 @@ export function KpisPlans({ synthese }: { synthese: PortefeuillePlans["synthese"
         iconeClassName="bg-secondary-container/50 text-primary-container"
         pied={
           <div className={cn(PIED_KPI, "flex items-center justify-between")}>
-            <span>Budget alloué</span>
-            <span className="font-semibold text-secondary tabular">{formatMillionsFcfa(synthese.budget)}</span>
+            <span>{reel ? "Actions rattachées" : "Budget alloué"}</span>
+            <span className="font-semibold text-secondary tabular">{reel ? synthese.actions : formatMillionsFcfa(synthese.budget)}</span>
           </div>
         }
       >
@@ -61,10 +56,16 @@ const STRATEGIES: StrategieTraitement[] = ["reduire", "transferer", "eviter"];
 /** Répartition par stratégie et statut, et prochaines échéances. */
 export function AnalysePlans({ portefeuille }: { portefeuille: PortefeuillePlans }) {
   const { plans } = portefeuille;
-  const prochaines = plans
-    .filter((p) => p.echeance === "15/04/2025" || p.echeance === "30/04/2025")
-    .sort((a, b) => a.echeance.localeCompare(b.echeance) || a.avancement - b.avancement)
-    .slice(0, 6);
+  const date = (fr: string) => fr.split("/").reverse().join("-");
+  const prochaines = portefeuille.reel
+    ? plans
+        .filter((p) => p.echeance)
+        .sort((a, b) => date(a.echeance).localeCompare(date(b.echeance)))
+        .slice(0, 6)
+    : plans
+        .filter((p) => p.echeance === "15/04/2025" || p.echeance === "30/04/2025")
+        .sort((a, b) => a.echeance.localeCompare(b.echeance) || a.avancement - b.avancement)
+        .slice(0, 6);
   return (
     <div className="grid grid-cols-1 gap-space-xl xl:grid-cols-5">
       <section className={cn(CARTE, "xl:col-span-3")}>
@@ -86,10 +87,12 @@ export function AnalysePlans({ portefeuille }: { portefeuille: PortefeuillePlans
                 <div className="mt-space-sm flex h-2 overflow-hidden rounded-full bg-surface-container-high">
                   {STATUTS.map((st) => {
                     const n = liste.filter((p) => p.statut === st).length;
-                    return n ? <div key={st} className={cn("h-full", STATUT_PLAN[st].barre)} style={{ width: `${(n / Math.max(liste.length, 1)) * 100}%` }} title={`${n} ${STATUT_PLAN[st].libelle}`} /> : null;
+                    return n ? (
+                      <div key={st} className={cn("h-full", STATUT_PLAN[st].barre)} style={{ width: `${(n / Math.max(liste.length, 1)) * 100}%` }} title={`${n} ${STATUT_PLAN[st].libelle}`} />
+                    ) : null;
                   })}
                 </div>
-                <div className="mt-space-xs font-caption text-caption text-outline tabular">{formatMillionsFcfa(liste.reduce((t, p) => t + p.budget, 0))}</div>
+                {!portefeuille.reel && <div className="mt-space-xs font-caption text-caption text-outline tabular">{formatMillionsFcfa(liste.reduce((t, p) => t + p.budget, 0))}</div>}
               </div>
             );
           })}
@@ -104,7 +107,7 @@ export function AnalysePlans({ portefeuille }: { portefeuille: PortefeuillePlans
         </div>
       </section>
       <section className={cn(CARTE, "xl:col-span-2")}>
-        <h2 className={TITRE_CARTE}>Échéances d&apos;avril 2025</h2>
+        <h2 className={TITRE_CARTE}>{portefeuille.reel ? "Prochaines échéances" : "Échéances d’avril 2025"}</h2>
         <ul className="mt-space-md divide-y divide-outline-variant/30">
           {prochaines.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-space-md py-space-sm first:pt-0 last:pb-0">

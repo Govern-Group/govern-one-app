@@ -1,4 +1,6 @@
 import { cacheLife } from "next/cache";
+import { modeApi } from "@/lib/server/backend";
+import { getPortefeuillePlansReel } from "./risques-plans-reels";
 import { categoriesRisques, fichesRisques, proprietairesRisques, risques } from "@/mocks/data/risques";
 import { actionsTypesPlans, jalonsPlans } from "@/mocks/data/risques-plans";
 import type { ActionTraitement, CategorieRisqueId, ProprietaireRisque, Risque } from "@/types/risques";
@@ -69,6 +71,10 @@ const CIBLE: Record<string, number> = { critique: 12, eleve: 9, modere: 4, faibl
 
 /** Plans de traitement actifs, les urgences en tête. */
 export async function getPortefeuillePlans(): Promise<PortefeuillePlans> {
+  return modeApi() ? getPortefeuillePlansReel() : getPortefeuillePlansMock();
+}
+
+async function getPortefeuillePlansMock(): Promise<PortefeuillePlans> {
   "use cache";
   cacheLife("hours");
   const plans: PlanTraitement[] = risques

@@ -62,12 +62,7 @@ export function ConsommationCarte({ consommation, dateReleve }: { consommation: 
           <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">group_add</span>
           <span>Ajouter des sièges</span>
         </ToastButton>
-        <ToastButton
-          toast="Rapport de consommation"
-          toastDescription="Le détail mensuel par entité (CSV) est en cours de génération."
-          toastTone="info"
-          className={BOUTON_CARTE}
-        >
+        <ToastButton toast="Rapport de consommation" toastDescription="Le détail mensuel par entité (CSV) est en cours de génération." toastTone="info" className={BOUTON_CARTE}>
           <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">download</span>
           <span>Détail (CSV)</span>
         </ToastButton>

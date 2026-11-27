@@ -2,12 +2,15 @@ import Link from "next/link";
 import { Badge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { Entite } from "@/types/administration-entites";
+import { ArchiverEntite } from "./archiver-entite";
 import { CARTE, CONSOLIDATION, ETAT_PACK, SURTITRE } from "./constantes";
 
 /** Fiche réglementaire de l'entité sélectionnée : identité, agrément, responsable conformité et packs. */
 export function FicheEntite({ entite }: { entite: Entite }) {
   const conso = CONSOLIDATION[entite.consolidation.statut];
-  const lignes = [
+  // Mode API : agrément, forme juridique, détention et responsable ne sont pas encore décrits par l’API.
+  const api = !!entite.api;
+  const toutes = [
     { cle: "Forme juridique", valeur: entite.formeJuridique },
     { cle: "N° d'agrément", valeur: entite.agrement, mono: true },
     { cle: "Régulateur", valeur: entite.regulateur },
@@ -16,6 +19,7 @@ export function FicheEntite({ entite }: { entite: Entite }) {
     { cle: "Administrateurs du tenant", valeur: String(entite.administrateurs), mono: true },
     { cle: "Dernière revue", valeur: entite.derniereRevue, mono: true },
   ];
+  const lignes = api ? toutes.filter((l) => !["Forme juridique", "N° d'agrément", "Détention par la holding"].includes(l.cle)) : toutes;
 
   return (
     <section aria-label={`Fiche réglementaire — ${entite.nom}`} className={cn(CARTE, "flex flex-col gap-space-lg")}>
@@ -42,21 +46,21 @@ export function FicheEntite({ entite }: { entite: Entite }) {
         ))}
       </dl>
 
-      <div className="flex flex-col gap-space-sm">
-        <span className={SURTITRE}>Responsable conformité</span>
-        <div className="flex items-center gap-space-sm rounded-lg bg-surface-container-low p-space-sm">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-mini font-bold text-on-primary">
-            {entite.responsable.initiales}
-          </div>
-          <div className="min-w-0">
-            <div className="font-label-md text-label-md font-semibold text-on-surface">
-              {entite.responsable.prenom} {entite.responsable.nom}
+      {!api && (
+        <div className="flex flex-col gap-space-sm">
+          <span className={SURTITRE}>Responsable conformité</span>
+          <div className="flex items-center gap-space-sm rounded-lg bg-surface-container-low p-space-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-mini font-bold text-on-primary">{entite.responsable.initiales}</div>
+            <div className="min-w-0">
+              <div className="font-label-md text-label-md font-semibold text-on-surface">
+                {entite.responsable.prenom} {entite.responsable.nom}
+              </div>
+              <div className="truncate font-caption text-caption text-on-surface-variant">{entite.responsable.fonction}</div>
+              <div className="truncate font-caption text-caption text-on-surface-variant">{entite.responsable.email}</div>
             </div>
-            <div className="truncate font-caption text-caption text-on-surface-variant">{entite.responsable.fonction}</div>
-            <div className="truncate font-caption text-caption text-on-surface-variant">{entite.responsable.email}</div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="flex flex-col gap-space-sm">
         <div className="flex items-center justify-between gap-space-sm">
@@ -66,6 +70,7 @@ export function FicheEntite({ entite }: { entite: Entite }) {
             <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
           </Link>
         </div>
+        {entite.packs.length === 0 && <p className="font-caption text-caption text-on-surface-variant">Aucun pack activé pour cette entité.</p>}
         <ul className="flex flex-col gap-1.5">
           {entite.packs.map((p) => {
             const etat = ETAT_PACK[p.etat];
@@ -83,6 +88,7 @@ export function FicheEntite({ entite }: { entite: Entite }) {
           })}
         </ul>
       </div>
+      {entite.archivable && <ArchiverEntite id={entite.id} nom={entite.nom} />}
     </section>
   );
 }

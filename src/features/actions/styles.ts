@@ -5,6 +5,7 @@ export const PRIORITES: Record<PrioriteFile, { libelle: string; classes: string 
   critique: { libelle: "Critique", classes: "bg-tertiary-container text-on-tertiary font-semibold" },
   haute: { libelle: "Haute", classes: "bg-error-container text-on-error-container font-semibold" },
   moyenne: { libelle: "Moyenne", classes: "bg-surface-container-high text-on-surface-variant font-medium" },
+  basse: { libelle: "Basse", classes: "bg-surface-container text-on-surface-variant" },
 };
 
 /** Priorité affichée sur une ligne critique (fond rouge). */

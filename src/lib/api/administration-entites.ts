@@ -2,10 +2,17 @@ import { cacheLife } from "next/cache";
 import { entitesAdministration } from "@/mocks/data/administration-entites";
 import { getFiliales, getUtilisateurs } from "@/lib/api/organisation";
 import { getCataloguePacks } from "@/lib/api/packs";
+import { modeApi } from "@/lib/server/backend";
 import type { Entite, EntitesGroupe } from "@/types/administration-entites";
+import { getEntitesReelles } from "./administration-entites-reels";
 
-/** Entités du Groupe Atlantique : fiches filiales, responsables conformité et packs réglementaires résolus. */
+/** Entités de l'organisation : API réelle si `API_URL` est définie, sinon mocks. */
 export async function getEntitesGroupe(): Promise<EntitesGroupe> {
+  return modeApi() ? getEntitesReelles() : getEntitesMock();
+}
+
+/** Entités du Groupe Atlantique (mocks) : fiches filiales, responsables conformité et packs réglementaires résolus. */
+async function getEntitesMock(): Promise<EntitesGroupe> {
   "use cache";
   cacheLife("hours");
   const [filiales, collaborateurs, { packs: catalogue }] = await Promise.all([getFiliales(), getUtilisateurs(), getCataloguePacks()]);

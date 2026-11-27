@@ -45,10 +45,7 @@ export function CadreRepliable({ largeur = "standard", className, children }: { 
 
   return (
     <ContexteRepli.Provider value={{ replie, basculer }}>
-      <div
-        data-replie={replie}
-        className={cn("group/cadre min-h-screen", LARGEURS[largeur], "data-[replie=true]:[--largeur-barre:var(--spacing-sidebar-collapsed)]", className)}
-      >
+      <div data-replie={replie} className={cn("group/cadre min-h-screen", LARGEURS[largeur], "data-[replie=true]:[--largeur-barre:var(--spacing-sidebar-collapsed)]", className)}>
         {children}
       </div>
     </ContexteRepli.Provider>

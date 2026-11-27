@@ -15,7 +15,12 @@ const IMPACTS = ["1. Mineur", "2. Modéré", "3. Significatif", "4. Majeur", "5.
 type Style = { fond: string; etiquette: string; nombre: string; marqueur: { point: string } | { icone: string } };
 
 const TONS: Record<TonCase, Style> = {
-  blanc: { fond: "bg-surface-container-lowest hover:bg-surface-container-low ring-1 ring-outline-variant/30", etiquette: "text-outline", nombre: "text-on-surface-variant", marqueur: { point: "bg-outline-variant" } },
+  blanc: {
+    fond: "bg-surface-container-lowest hover:bg-surface-container-low ring-1 ring-outline-variant/30",
+    etiquette: "text-outline",
+    nombre: "text-on-surface-variant",
+    marqueur: { point: "bg-outline-variant" },
+  },
   "gris-clair": { fond: "bg-surface-container-low hover:bg-surface-container", etiquette: "text-outline", nombre: "text-on-surface-variant", marqueur: { point: "bg-outline-variant" } },
   gris: { fond: "bg-surface-container hover:bg-surface-container-high", etiquette: "text-outline", nombre: "text-on-surface", marqueur: { point: "bg-secondary-fixed-dim" } },
   "gris-fonce": { fond: "bg-surface-container-high hover:bg-secondary-fixed-dim/40", etiquette: "text-outline", nombre: "text-on-surface", marqueur: { point: "bg-secondary-fixed-dim" } },
@@ -23,13 +28,22 @@ const TONS: Record<TonCase, Style> = {
   "vert-fort": { fond: "bg-secondary-fixed/60 hover:bg-secondary-fixed", etiquette: "text-outline", nombre: "text-on-surface", marqueur: { point: "bg-secondary" } },
   rose: { fond: "bg-tertiary-fixed-dim/40 hover:bg-tertiary-fixed-dim", etiquette: "text-outline", nombre: "text-on-surface", marqueur: { point: "bg-on-tertiary-container" } },
   alerte: { fond: "bg-error-container/80 hover:bg-error-container ring-1 ring-error/20", etiquette: "text-error font-bold", nombre: "text-error", marqueur: { icone: "priority_high" } },
-  "critique-contour": { fond: "bg-error-container text-on-error-container hover:bg-error/20 ring-1 ring-error", etiquette: "text-error font-bold", nombre: "text-error", marqueur: { icone: "crisis_alert" } },
+  "critique-contour": {
+    fond: "bg-error-container text-on-error-container hover:bg-error/20 ring-1 ring-error",
+    etiquette: "text-error font-bold",
+    nombre: "text-error",
+    marqueur: { icone: "crisis_alert" },
+  },
   critique: { fond: "bg-error text-on-error hover:opacity-95 shadow-xs", etiquette: "text-on-error/80 font-bold", nombre: "text-on-error", marqueur: { icone: "crisis_alert" } },
 };
 
 function Case({ p, i, nombre, ton, selectionnee, onClick }: { p: number; i: number; nombre: number; ton: TonCase; selectionnee: boolean; onClick: () => void }) {
   const s = TONS[ton];
-  const etiquette = <span className={cn("font-caption text-tiny font-mono", s.etiquette)}>P{p} × I{i}</span>;
+  const etiquette = (
+    <span className={cn("font-caption text-tiny font-mono", s.etiquette)}>
+      P{p} × I{i}
+    </span>
+  );
   const marqueur =
     "point" in s.marqueur ? (
       <span className={cn("h-2 w-2 rounded-full", s.marqueur.point)} />
@@ -70,8 +84,12 @@ const REPARTITION: { cle: keyof RepartitionCarte; libelle: string; fond: string;
   { cle: "faible", libelle: "Faible (1-4)", fond: "bg-surface-container-low", titre: "text-outline", valeur: "text-outline" },
 ];
 
-function Matrice({ carte, donnees, selection, onSelect }: { carte: Carte; donnees: CarteThermique; selection: Selection; onSelect: (s: Selection) => void }) {
+function Matrice({ carte, donnees, selection, onSelect, axes }: { carte: Carte; donnees: CarteThermique; selection: Selection; onSelect: (s: Selection) => void; axes?: Cartographie["axes"] }) {
   const residuel = carte === "residuel";
+  // Mode API : libellés des échelons de la méthode ; sinon libellés des maquettes.
+  const probabilites = axes ? [...axes.probabilite].map((l, k) => `${k + 1}. ${l}`).reverse() : PROBABILITES;
+  const impacts = axes ? axes.impact.map((l, k) => `${k + 1}. ${l}`) : IMPACTS;
+  const repartition = axes ? REPARTITION.map((r) => ({ ...r, libelle: r.libelle.replace(/ (.*)$/, "") })) : REPARTITION;
   return (
     <div className="flex flex-1 flex-col">
       <div className="mb-2 flex items-stretch gap-space-xs">
@@ -85,7 +103,7 @@ function Matrice({ carte, donnees, selection, onSelect }: { carte: Carte; donnee
               return (
                 <div key={p} className="flex gap-2">
                   <div className="flex w-35 shrink-0 items-center justify-end pr-2 text-right">
-                    <span className="font-caption text-caption font-medium text-on-surface-variant">{PROBABILITES[l]}</span>
+                    <span className="font-caption text-caption font-medium text-on-surface-variant">{probabilites[l]}</span>
                   </div>
                   <div className="grid flex-1 grid-cols-5 gap-2">
                     {ligne.map((c, k) => {
@@ -101,7 +119,7 @@ function Matrice({ carte, donnees, selection, onSelect }: { carte: Carte; donnee
           <div className="mt-2 flex gap-2 border-t border-outline-variant/40 pt-2">
             <div className="w-35 shrink-0" />
             <div className="grid flex-1 grid-cols-5 gap-2 text-center">
-              {IMPACTS.map((im, k) => (
+              {impacts.map((im, k) => (
                 <span key={im} className={cn("truncate font-caption text-caption font-medium text-on-surface-variant", residuel && k === 4 && "font-bold text-error")}>
                   {im}
                 </span>
@@ -114,7 +132,7 @@ function Matrice({ carte, donnees, selection, onSelect }: { carte: Carte; donnee
         </div>
       </div>
       <div className="mt-space-md grid grid-cols-4 gap-2 border-t border-outline-variant/30 pt-space-md text-center">
-        {REPARTITION.map((r) => {
+        {repartition.map((r) => {
           const ecart = donnees.ecarts?.[r.cle];
           const fond = residuel && r.cle === "faible" ? "bg-secondary-container/40" : r.fond;
           return (
@@ -122,12 +140,7 @@ function Matrice({ carte, donnees, selection, onSelect }: { carte: Carte; donnee
               <span className={cn("font-caption text-caption font-bold", residuel && r.cle === "faible" ? "text-secondary" : r.titre)}>{r.libelle}</span>
               <div className={cn("font-headline-sm text-headline-sm font-bold tabular", residuel && r.cle === "faible" ? "text-primary" : r.valeur)}>
                 {donnees.repartition[r.cle]}
-                {ecart !== undefined && (
-                  <span className={cn("font-caption text-caption font-normal", ecart > 0 && "text-secondary")}>
-                    {" "}
-                    ({ecart > 0 ? `+${ecart}` : ecart})
-                  </span>
-                )}
+                {ecart !== undefined && <span className={cn("font-caption text-caption font-normal", ecart > 0 && "text-secondary")}> ({ecart > 0 ? `+${ecart}` : ecart})</span>}
               </div>
             </div>
           );
@@ -151,7 +164,8 @@ export function CartographieInteractive({ carto, risques }: { carto: Cartographi
     return c.probabilite === p && c.impact === i;
   });
   const depassements = liste.filter((r) => r.residuel.score > carto.seuilAppetence).length;
-  const critique = score >= 16;
+  const niveauCase = carto.niveauxCases?.[p - 1]?.[i - 1] ?? NIVEAU_CASE(score);
+  const critique = carto.niveauxCases ? niveauCase === "Critique" : score >= 16;
 
   return (
     <>
@@ -170,7 +184,7 @@ export function CartographieInteractive({ carto, risques }: { carto: Cartographi
               <div className="font-headline-sm text-headline-sm font-bold text-on-surface tabular">{carto.kpis.total}</div>
             </div>
           </div>
-          <Matrice carte="inherent" donnees={carto.inherent} selection={selection} onSelect={setSelection} />
+          <Matrice carte="inherent" donnees={carto.inherent} selection={selection} onSelect={setSelection} axes={carto.axes} />
         </div>
         <div className="relative flex flex-col overflow-hidden rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
           <div className="-mx-space-xl -mt-space-xl mb-space-md flex items-start justify-between rounded-t-xl bg-secondary-container/20 p-space-xl pb-space-md">
@@ -186,7 +200,7 @@ export function CartographieInteractive({ carto, risques }: { carto: Cartographi
               <div className="font-headline-sm text-headline-sm font-bold text-primary tabular">{carto.attenuationBrute}</div>
             </div>
           </div>
-          <Matrice carte="residuel" donnees={carto.residuel} selection={selection} onSelect={setSelection} />
+          <Matrice carte="residuel" donnees={carto.residuel} selection={selection} onSelect={setSelection} axes={carto.axes} />
         </div>
       </div>
 
@@ -199,7 +213,7 @@ export function CartographieInteractive({ carto, risques }: { carto: Cartographi
             <div>
               <div className="flex flex-wrap items-center gap-space-sm">
                 <h3 className="font-headline-sm text-headline-sm font-bold text-primary">
-                  Risques positionnés dans la cellule sélectionnée ({libelleCarte} P:{p} × I:{i} — {NIVEAU_CASE(score)})
+                  Risques positionnés dans la cellule sélectionnée ({libelleCarte} P:{p} × I:{i} — {niveauCase})
                 </h3>
                 <span className={cn("rounded px-2 py-0.5 font-caption text-caption font-bold uppercase", critique ? "bg-error text-on-error" : "bg-surface-container-high text-on-surface")}>
                   Score {libelleCarte} : {score}
@@ -209,12 +223,13 @@ export function CartographieInteractive({ carto, risques }: { carto: Cartographi
                 <p className="mt-0.5 flex items-center gap-1 font-body-sm text-body-sm font-medium text-error">
                   <span className="material-symbols-outlined text-icon-sm">report</span>
                   <span>
-                    {depassements} risque{depassements > 1 ? "s" : ""} résiduel{depassements > 1 ? "s" : ""} dépasse{depassements > 1 ? "nt" : ""} actuellement le seuil d&apos;appétence fixé par le Conseil d&apos;Administration (Score {score} &gt; Seuil {carto.seuilAppetence}).
+                    {depassements} risque{depassements > 1 ? "s" : ""} résiduel{depassements > 1 ? "s" : ""} dépasse{depassements > 1 ? "nt" : ""} actuellement le seuil d&apos;appétence fixé par le
+                    Conseil d&apos;Administration (Score {score} &gt; Seuil {carto.seuilAppetence}).
                   </span>
                 </p>
               ) : (
                 <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-                  {liste.length} risque{liste.length > 1 ? "s" : ""} du registre dans cette cellule, sous le seuil d&apos;appétence du Conseil.
+                  {liste.length} risque{liste.length > 1 ? "s" : ""} du registre dans cette cellule{carto.appetence ? "." : ", sous le seuil d’appétence du Conseil."}
                 </p>
               )}
             </div>
@@ -266,7 +281,7 @@ export function CartographieInteractive({ carto, risques }: { carto: Cartographi
                   <tr key={r.id} className="transition-colors hover:bg-surface-container-low">
                     <td className="px-space-md py-3 font-mono font-bold text-primary">
                       <Link href={`/risques/${r.id}`} className="rounded bg-surface-container px-2 py-0.5 text-primary">
-                        {r.id}
+                        {r.reference ?? r.id}
                       </Link>
                     </td>
                     <td className="px-space-md py-3">
@@ -295,7 +310,11 @@ export function CartographieInteractive({ carto, risques }: { carto: Cartographi
                       <div
                         className={cn(
                           "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-label-sm text-label-sm font-bold",
-                          r.controles === 0 ? "bg-error-container text-on-error-container" : majorite || tousEfficaces ? "bg-secondary-container/40 text-on-secondary-container" : "bg-surface-container text-on-surface",
+                          r.controles === 0
+                            ? "bg-error-container text-on-error-container"
+                            : majorite || tousEfficaces
+                              ? "bg-secondary-container/40 text-on-secondary-container"
+                              : "bg-surface-container text-on-surface",
                         )}
                       >
                         <span className={cn("material-symbols-outlined text-icon-xs", r.controles === 0 ? "text-error" : majorite ? "text-secondary" : "text-outline")}>

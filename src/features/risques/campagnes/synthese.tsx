@@ -25,12 +25,7 @@ export function KpisCampagne({ donnees }: { donnees: CampagneEnCours }) {
         <ValeurKpi>{campagne.taux} %</ValeurKpi>
         <span className="font-caption text-caption font-medium text-outline">{campagne.libelle}</span>
       </CarteKpi>
-      <CarteKpi
-        titre="Revues à valider"
-        icone="rule"
-        iconeClassName="bg-warning-tint text-warning"
-        pied={<div className={PIED_KPI}>Soumises par les propriétaires, en attente de la 2nde ligne</div>}
-      >
+      <CarteKpi titre="Revues à valider" icone="rule" iconeClassName="bg-warning-tint text-warning" pied={<div className={PIED_KPI}>Soumises par les propriétaires, en attente de la 2nde ligne</div>}>
         <ValeurKpi className="text-warning">{synthese.soumises}</ValeurKpi>
         <span className="font-caption text-caption font-medium text-outline">revues en validation</span>
       </CarteKpi>
@@ -48,12 +43,7 @@ export function KpisCampagne({ donnees }: { donnees: CampagneEnCours }) {
         <ValeurKpi className="text-error">{synthese.aggraves}</ValeurKpi>
         <span className="font-caption text-caption font-medium text-outline">risques signalés par les propriétaires</span>
       </CarteKpi>
-      <CarteKpi
-        titre="Clôture de la campagne"
-        icone="flag"
-        iconeClassName="bg-secondary-container/50 text-primary-container"
-        pied={<div className={PIED_KPI}>Comité des Risques le 27/03/2025</div>}
-      >
+      <CarteKpi titre="Clôture de la campagne" icone="flag" iconeClassName="bg-secondary-container/50 text-primary-container" pied={<div className={PIED_KPI}>Comité des Risques le 27/03/2025</div>}>
         <ValeurKpi>{donnees.echeance.slice(0, 5)}</ValeurKpi>
         <span className="rounded bg-primary-container px-2 py-0.5 text-mini leading-none font-bold text-on-primary uppercase">J-{donnees.joursRestants}</span>
       </CarteKpi>

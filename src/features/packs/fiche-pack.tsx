@@ -35,10 +35,7 @@ export function FichePack({ pack, onClose }: { pack: PackReglementaire | null; o
 
   return (
     <>
-      <div
-        onClick={onClose}
-        className={cn("fixed inset-0 z-50 bg-inverse-surface/40 transition-opacity duration-300", ouvert ? "opacity-100" : "pointer-events-none opacity-0")}
-      />
+      <div onClick={onClose} className={cn("fixed inset-0 z-50 bg-inverse-surface/40 transition-opacity duration-300", ouvert ? "opacity-100" : "pointer-events-none opacity-0")} />
       <aside
         role="dialog"
         aria-modal="true"
@@ -89,9 +86,7 @@ export function FichePack({ pack, onClose }: { pack: PackReglementaire | null; o
                 </div>
               </div>
               <div className="space-y-space-md">
-                <h4 className="text-mini font-semibold tracking-wider text-on-surface uppercase">
-                  Décomposition des {p.obligations} Obligations Prudentielles
-                </h4>
+                <h4 className="text-mini font-semibold tracking-wider text-on-surface uppercase">Décomposition des {p.obligations} Obligations Prudentielles</h4>
                 <div className="space-y-space-sm">
                   {p.fiche.sections.map((s) => (
                     <div key={s.titre} className="rounded bg-surface-container-lowest p-3 shadow-outline">
@@ -109,14 +104,8 @@ export function FichePack({ pack, onClose }: { pack: PackReglementaire | null; o
                   <Icon name="tune" className="text-primary-container" />
                   <span>Assistant de paramétrage d&apos;applicabilité</span>
                 </span>
-                <p className="text-body-sm text-on-surface-variant">
-                  Sélectionnez la filiale à rattacher pour générer automatiquement les {p.fiche.controlesTypes} contrôles types :
-                </p>
-                <select
-                  key={p.id}
-                  aria-label="Filiale à rattacher"
-                  className="h-9 w-full rounded bg-surface-container-low px-space-sm text-body-sm text-on-surface shadow-outline"
-                >
+                <p className="text-body-sm text-on-surface-variant">Sélectionnez la filiale à rattacher pour générer automatiquement les {p.fiche.controlesTypes} contrôles types :</p>
+                <select key={p.id} aria-label="Filiale à rattacher" className="h-9 w-full rounded bg-surface-container-low px-space-sm text-body-sm text-on-surface shadow-outline">
                   {p.fiche.filiales.map((f) => (
                     <option key={f}>{f}</option>
                   ))}

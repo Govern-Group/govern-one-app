@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { Notification, TonNotification } from "@/types/notifications";
@@ -40,17 +40,64 @@ type Props = {
   parametresHref?: string;
 };
 
+/*
+ * État « lu » mémorisé dans ce navigateur (aucune API de notifications).
+ * Stockage indisponible (navigation privée, données bloquées) : l'état reste en mémoire le temps de la page.
+ */
+const CLE_LUES = "govern-one:notifications-lues";
+const abonnes = new Set<() => void>();
+const abonner = (f: () => void) => {
+  abonnes.add(f);
+  return () => {
+    abonnes.delete(f);
+  };
+};
+const instantane = () => {
+  try {
+    return localStorage.getItem(CLE_LUES) ?? "[]";
+  } catch {
+    return "[]";
+  }
+};
+
+/** Ajoute ou retire des notifications lues (200 mémorisées au plus). */
+function memoriserLues(ids: string[], lue: boolean) {
+  try {
+    const actuelles = new Set(JSON.parse(instantane()) as string[]);
+    for (const id of ids)
+      if (lue) actuelles.add(id);
+      else actuelles.delete(id);
+    localStorage.setItem(CLE_LUES, JSON.stringify([...actuelles].slice(-200)));
+    abonnes.forEach((f) => f());
+  } catch {
+    // Stockage indisponible : l'état en mémoire suffit.
+  }
+}
+
 /** Cloche de la barre du haut ouvrant la liste des notifications (lecture, filtre, marquage). */
 export function MenuNotifications({ notifications, variante, parametresHref }: Props) {
   const { ouvert, setOuvert, conteneur, surToucheMenu } = useMenuDeroulant();
   const menuId = useId();
-  const [liste, setListe] = useState(notifications);
+  const [memoire, setListe] = useState(notifications);
+  const brut = useSyncExternalStore(abonner, instantane, () => "[]");
+  const liste = useMemo(() => {
+    let lues: Set<string>;
+    try {
+      lues = new Set(JSON.parse(brut) as string[]);
+    } catch {
+      lues = new Set();
+    }
+    return memoire.map((n) => (lues.has(n.id) ? { ...n, lue: true } : n));
+  }, [memoire, brut]);
   const [filtre, setFiltre] = useState<"toutes" | "non-lues">("toutes");
   const nonLues = liste.filter((n) => !n.lue).length;
   const affichees = filtre === "non-lues" ? liste.filter((n) => !n.lue) : liste;
   const v = VARIANTES[variante];
 
-  const marquer = (id: string, lue: boolean) => setListe((l) => l.map((n) => (n.id === id ? { ...n, lue } : n)));
+  const marquer = (id: string, lue: boolean) => {
+    setListe((l) => l.map((n) => (n.id === id ? { ...n, lue } : n)));
+    memoriserLues([id], lue);
+  };
 
   return (
     <div ref={conteneur} className="relative">
@@ -64,9 +111,7 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
         className={cn("relative flex items-center justify-center transition-colors", v.bouton, ouvert && "bg-surface-container-high")}
       >
         <Icon name="notifications" size={v.icone} />
-        {nonLues > 0 && (
-          <span className={cn("absolute flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny font-bold text-on-error tabular", v.pastille)}>{nonLues}</span>
-        )}
+        {nonLues > 0 && <span className={cn("absolute flex h-4 w-4 items-center justify-center rounded-full bg-error text-tiny font-bold text-on-error tabular", v.pastille)}>{nonLues}</span>}
       </button>
 
       {ouvert && (
@@ -85,7 +130,13 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
             <button
               type="button"
               disabled={nonLues === 0}
-              onClick={() => setListe((l) => l.map((n) => ({ ...n, lue: true })))}
+              onClick={() => {
+                setListe((l) => l.map((n) => ({ ...n, lue: true })));
+                memoriserLues(
+                  liste.map((n) => n.id),
+                  true,
+                );
+              }}
               className="text-body-sm font-semibold text-secondary hover:text-primary disabled:pointer-events-none disabled:text-outline"
             >
               Tout marquer comme lu

@@ -1,15 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type {
-  FamilleRisque,
-  IndicateurRapport,
-  NoticeMethodologique,
-  RemediationFiliale,
-  SegmentRemediation,
-  TendanceConformite,
-  TonIndicateur,
-} from "@/types/rapports";
+import type { FamilleRisque, IndicateurRapport, NoticeMethodologique, RemediationFiliale, SegmentRemediation, TendanceConformite, TonIndicateur } from "@/types/rapports";
 
 const TON_TEXTE: Record<TonIndicateur, string> = { primary: "text-primary", secondary: "text-secondary", tertiary: "text-tertiary" };
 const CARTE = "space-y-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs";
@@ -36,12 +28,7 @@ export function IndicateursRapport({ indicateurs }: { indicateurs: IndicateurRap
           </div>
           <div className="flex items-baseline gap-2">
             <span className={cn("text-headline-lg font-bold tabular", TON_TEXTE[k.valeurTon])}>{k.valeur}</span>
-            <span
-              className={cn(
-                "inline-flex items-center text-caption tabular",
-                k.complement.ton === "secondary" ? "font-bold text-secondary" : "font-medium text-outline",
-              )}
-            >
+            <span className={cn("inline-flex items-center text-caption tabular", k.complement.ton === "secondary" ? "font-bold text-secondary" : "font-medium text-outline")}>
               {k.complement.icone && <Icon name={k.complement.icone} size="xs" />}
               {k.complement.texte}
             </span>
@@ -73,9 +60,7 @@ export function TendanceSection({ tendance }: { tendance: TendanceConformite }) 
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
           <h2 className={TITRE_CARTE}>Évolution temporelle de la conformité prudentielle (Tendance 2025-2026)</h2>
-          <p className="text-body-sm text-on-surface-variant">
-            Comparatif consolidé vs Seuil réglementaire de vigilance BCEAO ({seuil}%) et performances filiales.
-          </p>
+          <p className="text-body-sm text-on-surface-variant">Comparatif consolidé vs Seuil réglementaire de vigilance BCEAO ({seuil}%) et performances filiales.</p>
         </div>
         <LienDetail href="/plan-conformite">Voir les données sources (Tableau 1.1)</LienDetail>
       </div>
@@ -231,12 +216,7 @@ export function Remediations({ segments, filiales }: { segments: SegmentRemediat
               </div>
               <div className="flex items-center gap-3">
                 <span className={cn("font-bold tabular", f.vigilance ? "text-primary" : "text-secondary")}>{f.conformite}% conforme</span>
-                <span
-                  className={cn(
-                    "rounded px-2 py-0.5 text-caption text-error tabular",
-                    f.vigilance ? "bg-error-container/60 font-bold" : "bg-error-container/40 font-medium",
-                  )}
-                >
+                <span className={cn("rounded px-2 py-0.5 text-caption text-error tabular", f.vigilance ? "bg-error-container/60 font-bold" : "bg-error-container/40 font-medium")}>
                   {f.retards} {f.retards > 1 ? "retards" : "retard"}
                 </span>
               </div>

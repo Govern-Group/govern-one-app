@@ -58,11 +58,7 @@ const OPTIONS: { id: keyof Filtres; libelle: string; options: [string, string][]
   },
 ];
 
-const normaliser = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+const normaliser = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 function correspond(pack: PackReglementaire, f: Filtres, recherche: string) {
   if (f.juridiction !== "all" && !pack.juridictions.includes(f.juridiction)) return false;
@@ -132,8 +128,7 @@ const TOASTS: Partial<Record<TypeActionPack, { titre: string; description: strin
 };
 
 const BOUTON_PIED = "flex h-9 flex-1 items-center justify-center gap-1.5 rounded px-space-md text-label-sm font-semibold transition-colors";
-const BOUTON_ICONE =
-  "h-9 rounded bg-surface-container-lowest px-3 text-label-sm text-on-surface-variant shadow-outline transition-colors hover:bg-surface-container-low hover:text-on-surface";
+const BOUTON_ICONE = "h-9 rounded bg-surface-container-lowest px-3 text-label-sm text-on-surface-variant shadow-outline transition-colors hover:bg-surface-container-low hover:text-on-surface";
 
 /** Recherche, filtres, bascule grille / liste et tiroir de détail des packs. */
 export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
@@ -154,10 +149,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
   }, []);
 
   // Tant que l'utilisateur n'a ni cherché ni filtré, le catalogue présente la sélection à la une.
-  const visibles = useMemo(
-    () => (modifie || recherche ? packs.filter((p) => correspond(p, filtres, recherche)) : packs.filter((p) => p.enAvant)),
-    [packs, filtres, recherche, modifie],
-  );
+  const visibles = useMemo(() => (modifie || recherche ? packs.filter((p) => correspond(p, filtres, recherche)) : packs.filter((p) => p.enAvant)), [packs, filtres, recherche, modifie]);
 
   const agir = (pack: PackReglementaire) => {
     const t = TOASTS[pack.action];
@@ -213,9 +205,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
               placeholder="Rechercher un pack, un texte officiel, un régulateur (ex: Circulaire 04-2021, DORA, Bâle III, CEMAC)..."
               className="h-10 w-full rounded bg-surface-container-low pr-24 pl-10 text-body-md text-on-surface shadow-outline transition-all placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:outline-hidden"
             />
-            <span className="absolute top-1/2 right-3 -translate-y-1/2 rounded bg-surface-container px-1.5 py-0.5 text-caption text-on-surface-variant">
-              Esc pour effacer
-            </span>
+            <span className="absolute top-1/2 right-3 -translate-y-1/2 rounded bg-surface-container px-1.5 py-0.5 text-caption text-on-surface-variant">Esc pour effacer</span>
           </div>
           <div className="flex items-center gap-1 self-end rounded bg-surface-container-low p-1 shadow-outline lg:self-center">
             {(
@@ -294,10 +284,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
       ) : vue === "grille" ? (
         <section id="catalog-grid" className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-3">
           {visibles.map((pack) => (
-            <article
-              key={pack.id}
-              className="flex flex-col justify-between rounded bg-surface-container-lowest p-space-xl shadow-outline transition-all hover:bg-surface-bright"
-            >
+            <article key={pack.id} className="flex flex-col justify-between rounded bg-surface-container-lowest p-space-xl shadow-outline transition-all hover:bg-surface-bright">
               <div className="space-y-space-md">
                 <div className="flex items-start justify-between gap-space-sm">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -307,14 +294,10 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
                       {pack.statut === "regulee" && <Icon name="lock" size="xs" />}
                       {pack.statutLibelle}
                     </span>
-                    <span className="flex h-6 items-center rounded bg-surface-container px-2 text-caption font-semibold text-on-surface-variant">
-                      {pack.etiquette}
-                    </span>
+                    <span className="flex h-6 items-center rounded bg-surface-container px-2 text-caption font-semibold text-on-surface-variant">{pack.etiquette}</span>
                   </div>
                   {"badge" in pack.marque ? (
-                    <span className="rounded bg-primary-fixed px-2 py-0.5 text-tiny font-semibold tracking-wider text-on-primary-fixed uppercase">
-                      {pack.marque.badge}
-                    </span>
+                    <span className="rounded bg-primary-fixed px-2 py-0.5 text-tiny font-semibold tracking-wider text-on-primary-fixed uppercase">{pack.marque.badge}</span>
                   ) : (
                     <Icon name={pack.marque.icone} size="lg" title={pack.marque.titre} className={MARQUE[pack.marque.ton]} />
                   )}
@@ -399,9 +382,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
                         <span className={cn("rounded px-2 py-0.5 text-mini font-semibold", MATURITE[pack.maturite].classe)}>{MATURITE[pack.maturite].libelle}</span>
                       </td>
                       <td className="px-space-md">
-                        <span className={cn("rounded px-2 py-0.5 text-mini font-semibold", STATUTS_TABLE[pack.statut])}>
-                          {pack.statutTable ?? pack.statutLibelle}
-                        </span>
+                        <span className={cn("rounded px-2 py-0.5 text-mini font-semibold", STATUTS_TABLE[pack.statut])}>{pack.statutTable ?? pack.statutLibelle}</span>
                       </td>
                       <td className="px-space-md text-right">
                         {pack.action === "plan" || pack.action === "livrables" ? (

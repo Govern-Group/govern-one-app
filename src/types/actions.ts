@@ -23,7 +23,7 @@ export type Action = {
 /** Onglets de la file de travail. */
 export type OngletFile = "a-faire" | "a-valider" | "en-retard" | "cloturees";
 
-export type PrioriteFile = "urgente" | "haute" | "critique" | "moyenne";
+export type PrioriteFile = "urgente" | "haute" | "critique" | "moyenne" | "basse";
 
 /** Nature de l'objet GRC auquel l'action est rattachée. */
 export type NatureObjet = "risque" | "recommandation" | "obligation" | "deficience" | "injonction" | "politique";
@@ -111,6 +111,27 @@ export type ActionOperationnelle = {
     /** Empreinte abrégée du journal d'intégrité. */
     hash: string;
   };
+  /** Présent quand l’action vient de l’API réelle (`/actions`) : pilote les opérations du panneau. */
+  api?: ExtraActionApi;
+};
+
+export type ExtraActionApi = {
+  id: string;
+  /** open, in-progress, blocked, closing, closed, cancelled… */
+  statut: string;
+  statutLibelle: string;
+  accepte: boolean;
+  brouillon: boolean;
+  /** Je suis le responsable de l’action. */
+  responsable: boolean;
+  /** L’action attend mon visa (file « À valider »). */
+  aValider: boolean;
+  /** Échéance AAAA-MM-JJ (borne du report). */
+  echeanceIso: string;
+  reports: number;
+  entityId: string;
+  /** Preuves déjà liées à l’action (citables à la clôture). */
+  preuves: { id: string; nom: string }[];
 };
 
 /** Indicateurs en tête de l'écran « Mes actions ». */

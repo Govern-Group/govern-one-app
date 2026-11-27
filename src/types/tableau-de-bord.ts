@@ -23,22 +23,7 @@ export type ConformitePack = {
 };
 
 /** Ton d'une case de la matrice thermique du cockpit. */
-export type TonCellule =
-  | "gris-50"
-  | "gris"
-  | "gris-150"
-  | "vert-40"
-  | "vert-50"
-  | "vert-60"
-  | "vert"
-  | "rose-40"
-  | "rose-60"
-  | "rose-70"
-  | "rose"
-  | "rouge-80"
-  | "rouge-85"
-  | "rouge"
-  | "brun";
+export type TonCellule = "gris-50" | "gris" | "gris-150" | "vert-40" | "vert-50" | "vert-60" | "vert" | "rose-40" | "rose-60" | "rose-70" | "rose" | "rouge-80" | "rouge-85" | "rouge" | "brun";
 
 export type CelluleMatrice = { nombre: number; ton: TonCellule; marqueur?: "point" | "alerte"; graisse?: "normal" | "medium" | "bold" };
 

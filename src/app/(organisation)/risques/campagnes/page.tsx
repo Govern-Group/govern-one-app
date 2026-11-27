@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PageBody, PageMain } from "@/components/layout/page";
 import { ToastButton } from "@/components/ui";
 import { getReferentielsRisques } from "@/lib/api/risques";
 import { getCampagneEnCours } from "@/lib/api/risques-campagnes";
+import { getCampagnesReelles } from "@/lib/api/risques-campagnes-reelles";
+import { modeApi } from "@/lib/server/backend";
+import { CampagnesApi, PreparerCampagne } from "@/features/risques/campagnes/campagnes-api";
 import { FileValidation } from "@/features/risques/campagnes/file-validation";
 import { AvancementCampagne, KpisCampagne, PhasesCampagne } from "@/features/risques/campagnes/synthese";
 import { OngletsRegistre } from "@/features/risques/commun";
@@ -10,13 +14,16 @@ import { BOUTON_PRINCIPAL, BOUTON_SECONDAIRE, EnTeteVue, PiedTracabilite } from 
 
 export const metadata: Metadata = { title: "Risques — campagnes de revue" };
 
-export default async function Page() {
+const TITRE = "Campagnes de Revue Périodique du Registre";
+
+/** Maquette : campagne trimestrielle avec file de validation de la 2nde ligne. */
+async function PageMaquette() {
   const [donnees, referentiels] = await Promise.all([getCampagneEnCours(), getReferentielsRisques()]);
   return (
     <PageMain>
       <EnTeteVue
         courant="Campagnes de revue"
-        titre="Campagnes de Revue Périodique du Registre"
+        titre={TITRE}
         description="Revue trimestrielle des cotations par les propriétaires de risques (1re ligne), challenge et validation par la Direction des Risques (2nde ligne), puis présentation au Comité des Risques et au Conseil d'Administration."
         actions={
           <>
@@ -29,7 +36,12 @@ export default async function Page() {
               <span className="material-symbols-outlined text-icon-md text-secondary">notifications_active</span>
               <span>Relancer les propriétaires</span>
             </ToastButton>
-            <ToastButton toast="Préparation de la campagne T2 2025" toastDescription="Le paramétrage de la prochaine campagne sera disponible après la clôture du 31/03/2025." toastTone="info" className={BOUTON_PRINCIPAL}>
+            <ToastButton
+              toast="Préparation de la campagne T2 2025"
+              toastDescription="Le paramétrage de la prochaine campagne sera disponible après la clôture du 31/03/2025."
+              toastTone="info"
+              className={BOUTON_PRINCIPAL}
+            >
               <span className="material-symbols-outlined text-icon-md">event</span>
               <span>Planifier T2 2025</span>
             </ToastButton>
@@ -49,4 +61,42 @@ export default async function Page() {
       </PageBody>
     </PageMain>
   );
+}
+
+async function Campagnes() {
+  return <CampagnesApi donnees={await getCampagnesReelles()} />;
+}
+
+async function BoutonPreparer() {
+  return <PreparerCampagne donnees={await getCampagnesReelles()} className={BOUTON_PRINCIPAL} />;
+}
+
+/** API réelle : campagnes (`/risk-campaigns`), éléments de revue et reconfirmation par les propriétaires. */
+async function PageApi() {
+  const referentiels = await getReferentielsRisques();
+  return (
+    <PageMain>
+      <EnTeteVue
+        courant="Campagnes de revue"
+        titre={TITRE}
+        description="Revue périodique des cotations : à son lancement, chaque risque non clos du périmètre devient un élément que son propriétaire reconfirme ou recote avant la date de fin. La clôture fige un instantané de la cartographie."
+        actions={
+          <Suspense>
+            <BoutonPreparer />
+          </Suspense>
+        }
+      />
+      <PageBody>
+        <OngletsRegistre onglets={referentiels.onglets} actif="campagnes" />
+        <Suspense fallback={<div aria-busy="true" aria-label="Chargement des campagnes" className="h-64 animate-pulse rounded-xl bg-surface-container" />}>
+          <Campagnes />
+        </Suspense>
+        <PiedTracabilite gauche="Campagne de 90 jours au plus • Éléments restants « non revus » à la clôture" droite="Lancement et clôture tracés dans la piste d’audit" />
+      </PageBody>
+    </PageMain>
+  );
+}
+
+export default function Page() {
+  return modeApi() ? <PageApi /> : <PageMaquette />;
 }

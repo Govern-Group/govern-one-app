@@ -109,12 +109,24 @@ export function PortefeuillePlans({ plans, proprietaires }: Props) {
                 <th className="w-10 px-3" scope="col">
                   <span className="sr-only">Déplier</span>
                 </th>
-                <th className="w-24 px-2" scope="col">Plan</th>
-                <th className="min-w-56 px-3" scope="col">Risque traité</th>
-                <th className="min-w-40 px-3" scope="col">Propriétaire</th>
-                <th className="min-w-36 px-3" scope="col">Résiduel → cible</th>
-                <th className="min-w-36 px-3" scope="col">Avancement</th>
-                <th className="min-w-32 px-3" scope="col">Statut</th>
+                <th className="w-24 px-2" scope="col">
+                  Plan
+                </th>
+                <th className="min-w-56 px-3" scope="col">
+                  Risque traité
+                </th>
+                <th className="min-w-40 px-3" scope="col">
+                  Propriétaire
+                </th>
+                <th className="min-w-36 px-3" scope="col">
+                  Résiduel → cible
+                </th>
+                <th className="min-w-36 px-3" scope="col">
+                  Avancement
+                </th>
+                <th className="min-w-32 px-3" scope="col">
+                  Statut
+                </th>
               </tr>
             </thead>
             <tbody className="font-body-sm text-body-sm text-on-surface">
@@ -158,7 +170,7 @@ export function PortefeuillePlans({ plans, proprietaires }: Props) {
                           {p.risqueLibelle}
                         </Link>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-space-xs font-caption text-caption text-outline">
-                          <span className="font-semibold text-secondary">{p.risqueId}</span>
+                          <span className="font-semibold text-secondary">{p.risqueReference ?? p.risqueId}</span>
                           <span>•</span>
                           <span>{p.categorieLibelle}</span>
                           <span>•</span>
@@ -181,7 +193,9 @@ export function PortefeuillePlans({ plans, proprietaires }: Props) {
                         <div className="flex items-center gap-1">
                           <RiskChip niveau={p.niveau} score={p.score} size="sm" />
                           <span className="material-symbols-outlined text-icon-sm text-outline">arrow_forward</span>
-                          <span className="rounded border border-outline-variant/60 px-1.5 py-0.5 font-caption text-caption font-semibold whitespace-nowrap text-secondary tabular">≤ {p.scoreCible}/25</span>
+                          <span className="rounded border border-outline-variant/60 px-1.5 py-0.5 font-caption text-caption font-semibold whitespace-nowrap text-secondary tabular">
+                            ≤ {p.scoreCible}/25
+                          </span>
                         </div>
                       </td>
                       <td className="px-3">
@@ -239,7 +253,12 @@ export function PortefeuillePlans({ plans, proprietaires }: Props) {
                                       <ProgressBar value={a.avancement} size="xs" barClassName={a.statut === "En retard" ? "bg-warning" : "bg-secondary"} label={`Avancement de ${a.id}`} />
                                       <span className="w-9 shrink-0 text-right font-caption text-caption tabular">{a.avancement} %</span>
                                     </div>
-                                    <div className={cn("font-caption text-caption font-semibold md:col-span-1 md:text-right", a.statut === "En retard" ? "text-warning" : a.statut === "Terminée" ? "text-secondary" : "text-outline")}>
+                                    <div
+                                      className={cn(
+                                        "font-caption text-caption font-semibold md:col-span-1 md:text-right",
+                                        a.statut === "En retard" ? "text-warning" : a.statut === "Terminée" ? "text-secondary" : "text-outline",
+                                      )}
+                                    >
                                       {a.statut}
                                     </div>
                                   </li>
@@ -247,7 +266,9 @@ export function PortefeuillePlans({ plans, proprietaires }: Props) {
                               </ul>
                             )}
                             <div className="flex flex-wrap items-center justify-between gap-space-sm border-t border-outline-variant/30 px-space-md py-space-sm font-caption text-caption text-outline">
-                              <span className="tabular">Budget alloué : {formatMillionsFcfa(p.budget)}</span>
+                              <span className="tabular">
+                                {p.risqueReference ? `${p.actions.length} action${p.actions.length > 1 ? "s" : ""} (module Actions)` : `Budget alloué : ${formatMillionsFcfa(p.budget)}`}
+                              </span>
                               <div className="flex items-center gap-space-md">
                                 <button
                                   type="button"

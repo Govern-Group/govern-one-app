@@ -1,4 +1,6 @@
 import { cacheLife } from "next/cache";
+import { modeApi } from "@/lib/server/backend";
+import { getRegistreIncidentsReel } from "./risques-incidents-reels";
 import { entitesFiltre, proprietairesRisques, risques } from "@/mocks/data/risques";
 import { appetencePertesAnnuelle, categoriesBale, incidents } from "@/mocks/data/risques-incidents";
 import type { IncidentDetaille, RegistreIncidents } from "@/types/risques-incidents";
@@ -12,8 +14,13 @@ function jours(date: string) {
 const arrondi = (n: number) => Math.round(n * 10) / 10;
 const MOIS = ["Janvier 2025", "Février 2025", "Mars 2025"];
 
-/** Base des incidents et pertes opérationnelles de l'exercice, du plus récent au plus ancien. */
+/** Base des incidents : API réelle si configurée, sinon maquettes. */
 export async function getRegistreIncidents(): Promise<RegistreIncidents> {
+  return modeApi() ? getRegistreIncidentsReel() : getRegistreIncidentsMock();
+}
+
+/** Maquettes : incidents et pertes de l'exercice, du plus récent au plus ancien. */
+async function getRegistreIncidentsMock(): Promise<RegistreIncidents> {
   "use cache";
   cacheLife("hours");
   const liste: IncidentDetaille[] = incidents

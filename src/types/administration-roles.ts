@@ -65,10 +65,15 @@ export type ModificationDroits = {
 export type RoleRbacDonnees = Omit<RoleRbac, "titulaires"> & { titulaires: string[] };
 export type ModificationDroitsDonnees = Omit<ModificationDroits, "auteur"> & { auteur: string };
 
+/** Permission fine du catalogue API, rangée dans une case de la matrice (domaine × niveau). */
+export type PermissionCatalogue = { cle: string; libelle: string; domaine: IdModule; droit: Droit };
+
 export type CampagneRevue = { libelle: string; echeance: string; avancement: number; revus: number; total: number };
 
 export type RolesPermissions = {
   totalMembres: number;
+  /** Comptes distincts portant au moins un rôle (un compte peut cumuler plusieurs affectations) ; absent : somme des effectifs. */
+  membresAffectes?: number;
   /** Auteur des modifications faites depuis l'écran. */
   utilisateurCourant: { nom: string; initiales: string };
   /** Entités proposées comme périmètre d'un nouveau rôle. */
@@ -79,4 +84,6 @@ export type RolesPermissions = {
   derogations: DerogationSod[];
   journal: ModificationDroits[];
   campagne: CampagneRevue;
+  /** Présent quand l’écran lit l’API : création et modification réelles des rôles. */
+  api?: { rolesPersonnalises: boolean; edition: string; catalogue: PermissionCatalogue[] };
 };

@@ -36,9 +36,7 @@ export async function getCentreExport(): Promise<CentreExport> {
   const courant = collaborateurs.find((u) => u.id === UTILISATEUR_COURANT);
   if (!courant) throw new Error("Utilisateur courant introuvable");
 
-  const entites = filiales
-    .filter((f): f is typeof f & { id: EntiteExportId } => f.id !== "groupe")
-    .map((f) => ({ id: f.id, libelle: f.nomCourt, regulateur: f.regulateur }));
+  const entites = filiales.filter((f): f is typeof f & { id: EntiteExportId } => f.id !== "groupe").map((f) => ({ id: f.id, libelle: f.nomCourt, regulateur: f.regulateur }));
 
   return {
     plan: planReversibilite,

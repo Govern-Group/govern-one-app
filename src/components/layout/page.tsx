@@ -19,11 +19,7 @@ const CORPS: Record<Variante, string> = {
 
 /** Zone principale sous la barre du haut fixe. */
 export function PageMain({ children, variant = "app", className }: { children: ReactNode; variant?: Variante; className?: string }) {
-  return (
-    <main className={cn("min-h-screen w-full grow bg-background", variant === "externe" ? "pt-20" : "pt-16", className)}>
-      {children}
-    </main>
-  );
+  return <main className={cn("min-h-screen w-full grow bg-background", variant === "externe" ? "pt-20" : "pt-16", className)}>{children}</main>;
 }
 
 /** Contenu d'une page : gouttières et espacement vertical standard entre blocs. */

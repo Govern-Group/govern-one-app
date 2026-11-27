@@ -7,22 +7,12 @@ import type { ModeleRapport, RapportPlanifie } from "@/types/rapports";
 const SOUS_TITRE = "flex items-center justify-between px-1 text-caption font-semibold tracking-wider text-outline uppercase";
 
 /** Bibliothèque des modèles officiels (filtrable, sélectionnable) et rapports planifiés. */
-export function BibliothequeModeles({
-  modeles,
-  selectionInitiale,
-  planifies,
-}: {
-  modeles: ModeleRapport[];
-  selectionInitiale: string;
-  planifies: RapportPlanifie[];
-}) {
+export function BibliothequeModeles({ modeles, selectionInitiale, planifies }: { modeles: ModeleRapport[]; selectionInitiale: string; planifies: RapportPlanifie[] }) {
   const [filtre, setFiltre] = useState("");
   const [selection, setSelection] = useState(selectionInitiale);
   const toast = useToast();
   const terme = filtre.trim().toLowerCase();
-  const visibles = terme
-    ? modeles.filter((m) => `${m.titre} ${m.description} ${m.frequence} ${m.reference ?? ""}`.toLowerCase().includes(terme))
-    : modeles;
+  const visibles = terme ? modeles.filter((m) => `${m.titre} ${m.description} ${m.frequence} ${m.reference ?? ""}`.toLowerCase().includes(terme)) : modeles;
 
   return (
     <div className="space-y-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
@@ -62,9 +52,7 @@ export function BibliothequeModeles({
               <div className="space-y-1 pl-2">
                 <div className="flex items-start justify-between gap-1">
                   <span className="text-label-sm leading-snug font-bold text-primary">{m.titre}</span>
-                  <span className="inline-flex shrink-0 rounded bg-tertiary-fixed px-1.5 py-0.5 text-tiny font-bold text-on-tertiary-fixed">
-                    {m.reference ?? m.frequence}
-                  </span>
+                  <span className="inline-flex shrink-0 rounded bg-tertiary-fixed px-1.5 py-0.5 text-tiny font-bold text-on-tertiary-fixed">{m.reference ?? m.frequence}</span>
                 </div>
                 <p className="line-clamp-2 text-body-sm text-on-surface-variant">{m.description}</p>
                 <div className="flex items-center gap-2 pt-1 text-mini font-medium text-secondary">

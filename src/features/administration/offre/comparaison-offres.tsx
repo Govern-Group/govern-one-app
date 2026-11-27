@@ -4,8 +4,18 @@ import type { OffreFactures, ValeurComparaison } from "@/types/administration-of
 import { BOUTON_CARTE, CARTE, EnTeteBloc } from "./commun";
 
 function Valeur({ valeur }: { valeur: ValeurComparaison }) {
-  if (valeur === true) return <span className="material-symbols-outlined text-icon-lg text-secondary" aria-label="Inclus">check_circle</span>;
-  if (valeur === false) return <span className="material-symbols-outlined text-icon-lg text-outline-variant" aria-label="Non inclus">remove</span>;
+  if (valeur === true)
+    return (
+      <span className="material-symbols-outlined text-icon-lg text-secondary" aria-label="Inclus">
+        check_circle
+      </span>
+    );
+  if (valeur === false)
+    return (
+      <span className="material-symbols-outlined text-icon-lg text-outline-variant" aria-label="Non inclus">
+        remove
+      </span>
+    );
   return <span className="tabular">{valeur}</span>;
 }
 

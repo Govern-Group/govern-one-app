@@ -24,13 +24,22 @@ export function KpisRegistre({ risques, synthese }: { risques: RisqueDetaille[];
   const nb = (f: (r: RisqueDetaille) => boolean) => risques.filter(f).length;
   const critiques = nb((r) => r.residuel.niveau === "critique");
   const ecart = critiques - synthese.seuilCritiques;
-  const repartition = `${nb((r) => r.categorie === "jur")} réglem. • ${nb((r) => r.categorie === "op")} opérat. • ${nb((r) => r.categorie === "credit")} crédit • ${nb(
-    (r) => r.categorie === "cyber",
-  )} cyber • ${nb((r) => r.categorie === "gouv" || r.categorie === "aml")} conf.`;
+  const de = (...codes: string[]) => nb((r) => codes.includes(r.categorie));
+  // Codes mockés et codes de la taxonomie de l'organisation (API).
+  const repartition = `${de("jur", "CONFORMITE")} réglem. • ${de("op", "OPERATIONNEL", "CONTINUITE")} opérat. • ${de("credit", "FINANCIER")} crédit • ${de("cyber", "SI_CYBER")} cyber • ${de("gouv", "aml", "CORRUPTION")} conf.`;
   const { couverture: cv, campagne: cp } = synthese;
   return (
     <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-4">
-      <Carte titre="Total Risques Actifs" icone="dataset" iconeClassName="bg-surface-container text-secondary" pied={<div className={cn(PIED, "truncate")} title={repartition}>{repartition}</div>}>
+      <Carte
+        titre="Total Risques Actifs"
+        icone="dataset"
+        iconeClassName="bg-surface-container text-secondary"
+        pied={
+          <div className={cn(PIED, "truncate")} title={repartition}>
+            {repartition}
+          </div>
+        }
+      >
         <span className="font-headline-xl text-headline-xl font-bold tracking-tight text-primary tabular">{risques.length}</span>
         <span className="font-caption text-caption font-medium text-secondary">Portefeuille N-1: {synthese.totalPrecedent}</span>
       </Carte>

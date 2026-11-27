@@ -32,12 +32,7 @@ export const FUSEAUX = [
   { value: "Europe/Paris", label: "Europe/Paris (UTC+1 / UTC+2)" },
 ];
 
-export const RESIDENCES = [
-  "Dakar — souverain (UEMOA)",
-  "Abidjan — souverain (UEMOA)",
-  "Douala — souverain (CEMAC)",
-  "Paris — SecNumCloud (UE)",
-];
+export const RESIDENCES = ["Dakar — souverain (UEMOA)", "Abidjan — souverain (UEMOA)", "Douala — souverain (CEMAC)", "Paris — SecNumCloud (UE)"];
 
 /** Libellé court d'une entité (colonnes de matrice, barres). */
 export const CODE_ENTITE: Record<FilialeId, string> = {

@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PageBody, PageMain } from "@/components/layout/page";
 import { Button, PageHeader, ToastButton } from "@/components/ui";
 import { getProfilCourant } from "@/lib/api/profil";
+import { getProfilReel } from "@/lib/api/profil-reel";
+import { modeApi } from "@/lib/server/backend";
+import { ActiviteApi, IdentiteProfilApi, InformationsApi, SecuriteApi } from "@/features/profil/profil-api";
 import { InformationsPersonnelles } from "@/features/profil/informations";
 import { Preferences } from "@/features/profil/preferences";
 import { ActiviteRecente, Delegations, Habilitations, IdentiteProfil, SecuriteCompte } from "@/features/profil/sections";
 
 export const metadata: Metadata = { title: "Mon profil" };
 
-export default async function Page() {
+/** Maquette : profil de démonstration (informations, préférences, délégations, certificat eIDAS). */
+async function PageMaquette() {
   const profil = await getProfilCourant();
   const { utilisateur: u, compte, complement, filiale } = profil;
   return (
@@ -50,6 +55,49 @@ export default async function Page() {
             <ActiviteRecente profil={profil} />
           </div>
         </div>
+      </PageBody>
+    </PageMain>
+  );
+}
+
+/** API réelle : identité et habilitations, double authentification, sessions et activité. */
+async function ProfilApi() {
+  const profil = await getProfilReel();
+  return (
+    <>
+      <IdentiteProfilApi profil={profil} />
+      <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
+        <div className="flex flex-col gap-space-xl lg:col-span-8">
+          <InformationsApi profil={profil} />
+          {profil.compte && <Habilitations compte={profil.compte} />}
+        </div>
+        <div className="flex flex-col gap-space-xl lg:col-span-4">
+          <SecuriteApi profil={profil} />
+          <ActiviteApi profil={profil} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function Page() {
+  if (!modeApi()) return <PageMaquette />;
+  return (
+    <PageMain>
+      <PageBody>
+        <PageHeader
+          breadcrumb={[{ label: "Accueil", href: "/accueil" }, { label: "Mon profil" }]}
+          title="Mon profil"
+          description="Vos informations, vos habilitations et la sécurité de votre compte."
+          actions={
+            <Button href="/actions" icon="task_alt">
+              Mes actions
+            </Button>
+          }
+        />
+        <Suspense fallback={<div aria-busy="true" aria-label="Chargement du profil" className="h-96 animate-pulse rounded-xl bg-surface-container" />}>
+          <ProfilApi />
+        </Suspense>
       </PageBody>
     </PageMain>
   );

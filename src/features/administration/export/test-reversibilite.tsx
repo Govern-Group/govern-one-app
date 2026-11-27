@@ -28,11 +28,7 @@ export function TestReversibiliteSection({ campagne }: { campagne: CampagneRever
         }
         description="Restauration complète d'un export sur un environnement tiers, sous le contrôle de témoins indépendants, comme l'exige la stratégie de sortie DORA."
       >
-        <ToastButton
-          toast="Procès-verbal du test 2024"
-          toastDescription="PV signé du 18/11/2024 et annexes de vérification d'intégrité (PDF)."
-          className={cn(BOUTON, "shrink-0")}
-        >
+        <ToastButton toast="Procès-verbal du test 2024" toastDescription="PV signé du 18/11/2024 et annexes de vérification d'intégrité (PDF)." className={cn(BOUTON, "shrink-0")}>
           <span className="material-symbols-outlined text-icon-md text-on-surface-variant">description</span>
           Procès-verbal (PDF)
         </ToastButton>
@@ -64,7 +60,10 @@ export function TestReversibiliteSection({ campagne }: { campagne: CampagneRever
             <span className={SURTITRE}>Écarts relevés</span>
             <ul className="flex flex-col gap-space-xs">
               {dernier.ecarts.map((e) => (
-                <li key={e.libelle} className="flex flex-col justify-between gap-1 rounded border border-outline-variant/40 px-space-md py-space-sm font-body-sm text-body-sm sm:flex-row sm:items-center">
+                <li
+                  key={e.libelle}
+                  className="flex flex-col justify-between gap-1 rounded border border-outline-variant/40 px-space-md py-space-sm font-body-sm text-body-sm sm:flex-row sm:items-center"
+                >
                   <span className="flex items-start gap-1.5 text-on-surface">
                     <span className="material-symbols-outlined mt-0.5 text-icon-sm text-warning">report</span>
                     {e.libelle}
@@ -97,9 +96,7 @@ export function TestReversibiliteSection({ campagne }: { campagne: CampagneRever
             <ul className="flex flex-col gap-1.5">
               {prochain.preparation.map((p) => (
                 <li key={p.libelle} className="flex items-start gap-1.5 font-caption text-caption">
-                  <span className={cn("material-symbols-outlined text-icon-sm", p.fait ? "text-secondary" : "text-on-surface-variant")}>
-                    {p.fait ? "check_circle" : "radio_button_unchecked"}
-                  </span>
+                  <span className={cn("material-symbols-outlined text-icon-sm", p.fait ? "text-secondary" : "text-on-surface-variant")}>{p.fait ? "check_circle" : "radio_button_unchecked"}</span>
                   <span className={p.fait ? "text-on-surface" : "text-on-surface-variant"}>{p.libelle}</span>
                 </li>
               ))}

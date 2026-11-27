@@ -6,18 +6,29 @@ import { Badge, Button, Drawer, Field, Input, Modal, Select, Textarea, useToast 
 import { cn } from "@/lib/cn";
 import { formatMillionsFcfa, formatNombre } from "@/lib/format";
 import type { EntiteFiltre } from "@/types/risques";
-import type { CategorieBale, GraviteIncident, IncidentDetaille, StatutIncident } from "@/types/risques-incidents";
+import type { CategorieBale, GraviteIncident, IncidentDetaille, RegistreIncidents as Registre, StatutIncident } from "@/types/risques-incidents";
 import { BoutonReinitialiser, ChampRecherche, ENTETE_TABLEAU, Initiales, ListeDeroulante } from "../filtres-vue";
 import { BOUTON_PRINCIPAL } from "../vue-commune";
 import { GRAVITE, STATUT_INCIDENT } from "./commun";
+import { SuiviIncidentApi } from "./incident-api";
 
-type Props = { incidents: IncidentDetaille[]; categories: CategorieBale[]; entites: EntiteFiltre[] };
+type Props = { incidents: IncidentDetaille[]; categories: CategorieBale[]; entites: EntiteFiltre[]; suivi?: Registre["suivi"] };
+
+/** Lien vers la fiche du risque lié (référence affichée), ou mention sans risque lié. */
+function LienRisque({ incident, texte, className }: { incident: IncidentDetaille; texte?: string; className: string }) {
+  if (!incident.risqueId) return <span className="text-outline">Aucun risque lié</span>;
+  return (
+    <Link href={`/risques/${incident.risqueId}`} onClick={(e) => e.stopPropagation()} className={className}>
+      {texte ?? incident.risqueReference ?? incident.risqueId}
+    </Link>
+  );
+}
 
 const GRAVITES = Object.keys(GRAVITE) as GraviteIncident[];
 const STATUTS = Object.keys(STATUT_INCIDENT) as StatutIncident[];
 
 /** Filtres, tableau des incidents et tiroir de détail. */
-export function RegistreIncidents({ incidents, categories, entites }: Props) {
+export function RegistreIncidents({ incidents, categories, entites, suivi }: Props) {
   const toast = useToast();
   const [recherche, setRecherche] = useState("");
   const [categorie, setCategorie] = useState("");
@@ -30,7 +41,7 @@ export function RegistreIncidents({ incidents, categories, entites }: Props) {
     const q = recherche.trim().toLowerCase();
     return incidents.filter(
       (i) =>
-        (!q || [i.id, i.titre, i.description, i.risqueId, i.ligneMetier, i.declarant.nom].some((t) => t.toLowerCase().includes(q))) &&
+        (!q || [i.id, i.titre, i.description, i.risqueReference ?? i.risqueId, i.ligneMetier, i.declarant.nom].some((t) => t.toLowerCase().includes(q))) &&
         (!categorie || i.categorie === categorie) &&
         (!entite || i.entite === entite) &&
         (!gravite || i.gravite === gravite) &&
@@ -115,12 +126,24 @@ export function RegistreIncidents({ incidents, categories, entites }: Props) {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className={ENTETE_TABLEAU}>
-                <th className="w-36 px-4" scope="col">Réf. &amp; gravité</th>
-                <th className="min-w-72 px-3" scope="col">Incident &amp; catégorie Bâle</th>
-                <th className="min-w-40 px-3" scope="col">Entité</th>
-                <th className="min-w-28 px-3" scope="col">Survenance</th>
-                <th className="min-w-32 px-3 text-right" scope="col">Perte nette</th>
-                <th className="min-w-36 px-3" scope="col">Statut</th>
+                <th className="w-36 px-4" scope="col">
+                  Réf. &amp; gravité
+                </th>
+                <th className="min-w-72 px-3" scope="col">
+                  Incident &amp; catégorie Bâle
+                </th>
+                <th className="min-w-40 px-3" scope="col">
+                  Entité
+                </th>
+                <th className="min-w-28 px-3" scope="col">
+                  Survenance
+                </th>
+                <th className="min-w-32 px-3 text-right" scope="col">
+                  Perte nette
+                </th>
+                <th className="min-w-36 px-3" scope="col">
+                  Statut
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/30 font-body-sm text-body-sm text-on-surface">
@@ -156,7 +179,7 @@ export function RegistreIncidents({ incidents, categories, entites }: Props) {
                       </button>
                       <span className="mt-0.5 flex items-center gap-1.5 font-caption text-caption">
                         <span className={cn("h-2 w-2 shrink-0 rounded-full", GRAVITE[i.gravite].point)} />
-                        <span className={cn(majeur ? "font-semibold text-error" : "text-on-surface-variant")}>{GRAVITE[i.gravite].libelle}</span>
+                        <span className={cn(majeur ? "font-semibold text-error" : "text-on-surface-variant")}>{i.api ? i.api.graviteLibelle : GRAVITE[i.gravite].libelle}</span>
                       </span>
                     </td>
                     <td className="px-3 py-3">
@@ -164,9 +187,7 @@ export function RegistreIncidents({ incidents, categories, entites }: Props) {
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-space-xs font-caption text-caption text-outline">
                         <span>{i.categorieLibelle}</span>
                         <span>•</span>
-                        <Link href={`/risques/${i.risqueId}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-secondary hover:underline">
-                          {i.risqueId}
-                        </Link>
+                        <LienRisque incident={i} className="font-semibold text-secondary hover:underline" />
                       </div>
                     </td>
                     <td className="px-3">
@@ -204,19 +225,19 @@ export function RegistreIncidents({ incidents, categories, entites }: Props) {
         footer={
           selection && (
             <>
-              <Button variant="secondary" size="sm" icon="open_in_new" href={`/risques/${selection.risqueId}`}>
-                Fiche du risque {selection.risqueId}
-              </Button>
+              {selection.risqueId && (
+                <Button variant="secondary" size="sm" icon="open_in_new" href={`/risques/${selection.risqueId}`}>
+                  Fiche du risque {selection.risqueReference ?? selection.risqueId}
+                </Button>
+              )}
               <Button variant="secondary" size="sm" icon="task_alt" href="/actions">
                 Plan d&apos;actions
               </Button>
-              {selection.statut !== "clos" && (
+              {selection.statut !== "clos" && !selection.api && (
                 <Button
                   size="sm"
                   icon="lock"
-                  onClick={() =>
-                    toast({ title: `Clôture de ${selection.id} soumise`, description: "La demande de clôture est transmise à la Direction des Risques pour validation (2nde ligne)." })
-                  }
+                  onClick={() => toast({ title: `Clôture de ${selection.id} soumise`, description: "La demande de clôture est transmise à la Direction des Risques pour validation (2nde ligne)." })}
                 >
                   Demander la clôture
                 </Button>
@@ -229,13 +250,14 @@ export function RegistreIncidents({ incidents, categories, entites }: Props) {
           <div className="space-y-space-lg">
             <div className="flex flex-wrap items-center gap-space-sm">
               <Badge tone={GRAVITE[selection.gravite].ton} size="md">
-                Gravité : {GRAVITE[selection.gravite].libelle}
+                Gravité : {selection.api ? selection.api.graviteLibelle : GRAVITE[selection.gravite].libelle}
               </Badge>
               <Badge tone={STATUT_INCIDENT[selection.statut].ton} icon={STATUT_INCIDENT[selection.statut].icone} size="md">
                 {STATUT_INCIDENT[selection.statut].libelle}
               </Badge>
             </div>
             <p className="font-body-md text-body-md text-on-surface">{selection.description}</p>
+            {selection.api && suivi && <SuiviIncidentApi incident={selection.api} gravites={suivi.gravites[selection.entite] ?? []} risques={suivi.risques} actions={suivi.actions} />}
 
             <div className="grid grid-cols-3 divide-x divide-outline-variant/40 rounded-lg border border-outline-variant/40 bg-surface-container-low/50">
               {(
@@ -266,7 +288,15 @@ export function RegistreIncidents({ incidents, categories, entites }: Props) {
                   ["Date de survenance", selection.survenance],
                   ["Date de détection", selection.detection],
                   ["Ligne métier", selection.ligneMetier],
-                  ["Risque du registre", <Link key="r" href={`/risques/${selection.risqueId}`} className="font-semibold text-secondary hover:underline">{`${selection.risqueId} — ${selection.risqueLibelle}`}</Link>],
+                  [
+                    "Risque du registre",
+                    <LienRisque
+                      key="r"
+                      incident={selection}
+                      texte={selection.risqueId ? `${selection.risqueReference ?? selection.risqueId} — ${selection.risqueLibelle}` : undefined}
+                      className="font-semibold text-secondary hover:underline"
+                    />,
+                  ],
                 ] as const
               ).map(([terme, valeur]) => (
                 <div key={terme}>
@@ -278,7 +308,7 @@ export function RegistreIncidents({ incidents, categories, entites }: Props) {
 
             <div>
               <h3 className="font-label-md text-label-md font-semibold text-primary">Analyse des causes</h3>
-              <p className="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">{selection.causes}</p>
+              <p className="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">{selection.causes || "Non qualifié : causes à documenter."}</p>
             </div>
 
             <div>

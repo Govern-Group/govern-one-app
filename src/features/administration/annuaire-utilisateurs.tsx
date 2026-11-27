@@ -52,7 +52,15 @@ const CASE = "h-4 w-4 cursor-pointer rounded accent-primary-container";
 /** Barre d'outils, tableau des comptes et volet d'habilitations de l'utilisateur sélectionné. */
 export function AnnuaireUtilisateursVue({ annuaire }: { annuaire: AnnuaireUtilisateurs }) {
   const toast = useToast();
-  const { comptes, totalMembres, pagination } = annuaire;
+  const { comptes, totalMembres, pagination, referentiels } = annuaire;
+  // Mode API : filtres construits sur les entités et rôles réels (affectations), sans filtre MFA (non exposé par l’API).
+  const filtresFiliales = referentiels
+    ? [
+        { valeur: "", libelle: `Toutes les entités (${referentiels.entites.length})` },
+        ...referentiels.entites.map((e) => ({ valeur: e.id, libelle: e.racine ? `${e.libelle} (organisation)` : e.libelle })),
+      ]
+    : FILTRE_FILIALES;
+  const filtresRoles = referentiels ? [{ valeur: "", libelle: "Tous les rôles" }, ...referentiels.roles.map((r) => ({ valeur: r.id, libelle: r.libelle }))] : FILTRE_ROLES;
   const [recherche, setRecherche] = useState("");
   const [filiale, setFiliale] = useState("");
   const [role, setRole] = useState("");
@@ -66,8 +74,12 @@ export function AnnuaireUtilisateursVue({ annuaire }: { annuaire: AnnuaireUtilis
     return comptes.filter(
       (c) =>
         (!terme || `${c.prenom} ${c.nom} ${c.email} ${c.matricule}`.toLowerCase().includes(terme)) &&
-        (!filiale || c.perimetres.includes(filiale as CompteUtilisateur["perimetres"][number])) &&
-        (!role || c.famille === role) &&
+        (!filiale ||
+          (c.api
+            ? // Affectation sur toute l’organisation, sur l’entité, ou héritée d’un ancêtre : approximation par l’entité ou l’organisation entière.
+              c.api.entityIds.some((id) => id === null || id === filiale)
+            : c.perimetres.includes(filiale as CompteUtilisateur["perimetres"][number]))) &&
+        (!role || (c.api ? c.api.roleIds.includes(role) : c.famille === role)) &&
         (!methodes || methodes.includes(c.mfa.methode)),
     );
   }, [comptes, recherche, filiale, role, mfa]);
@@ -92,8 +104,7 @@ export function AnnuaireUtilisateursVue({ annuaire }: { annuaire: AnnuaireUtilis
     const noms = comptes.filter((c) => selection.has(c.id)).map((c) => `${c.prenom} ${c.nom}`);
     toast({ title: titre, description: noms.join(", ") });
   };
-  const pageIndisponible = () =>
-    toast({ title: "Page non disponible", description: "Seule la première page de l'annuaire est chargée en démonstration.", tone: "info" });
+  const pageIndisponible = () => toast({ title: "Page non disponible", description: "Seule la première page de l'annuaire est chargée en démonstration.", tone: "info" });
 
   return (
     <div className="grid grid-cols-1 items-start gap-space-xl xl:grid-cols-12">
@@ -113,17 +124,11 @@ export function AnnuaireUtilisateursVue({ annuaire }: { annuaire: AnnuaireUtilis
             </div>
             <div className="flex w-full items-center gap-2 overflow-x-auto pb-1 md:w-auto md:pb-0">
               {[
-                { label: "Filiale", valeur: filiale, set: setFiliale, options: FILTRE_FILIALES },
-                { label: "Rôle", valeur: role, set: setRole, options: FILTRE_ROLES },
-                { label: "Conformité MFA", valeur: mfa, set: setMfa, options: FILTRE_MFA },
+                { label: referentiels ? "Entité" : "Filiale", valeur: filiale, set: setFiliale, options: filtresFiliales },
+                { label: "Rôle", valeur: role, set: setRole, options: filtresRoles },
+                ...(referentiels ? [] : [{ label: "Conformité MFA", valeur: mfa, set: setMfa, options: FILTRE_MFA }]),
               ].map((f) => (
-                <select
-                  key={f.label}
-                  aria-label={f.label}
-                  value={f.valeur}
-                  onChange={(e) => f.set(e.target.value)}
-                  className={cn(CHAMP, "cursor-pointer px-3 font-label-md")}
-                >
+                <select key={f.label} aria-label={f.label} value={f.valeur} onChange={(e) => f.set(e.target.value)} className={cn(CHAMP, "cursor-pointer px-3 font-label-md")}>
                   {f.options.map((o) => (
                     <option key={o.valeur} value={o.valeur}>
                       {o.libelle}
@@ -165,13 +170,27 @@ export function AnnuaireUtilisateursVue({ annuaire }: { annuaire: AnnuaireUtilis
                   <th className="w-8 px-3 py-3" scope="col">
                     <input type="checkbox" aria-label="Tout sélectionner" checked={selection.size > 0} onChange={toutBasculer} className={CASE} />
                   </th>
-                  <th className="px-3 py-3" scope="col">Nom &amp; Matricule</th>
-                  <th className="px-3 py-3" scope="col">Rôle Principal</th>
-                  <th className="px-3 py-3" scope="col">Entités Assignées</th>
-                  <th className="px-3 py-3" scope="col">Conformité MFA</th>
-                  <th className="px-3 py-3 text-right" scope="col">Dernière Connexion</th>
-                  <th className="px-3 py-3" scope="col">Statut</th>
-                  <th className="px-3 py-3 text-center" scope="col">Actions</th>
+                  <th className="px-3 py-3" scope="col">
+                    Nom &amp; Matricule
+                  </th>
+                  <th className="px-3 py-3" scope="col">
+                    Rôle Principal
+                  </th>
+                  <th className="px-3 py-3" scope="col">
+                    Entités Assignées
+                  </th>
+                  <th className="px-3 py-3" scope="col">
+                    Conformité MFA
+                  </th>
+                  <th className="px-3 py-3 text-right" scope="col">
+                    Dernière Connexion
+                  </th>
+                  <th className="px-3 py-3" scope="col">
+                    Statut
+                  </th>
+                  <th className="px-3 py-3 text-center" scope="col">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y-0 text-on-surface">
@@ -190,13 +209,7 @@ export function AnnuaireUtilisateursVue({ annuaire }: { annuaire: AnnuaireUtilis
                       )}
                     >
                       <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="checkbox"
-                          aria-label={`Sélectionner ${c.prenom} ${c.nom}`}
-                          checked={selection.has(c.id)}
-                          onChange={() => basculer(c.id)}
-                          className={CASE}
-                        />
+                        <input type="checkbox" aria-label={`Sélectionner ${c.prenom} ${c.nom}`} checked={selection.has(c.id)} onChange={() => basculer(c.id)} className={CASE} />
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex items-center gap-2">
@@ -308,7 +321,7 @@ export function AnnuaireUtilisateursVue({ annuaire }: { annuaire: AnnuaireUtilis
         </div>
       </div>
 
-      {compteOuvert && <ProfilUtilisateur key={compteOuvert.id} compte={compteOuvert} onFermer={() => setOuvert(null)} />}
+      {compteOuvert && <ProfilUtilisateur key={compteOuvert.id} compte={compteOuvert} referentiels={annuaire.referentiels} onFermer={() => setOuvert(null)} />}
     </div>
   );
 }

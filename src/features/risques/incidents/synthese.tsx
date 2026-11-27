@@ -7,11 +7,11 @@ import { CARTE, CarteKpi, PIED_KPI, TITRE_CARTE, ValeurKpi } from "../vue-commun
 /** Indicateurs de synthèse de la base incidents. */
 export function KpisIncidents({ synthese }: { synthese: RegistreIncidents["synthese"] }) {
   const tauxRecuperation = synthese.perteBrute ? Math.round((synthese.recuperation / synthese.perteBrute) * 100) : 0;
-  const consommation = Math.round((synthese.perteNette / synthese.appetenceAnnuelle) * 100);
+  const consommation = synthese.appetenceAnnuelle ? Math.round((synthese.perteNette / synthese.appetenceAnnuelle) * 100) : 0;
   return (
     <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-4">
       <CarteKpi
-        titre="Incidents déclarés 2025"
+        titre="Incidents déclarés"
         icone="report"
         iconeClassName="bg-surface-container text-secondary"
         pied={
@@ -77,8 +77,8 @@ export function AnalysePertes({ registre }: { registre: RegistreIncidents }) {
       <section className={cn(CARTE, "xl:col-span-3")}>
         <div className="flex flex-wrap items-start justify-between gap-space-sm">
           <div>
-            <h2 className={TITRE_CARTE}>Pertes par catégorie d&apos;événement Bâle</h2>
-            <p className="mt-0.5 font-caption text-caption text-on-surface-variant">Montants cumulés depuis le 01/01/2025, en millions de FCFA.</p>
+            <h2 className={TITRE_CARTE}>Pertes par catégorie d&apos;événement</h2>
+            <p className="mt-0.5 font-caption text-caption text-on-surface-variant">Montants cumulés de la base, en millions de FCFA.</p>
           </div>
           <div className="flex items-center gap-space-md font-caption text-caption text-on-surface-variant">
             <span className="flex items-center gap-1.5">

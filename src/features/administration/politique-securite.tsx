@@ -8,7 +8,8 @@ import { Interrupteur } from "./interrupteur";
 
 const SECTION = "flex flex-col gap-space-lg rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-space-xl shadow-xs";
 const PASTILLE_ICONE = "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary-container";
-const BOUTON = "flex h-9 items-center rounded border border-outline-variant/70 bg-surface-container-low px-space-md font-label-md text-label-sm text-on-surface transition-colors hover:bg-surface-container";
+const BOUTON =
+  "flex h-9 items-center rounded border border-outline-variant/70 bg-surface-container-low px-space-md font-label-md text-label-sm text-on-surface transition-colors hover:bg-surface-container";
 const TITRE_CARTE = "font-label-md text-label-sm font-semibold text-on-surface";
 const BADGE_METHODE: Record<MethodeAutorisee["badgeTon"], string> = {
   recommande: "px-2 font-semibold bg-secondary-container text-on-secondary-container",
@@ -130,9 +131,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             </div>
             <div className="mt-space-md flex items-start gap-2 rounded border border-outline-variant/40 bg-surface-container-lowest p-space-sm">
               <span className="material-symbols-outlined mt-0.5 text-icon-sm text-primary-container">lock_clock</span>
-              <span className="font-caption text-caption leading-tight text-on-surface-variant">
-                Auditée automatiquement lors de la revue d&apos;accréditation semestrielle BCEAO.
-              </span>
+              <span className="font-caption text-caption leading-tight text-on-surface-variant">Auditée automatiquement lors de la revue d&apos;accréditation semestrielle BCEAO.</span>
             </div>
           </div>
         </div>
@@ -158,12 +157,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
               <span className={cn("mt-1 font-label-md text-label-sm font-semibold text-on-surface", t.tronquee && "truncate")} title={t.tronquee ? t.valeur : undefined}>
                 {t.valeur}
               </span>
-              <span
-                className={cn(
-                  "mt-2 flex items-center gap-1 font-caption text-caption",
-                  t.tonDetail === "succes" ? "font-medium text-secondary" : "text-on-surface-variant",
-                )}
-              >
+              <span className={cn("mt-2 flex items-center gap-1 font-caption text-caption", t.tonDetail === "succes" ? "font-medium text-secondary" : "text-on-surface-variant")}>
                 <span className={cn("material-symbols-outlined text-icon-xs", t.icone !== "sync" && t.tonDetail === "neutre" && "text-primary")}>{t.icone}</span>
                 {t.detail}
               </span>
@@ -181,8 +175,8 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
                 <span className="rounded bg-surface-container-high px-1.5 py-0.5 text-tiny font-semibold text-on-surface-variant">Règle CISO stricte</span>
               </div>
               <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-                Autoriser la connexion locale par mot de passe + clé matérielle FIDO2 uniquement en cas de panne totale constatée de l&apos;IdP pour les deux comptes
-                d&apos;urgence nominatifs désignés.
+                Autoriser la connexion locale par mot de passe + clé matérielle FIDO2 uniquement en cas de panne totale constatée de l&apos;IdP pour les deux comptes d&apos;urgence nominatifs
+                désignés.
               </p>
             </div>
           </div>
@@ -282,12 +276,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
           titre="Restrictions de périmètre réseau & Filtrage par adresses IP"
           description="Confinement de l'accès aux consoles d'administration et aux données bancaires critiques aux réseaux d'entreprise autorisés."
         >
-          <CommandeGlobale
-            id="toggle-ip-filter"
-            titre="Filtrage IP (Allowlist)"
-            etat={`Actif (${reseau.plages.length} plages autorisées)`}
-            actif={reseau.filtrageActif}
-          />
+          <CommandeGlobale id="toggle-ip-filter" titre="Filtrage IP (Allowlist)" etat={`Actif (${reseau.plages.length} plages autorisées)`} actif={reseau.filtrageActif} />
         </EnTeteSection>
         <div className="overflow-hidden rounded-lg border border-outline-variant/60 bg-surface-container-lowest">
           <div className="overflow-x-auto">
@@ -341,9 +330,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             </table>
           </div>
           <div className="flex items-center justify-between border-t border-outline-variant/50 bg-surface-container-low/50 p-space-md">
-            <span className="font-caption text-caption text-on-surface-variant">
-              Toute tentative de connexion en dehors de ces plages sera consignée dans le SIEM central avec alerte de niveau 2.
-            </span>
+            <span className="font-caption text-caption text-on-surface-variant">Toute tentative de connexion en dehors de ces plages sera consignée dans le SIEM central avec alerte de niveau 2.</span>
             <ToastButton
               toast="Nouvelle plage IP"
               toastDescription="Saisie ouverte : la plage sera active après validation du CISO Groupe."
@@ -401,8 +388,8 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
                 <span className="rounded bg-primary-container px-2 py-0.5 text-tiny font-semibold text-on-primary">Verrouillé BCEAO</span>
               </div>
               <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-                Exiger obligatoirement la relecture, modification et signature humaine qualifiée d&apos;un Responsable Conformité (RCCI) avant toute adoption
-                d&apos;une recommandation ou remédiation formulée par l&apos;IA.
+                Exiger obligatoirement la relecture, modification et signature humaine qualifiée d&apos;un Responsable Conformité (RCCI) avant toute adoption d&apos;une recommandation ou remédiation
+                formulée par l&apos;IA.
               </p>
             </div>
           </div>
@@ -410,7 +397,13 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             <span className="material-symbols-outlined text-icon-lg text-on-surface-variant" title="Paramètre verrouillé par la politique réglementaire du Groupe">
               lock
             </span>
-            <div role="switch" aria-checked="true" aria-disabled="true" aria-label="Human-in-the-Loop obligatoire" className="relative h-6 w-11 cursor-not-allowed rounded-full bg-primary-container opacity-90">
+            <div
+              role="switch"
+              aria-checked="true"
+              aria-disabled="true"
+              aria-label="Human-in-the-Loop obligatoire"
+              className="relative h-6 w-11 cursor-not-allowed rounded-full bg-primary-container opacity-90"
+            >
               <div className="absolute top-0.5 right-0.5 h-5 w-5 rounded-full bg-surface-container-lowest shadow-xs" />
             </div>
           </div>
@@ -420,11 +413,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             <span className="material-symbols-outlined text-icon-md text-primary-container">history_toggle_off</span>
             <span>Journal d&apos;audit IA WORM : Toutes les requêtes, citations juridiques et décisions sont immuables et scellées par horodatage RFC 3161.</span>
           </div>
-          <ToastButton
-            toast="Rapport de conformité IA"
-            toastDescription="Le rapport PDF signé est en cours de génération."
-            className={cn(BOUTON, "shrink-0 gap-1.5 font-semibold")}
-          >
+          <ToastButton toast="Rapport de conformité IA" toastDescription="Le rapport PDF signé est en cours de génération." className={cn(BOUTON, "shrink-0 gap-1.5 font-semibold")}>
             <span className="material-symbols-outlined text-icon-md text-primary-container">verified</span>
             <span>Consulter le rapport de conformité éthique &amp; IA souveraine (PDF)</span>
           </ToastButton>
@@ -440,8 +429,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
           <div className="flex flex-col">
             <span className={TITRE_CARTE}>Politique de sécurité à jour et conforme</span>
             <span className="font-caption text-caption text-on-surface-variant">
-              Dernière révision homologuée par le CISO Groupe (<span className="font-mono">{politique.revision.email}</span>) le{" "}
-              <span className="tabular-nums">{politique.revision.horodatage}</span>
+              Dernière révision homologuée par le CISO Groupe (<span className="font-mono">{politique.revision.email}</span>) le <span className="tabular-nums">{politique.revision.horodatage}</span>
             </span>
           </div>
         </div>

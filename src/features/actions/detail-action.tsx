@@ -5,6 +5,7 @@ import { useState, type DragEvent } from "react";
 import { useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { ActionOperationnelle, EchangeAction, PreuveJointe } from "@/types/actions";
+import { OperationsActionApi } from "./operations-api";
 import { PRIORITES } from "./styles";
 
 const ICONE_BOUTON = "w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container transition-colors";
@@ -27,14 +28,17 @@ function horodatage() {
 }
 
 /** Panneau de détail de l'action sélectionnée : preuves, fil d'avancement et clôture. */
-export function DetailAction({ action }: { action: ActionOperationnelle }) {
+export function DetailAction({ action, aujourdHui }: { action: ActionOperationnelle; aujourdHui?: string }) {
   const toast = useToast();
   const { detail } = action;
   const [preuves, setPreuves] = useState<PreuveJointe[]>(detail.preuves);
-  const [echanges, setEchanges] = useState<EchangeAction[]>(detail.echanges);
+  const [echangesLocaux, setEchanges] = useState<EchangeAction[]>(detail.echanges);
   const [note, setNote] = useState("");
   const [survol, setSurvol] = useState(false);
   const echeanceDepassee = action.tonEcheance !== "normale";
+  const api = action.api;
+  // API : le fil vient du serveur (rafraîchi après chaque opération) ; maquette : état local.
+  const echanges = api ? detail.echanges : echangesLocaux;
 
   const ajouterFichiers = (fichiers: FileList | null) => {
     if (!fichiers?.length) return;
@@ -69,26 +73,30 @@ export function DetailAction({ action }: { action: ActionOperationnelle }) {
               <span className="font-caption text-caption font-bold px-2 py-0.5 rounded bg-primary-container text-on-primary tabular">{action.id}</span>
               <span className={cn("px-2 py-0.5 rounded-full font-caption text-caption", PRIORITES[action.priorite].classes)}>{PRIORITES[action.priorite].libelle}</span>
             </div>
-            <div className="flex items-center gap-1 text-on-surface-variant">
-              <button
-                className={ICONE_BOUTON}
-                title="Historique d'audit"
-                aria-label="Historique d'audit"
-                type="button"
-                onClick={() => toast({ title: "Historique d'audit", description: `Journal horodaté de ${action.id} exporté vers votre espace.`, tone: "info" })}
-              >
-                <span className="material-symbols-outlined text-icon-md">history</span>
-              </button>
-              <button
-                className={ICONE_BOUTON}
-                title="Partager"
-                aria-label="Partager"
-                type="button"
-                onClick={() => toast({ title: "Lien de partage copié", description: `Accès restreint aux intervenants de ${action.id}.`, tone: "info" })}
-              >
-                <span className="material-symbols-outlined text-icon-md">share</span>
-              </button>
-            </div>
+            {api ? (
+              <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-caption text-caption">{api.statutLibelle}</span>
+            ) : (
+              <div className="flex items-center gap-1 text-on-surface-variant">
+                <button
+                  className={ICONE_BOUTON}
+                  title="Historique d'audit"
+                  aria-label="Historique d'audit"
+                  type="button"
+                  onClick={() => toast({ title: "Historique d'audit", description: `Journal horodaté de ${action.id} exporté vers votre espace.`, tone: "info" })}
+                >
+                  <span className="material-symbols-outlined text-icon-md">history</span>
+                </button>
+                <button
+                  className={ICONE_BOUTON}
+                  title="Partager"
+                  aria-label="Partager"
+                  type="button"
+                  onClick={() => toast({ title: "Lien de partage copié", description: `Accès restreint aux intervenants de ${action.id}.`, tone: "info" })}
+                >
+                  <span className="material-symbols-outlined text-icon-md">share</span>
+                </button>
+              </div>
+            )}
           </div>
           <h2 className="font-headline-sm text-headline-sm text-primary font-bold">{action.titreCourt}</h2>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-caption text-caption">
@@ -132,75 +140,97 @@ export function DetailAction({ action }: { action: ActionOperationnelle }) {
             <span className={cn("font-semibold tabular", echeanceDepassee ? "text-error" : "text-on-surface")}>Échéance finale : {action.echeance}</span>
           </div>
         </div>
-        <div className="space-y-space-md">
-          <div className="flex items-center justify-between">
+        {api && detail.preuves.length > 0 && (
+          <div className="space-y-space-sm">
             <span className="font-label-md text-label-md font-semibold text-primary flex items-center gap-1.5">
               <span className="material-symbols-outlined text-icon-md text-secondary">task</span>
-              <span>Preuves opposables jointes</span>
+              <span>Preuves liées</span>
             </span>
-            <span className="font-caption text-caption text-on-surface-variant">{detail.referentielPreuves}</span>
+            {detail.preuves.map((p, i) => (
+              <div key={`${p.nom}-${i}`} className="p-space-sm rounded-lg bg-surface-container-low flex items-center gap-2.5">
+                <span className="material-symbols-outlined text-secondary text-icon-xl">{p.icone}</span>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-label-sm text-label-sm font-medium text-on-surface truncate">{p.nom}</span>
+                  <span className="font-caption text-caption text-on-surface-variant tabular">
+                    {p.taille} · {p.mention}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
-          <label
-            onDragOver={(e) => {
-              e.preventDefault();
-              setSurvol(true);
-            }}
-            onDragLeave={() => setSurvol(false)}
-            onDrop={deposer}
-            className={cn(
-              "p-space-lg rounded-xl hover:bg-surface-container-high transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-2",
-              survol ? "bg-surface-container-high" : "bg-surface-container-low",
-            )}
-          >
-            <input type="file" multiple className="sr-only" accept=".pdf,.docx,.zip,.xlsx" onChange={(e) => ajouterFichiers(e.target.files)} />
-            <div className="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary-container">
-              <span className="material-symbols-outlined text-icon-2xl">cloud_upload</span>
+        )}
+        {!api && (
+          <div className="space-y-space-md">
+            <div className="flex items-center justify-between">
+              <span className="font-label-md text-label-md font-semibold text-primary flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-icon-md text-secondary">task</span>
+                <span>Preuves opposables jointes</span>
+              </span>
+              <span className="font-caption text-caption text-on-surface-variant">{detail.referentielPreuves}</span>
             </div>
-            <div>
-              <p className="font-label-md text-label-md font-medium text-primary">
-                Glissez votre livrable ou <span className="text-secondary underline">parcourez vos fichiers</span>
-              </p>
-              <p className="font-caption text-caption text-on-surface-variant mt-0.5">{detail.aideDepot}</p>
-            </div>
-          </label>
-          {preuves.length > 0 && (
-            <div className="flex flex-col gap-2">
-              {preuves.map((p) => (
-                <div key={p.nom} className="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="material-symbols-outlined text-secondary text-icon-xl">{p.icone}</span>
-                    <div className="flex flex-col min-w-0">
-                      <span className="font-label-sm text-label-sm font-medium text-on-surface truncate">{p.nom}</span>
-                      <div className="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
-                        <span className="tabular">{p.taille}</span>
-                        <span>·</span>
-                        {p.certifiee ? (
-                          <span className="flex items-center gap-0.5 text-secondary font-medium">
-                            <span className="material-symbols-outlined text-icon-2xs">verified</span>
-                            <span>{p.mention}</span>
-                          </span>
-                        ) : (
-                          <span className="text-secondary font-medium">{p.mention}</span>
-                        )}
+            <label
+              onDragOver={(e) => {
+                e.preventDefault();
+                setSurvol(true);
+              }}
+              onDragLeave={() => setSurvol(false)}
+              onDrop={deposer}
+              className={cn(
+                "p-space-lg rounded-xl hover:bg-surface-container-high transition-colors cursor-pointer flex flex-col items-center justify-center text-center gap-2",
+                survol ? "bg-surface-container-high" : "bg-surface-container-low",
+              )}
+            >
+              <input type="file" multiple className="sr-only" accept=".pdf,.docx,.zip,.xlsx" onChange={(e) => ajouterFichiers(e.target.files)} />
+              <div className="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary-container">
+                <span className="material-symbols-outlined text-icon-2xl">cloud_upload</span>
+              </div>
+              <div>
+                <p className="font-label-md text-label-md font-medium text-primary">
+                  Glissez votre livrable ou <span className="text-secondary underline">parcourez vos fichiers</span>
+                </p>
+                <p className="font-caption text-caption text-on-surface-variant mt-0.5">{detail.aideDepot}</p>
+              </div>
+            </label>
+            {preuves.length > 0 && (
+              <div className="flex flex-col gap-2">
+                {preuves.map((p) => (
+                  <div key={p.nom} className="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="material-symbols-outlined text-secondary text-icon-xl">{p.icone}</span>
+                      <div className="flex flex-col min-w-0">
+                        <span className="font-label-sm text-label-sm font-medium text-on-surface truncate">{p.nom}</span>
+                        <div className="flex items-center gap-2 font-caption text-caption text-on-surface-variant">
+                          <span className="tabular">{p.taille}</span>
+                          <span>·</span>
+                          {p.certifiee ? (
+                            <span className="flex items-center gap-0.5 text-secondary font-medium">
+                              <span className="material-symbols-outlined text-icon-2xs">verified</span>
+                              <span>{p.mention}</span>
+                            </span>
+                          ) : (
+                            <span className="text-secondary font-medium">{p.mention}</span>
+                          )}
+                        </div>
                       </div>
                     </div>
+                    <button
+                      className="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors"
+                      type="button"
+                      title="Télécharger"
+                      aria-label={`Télécharger ${p.nom}`}
+                      onClick={() => toast({ title: "Téléchargement lancé", description: p.nom, tone: "info" })}
+                    >
+                      <span className="material-symbols-outlined text-icon-md">download</span>
+                    </button>
                   </div>
-                  <button
-                    className="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors"
-                    type="button"
-                    title="Télécharger"
-                    aria-label={`Télécharger ${p.nom}`}
-                    onClick={() => toast({ title: "Téléchargement lancé", description: p.nom, tone: "info" })}
-                  >
-                    <span className="material-symbols-outlined text-icon-md">download</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <div className="space-y-3 pt-2">
           <span className="font-caption text-caption uppercase tracking-wider text-on-surface-variant font-semibold">Fil d&apos;avancement &amp; Échanges d&apos;audit</span>
+          {api && echanges.length === 0 && <p className="font-body-sm text-body-sm text-on-surface-variant">Aucun point d’avancement pour l’instant.</p>}
           {echanges.length > 0 && (
             <div className="flex flex-col gap-3">
               {echanges.map((e, i) => (
@@ -214,63 +244,71 @@ export function DetailAction({ action }: { action: ActionOperationnelle }) {
               ))}
             </div>
           )}
-          <div className="flex flex-col gap-2 pt-1">
-            <div className="relative">
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                aria-label="Note de suivi"
-                className="w-full p-2.5 rounded-lg bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-hidden focus:ring-1 focus:ring-primary-container resize-none"
-                placeholder="Ajouter une note de suivi d'avancement ou consigne d'audit..."
-                rows={2}
-              />
+          {!api && (
+            <div className="flex flex-col gap-2 pt-1">
+              <div className="relative">
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  aria-label="Note de suivi"
+                  className="w-full p-2.5 rounded-lg bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-hidden focus:ring-1 focus:ring-primary-container resize-none"
+                  placeholder="Ajouter une note de suivi d'avancement ou consigne d'audit..."
+                  rows={2}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <label className="h-8 px-2.5 rounded text-on-surface-variant hover:bg-surface-container font-caption text-caption flex items-center gap-1.5 transition-colors cursor-pointer">
+                  <input type="file" className="sr-only" onChange={(e) => ajouterFichiers(e.target.files)} />
+                  <span className="material-symbols-outlined text-icon-sm">attach_file</span>
+                  <span>Joindre note</span>
+                </label>
+                <button
+                  className="h-8 px-4 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-medium transition-colors"
+                  type="button"
+                  onClick={publier}
+                >
+                  Publier
+                </button>
+              </div>
             </div>
-            <div className="flex items-center justify-between">
-              <label className="h-8 px-2.5 rounded text-on-surface-variant hover:bg-surface-container font-caption text-caption flex items-center gap-1.5 transition-colors cursor-pointer">
-                <input type="file" className="sr-only" onChange={(e) => ajouterFichiers(e.target.files)} />
-                <span className="material-symbols-outlined text-icon-sm">attach_file</span>
-                <span>Joindre note</span>
-              </label>
-              <button
-                className="h-8 px-4 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-medium transition-colors"
-                type="button"
-                onClick={publier}
-              >
-                Publier
-              </button>
-            </div>
+          )}
+        </div>
+        {api ? (
+          <OperationsActionApi api={api} avancement={detail.avancement} aujourdHui={aujourdHui ?? ""} />
+        ) : (
+          <div className="pt-2 flex flex-col gap-2">
+            <button
+              className="w-full h-10 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 shadow-xs transition-all"
+              type="button"
+              onClick={() =>
+                preuves.length
+                  ? toast({ title: "Clôture proposée", description: `${action.id} transmise au circuit de visa RCCI.` })
+                  : toast({ title: "Preuve manquante", description: "Joignez au moins une preuve opposable avant de proposer la clôture.", tone: "warning" })
+              }
+            >
+              <span className="material-symbols-outlined text-icon-md">verified</span>
+              <span>Proposer la clôture avec preuve (Visa RCCI requis)</span>
+            </button>
+            <button
+              className="w-full h-9 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-medium flex items-center justify-center gap-2 transition-colors"
+              type="button"
+              onClick={() => toast({ title: "Brouillon enregistré", description: `Avancement de ${action.id} sauvegardé.` })}
+            >
+              <span className="material-symbols-outlined text-icon-sm">save</span>
+              <span>Enregistrer le brouillon d&apos;avancement</span>
+            </button>
+          </div>
+        )}
+      </div>
+      {!api && (
+        <div className="p-space-md rounded-xl bg-surface-container-low flex items-center gap-3 text-on-surface-variant">
+          <span className="material-symbols-outlined text-secondary text-icon-xl shrink-0">encrypted</span>
+          <div className="flex flex-col text-mini leading-tight">
+            <span className="font-semibold text-primary">Intégrité &amp; Horodatage eIDAS Certifiés</span>
+            <span className="text-on-surface-variant">Conforme BCEAO Circulaire 003-2020 / IIA Standard 2500 · Réf Hash: {detail.hash}</span>
           </div>
         </div>
-        <div className="pt-2 flex flex-col gap-2">
-          <button
-            className="w-full h-10 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-2 shadow-xs transition-all"
-            type="button"
-            onClick={() =>
-              preuves.length
-                ? toast({ title: "Clôture proposée", description: `${action.id} transmise au circuit de visa RCCI.` })
-                : toast({ title: "Preuve manquante", description: "Joignez au moins une preuve opposable avant de proposer la clôture.", tone: "warning" })
-            }
-          >
-            <span className="material-symbols-outlined text-icon-md">verified</span>
-            <span>Proposer la clôture avec preuve (Visa RCCI requis)</span>
-          </button>
-          <button
-            className="w-full h-9 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-medium flex items-center justify-center gap-2 transition-colors"
-            type="button"
-            onClick={() => toast({ title: "Brouillon enregistré", description: `Avancement de ${action.id} sauvegardé.` })}
-          >
-            <span className="material-symbols-outlined text-icon-sm">save</span>
-            <span>Enregistrer le brouillon d&apos;avancement</span>
-          </button>
-        </div>
-      </div>
-      <div className="p-space-md rounded-xl bg-surface-container-low flex items-center gap-3 text-on-surface-variant">
-        <span className="material-symbols-outlined text-secondary text-icon-xl shrink-0">encrypted</span>
-        <div className="flex flex-col text-mini leading-tight">
-          <span className="font-semibold text-primary">Intégrité &amp; Horodatage eIDAS Certifiés</span>
-          <span className="text-on-surface-variant">Conforme BCEAO Circulaire 003-2020 / IIA Standard 2500 · Réf Hash: {detail.hash}</span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

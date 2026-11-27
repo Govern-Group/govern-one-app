@@ -423,19 +423,7 @@ function LigneDossier({ dossier: d, variante, actif, onClick }: { dossier: Dossi
 }
 
 /** Ligne du tableau des pièces probatoires. */
-function LignePiece({
-  piece: p,
-  cochee,
-  onCocher,
-  liensOuverts,
-  onLiens,
-}: {
-  piece: PiecePreuve;
-  cochee: boolean;
-  onCocher: (v: boolean) => void;
-  liensOuverts: boolean;
-  onLiens: () => void;
-}) {
+function LignePiece({ piece: p, cochee, onCocher, liensOuverts, onLiens }: { piece: PiecePreuve; cochee: boolean; onCocher: (v: boolean) => void; liensOuverts: boolean; onLiens: () => void }) {
   const toast = useToast();
   const v = VALIDITES[p.validite.ton];
   const objets = p.objetsLies.map((o) => o.libelle).join(", ");

@@ -21,7 +21,9 @@ export function PlanReversibiliteSection({ plan }: { plan: PlanReversibilite }) 
         description="Conditions de restitution des données du tenant en fin de contrat ou en cas de défaillance du prestataire, opposables au régulateur."
       >
         <div className="flex shrink-0 flex-col gap-0.5 rounded-lg border border-outline-variant/50 bg-surface-container-low/70 px-space-md py-2 md:text-right">
-          <span className={TITRE_CARTE}>Validé le <span className="tabular">{plan.validation.date}</span></span>
+          <span className={TITRE_CARTE}>
+            Validé le <span className="tabular">{plan.validation.date}</span>
+          </span>
           <span className="font-caption text-caption text-on-surface-variant">{plan.validation.instance}</span>
           <span className="font-caption text-caption text-on-surface-variant">
             Prochaine revue : <span className="tabular">{plan.prochaineRevue}</span>
@@ -54,9 +56,7 @@ export function PlanReversibiliteSection({ plan }: { plan: PlanReversibilite }) 
       </div>
 
       <div className="flex flex-col gap-space-sm">
-        <h3 className={SURTITRE}>
-          Conformité des exigences d&apos;externalisation
-        </h3>
+        <h3 className={SURTITRE}>Conformité des exigences d&apos;externalisation</h3>
         <div className="grid grid-cols-1 gap-space-md lg:grid-cols-2">
           {plan.exigences.map((e) => {
             const conforme = e.statut === "conforme";
@@ -67,12 +67,7 @@ export function PlanReversibiliteSection({ plan }: { plan: PlanReversibilite }) 
                     <span className={TITRE_CARTE}>{e.regulateur}</span>
                     <span className="font-caption text-caption text-on-surface-variant">{e.reference}</span>
                   </div>
-                  <span
-                    className={cn(
-                      ETIQUETTE,
-                      conforme ? "bg-secondary-fixed text-on-secondary-fixed-variant" : "bg-warning-tint text-warning",
-                    )}
-                  >
+                  <span className={cn(ETIQUETTE, conforme ? "bg-secondary-fixed text-on-secondary-fixed-variant" : "bg-warning-tint text-warning")}>
                     <span className="material-symbols-outlined text-icon-xs">{conforme ? "verified" : "visibility"}</span>
                     {conforme ? "Conforme" : "À surveiller"}
                   </span>

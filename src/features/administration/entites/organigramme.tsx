@@ -21,19 +21,12 @@ function NoeudEntite({ entite, actif, onClick, holding }: { entite: Entite; acti
       aria-pressed={actif}
       className={cn(
         "flex h-full w-full flex-col gap-space-sm rounded-lg border p-space-md text-left transition-colors",
-        actif
-          ? "border-primary-container bg-secondary-container/20 ring-1 ring-primary-container"
-          : "border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container-low",
+        actif ? "border-primary-container bg-secondary-container/20 ring-1 ring-primary-container" : "border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container-low",
       )}
     >
       <div className="flex items-start justify-between gap-space-sm">
         <div className="flex min-w-0 items-center gap-space-sm">
-          <div
-            className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-              holding ? "bg-primary-container text-on-primary" : "bg-surface-container-low text-primary-container",
-            )}
-          >
+          <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", holding ? "bg-primary-container text-on-primary" : "bg-surface-container-low text-primary-container")}>
             <span className="material-symbols-outlined text-icon-lg">{holding ? "corporate_fare" : entite.type.startsWith("Bureau") ? "apartment" : "account_balance"}</span>
           </div>
           <div className="min-w-0">
@@ -53,16 +46,25 @@ function NoeudEntite({ entite, actif, onClick, holding }: { entite: Entite; acti
           <span className={CLE}>Régulateur</span>
           <span className="text-right font-caption text-caption text-on-surface">{entite.regulateur}</span>
         </div>
-        <div className={LIGNE}>
-          <span className={CLE}>Agrément</span>
-          <span className="truncate font-mono text-tiny text-on-surface tabular">{entite.agrement}</span>
-        </div>
-        <div className={LIGNE}>
-          <span className={CLE}>Conformité</span>
-          <span className="truncate font-caption text-caption text-on-surface">
-            {entite.responsable.prenom} {entite.responsable.nom}
-          </span>
-        </div>
+        {entite.api ? (
+          <div className={LIGNE}>
+            <span className={CLE}>Fuseau</span>
+            <span className="truncate font-caption text-caption text-on-surface">{entite.api.fuseau || "—"}</span>
+          </div>
+        ) : (
+          <>
+            <div className={LIGNE}>
+              <span className={CLE}>Agrément</span>
+              <span className="truncate font-mono text-tiny text-on-surface tabular">{entite.agrement}</span>
+            </div>
+            <div className={LIGNE}>
+              <span className={CLE}>Conformité</span>
+              <span className="truncate font-caption text-caption text-on-surface">
+                {entite.responsable.prenom} {entite.responsable.nom}
+              </span>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-space-xs border-t border-outline-variant/40 pt-space-sm">
@@ -96,7 +98,7 @@ export function Organigramme({ entites, selection, onSelection }: Props) {
       <div className="flex flex-col justify-between gap-space-sm md:flex-row md:items-start">
         <div>
           <h2 id="titre-organigramme" className="font-headline-sm text-headline-sm text-on-surface">
-            Organigramme du Groupe Atlantique
+            Organigramme — {holding.nom}
           </h2>
           <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
             Périmètre de surveillance consolidée et cloisonnement des données par entité. Sélectionnez une entité pour afficher sa fiche et ses paramètres.
@@ -126,14 +128,7 @@ export function Organigramme({ entites, selection, onSelection }: Props) {
         <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 xl:grid-cols-4 xl:gap-0">
           {filles.map((e, i) => (
             <div key={e.id} className="relative xl:px-space-sm xl:pt-space-xl">
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute top-0 hidden h-px xl:block",
-                  TRAIT,
-                  i === 0 ? "right-0 left-1/2" : i === filles.length - 1 ? "right-1/2 left-0" : "inset-x-0",
-                )}
-              />
+              <span aria-hidden className={cn("absolute top-0 hidden h-px xl:block", TRAIT, i === 0 ? "right-0 left-1/2" : i === filles.length - 1 ? "right-1/2 left-0" : "inset-x-0")} />
               <span aria-hidden className={cn("absolute top-0 left-1/2 hidden h-space-xl w-px xl:block", TRAIT)} />
               <NoeudEntite entite={e} actif={e.id === selection} onClick={() => onSelection(e.id)} />
             </div>

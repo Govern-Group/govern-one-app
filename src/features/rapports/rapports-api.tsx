@@ -1,0 +1,652 @@
+"use client";
+
+import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
+import { Badge, type BadgeTone, Button, EmptyState, Field, Icon, Input, Modal, Select, Textarea, useToast } from "@/components/ui";
+import type { PlanificationReelle, RapportReel, RapportsReels } from "@/lib/api/rapports-reels";
+import { cn } from "@/lib/cn";
+import { SECTIONS_RAPPORT, TYPES_RAPPORT } from "./libelles";
+import { enregistrerModele, erratumRapport, etapeRapport, genererRapport, piloterPlanification, planifierRapport, revoirRapport, traduireRapport, type EtatRapport } from "./actions-rapport";
+
+type Operation = (e: EtatRapport, f: FormData) => Promise<EtatRapport>;
+
+const CARTE = "rounded bg-surface-container-lowest p-space-xl shadow-outline";
+
+export const STATUTS_RAPPORT: Record<string, { libelle: string; ton: BadgeTone }> = {
+  draft: { libelle: "Brouillon", ton: "muted" },
+  generated: { libelle: "Brouillon", ton: "muted" },
+  submitted: { libelle: "En validation", ton: "warning" },
+  "in-review": { libelle: "En validation", ton: "warning" },
+  returned: { libelle: "Renvoyé", ton: "danger-soft" },
+  rejected: { libelle: "Renvoyé", ton: "danger-soft" },
+  approved: { libelle: "Validé", ton: "info" },
+  frozen: { libelle: "Figé et signé", ton: "success" },
+};
+
+const PERIODICITES: Record<string, string> = { daily: "Quotidienne", weekly: "Hebdomadaire", monthly: "Mensuelle", quarterly: "Trimestrielle" };
+const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+
+function Erreur({ etat }: { etat: EtatRapport }) {
+  return etat.erreur ? (
+    <p role="alert" className="rounded-lg bg-error-container p-space-sm text-body-sm text-on-error-container">
+      {etat.erreur}
+    </p>
+  ) : null;
+}
+
+/** Bouton qui ouvre une modale contenant un formulaire d’action serveur (champs conservés si l’API refuse). */
+function Modale({
+  id,
+  declencheur,
+  titre,
+  description,
+  operation,
+  toast: titreToast,
+  envoyer,
+  children,
+}: {
+  id: string;
+  declencheur: (ouvrir: () => void) => ReactNode;
+  titre: string;
+  description: string;
+  operation: Operation;
+  toast: string;
+  envoyer: string;
+  children: ReactNode;
+}) {
+  const toast = useToast();
+  const [ouvert, setOuvert] = useState(false);
+  const [etat, agir, enCours] = useActionState<EtatRapport, FormData>(async (precedent, form) => {
+    const suivant = await operation(precedent, form);
+    if (suivant.ok) {
+      setOuvert(false);
+      toast({ title: titreToast, description: suivant.ok, tone: "success" });
+    }
+    return suivant;
+  }, {});
+  const soumettre = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    startTransition(() => agir(form));
+  };
+  return (
+    <>
+      {declencheur(() => setOuvert(true))}
+      <Modal
+        open={ouvert}
+        onClose={() => setOuvert(false)}
+        title={titre}
+        description={description}
+        footer={
+          <>
+            <Button variant="ghost" type="button" onClick={() => setOuvert(false)}>
+              Fermer
+            </Button>
+            <Button type="submit" form={id} disabled={enCours}>
+              {enCours ? "Envoi…" : envoyer}
+            </Button>
+          </>
+        }
+      >
+        <form id={id} key={etat.envoi ?? 0} onSubmit={soumettre} className="flex flex-col gap-space-md">
+          {children}
+          <Erreur etat={etat} />
+        </form>
+      </Modal>
+    </>
+  );
+}
+
+/** Bouton d’action directe (sans saisie) : rafraîchir, soumettre, figer. */
+function BoutonEtape({ rapport, etape, libelle, icone, variante = "secondary" }: { rapport: string; etape: string; libelle: string; icone: string; variante?: "primary" | "secondary" }) {
+  const toast = useToast();
+  const [, agir, enCours] = useActionState<EtatRapport, FormData>(async (precedent, form) => {
+    const suivant = await etapeRapport(precedent, form);
+    toast(suivant.ok ? { title: libelle, description: suivant.ok, tone: "success" } : { title: libelle, description: suivant.erreur ?? "", tone: "danger" });
+    return suivant;
+  }, {});
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        startTransition(() => agir(form));
+      }}
+    >
+      <input type="hidden" name="id" value={rapport} />
+      <input type="hidden" name="etape" value={etape} />
+      <Button type="submit" size="sm" variant={variante} icon={icone} disabled={enCours}>
+        {enCours ? "Envoi…" : libelle}
+      </Button>
+    </form>
+  );
+}
+
+/* ------------------------------------------------------------------ En-tête */
+
+export function ActionsEnTeteRapports({ donnees }: { donnees: RapportsReels }) {
+  return (
+    <div className="flex flex-wrap gap-space-sm">
+      <NouveauModele indicateurs={donnees.options.indicateurs} modules={donnees.options.modules} />
+      <Generer donnees={donnees} />
+      <Planifier donnees={donnees} />
+    </div>
+  );
+}
+
+function NouveauModele({ indicateurs, modules }: { indicateurs: { cle: string; libelle: string }[]; modules: string[] }) {
+  // Sections de conformité et d’audit : seulement si l’Édition comporte ces modules.
+  const sections = Object.entries(SECTIONS_RAPPORT).filter(([cle]) => (cle === "compliance" ? modules.includes("compliance") : cle === "audit-synthesis" ? modules.includes("audit") : true));
+  const [choisies, setChoisies] = useState(["text", "risks-top", "actions-overdue", ...(indicateurs.length ? ["kpis"] : [])]);
+  return (
+    <Modale
+      id="nouveau-modele"
+      titre="Modèle de rapport"
+      description="Une clé existante crée une nouvelle version du modèle ; les rapports déjà générés gardent la leur."
+      operation={enregistrerModele}
+      toast="Modèle enregistré"
+      envoyer="Enregistrer"
+      declencheur={(ouvrir) => (
+        <Button variant="secondary" icon="post_add" onClick={ouvrir}>
+          Modèle
+        </Button>
+      )}
+    >
+      <Field label="Intitulé" required htmlFor="modele-titre">
+        <Input id="modele-titre" name="title" required placeholder="Rapport trimestriel à la Direction" />
+      </Field>
+      <Field label="Clé" required htmlFor="modele-cle" hint="Identifiant stable : minuscules et tirets.">
+        <Input id="modele-cle" name="key" required placeholder="rapport-direction" />
+      </Field>
+      <Field label="Destinataire" required htmlFor="modele-type">
+        <Select id="modele-type" name="kind" options={Object.entries(TYPES_RAPPORT).map(([value, label]) => ({ value, label }))} />
+      </Field>
+      <fieldset className="flex flex-col gap-space-sm">
+        <legend className="mb-1 text-label-sm font-semibold text-on-surface">Sections (dans l’ordre)</legend>
+        {sections.map(([cle, libelle]) => (
+          <div key={cle} className="flex flex-col gap-space-xs">
+            <label className="flex items-center gap-space-sm text-body-sm text-on-surface">
+              <input
+                type="checkbox"
+                name="sections"
+                value={cle}
+                checked={choisies.includes(cle)}
+                disabled={cle === "kpis" && !indicateurs.length}
+                onChange={(e) => setChoisies((c) => (e.target.checked ? [...c, cle] : c.filter((x) => x !== cle)))}
+              />{" "}
+              {libelle}
+              {cle === "kpis" && !indicateurs.length && <span className="text-caption text-on-surface-variant">(définissez d’abord un indicateur sur le tableau de bord)</span>}
+            </label>
+            {cle === "text" && choisies.includes(cle) && <Textarea aria-label="Texte de la section" name="texte" rows={2} required placeholder="Message d’introduction du rapport" className="ml-6" />}
+            {cle === "kpis" && choisies.includes(cle) && (
+              <div className="ml-6 flex flex-col gap-1">
+                {indicateurs.map((i) => (
+                  <label key={i.cle} className="flex items-center gap-space-sm text-caption text-on-surface">
+                    <input type="checkbox" name="kpiKeys" value={i.cle} defaultChecked /> {i.libelle}
+                  </label>
+                ))}
+              </div>
+            )}
+            {cle === "risks-top" && choisies.includes(cle) && (
+              <label className="ml-6 flex items-center gap-space-sm text-caption text-on-surface-variant">
+                Nombre de risques <Input name="limit" type="number" min={1} max={50} defaultValue={5} className="w-20" aria-label="Nombre de risques" />
+              </label>
+            )}
+          </div>
+        ))}
+      </fieldset>
+    </Modale>
+  );
+}
+
+function ChampsModeleEntite({ donnees, prefixe }: { donnees: RapportsReels; prefixe: string }) {
+  return (
+    <>
+      <Field label="Modèle" required htmlFor={`${prefixe}-modele`}>
+        <Select id={`${prefixe}-modele`} name="templateKey" options={donnees.modeles.map((m) => ({ value: m.cle, label: `${m.titre}${m.version ? ` (v${m.version})` : ""}` }))} />
+      </Field>
+      <Field label="Entité" required htmlFor={`${prefixe}-entite`}>
+        <Select id={`${prefixe}-entite`} name="entityId" options={donnees.options.entites.map((e) => ({ value: e.id, label: e.libelle }))} />
+      </Field>
+    </>
+  );
+}
+
+function Generer({ donnees }: { donnees: RapportsReels }) {
+  if (!donnees.modeles.length) return null;
+  return (
+    <Modale
+      id="generer-rapport"
+      titre="Générer un rapport"
+      description="Le rapport fige un instantané des données de la période ; il reste rafraîchissable jusqu’à sa soumission."
+      operation={genererRapport}
+      toast="Rapport généré"
+      envoyer="Générer"
+      declencheur={(ouvrir) => (
+        <Button icon="summarize" onClick={ouvrir}>
+          Générer
+        </Button>
+      )}
+    >
+      <ChampsModeleEntite donnees={donnees} prefixe="gen" />
+      <div className="grid grid-cols-2 gap-space-md">
+        <Field label="Du" required htmlFor="gen-du">
+          <Input id="gen-du" name="from" type="date" required defaultValue={donnees.debutMois} />
+        </Field>
+        <Field label="Au" required htmlFor="gen-au">
+          <Input id="gen-au" name="to" type="date" required defaultValue={donnees.aujourdHui} />
+        </Field>
+      </div>
+      <Field label="Titre" htmlFor="gen-titre" hint="Par défaut : celui du modèle.">
+        <Input id="gen-titre" name="title" />
+      </Field>
+      <Field label="Langue" htmlFor="gen-langue">
+        <Select
+          id="gen-langue"
+          name="language"
+          options={[
+            { value: "fr", label: "Français" },
+            { value: "en", label: "Anglais" },
+          ]}
+        />
+      </Field>
+    </Modale>
+  );
+}
+
+function Planifier({ donnees }: { donnees: RapportsReels }) {
+  const [periodicite, setPeriodicite] = useState("monthly");
+  if (!donnees.modeles.length) return null;
+  return (
+    <Modale
+      id="planifier-rapport"
+      titre="Planifier une émission"
+      description="Le rapport est généré automatiquement et adressé aux destinataires choisis."
+      operation={planifierRapport}
+      toast="Émission planifiée"
+      envoyer="Planifier"
+      declencheur={(ouvrir) => (
+        <Button variant="secondary" icon="schedule_send" onClick={ouvrir}>
+          Planifier
+        </Button>
+      )}
+    >
+      <ChampsModeleEntite donnees={donnees} prefixe="plan" />
+      <div className="grid grid-cols-2 gap-space-md">
+        <Field label="Périodicité" required htmlFor="plan-periodicite">
+          <Select
+            id="plan-periodicite"
+            name="periodicity"
+            value={periodicite}
+            onChange={(e) => setPeriodicite(e.target.value)}
+            options={Object.entries(PERIODICITES).map(([value, label]) => ({ value, label }))}
+          />
+        </Field>
+        <Field label="Heure" required htmlFor="plan-heure">
+          <Input id="plan-heure" name="time" type="time" required defaultValue="08:00" />
+        </Field>
+      </div>
+      {periodicite === "weekly" && (
+        <Field label="Jour" required htmlFor="plan-jour">
+          <Select id="plan-jour" name="dayOfWeek" options={JOURS.map((label, k) => ({ value: String(k + 1), label }))} />
+        </Field>
+      )}
+      {(periodicite === "monthly" || periodicite === "quarterly") && (
+        <Field label="Jour du mois" required htmlFor="plan-jour-mois" hint="31 = dernier jour du mois.">
+          <Input id="plan-jour-mois" name="dayOfMonth" type="number" min={1} max={31} defaultValue={1} />
+        </Field>
+      )}
+      <fieldset className="flex flex-col gap-space-xs">
+        <legend className="mb-1 text-label-sm font-semibold text-on-surface">Destinataires</legend>
+        {donnees.options.destinataires.map((d) => (
+          <label key={d.email} className="flex items-center gap-space-sm text-body-sm text-on-surface">
+            <input type="checkbox" name="recipients" value={d.email} /> {d.nom} <span className="text-caption text-on-surface-variant">{d.email}</span>
+          </label>
+        ))}
+      </fieldset>
+    </Modale>
+  );
+}
+
+/* ---------------------------------------------------- Modèles et planifications */
+
+export function BibliothequeApi({ donnees }: { donnees: RapportsReels }) {
+  return (
+    <>
+      <section aria-labelledby="titre-modeles" className={CARTE}>
+        <h2 id="titre-modeles" className="mb-space-md text-label-md font-semibold text-on-surface">
+          Modèles
+        </h2>
+        {donnees.modeles.length === 0 ? (
+          <p className="text-body-sm text-on-surface-variant">Aucun modèle : créez-en un pour générer votre premier rapport.</p>
+        ) : (
+          <ul className="flex flex-col gap-space-sm">
+            {donnees.modeles.map((m) => (
+              <li key={m.cle} className="rounded bg-surface-container-low p-space-sm">
+                <div className="flex items-start justify-between gap-space-sm">
+                  <p className="text-body-sm font-semibold text-on-surface">{m.titre}</p>
+                  {m.version && (
+                    <Badge tone="outline" mono>
+                      v{m.version}
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-caption text-on-surface-variant">
+                  {TYPES_RAPPORT[m.type] ?? m.type} · {m.sections.map((s) => SECTIONS_RAPPORT[s] ?? s).join(", ")}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-labelledby="titre-planifs" className={CARTE}>
+        <h2 id="titre-planifs" className="mb-space-md text-label-md font-semibold text-on-surface">
+          Émissions planifiées
+        </h2>
+        {donnees.planifications.length === 0 ? (
+          <p className="text-body-sm text-on-surface-variant">Aucune émission planifiée.</p>
+        ) : (
+          <ul className="flex flex-col gap-space-sm">
+            {donnees.planifications.map((p) => (
+              <LignePlanification key={p.id} p={p} />
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}
+
+function LignePlanification({ p }: { p: PlanificationReelle }) {
+  const suspendue = p.statut === "paused" || p.statut === "suspended";
+  return (
+    <li className="flex flex-col gap-space-xs rounded bg-surface-container-low p-space-sm">
+      <div className="flex items-start justify-between gap-space-sm">
+        <p className="text-body-sm font-semibold text-on-surface">{p.modele}</p>
+        <Badge tone={suspendue ? "warning" : "success"}>{suspendue ? "Suspendue" : "Active"}</Badge>
+      </div>
+      <p className="text-caption text-on-surface-variant">
+        {PERIODICITES[p.periodicite] ?? p.periodicite}
+        {p.jour && `, ${p.jour.startsWith("jour ") ? JOURS[Number(p.jour.slice(5)) - 1]?.toLowerCase() : p.jour}`} à {p.heure}
+        {p.prochaine && ` · prochaine : ${p.prochaine}`}
+      </p>
+      <p className="text-caption text-on-surface-variant">
+        <Icon name="mail" size="xs" className="mr-1 align-middle" />
+        {p.destinataires} destinataire{p.destinataires > 1 ? "s" : ""} · {p.entite}
+        {p.reference && ` · ${p.reference}`}
+      </p>
+      {p.motif && <p className="text-caption italic text-on-surface-variant">Suspendue : « {p.motif} »</p>}
+      {p.echecs > 0 && <p className="text-caption text-error">{p.echecs} émission(s) en échec consécutives</p>}
+      <Modale
+        id={`planif-${p.id}`}
+        titre="Piloter la planification"
+        description="Toute suspension, reprise ou suppression est motivée et tracée."
+        operation={piloterPlanification}
+        toast="Planification mise à jour"
+        envoyer="Confirmer"
+        declencheur={(ouvrir) => (
+          <Button size="xs" variant="ghost" icon="tune" onClick={ouvrir} className="self-start">
+            Gérer
+          </Button>
+        )}
+      >
+        <input type="hidden" name="id" value={p.id} />
+        <Field label="Action" required htmlFor={`planif-action-${p.id}`}>
+          <Select
+            id={`planif-action-${p.id}`}
+            name="action"
+            options={[suspendue ? { value: "resume", label: "Reprendre" } : { value: "pause", label: "Suspendre" }, { value: "delete", label: "Supprimer" }]}
+          />
+        </Field>
+        <Field label="Motif" required htmlFor={`planif-motif-${p.id}`} hint="20 caractères au moins.">
+          <Textarea id={`planif-motif-${p.id}`} name="reason" rows={2} required minLength={20} />
+        </Field>
+      </Modale>
+    </li>
+  );
+}
+
+/* ------------------------------------------------------------------ Rapports */
+
+export function RapportsApi({ donnees }: { donnees: RapportsReels }) {
+  const [choix, setChoix] = useState(donnees.rapports[0]?.id ?? "");
+  const courant = donnees.rapports.find((r) => r.id === choix) ?? donnees.rapports[0];
+  if (!courant)
+    return (
+      <div className={CARTE}>
+        <EmptyState
+          icon="summarize"
+          title="Aucun rapport"
+          description={donnees.modeles.length ? "Générez un rapport à partir d’un modèle." : "Créez d’abord un modèle de rapport, puis générez-le pour une entité et une période."}
+        />
+      </div>
+    );
+  return (
+    <>
+      <section aria-labelledby="titre-rapports" className={CARTE}>
+        <h2 id="titre-rapports" className="mb-space-md text-label-md font-semibold text-on-surface">
+          Rapports ({donnees.rapports.length})
+        </h2>
+        <ul className="flex flex-col divide-y divide-outline-variant">
+          {donnees.rapports.map((r) => {
+            const s = STATUTS_RAPPORT[r.statut] ?? { libelle: r.statut, ton: "neutral" as BadgeTone };
+            return (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  onClick={() => setChoix(r.id)}
+                  aria-current={r.id === courant.id}
+                  className={cn(
+                    "flex w-full flex-wrap items-center gap-space-sm px-space-sm py-space-sm text-left transition-colors hover:bg-surface-container-low",
+                    r.id === courant.id && "bg-surface-container-low",
+                  )}
+                >
+                  {r.reference && (
+                    <Badge tone="primary" mono>
+                      {r.reference}
+                    </Badge>
+                  )}
+                  <span className="min-w-0 flex-1 truncate text-body-sm font-semibold text-on-surface">{r.titre}</span>
+                  <span className="text-caption text-on-surface-variant tabular">{r.periode}</span>
+                  <Badge tone={s.ton}>{s.libelle}</Badge>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <DetailRapport key={courant.id} r={courant} />
+    </>
+  );
+}
+
+function DetailRapport({ r }: { r: RapportReel }) {
+  const s = STATUTS_RAPPORT[r.statut] ?? { libelle: r.statut, ton: "neutral" as BadgeTone };
+  const brouillon = ["draft", "generated", "returned", "rejected"].includes(r.statut);
+  const enValidation = ["submitted", "in-review"].includes(r.statut);
+  const fige = r.statut === "frozen";
+  return (
+    <article aria-labelledby="titre-detail-rapport" className={cn(CARTE, "flex flex-col gap-space-lg")}>
+      <header className="flex flex-col gap-space-md lg:flex-row lg:items-start lg:justify-between">
+        <div className="space-y-1">
+          <div className="flex flex-wrap gap-1">
+            <Badge tone={s.ton}>{s.libelle}</Badge>
+            {r.langue && <Badge tone="outline">{r.langue}</Badge>}
+            {r.lien && <Badge tone="info">{r.lien === "erratum" ? "Erratum" : "Traduction"}</Badge>}
+            {r.remplace && <Badge tone="warning">Corrigé par erratum</Badge>}
+          </div>
+          <h2 id="titre-detail-rapport" className="text-headline-sm font-bold text-primary">
+            {r.titre}
+          </h2>
+          <p className="text-caption text-on-surface-variant">
+            {r.modele}
+            {r.modeleVersion && ` v${r.modeleVersion}`} · {r.entite} · <span className="tabular">{r.periode}</span>
+          </p>
+          <p className="text-caption text-on-surface-variant">
+            Généré par {r.auteur}
+            {r.creeLe && ` le ${r.creeLe}`}
+            {r.instantaneLe && ` · instantané du ${r.instantaneLe}`}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-space-sm">
+          {brouillon && (
+            <>
+              <BoutonEtape rapport={r.id} etape="refresh" libelle="Rafraîchir" icone="refresh" />
+              <BoutonEtape rapport={r.id} etape="submit" libelle="Soumettre" icone="send" variante="primary" />
+            </>
+          )}
+          {enValidation && <Revoir r={r} />}
+          {r.statut === "approved" && <BoutonEtape rapport={r.id} etape="freeze" libelle="Figer et signer" icone="verified" variante="primary" />}
+          {fige && (
+            <>
+              <a
+                href={`/rapports/${r.id}/export?nom=${encodeURIComponent(`${r.reference || r.titre}.pdf`)}`}
+                className="inline-flex items-center gap-1 rounded-lg bg-primary px-space-md py-space-xs text-label-sm font-semibold text-on-primary"
+              >
+                <Icon name="picture_as_pdf" size="xs" /> PDF signé
+              </a>
+              <Erratum r={r} />
+              {!r.lien && <Traduire r={r} />}
+            </>
+          )}
+        </div>
+      </header>
+
+      {r.empreinte && (
+        <p className="flex items-center gap-space-xs rounded bg-surface-container-low p-space-sm text-caption text-on-surface-variant">
+          <Icon name="fingerprint" size="xs" className="text-secondary" /> SHA-256 <span className="truncate font-mono text-on-surface">{r.empreinte}</span>
+        </p>
+      )}
+
+      {r.contenu.length === 0 ? (
+        <p className="text-body-sm text-on-surface-variant">Le contenu sera visible une fois l’instantané pris.</p>
+      ) : (
+        r.contenu.map((c) => (
+          <section key={c.cle} aria-label={c.titre} className="flex flex-col gap-space-sm">
+            <h3 className="text-label-md font-semibold text-on-surface">{c.titre}</h3>
+            {c.texte && <p className="text-body-sm whitespace-pre-line text-on-surface-variant">{c.texte}</p>}
+            {c.lignes.length > 0 && (
+              <ul className="divide-y divide-outline-variant rounded bg-surface-container-low">
+                {c.lignes.map((l, k) => (
+                  <li key={k} className="flex items-center justify-between gap-space-md px-space-sm py-space-xs text-body-sm">
+                    <span className="text-on-surface">
+                      {l.libelle}
+                      {l.detail && <span className="ml-2 text-caption text-on-surface-variant">{l.detail}</span>}
+                    </span>
+                    <span className="font-semibold text-on-surface tabular">{l.valeur}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!c.texte && c.lignes.length === 0 && <p className="text-caption text-on-surface-variant">Rien à signaler sur la période.</p>}
+          </section>
+        ))
+      )}
+
+      {r.circuit.length > 0 && (
+        <section aria-label="Circuit de validation">
+          <h3 className="mb-space-sm text-label-md font-semibold text-on-surface">Circuit</h3>
+          <ol className="flex flex-col gap-space-xs border-l-2 border-outline-variant pl-space-md">
+            {r.circuit.map((e, k) => (
+              <li key={k} className="text-caption text-on-surface-variant">
+                <span className="font-semibold text-on-surface">{e.libelle}</span> · {e.auteur}
+                {e.date && ` · ${e.date}`}
+                {e.commentaire && <span className="block italic">« {e.commentaire} »</span>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </article>
+  );
+}
+
+function Revoir({ r }: { r: RapportReel }) {
+  return (
+    <Modale
+      id={`revue-${r.id}`}
+      titre="Valider le rapport"
+      description="La validation revient à une autre personne que l’auteur ; un renvoi est motivé."
+      operation={revoirRapport}
+      toast="Revue enregistrée"
+      envoyer="Enregistrer"
+      declencheur={(ouvrir) => (
+        <Button size="sm" icon="fact_check" onClick={ouvrir}>
+          Revoir
+        </Button>
+      )}
+    >
+      <input type="hidden" name="id" value={r.id} />
+      <Field label="Décision" required htmlFor={`revue-decision-${r.id}`}>
+        <Select
+          id={`revue-decision-${r.id}`}
+          name="decision"
+          options={[
+            { value: "valider", label: "Valider" },
+            { value: "renvoyer", label: "Renvoyer à l’auteur" },
+          ]}
+        />
+      </Field>
+      <Field label="Commentaire" htmlFor={`revue-com-${r.id}`} hint="Obligatoire pour un renvoi.">
+        <Textarea id={`revue-com-${r.id}`} name="comment" rows={3} />
+      </Field>
+    </Modale>
+  );
+}
+
+function Erratum({ r }: { r: RapportReel }) {
+  return (
+    <Modale
+      id={`erratum-${r.id}`}
+      titre="Préparer un erratum"
+      description="Le rapport figé reste intact ; l’erratum le corrige et suit à son tour le circuit de validation."
+      operation={erratumRapport}
+      toast="Erratum préparé"
+      envoyer="Préparer"
+      declencheur={(ouvrir) => (
+        <Button size="sm" variant="secondary" icon="edit_note" onClick={ouvrir}>
+          Erratum
+        </Button>
+      )}
+    >
+      <input type="hidden" name="id" value={r.id} />
+      <Field label="Motif" required htmlFor={`erratum-motif-${r.id}`} hint="20 caractères au moins.">
+        <Textarea id={`erratum-motif-${r.id}`} name="reason" rows={2} required minLength={20} />
+      </Field>
+      <Field label="Correction" required htmlFor={`erratum-corr-${r.id}`}>
+        <Textarea id={`erratum-corr-${r.id}`} name="correction" rows={3} required />
+      </Field>
+    </Modale>
+  );
+}
+
+function Traduire({ r }: { r: RapportReel }) {
+  const cible = r.langue === "EN" ? "fr" : "en";
+  return (
+    <Modale
+      id={`traduction-${r.id}`}
+      titre="Préparer une traduction"
+      description="Une version du rapport figé dans l’autre langue est préparée à partir du même instantané ; elle suit son propre circuit de validation."
+      operation={traduireRapport}
+      toast="Traduction préparée"
+      envoyer="Préparer"
+      declencheur={(ouvrir) => (
+        <Button size="sm" variant="ghost" icon="translate" onClick={ouvrir}>
+          Traduire
+        </Button>
+      )}
+    >
+      <input type="hidden" name="id" value={r.id} />
+      <Field label="Langue" required htmlFor={`traduction-langue-${r.id}`}>
+        <Select
+          id={`traduction-langue-${r.id}`}
+          name="language"
+          defaultValue={cible}
+          options={[
+            { value: "fr", label: "Français" },
+            { value: "en", label: "Anglais" },
+          ]}
+        />
+      </Field>
+    </Modale>
+  );
+}

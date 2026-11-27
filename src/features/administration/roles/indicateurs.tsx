@@ -12,7 +12,7 @@ const VALEUR = "font-mono text-headline-lg font-bold tabular";
 export function IndicateursRoles() {
   const { roles, donnees, conflits } = useRoles();
   const systeme = roles.filter((r) => r.type === "systeme").length;
-  const affectes = roles.reduce((s, r) => s + r.membres, 0);
+  const affectes = donnees.membresAffectes ?? roles.reduce((s, r) => s + r.membres, 0);
   const aTraiter = conflits.filter((c) => !c.derogation).length;
   const { campagne } = donnees;
 

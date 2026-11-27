@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type { CompteUtilisateur, DroitsModule } from "@/types/administration";
+import type { CompteUtilisateur, DroitsModule, ReferentielsAdministration } from "@/types/administration";
+import { AffectationUtilisateur } from "./affectation-utilisateur";
 
 const DROITS: { cle: keyof DroitsModule; libelle: string }[] = [
   { cle: "lecture", libelle: "Lect." },
@@ -15,7 +16,7 @@ const CASE = "h-3.5 w-3.5 rounded accent-primary-container";
 const TITRE = "flex items-center gap-2 font-label-md text-label-md font-semibold text-primary";
 
 /** Volet latéral : matrice RBAC, sessions et actions sensibles du compte sélectionné. */
-export function ProfilUtilisateur({ compte, onFermer }: { compte: CompteUtilisateur; onFermer: () => void }) {
+export function ProfilUtilisateur({ compte, referentiels, onFermer }: { compte: CompteUtilisateur; referentiels?: ReferentielsAdministration; onFermer: () => void }) {
   const toast = useToast();
   const [version, setVersion] = useState(0);
   const [revoquees, setRevoquees] = useState<string[]>([]);
@@ -32,9 +33,7 @@ export function ProfilUtilisateur({ compte, onFermer }: { compte: CompteUtilisat
     <aside aria-label={`Profil de ${nom}`} className="sticky top-20 flex flex-col overflow-hidden rounded-lg bg-surface-container-lowest shadow-xs xl:col-span-5">
       <div className="flex items-start justify-between bg-surface-container-low p-space-xl">
         <div className="flex items-center gap-space-md">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-container text-headline-sm font-bold text-on-primary shadow-xs">
-            {compte.initiales}
-          </div>
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-container text-headline-sm font-bold text-on-primary shadow-xs">{compte.initiales}</div>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="font-headline-sm text-headline-sm font-semibold text-primary">{nom}</h2>
@@ -81,8 +80,7 @@ export function ProfilUtilisateur({ compte, onFermer }: { compte: CompteUtilisat
           <div className="flex items-start gap-2 rounded bg-surface-container-low p-2.5 text-body-sm text-on-surface-variant">
             <span className="material-symbols-outlined mt-0.5 shrink-0 text-icon-sm text-secondary">verified</span>
             <p className="font-caption text-caption leading-tight">
-              Principe de séparation des tâches (SoD) validé le <strong className="text-on-surface tabular">{profil.dateSod}</strong> par le Comité des Risques et
-              d&apos;Audit.
+              Principe de séparation des tâches (SoD) validé le <strong className="text-on-surface tabular">{profil.dateSod}</strong> par le Comité des Risques et d&apos;Audit.
             </p>
           </div>
           <div className="space-y-2 rounded bg-surface-container-low/40 p-space-sm">
@@ -162,11 +160,11 @@ export function ProfilUtilisateur({ compte, onFermer }: { compte: CompteUtilisat
                 )}
               </div>
             ))}
-            {sessions.length === 0 && (
-              <p className="rounded bg-surface-container-low p-space-sm font-caption text-caption text-on-surface-variant">Aucune session active sur ce compte.</p>
-            )}
+            {sessions.length === 0 && <p className="rounded bg-surface-container-low p-space-sm font-caption text-caption text-on-surface-variant">Aucune session active sur ce compte.</p>}
           </div>
         </div>
+
+        {compte.api && referentiels && <AffectationUtilisateur compte={{ ...compte, api: compte.api }} referentiels={referentiels} />}
 
         <div className="space-y-space-sm pt-2">
           <h3 className={TITRE}>

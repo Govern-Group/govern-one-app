@@ -8,7 +8,8 @@ import { CRITICITE } from "./catalogue";
 import { useRoles } from "./contexte";
 import { DROITS } from "./sod";
 
-const BOUTON = "flex h-control-sm items-center gap-1.5 rounded border border-outline-variant/70 bg-surface-container-lowest px-space-md font-label-md text-label-sm font-medium text-on-surface shadow-xs transition-colors hover:bg-surface-container-low";
+const BOUTON =
+  "flex h-control-sm items-center gap-1.5 rounded border border-outline-variant/70 bg-surface-container-lowest px-space-md font-label-md text-label-sm font-medium text-on-surface shadow-xs transition-colors hover:bg-surface-container-low";
 
 /** Fiche du rôle sélectionné et matrice rôle × module éditable localement. */
 export function MatriceRoleSelectionne() {
@@ -51,10 +52,16 @@ export function MatriceRoleSelectionne() {
         </div>
         <dl className="grid grid-cols-2 gap-space-md md:grid-cols-4">
           {[
-            { terme: "Code", valeur: <span className="font-mono">{role.code}</span> },
+            {
+              terme: "Code",
+              valeur: <span className="font-mono">{role.code}</span>,
+            },
             { terme: "Propriétaire", valeur: role.proprietaire },
             { terme: "Authentification", valeur: role.mfa },
-            { terme: "Dernière revue", valeur: <span className="tabular">{role.derniereRevue}</span> },
+            {
+              terme: "Dernière revue",
+              valeur: <span className="tabular">{role.derniereRevue}</span>,
+            },
           ].map((i) => (
             <div key={i.terme} className="flex min-w-0 flex-col rounded-lg bg-surface-container-low/60 px-space-md py-2">
               <dt className="font-caption text-caption tracking-wider text-on-surface-variant uppercase">{i.terme}</dt>
@@ -94,10 +101,7 @@ export function MatriceRoleSelectionne() {
               )}
             </span>
           </div>
-          <Link
-            href="/administration/utilisateurs"
-            className="flex shrink-0 items-center gap-1 font-label-md text-label-sm font-semibold text-primary-container transition-colors hover:text-primary"
-          >
+          <Link href="/administration/utilisateurs" className="flex shrink-0 items-center gap-1 font-label-md text-label-sm font-semibold text-primary-container transition-colors hover:text-primary">
             <span>Voir dans l&apos;annuaire</span>
             <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
           </Link>
@@ -116,7 +120,11 @@ export function MatriceRoleSelectionne() {
         <div className="flex items-start gap-2 rounded-lg border border-outline-variant/50 bg-surface-container-low/70 p-space-sm">
           <span className="material-symbols-outlined mt-0.5 text-icon-sm text-on-surface-variant">lock</span>
           <p className="font-caption text-caption text-on-surface-variant">
-            Matrice verrouillée par la charte d&apos;accès des superviseurs : lecture seule, hors dossiers d&apos;alerte. Dupliquez le rôle pour proposer une variante.
+            {donnees.api ? (
+              "Rôle par défaut Govern One : ses permissions suivent le catalogue de la plateforme et ne sont pas modifiables. Dupliquez-le pour créer une variante."
+            ) : (
+              <>Matrice verrouillée par la charte d&apos;accès des superviseurs : lecture seule, hors dossiers d&apos;alerte. Dupliquez le rôle pour proposer une variante.</>
+            )}
           </p>
         </div>
       )}
@@ -131,7 +139,9 @@ export function MatriceRoleSelectionne() {
                 </th>
                 {DROITS.map((d) => (
                   <th key={d.cle} scope="col" className="px-2 py-2.5 text-center font-semibold">
-                    <abbr title={d.libelle} className="no-underline">{d.court}</abbr>
+                    <abbr title={d.libelle} className="no-underline">
+                      {d.court}
+                    </abbr>
                   </th>
                 ))}
               </tr>

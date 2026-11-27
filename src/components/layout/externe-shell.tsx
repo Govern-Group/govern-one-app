@@ -84,9 +84,7 @@ export function ExterneShell({ children }: { children: ReactNode }) {
                 <span className="hidden text-caption text-outline sm:inline">|</span>
                 <span className="text-caption text-on-surface-variant">Loi Sapin II • Directives BCEAO &amp; COBAC • Norme ISO 37002</span>
               </div>
-              <p className="text-caption text-on-surface-variant">
-                Toutes les déclarations sont chiffrées au repos (AES-256-GCM) et en transit. Horodatage cryptographique conforme RFC 3161.
-              </p>
+              <p className="text-caption text-on-surface-variant">Toutes les déclarations sont chiffrées au repos (AES-256-GCM) et en transit. Horodatage cryptographique conforme RFC 3161.</p>
             </div>
             <div className="flex shrink-0 items-center gap-space-xl">
               <div className="flex flex-col text-right">

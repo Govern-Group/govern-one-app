@@ -1,10 +1,12 @@
 import { cacheLife } from "next/cache";
+import { modeApi } from "@/lib/server/backend";
+import { getTableauKriReel } from "./risques-kri-reels";
 import { categoriesRisques, entitesFiltre, proprietairesRisques, risques } from "@/mocks/data/risques";
 import { kris, periodesKri } from "@/mocks/data/risques-kri";
 import { statutKri } from "@/lib/kri";
 import type { Kri, KriDetaille, StatutKri, TableauKri } from "@/types/risques-kri";
 
-const ORDRE_STATUT: Record<StatutKri, number> = { alerte: 0, vigilance: 1, normal: 2 };
+const ORDRE_STATUT: Record<StatutKri, number> = { alerte: 0, "non-mesure": 1, vigilance: 2, normal: 3 };
 
 function detailler(k: Kri): KriDetaille {
   const valeur = k.historique[k.historique.length - 1];
@@ -22,8 +24,13 @@ function detailler(k: Kri): KriDetaille {
   };
 }
 
-/** Tableau de bord des indicateurs clés de risque : alertes d'abord, puis vigilance, puis par code. */
+/** Tableau de bord des indicateurs clés de risque (API réelle si configurée, sinon maquettes). */
 export async function getTableauKri(): Promise<TableauKri> {
+  return modeApi() ? getTableauKriReel() : getTableauKriMock();
+}
+
+/** Maquettes : alertes d'abord, puis vigilance, puis par code. */
+async function getTableauKriMock(): Promise<TableauKri> {
   "use cache";
   cacheLife("hours");
   const liste = kris.map(detailler).sort((a, b) => ORDRE_STATUT[a.statut] - ORDRE_STATUT[b.statut] || a.code.localeCompare(b.code));

@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     return [{ source: "/", destination: "/accueil", permanent: false }];
   },
   cacheComponents: true,
+  experimental: {
+    // Dépôt de preuves par action serveur : l’API accepte 25 Mo par fichier.
+    serverActions: { bodySizeLimit: "26mb" },
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

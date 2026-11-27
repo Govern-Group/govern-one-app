@@ -29,9 +29,7 @@ export function JournalDroits() {
             <span className="material-symbols-outlined text-icon-xl text-primary-container">history</span>
             Journal des modifications de droits
           </h2>
-          <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-            Traçabilité WORM horodatée : chaque changement est soumis à double validation avant prise d&apos;effet.
-          </p>
+          <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">Traçabilité WORM horodatée : chaque changement est soumis à double validation avant prise d&apos;effet.</p>
         </div>
         <div className="flex flex-wrap items-center gap-space-sm">
           <label className="flex cursor-pointer items-center gap-2 font-label-md text-label-sm text-on-surface">
@@ -56,12 +54,24 @@ export function JournalDroits() {
           <table className="w-full text-left font-body-sm text-body-sm">
             <thead className="bg-surface-container-low font-caption text-caption tracking-wider text-on-surface-variant uppercase">
               <tr>
-                <th className={TH} scope="col">Date</th>
-                <th className={TH} scope="col">Auteur</th>
-                <th className={TH} scope="col">Action &amp; détail</th>
-                <th className={TH} scope="col">Rôle</th>
-                <th className={TH} scope="col">Référence</th>
-                <th className={TH} scope="col">Statut</th>
+                <th className={TH} scope="col">
+                  Date
+                </th>
+                <th className={TH} scope="col">
+                  Auteur
+                </th>
+                <th className={TH} scope="col">
+                  Action &amp; détail
+                </th>
+                <th className={TH} scope="col">
+                  Rôle
+                </th>
+                <th className={TH} scope="col">
+                  Référence
+                </th>
+                <th className={TH} scope="col">
+                  Statut
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/40 text-on-surface">

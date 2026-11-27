@@ -26,7 +26,10 @@ function Interrupteur({ actif, onChange, label, verrouille }: { actif: boolean; 
       aria-label={label}
       disabled={verrouille}
       onClick={() => onChange(!actif)}
-      className={cn("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60", actif ? "bg-primary-container" : "bg-surface-container-highest")}
+      className={cn(
+        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+        actif ? "bg-primary-container" : "bg-surface-container-highest",
+      )}
     >
       <span className={cn("absolute left-0.5 h-4 w-4 rounded-full bg-surface-container-lowest shadow-xs transition-transform", actif && "translate-x-4")} />
     </button>
@@ -37,8 +40,7 @@ function Interrupteur({ actif, onChange, label, verrouille }: { actif: boolean; 
 export function Preferences({ langue, fuseau, formatDate, notifications }: Props) {
   const toast = useToast();
   const [canaux, setCanaux] = useState(notifications);
-  const basculer = (id: string, canal: "email" | "application", valeur: boolean) =>
-    setCanaux((l) => l.map((n) => (n.id === id ? { ...n, [canal]: valeur } : n)));
+  const basculer = (id: string, canal: "email" | "application", valeur: boolean) => setCanaux((l) => l.map((n) => (n.id === id ? { ...n, [canal]: valeur } : n)));
 
   return (
     <section id="preferences" className="scroll-mt-20 rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">

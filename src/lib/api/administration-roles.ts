@@ -3,6 +3,8 @@ import { campagneRevue, derogationsSod, journalDroits, modulesRbac, reglesSod, r
 import { getAnnuaireUtilisateurs } from "@/lib/api/administration";
 import { getFiliales, getUtilisateurs } from "@/lib/api/organisation";
 import { getProfilCourant } from "@/lib/api/profil";
+import { modeApi } from "@/lib/server/backend";
+import { getRolesPermissionsReels } from "./administration-roles-reels";
 import type { RolesPermissions, TitulaireRole } from "@/types/administration-roles";
 
 /**
@@ -10,6 +12,10 @@ import type { RolesPermissions, TitulaireRole } from "@/types/administration-rol
  * Titulaires et auteurs sont résolus depuis l'annuaire (`cpt-…`) et les fiches collaborateurs (`u-…`).
  */
 export async function getRolesPermissions(): Promise<RolesPermissions> {
+  return modeApi() ? getRolesPermissionsReels() : getRolesPermissionsMock();
+}
+
+async function getRolesPermissionsMock(): Promise<RolesPermissions> {
   "use cache";
   cacheLife("hours");
   const [annuaire, collaborateurs, profil, filiales] = await Promise.all([getAnnuaireUtilisateurs(), getUtilisateurs(), getProfilCourant(), getFiliales()]);

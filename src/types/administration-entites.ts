@@ -66,6 +66,10 @@ export type Entite = Omit<EntiteAdministration, "fiche" | "responsableId" | "res
   regulateur: string;
   responsable: ResponsableConformite;
   packs: PackEntite[];
+  /** Mode API : entité non racine, archivable depuis sa fiche. */
+  archivable?: boolean;
+  /** Mode API : données réelles (`/entities`) qui remplacent les blocs de maquette. */
+  api?: EntiteApi;
 };
 
 export type EntitesGroupe = {
@@ -77,4 +81,20 @@ export type EntitesGroupe = {
   packsEnCours: number;
   /** Lignes de la matrice packs × entités. */
   packs: { id: string; titre: string; autorite: string }[];
+};
+
+/** Entité lue dans l’API : identité, historique des déplacements et destinations possibles. */
+export type EntiteApi = {
+  pays: string;
+  libellePays: string;
+  /** Pays hors référentiel réglementaire : couche gestion seule. */
+  gestionSeule: boolean;
+  devise: string;
+  fuseau: string;
+  /** Fuseau hérité du parent (non renseigné sur l’entité). */
+  fuseauHerite: boolean;
+  creeLe: string;
+  historique: { date: string; libelle: string; auteur: string; motif: string }[];
+  /** Parents possibles pour un déplacement (ni elle-même ni ses descendantes). */
+  destinations: { id: string; libelle: string }[];
 };

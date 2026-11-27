@@ -1,14 +1,7 @@
 import { cacheLife } from "next/cache";
 import { donneesInstances } from "@/mocks/data/gouvernance-instances";
 import { getEspacePolitiques, getEspaceReunions } from "@/lib/api/gouvernance";
-import type {
-  AlerteMandat,
-  EspaceInstances,
-  InstanceVue,
-  MembreVue,
-  SeanceCalendrierVue,
-  TexteReference,
-} from "@/types/gouvernance-instances";
+import type { AlerteMandat, EspaceInstances, InstanceVue, MembreVue, SeanceCalendrierVue, TexteReference } from "@/types/gouvernance-instances";
 
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];

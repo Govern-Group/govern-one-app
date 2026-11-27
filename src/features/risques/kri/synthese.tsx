@@ -8,14 +8,18 @@ import { formatValeurKri, sensSeuil, STATUT_KRI } from "./commun";
 
 /** Quatre indicateurs de synthèse du dispositif KRI. */
 export function KpisKri({ synthese }: { synthese: TableauKri["synthese"] }) {
-  const tolerance = synthese.total - synthese.alertes - synthese.vigilances;
+  const tolerance = synthese.total - synthese.alertes - synthese.vigilances - (synthese.nonMesures ?? 0);
   return (
     <div className="grid grid-cols-1 gap-space-xl md:grid-cols-2 xl:grid-cols-4">
       <CarteKpi
         titre="Indicateurs suivis"
         icone="monitoring"
         iconeClassName="bg-surface-container text-secondary"
-        pied={<div className={PIED_KPI}>{synthese.automatiques} alimentés automatiquement • {synthese.total - synthese.automatiques} en saisie manuelle</div>}
+        pied={
+          <div className={PIED_KPI}>
+            {synthese.automatiques} alimentés automatiquement • {synthese.total - synthese.automatiques} en saisie manuelle
+          </div>
+        }
       >
         <ValeurKpi>{synthese.total}</ValeurKpi>
         <span className="font-caption text-caption font-medium text-secondary">{tolerance} dans la tolérance</span>
@@ -94,7 +98,9 @@ export function SyntheseKri({ tableau, categories }: { tableau: TableauKri; cate
                 <span className="font-caption text-caption text-outline tabular sm:hidden">{l.total} KRI</span>
               </div>
               <div className="flex h-2.5 overflow-hidden rounded-full bg-surface-container-high sm:col-span-5">
-                {l.parStatut.map(([s, n]) => (n > 0 ? <div key={s} className={cn("h-full", STATUT_KRI[s].fond)} style={{ width: `${(n / l.total) * 100}%` }} title={`${n} ${STATUT_KRI[s].libelle}`} /> : null))}
+                {l.parStatut.map(([s, n]) =>
+                  n > 0 ? <div key={s} className={cn("h-full", STATUT_KRI[s].fond)} style={{ width: `${(n / l.total) * 100}%` }} title={`${n} ${STATUT_KRI[s].libelle}`} /> : null,
+                )}
               </div>
               <div className="hidden items-center justify-end gap-space-sm font-caption text-caption tabular sm:col-span-3 sm:flex">
                 {l.parStatut[0][1] > 0 && <span className="font-bold text-error">{l.parStatut[0][1]} en alerte</span>}
@@ -118,7 +124,7 @@ export function SyntheseKri({ tableau, categories }: { tableau: TableauKri; cate
                 <div className="flex items-center gap-space-xs">
                   <span className="font-mono font-label-sm text-label-sm font-semibold text-error">{k.code}</span>
                   <Link href={`/risques/${k.risqueId}`} className="font-caption text-caption text-outline hover:text-primary hover:underline">
-                    {k.risqueId}
+                    {k.risqueReference ?? k.risqueId}
                   </Link>
                 </div>
                 <p className="truncate font-label-md text-label-md text-on-surface" title={k.libelle}>

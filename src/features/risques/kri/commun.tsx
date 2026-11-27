@@ -7,6 +7,7 @@ export const STATUT_KRI: Record<StatutKri, { libelle: string; ton: BadgeTone; ic
   alerte: { libelle: "Limite franchie", ton: "danger", icone: "error", trait: "stroke-error", point: "fill-error", fond: "bg-error" },
   vigilance: { libelle: "Vigilance", ton: "warning", icone: "warning", trait: "stroke-warning", point: "fill-warning", fond: "bg-warning" },
   normal: { libelle: "Dans la tolérance", ton: "success", icone: "check_circle", trait: "stroke-secondary", point: "fill-secondary", fond: "bg-secondary" },
+  "non-mesure": { libelle: "Non mesuré", ton: "muted", icone: "hourglass_empty", trait: "stroke-outline", point: "fill-outline", fond: "bg-outline" },
 };
 
 /** Valeur d'un indicateur avec son unité (« 84 % », « 14 280 / sem. »). */

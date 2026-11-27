@@ -7,8 +7,7 @@ import type { FactureCalculee, StatutFacture, TypeFacture } from "@/types/admini
 import { BOUTON_CARTE, CARTE, EnTeteBloc, formatEur, formatXof, RUBRIQUE, STATUT_FACTURE } from "./commun";
 
 const TYPES: Record<TypeFacture, string> = { abonnement: "Abonnement", option: "Option", prestation: "Prestation" };
-const CHAMP =
-  "h-input rounded-lg border border-outline-variant/70 bg-surface-container-lowest px-space-md text-body-sm text-on-surface focus:border-primary-container focus:outline-hidden";
+const CHAMP = "h-input rounded-lg border border-outline-variant/70 bg-surface-container-lowest px-space-md text-body-sm text-on-surface focus:border-primary-container focus:outline-hidden";
 
 type Props = { factures: FactureCalculee[]; pariteEur: number; tauxTva: number };
 
@@ -25,11 +24,7 @@ export function HistoriqueFactures({ factures, pariteEur, tauxTva }: Props) {
   const visibles = useMemo(() => {
     const terme = recherche.trim().toLowerCase();
     return factures.filter(
-      (f) =>
-        (!terme || `${f.numero} ${f.objet} ${f.entite}`.toLowerCase().includes(terme)) &&
-        (!statut || f.statut === statut) &&
-        (!annee || f.annee === Number(annee)) &&
-        (!type || f.type === type),
+      (f) => (!terme || `${f.numero} ${f.objet} ${f.entite}`.toLowerCase().includes(terme)) && (!statut || f.statut === statut) && (!annee || f.annee === Number(annee)) && (!type || f.type === type),
     );
   }, [factures, recherche, statut, annee, type]);
 
@@ -41,8 +36,7 @@ export function HistoriqueFactures({ factures, pariteEur, tauxTva }: Props) {
     { libelle: "En retard", valeur: somme(factures.filter((f) => f.statut === "en-retard")), ton: "text-danger", icone: "error" },
   ];
 
-  const telecharger = (f: FactureCalculee) =>
-    toast({ title: `Téléchargement de ${f.numero}`, description: `${f.objet} — PDF signé eIDAS (${formatXof(f.montantTtc)} TTC).` });
+  const telecharger = (f: FactureCalculee) => toast({ title: `Téléchargement de ${f.numero}`, description: `${f.objet} — PDF signé eIDAS (${formatXof(f.montantTtc)} TTC).` });
   const filtresActifs = Boolean(recherche || statut || annee || type);
   const reinitialiser = () => {
     setRecherche("");
@@ -57,7 +51,11 @@ export function HistoriqueFactures({ factures, pariteEur, tauxTva }: Props) {
       key: "numero",
       header: "N° de facture",
       render: (f) => (
-        <button type="button" onClick={() => setOuverte(f.numero)} className="font-label-md text-label-sm font-semibold whitespace-nowrap text-primary-container tabular hover:text-primary hover:underline">
+        <button
+          type="button"
+          onClick={() => setOuverte(f.numero)}
+          className="font-label-md text-label-sm font-semibold whitespace-nowrap text-primary-container tabular hover:text-primary hover:underline"
+        >
           {f.numero}
         </button>
       ),

@@ -6,8 +6,7 @@ import { cn } from "@/lib/cn";
 import type { CoordonneesFacturation, MoyenPaiement } from "@/types/administration-offre";
 import { BOUTON_CARTE, CARTE, EnTeteBloc, RUBRIQUE } from "./commun";
 
-const BOUTON_PRINCIPAL =
-  "flex h-8 items-center gap-space-xs rounded bg-primary-container px-space-md font-label-md text-label-sm font-semibold text-on-primary transition-colors hover:bg-primary";
+const BOUTON_PRINCIPAL = "flex h-8 items-center gap-space-xs rounded bg-primary-container px-space-md font-label-md text-label-sm font-semibold text-on-primary transition-colors hover:bg-primary";
 const MODES_ENVOI = ["E-mail et portail (PDF signé eIDAS)", "Portail uniquement", "E-mail uniquement"];
 
 /** Moyens de paiement (valeurs masquées) et coordonnées de facturation modifiables. */
@@ -31,7 +30,11 @@ function MoyensPaiement({ moyens }: { moyens: MoyenPaiement[] }) {
 
   return (
     <section className={CARTE} aria-labelledby="titre-paiement">
-      <EnTeteBloc icone="payments" titre={<span id="titre-paiement">Moyens de paiement</span>} description={"Les coordonnées bancaires sont masquées ; seuls les 4 derniers caractères sont affichés."} />
+      <EnTeteBloc
+        icone="payments"
+        titre={<span id="titre-paiement">Moyens de paiement</span>}
+        description={"Les coordonnées bancaires sont masquées ; seuls les 4 derniers caractères sont affichés."}
+      />
       <ul className="flex flex-col gap-space-sm">
         {moyens.map((m) => {
           const estDefaut = m.id === parDefaut;

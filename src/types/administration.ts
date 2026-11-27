@@ -63,6 +63,22 @@ export type CompteUtilisateur = Omit<CompteAdministration, "identite" | "utilisa
   nom: string;
   initiales: string;
   email: string;
+  /** Mode API : affectation principale modifiable, et `moi` = compte connecté (non retirable). */
+  api?: {
+    roleId: string;
+    entityId: string | null;
+    inherit: boolean;
+    moi: boolean;
+    /** Toutes les affectations (filtres de l’annuaire) ; `null` = toute l’organisation. */
+    roleIds: string[];
+    entityIds: (string | null)[];
+  };
+};
+
+/** Rôles et entités proposés à l'affectation (mode API). */
+export type ReferentielsAdministration = {
+  roles: { id: string; libelle: string; description: string; systeme: boolean }[];
+  entites: { id: string; libelle: string; racine: boolean }[];
 };
 
 export type OnboardingTenant = {
@@ -78,6 +94,7 @@ export type AnnuaireUtilisateurs = {
   onboarding: OnboardingTenant;
   comptes: CompteUtilisateur[];
   pagination: { lignesParPage: number[]; pages: number };
+  referentiels?: ReferentielsAdministration;
 };
 
 /* ---------- Politique de sécurité ---------- */

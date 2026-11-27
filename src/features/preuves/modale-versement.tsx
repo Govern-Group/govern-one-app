@@ -195,9 +195,7 @@ export function ModaleVersement({
                 </>
               )}
             </span>
-            <span className="font-caption text-caption text-on-surface-variant mt-1">
-              Formats acceptés : PDF, PDF/A, XML, XLSX, JSON (Max. 100 Mo) — Scellement WORM immédiat
-            </span>
+            <span className="font-caption text-caption text-on-surface-variant mt-1">Formats acceptés : PDF, PDF/A, XML, XLSX, JSON (Max. 100 Mo) — Scellement WORM immédiat</span>
             <div className="mt-3 px-space-md py-1 rounded-full bg-surface-container-high flex items-center gap-1.5 text-secondary font-caption text-caption">
               <span className="material-symbols-outlined text-icon-xs">fingerprint</span>
               <span>Calcul instantané de l&apos;empreinte SHA-256 à l&apos;importation</span>
@@ -275,14 +273,7 @@ export function ModaleVersement({
               <label className={LIBELLE} htmlFor="versement-expiration">
                 Date d&apos;expiration / Renouvellement
               </label>
-              <input
-                id="versement-expiration"
-                className={cn(CHAMP, "h-9 disabled:opacity-50")}
-                type="date"
-                value={expiration}
-                disabled={permanente}
-                onChange={(e) => setExpiration(e.target.value)}
-              />
+              <input id="versement-expiration" className={cn(CHAMP, "h-9 disabled:opacity-50")} type="date" value={expiration} disabled={permanente} onChange={(e) => setExpiration(e.target.value)} />
               <label className="flex items-center gap-2 mt-1.5 cursor-pointer">
                 <input className={CHECKBOX} type="checkbox" checked={permanente} onChange={(e) => setPermanente(e.target.checked)} />
                 <span className="font-caption text-caption text-on-surface">Conservation permanente (WORM illimité)</span>

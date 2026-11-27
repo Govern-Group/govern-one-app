@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
 import { Icon, ToastButton } from "@/components/ui";
 
-type Indicateurs = { disponibles: number; actives: number; obligationsCouvertes: number; derniereCirculaire: string };
+type Indicateurs = { disponibles: number; actives: number; obligationsCouvertes: number; derniereCirculaire: string; libelleDernier?: string; libelleActives?: string };
 
 /** Titre du catalogue et actions institutionnelles rapides. */
-export function EnTeteCatalogue() {
+/** `api` : mode API — description réelle, sans les actions de démonstration. */
+export function EnTeteCatalogue({ api }: { api?: { description: string; actions?: ReactNode } } = {}) {
   return (
     <header className="flex flex-col justify-between gap-space-lg xl:flex-row xl:items-end">
       <div className="max-w-3xl space-y-1">
@@ -13,30 +15,33 @@ export function EnTeteCatalogue() {
         </div>
         <h1 className="text-headline-lg font-semibold tracking-tight text-on-surface">Catalogue des Packs Réglementaires</h1>
         <p className="text-body-md leading-relaxed text-on-surface-variant">
-          Référentiels réglementaires numérisés, décomposés en obligations opérationnelles auditables et maintenus à jour en continu par nos
-          analystes prudentiels.
+          {api?.description ?? "Référentiels réglementaires numérisés, décomposés en obligations opérationnelles auditables et maintenus à jour en continu par nos analystes prudentiels."}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-space-sm">
-        <ToastButton
-          toast="Veille réglementaire Q1 2025"
-          toastDescription="3 nouveaux textes intégrés depuis le 1er janvier, dont la circulaire BCEAO n°04-2025."
-          toastTone="info"
-          className="flex h-9 items-center gap-space-xs rounded bg-surface-container-lowest px-space-md text-label-md text-on-surface shadow-outline transition-colors hover:bg-surface-container"
-        >
-          <Icon name="history_edu" className="text-primary-container" />
-          <span>Veille Q1 2025</span>
-          <span className="h-2 w-2 rounded-full bg-secondary" />
-        </ToastButton>
-        <ToastButton
-          toast="Demande de pack sur-mesure envoyée"
-          toastDescription="Un analyste prudentiel vous recontactera sous 48 h ouvrées."
-          className="flex h-9 items-center gap-space-xs rounded bg-primary-container px-space-md text-label-md text-on-primary shadow-xs transition-colors hover:bg-primary"
-        >
-          <Icon name="add_moderator" />
-          <span>Demander un pack sur-mesure</span>
-        </ToastButton>
-      </div>
+      {api ? (
+        api.actions
+      ) : (
+        <div className="flex shrink-0 items-center gap-space-sm">
+          <ToastButton
+            toast="Veille réglementaire Q1 2025"
+            toastDescription="3 nouveaux textes intégrés depuis le 1er janvier, dont la circulaire BCEAO n°04-2025."
+            toastTone="info"
+            className="flex h-9 items-center gap-space-xs rounded bg-surface-container-lowest px-space-md text-label-md text-on-surface shadow-outline transition-colors hover:bg-surface-container"
+          >
+            <Icon name="history_edu" className="text-primary-container" />
+            <span>Veille Q1 2025</span>
+            <span className="h-2 w-2 rounded-full bg-secondary" />
+          </ToastButton>
+          <ToastButton
+            toast="Demande de pack sur-mesure envoyée"
+            toastDescription="Un analyste prudentiel vous recontactera sous 48 h ouvrées."
+            className="flex h-9 items-center gap-space-xs rounded bg-primary-container px-space-md text-label-md text-on-primary shadow-xs transition-colors hover:bg-primary"
+          >
+            <Icon name="add_moderator" />
+            <span>Demander un pack sur-mesure</span>
+          </ToastButton>
+        </div>
+      )}
     </header>
   );
 }
@@ -45,7 +50,7 @@ export function EnTeteCatalogue() {
 export function IndicateursCatalogue({ indicateurs }: { indicateurs: Indicateurs }) {
   const tuiles = [
     { icone: "library_books", fond: "bg-surface-container-low text-primary-container", valeur: indicateurs.disponibles, ton: "text-on-surface", libelle: "Packs disponibles" },
-    { icone: "check_circle", fond: "bg-secondary-container/40 text-secondary", valeur: indicateurs.actives, ton: "text-secondary", libelle: "Activés pour le groupe" },
+    { icone: "check_circle", fond: "bg-secondary-container/40 text-secondary", valeur: indicateurs.actives, ton: "text-secondary", libelle: indicateurs.libelleActives ?? "Activés pour le groupe" },
     { icone: "rule_folder", fond: "bg-surface-container-low text-on-surface-variant", valeur: indicateurs.obligationsCouvertes, ton: "text-on-surface", libelle: "Obligations couvertes" },
   ];
   return (
@@ -67,7 +72,7 @@ export function IndicateursCatalogue({ indicateurs }: { indicateurs: Indicateurs
         </div>
         <div className="min-w-0">
           <div className="truncate text-label-md leading-tight font-semibold text-on-surface">{indicateurs.derniereCirculaire}</div>
-          <div className="truncate text-caption tracking-wider text-on-surface-variant uppercase">Dernière circulaire intégrée</div>
+          <div className="truncate text-caption tracking-wider text-on-surface-variant uppercase">{indicateurs.libelleDernier ?? "Dernière circulaire intégrée"}</div>
         </div>
       </div>
     </section>
@@ -83,9 +88,8 @@ export function ClauseCatalogue() {
         <div className="space-y-0.5">
           <h4 className="text-label-md font-semibold text-on-surface">Clause de non-responsabilité institutionnelle &amp; Veille souveraine</h4>
           <p className="text-body-sm leading-relaxed text-on-surface-variant">
-            Govern One structure la réglementation et fournit des modèles de conformité audités ; il ne constitue pas et ne remplace pas un
-            conseil juridique officiel. Les textes sont révisés lors de chaque parution au Journal Officiel des régulateurs concernés (BCEAO,
-            COBAC, ACPR).
+            Govern One structure la réglementation et fournit des modèles de conformité audités ; il ne constitue pas et ne remplace pas un conseil juridique officiel. Les textes sont révisés lors de
+            chaque parution au Journal Officiel des régulateurs concernés (BCEAO, COBAC, ACPR).
           </p>
         </div>
       </div>

@@ -74,6 +74,7 @@ export const ongletsRisques: OngletRisques[] = [
   { id: "incidents", libelle: "Incidents & Pertes", icone: "report", href: "/risques/incidents", compteur: 14 },
   { id: "plans", libelle: "Plans de traitement", icone: "assignment", href: "/risques/plans", compteur: 37 },
   { id: "campagnes", libelle: "Campagnes de revue (T1 2025 en cours)", icone: "event_repeat", href: "/risques/campagnes" },
+  { id: "methode", libelle: "Méthode d’évaluation", icone: "tune", href: "/risques/methode" },
 ];
 
 /* ------------------------------------------------------------------ */

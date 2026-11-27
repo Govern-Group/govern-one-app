@@ -156,9 +156,7 @@ export type RisqueRcm = {
   barre: "error" | "primary" | "secondary";
   inherent: { niveau: NiveauRisque; score: string };
   residuel: { niveau: NiveauRisque; score: string; ton: "error" | "neutral" | "secondary" };
-  couverture:
-    | { type: "orphelin"; libelle: string }
-    | { type: "couvert" | "partiel"; libelle: string; icone: string };
+  couverture: { type: "orphelin"; libelle: string } | { type: "couvert" | "partiel"; libelle: string; icone: string };
   cellules: Record<string, CelluleRcm>;
 };
 

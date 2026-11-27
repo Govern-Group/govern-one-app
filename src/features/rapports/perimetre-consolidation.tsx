@@ -51,9 +51,7 @@ export function PerimetreConsolidation({
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-surface-container px-2.5 py-1 text-body-sm font-medium text-on-surface select-none">
             <input type="checkbox" className="peer sr-only" checked={consolidation} onChange={(e) => setConsolidation(e.target.checked)} />
             <div className="relative h-4 w-8 rounded-full bg-outline-variant peer-checked:bg-primary-container peer-focus:outline-hidden after:absolute after:top-0.5 after:left-0.5 after:h-3 after:w-3.5 after:rounded-full after:bg-surface-container-lowest after:transition-all after:content-[''] peer-checked:after:translate-x-full" />
-            <span className="text-caption font-semibold text-primary">
-              {consolidation ? `Consolidation Groupe active (${actives.length} entités)` : "Consolidation Groupe désactivée"}
-            </span>
+            <span className="text-caption font-semibold text-primary">{consolidation ? `Consolidation Groupe active (${actives.length} entités)` : "Consolidation Groupe désactivée"}</span>
           </label>
         </div>
         <div className="flex items-center gap-space-sm text-caption text-outline">
@@ -76,12 +74,7 @@ export function PerimetreConsolidation({
             <span className={`h-2 w-2 rounded-full ${PASTILLES[e.pastille]}`} />
             <span className="font-medium">{e.libelle}</span>
             <span className="text-tiny font-bold text-outline uppercase">{e.juridiction}</span>
-            <button
-              type="button"
-              aria-label={`Retirer ${e.libelle} du périmètre`}
-              onClick={() => setRetirees((l) => [...l, e.id])}
-              className="ml-1 flex items-center text-outline hover:text-error"
-            >
+            <button type="button" aria-label={`Retirer ${e.libelle} du périmètre`} onClick={() => setRetirees((l) => [...l, e.id])} className="ml-1 flex items-center text-outline hover:text-error">
               <Icon name="close" size="xs" />
             </button>
           </div>
@@ -103,12 +96,7 @@ export function PerimetreConsolidation({
             <span className="rounded bg-surface-container px-2 py-0.5 font-bold text-on-surface tabular">{periode}</span>
           </div>
           <label className="flex cursor-pointer items-center gap-2 text-on-surface-variant">
-            <input
-              type="checkbox"
-              checked={comparer}
-              onChange={(e) => setComparer(e.target.checked)}
-              className="h-4 w-4 rounded accent-primary-container focus:ring-0"
-            />
+            <input type="checkbox" checked={comparer} onChange={(e) => setComparer(e.target.checked)} className="h-4 w-4 rounded accent-primary-container focus:ring-0" />
             <span>
               Comparer avec l&apos;exercice précédent : <strong>{comparaison}</strong>
             </span>

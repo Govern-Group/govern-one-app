@@ -22,8 +22,7 @@ export const formatXof = (montant: number) => `${insecable(XOF.format(montant))}
 /** Montant en euros (ex. « 150 010 € »). */
 export const formatEur = (montant: number) => insecable(EUR.format(montant));
 /** Nombre avec un nombre fixe de décimales. */
-export const formatNombre = (valeur: number, decimales = 0) =>
-  insecable(new Intl.NumberFormat("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(valeur));
+export const formatNombre = (valeur: number, decimales = 0) => insecable(new Intl.NumberFormat("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(valeur));
 
 export const ETAT_MODULE: Record<EtatModule, { libelle: string; ton: BadgeTone }> = {
   inclus: { libelle: "Inclus", ton: "success" },

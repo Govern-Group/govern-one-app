@@ -8,13 +8,17 @@ import { useRoles } from "./contexte";
 
 /** Modale « Créer un rôle » : le rôle est ajouté localement au catalogue, sans membre. */
 export function ModaleCreationRole() {
-  const { creationOuverte, fermerCreation } = useRoles();
+  const { creationOuverte, fermerCreation, donnees } = useRoles();
   return (
     <Modal
       open={creationOuverte}
       onClose={fermerCreation}
       title="Créer un rôle"
-      description="Le rôle est créé sans membre ; sa matrice reste modifiable puis soumise à double validation."
+      description={
+        donnees.api
+          ? "Le rôle est créé sans membre, avec les droits du modèle ; affectez-le ensuite depuis la fiche utilisateur."
+          : "Le rôle est créé sans membre ; sa matrice reste modifiable puis soumise à double validation."
+      }
     >
       {creationOuverte && <FormulaireRole />}
     </Modal>
@@ -22,7 +26,9 @@ export function ModaleCreationRole() {
 }
 
 function FormulaireRole() {
-  const { roles, donnees, creer, fermerCreation } = useRoles();
+  const { roles, donnees, creer, fermerCreation, enCours } = useRoles();
+  /** En mode API, périmètre et criticité ne sont pas des attributs du rôle (périmètre = affectation, criticité = déduite). */
+  const api = Boolean(donnees.api);
   const [libelle, setLibelle] = useState("");
   const [description, setDescription] = useState("");
   const [criticite, setCriticite] = useState<NiveauRisque>("modere");
@@ -31,12 +37,8 @@ function FormulaireRole() {
   const [soumis, setSoumis] = useState(false);
 
   const nom = libelle.trim();
-  const erreurLibelle = !nom
-    ? "Le libellé est obligatoire."
-    : roles.some((r) => r.libelle.toLowerCase() === nom.toLowerCase())
-      ? "Un rôle porte déjà ce libellé."
-      : null;
-  const erreurPerimetre = perimetre.length === 0 ? "Choisissez au moins une entité." : null;
+  const erreurLibelle = !nom ? "Le libellé est obligatoire." : roles.some((r) => r.libelle.toLowerCase() === nom.toLowerCase()) ? "Un rôle porte déjà ce libellé." : null;
+  const erreurPerimetre = !api && perimetre.length === 0 ? "Choisissez au moins une entité." : null;
 
   const valider = (e: FormEvent) => {
     e.preventDefault();
@@ -59,27 +61,29 @@ function FormulaireRole() {
             options={[{ value: "", label: "Socle lecture seule" }, ...roles.map((r) => ({ value: r.id, label: r.libelle }))]}
           />
         </Field>
-        <Field label="Criticité" htmlFor="role-criticite">
-          <Select
-            id="role-criticite"
-            value={criticite}
-            onChange={(e) => setCriticite(e.target.value as NiveauRisque)}
-            options={(Object.keys(CRITICITE) as NiveauRisque[]).map((n) => ({ value: n, label: CRITICITE[n].libelle }))}
-          />
-        </Field>
+        {!api && (
+          <Field label="Criticité" htmlFor="role-criticite">
+            <Select
+              id="role-criticite"
+              value={criticite}
+              onChange={(e) => setCriticite(e.target.value as NiveauRisque)}
+              options={(Object.keys(CRITICITE) as NiveauRisque[]).map((n) => ({ value: n, label: CRITICITE[n].libelle }))}
+            />
+          </Field>
+        )}
       </div>
-      <fieldset className="flex flex-col gap-1">
+      {api && !donnees.api?.rolesPersonnalises && (
+        <p role="alert" className="rounded-lg border border-warning-line bg-warning-tint p-space-sm text-body-sm text-on-surface">
+          L’Édition {donnees.api?.edition} ne permet que les rôles par défaut : la création sera refusée.
+        </p>
+      )}
+      <fieldset hidden={api} className="flex flex-col gap-1">
         <legend className="mb-1 text-label-sm text-on-surface-variant">
           Périmètre <span className="text-error">*</span>
         </legend>
         <div className="flex flex-wrap gap-x-space-lg gap-y-2">
           {donnees.entites.map((entite) => (
-            <Checkbox
-              key={entite}
-              label={entite}
-              checked={perimetre.includes(entite)}
-              onChange={(e) => setPerimetre((p) => (e.target.checked ? [...p, entite] : p.filter((x) => x !== entite)))}
-            />
+            <Checkbox key={entite} label={entite} checked={perimetre.includes(entite)} onChange={(e) => setPerimetre((p) => (e.target.checked ? [...p, entite] : p.filter((x) => x !== entite)))} />
           ))}
         </div>
         {soumis && erreurPerimetre && <p className="text-label-sm text-danger">{erreurPerimetre}</p>}
@@ -97,10 +101,11 @@ function FormulaireRole() {
         </button>
         <button
           type="submit"
+          disabled={enCours}
           className="flex h-control-sm items-center gap-1.5 rounded bg-primary-container px-space-md font-label-md text-label-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary"
         >
           <span className="material-symbols-outlined text-icon-sm">add_moderator</span>
-          Créer le rôle
+          {enCours ? "Création…" : "Créer le rôle"}
         </button>
       </div>
     </form>

@@ -1,5 +1,7 @@
 import { cacheLife } from "next/cache";
+import { modeApi } from "@/lib/server/backend";
 import { actions, mesActions, totalActionsPlan } from "@/mocks/data/actions";
+import { getMesActionsReelles } from "./actions-reelles";
 
 /** Actions prioritaires (non terminées), triées par échéance. */
 export async function getActionsPrioritaires(limite = 5) {
@@ -23,6 +25,10 @@ export async function getAction(id: string) {
 
 /** File de travail de l'écran « Mes actions » : indicateurs, compteurs d'onglets, actions et détails. */
 export async function getMesActions() {
+  return modeApi() ? getMesActionsReelles() : getMesActionsMock();
+}
+
+async function getMesActionsMock() {
   "use cache";
   cacheLife("hours");
   return mesActions;

@@ -16,9 +16,7 @@ export function BarreOnglets({ label, children, role }: { label: string; childre
 export function classeOnglet(actif: boolean, desactive = false) {
   return cn(
     "flex items-center border-b-2 px-space-sm py-2.5",
-    actif
-      ? "gap-2 border-primary-container font-semibold text-primary"
-      : "gap-1.5 border-transparent text-on-surface-variant transition-colors hover:text-on-surface",
+    actif ? "gap-2 border-primary-container font-semibold text-primary" : "gap-1.5 border-transparent text-on-surface-variant transition-colors hover:text-on-surface",
     desactive && "cursor-default",
   );
 }

@@ -3,7 +3,7 @@ import { ToastButton } from "@/components/ui";
 import type { KpisMesActions } from "@/types/actions";
 
 /** Fil d'Ariane, titre et actions globales de l'écran « Mes actions ». */
-export function EnTeteMesActions() {
+export function EnTeteMesActions({ actions }: { actions?: ReactNode }) {
   return (
     <div className="flex flex-col gap-space-sm">
       <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 text-on-surface-variant font-caption text-caption uppercase tracking-wider">
@@ -23,24 +23,28 @@ export function EnTeteMesActions() {
           </p>
         </div>
         <div className="flex items-center gap-space-md shrink-0">
-          <ToastButton
-            toast="Feuille de route exportée"
-            toastDescription="PDF et calendrier ICS de vos 14 actions actives générés."
-            className="flex items-center gap-2 h-9 px-space-lg rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-medium transition-all shadow-xs"
-          >
-            <span className="material-symbols-outlined text-icon-md text-on-surface-variant">file_download</span>
-            <span>Exporter ma feuille de route</span>
-            <span className="px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant text-tiny font-semibold">PDF · ICS</span>
-          </ToastButton>
-          <ToastButton
-            toast="Nouvelle action ad-hoc"
-            toastDescription="Brouillon créé : complétez l'objet rattaché et l'échéance."
-            toastTone="info"
-            className="flex items-center gap-2 h-9 px-space-lg rounded-xl bg-primary-container text-on-primary hover:bg-primary transition-all font-label-md text-label-md font-medium shadow-xs"
-          >
-            <span className="material-symbols-outlined text-icon-md">add_task</span>
-            <span>Nouvelle action ad-hoc</span>
-          </ToastButton>
+          {actions ?? (
+            <>
+              <ToastButton
+                toast="Feuille de route exportée"
+                toastDescription="PDF et calendrier ICS de vos 14 actions actives générés."
+                className="flex items-center gap-2 h-9 px-space-lg rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-medium transition-all shadow-xs"
+              >
+                <span className="material-symbols-outlined text-icon-md text-on-surface-variant">file_download</span>
+                <span>Exporter ma feuille de route</span>
+                <span className="px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant text-tiny font-semibold">PDF · ICS</span>
+              </ToastButton>
+              <ToastButton
+                toast="Nouvelle action ad-hoc"
+                toastDescription="Brouillon créé : complétez l'objet rattaché et l'échéance."
+                toastTone="info"
+                className="flex items-center gap-2 h-9 px-space-lg rounded-xl bg-primary-container text-on-primary hover:bg-primary transition-all font-label-md text-label-md font-medium shadow-xs"
+              >
+                <span className="material-symbols-outlined text-icon-md">add_task</span>
+                <span>Nouvelle action ad-hoc</span>
+              </ToastButton>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -97,7 +101,7 @@ export function KpisMesActionsSection({ kpis }: { kpis: KpisMesActions }) {
           <span>{echeancesImminentes.alerte}</span>
         </div>
       </Carte>
-      <Carte titre="Taux de complétion T1" icone="trending_up" fondIcone="bg-surface-container" iconeClasse="text-secondary">
+      <Carte titre="Taux de complétion" icone="trending_up" fondIcone="bg-surface-container" iconeClasse="text-secondary">
         <Valeur valeur={completion.libelle} unite={completion.variation} uniteClasse="text-secondary font-semibold" />
         <div className="mt-2 w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden">
           <div className="bg-primary-container h-1.5 rounded-full" style={{ width: `${completion.valeur}%` }} />

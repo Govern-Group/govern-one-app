@@ -33,8 +33,28 @@ export type Incident = {
   actionId?: string;
 };
 
+/** Données propres à l'API réelle (absentes en maquette). */
+export type ExtraIncidentApi = {
+  id: string;
+  statutApi: string;
+  graviteRang: number | null;
+  graviteLibelle: string;
+  processus: string;
+  sensible: boolean;
+  donneesPersonnelles: boolean;
+  /** Clôture proposée (cause racine, retour d’expérience), en attente de validation ou validée. */
+  cloture: { causeRacine: string; retex: string; proposePar: string; proposeLe: string; valideePar: string } | null;
+  /** Déclarations aux autorités exigées pour cet incident. */
+  declarations: { id: string; autorite: string; statut: string; echeance: string; reference: string }[];
+  /** Actions correctives rattachées. */
+  actions: string[];
+};
+
 export type IncidentDetaille = Incident & {
   perteNette: number;
+  /** Référence affichée du risque lié quand `risqueId` est un identifiant technique. */
+  risqueReference?: string;
+  api?: ExtraIncidentApi;
   categorieLibelle: string;
   entiteLibelle: string;
   risqueLibelle: string;
@@ -43,6 +63,8 @@ export type IncidentDetaille = Incident & {
 
 export type RegistreIncidents = {
   incidents: IncidentDetaille[];
+  /** API réelle : échelles de gravité par entité et risques proposés à la qualification. */
+  suivi?: { gravites: Record<string, string[]>; risques: { id: string; libelle: string }[]; actions: { id: string; libelle: string }[] };
   categories: CategorieBale[];
   mois: { libelle: string; nombre: number; perteNette: number }[];
   synthese: {

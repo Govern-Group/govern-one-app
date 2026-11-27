@@ -34,7 +34,10 @@ export type ProprietaireRisque = {
 };
 
 export type Risque = {
+  /** Identifiant d'URL (code du mock, `_id` de l'API). */
   id: string;
+  /** Référence affichée (ex. « RSK-000042 ») ; à défaut, `id`. */
+  reference?: string;
   libelle: string;
   description: string;
   categorie: CategorieRisqueId;
@@ -71,7 +74,7 @@ export type EntiteFiltre = { id: FilialeId | "groupe"; libelle: string };
 /* ------------------------------------------------------------------ */
 
 export type OngletRisques = {
-  id: "registre" | "cartographie" | "kri" | "incidents" | "plans" | "campagnes";
+  id: "registre" | "cartographie" | "kri" | "incidents" | "plans" | "campagnes" | "methode";
   libelle: string;
   icone: string;
   href?: string;
@@ -129,6 +132,14 @@ export type Cartographie = {
   selection: { probabilite: number; impact: number };
   methodologie: string;
   horodatage: string;
+  /** Mode API : libellé de niveau de chaque case selon la méthode (`[p - 1][i - 1]`), au lieu des seuils de score des maquettes. */
+  niveauxCases?: string[][];
+  /** Mode API : état de l’appétit au risque, au lieu du seuil de score du Conseil des maquettes. */
+  appetence?: { libelle: string; actif: boolean };
+  /** Mode API : libellés des échelons de la méthode (de 1 à 5). */
+  axes?: { probabilite: string[]; impact: string[] };
+  /** Mode API : risques non évalués, à migrer, brouillons. */
+  compteurs?: { nonEvalues: number; aMigrer: number; brouillons: number };
 };
 
 /* ------------------------------------------------------------------ */
@@ -205,6 +216,8 @@ export type EvaluationTexte = {
 };
 
 export type FicheRisque = {
+  /** Méthode ayant servi à la cotation officielle (mode API), affichée à la place du référentiel des maquettes. */
+  methode?: string;
   risque: RisqueDetaille;
   entite: string;
   secteur: string;

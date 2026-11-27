@@ -114,10 +114,7 @@ export function SeparationTaches() {
                   <button
                     type="button"
                     onClick={() => selectionner(c.role.id)}
-                    className={cn(
-                      "flex min-w-0 items-center gap-1.5 font-label-md text-label-sm font-semibold hover:underline",
-                      c.role.id === selection.id ? "text-primary" : "text-on-surface",
-                    )}
+                    className={cn("flex min-w-0 items-center gap-1.5 font-label-md text-label-sm font-semibold hover:underline", c.role.id === selection.id ? "text-primary" : "text-on-surface")}
                   >
                     <span className={cn("material-symbols-outlined text-icon-sm", c.derogation ? "text-warning" : "text-error")}>{c.derogation ? "gpp_maybe" : "gpp_bad"}</span>
                     <span className="truncate">{c.role.libelle}</span>
@@ -161,9 +158,7 @@ export function SeparationTaches() {
       </ul>
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-space-sm border-t border-outline-variant/40 pt-space-md">
-        <span className="font-caption text-caption text-on-surface-variant">
-          Dérogations approuvées par le Comité des risques et d&apos;audit, revues chaque trimestre.
-        </span>
+        <span className="font-caption text-caption text-on-surface-variant">Dérogations approuvées par le Comité des risques et d&apos;audit, revues chaque trimestre.</span>
         <button
           type="button"
           onClick={() =>

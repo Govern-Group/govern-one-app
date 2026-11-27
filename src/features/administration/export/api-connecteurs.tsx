@@ -19,11 +19,7 @@ const STATUT_CONNECTEUR: Record<Connecteur["statut"], { libelle: string; classes
 export function ApiConnecteurs({ cles, connecteurs }: { cles: CleApi[]; connecteurs: Connecteur[] }) {
   return (
     <section className={SECTION}>
-      <EnTeteSection
-        icone="api"
-        titre="API & connecteurs"
-        description="Accès programmatique en lecture (REST, OAuth 2.0 client credentials + mTLS) pour alimenter vos outils sans ressaisie."
-      >
+      <EnTeteSection icone="api" titre="API & connecteurs" description="Accès programmatique en lecture (REST, OAuth 2.0 client credentials + mTLS) pour alimenter vos outils sans ressaisie.">
         <ToastButton
           toast="Documentation de l'API"
           toastDescription="Référence OpenAPI 3.1 de l'API Govern One v2 : ouverture dans le portail développeur."

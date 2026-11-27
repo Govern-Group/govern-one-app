@@ -111,15 +111,7 @@ export function ParametresEntite({ entite }: { entite: Entite }) {
             return (
               <Field key={s.id} label={s.libelle} htmlFor={id} error={invalide ? "Montant entier strictement positif attendu." : undefined}>
                 <ChampUnite id={id} unite={s.unite.startsWith("/") ? s.unite : devise}>
-                  <Input
-                    id={id}
-                    name={`seuil-${s.id}`}
-                    inputMode="numeric"
-                    defaultValue={formatNombre(s.valeur)}
-                    invalid={invalide}
-                    title={s.aide}
-                    className="pr-14 text-right font-mono tabular"
-                  />
+                  <Input id={id} name={`seuil-${s.id}`} inputMode="numeric" defaultValue={formatNombre(s.valeur)} invalid={invalide} title={s.aide} className="pr-14 text-right font-mono tabular" />
                 </ChampUnite>
               </Field>
             );

@@ -60,15 +60,7 @@ function Entree({ lien }: { lien: Lien }) {
     );
   }
   return (
-    <NavLink
-      href={lien.href}
-      match={lien.match}
-      exact={lien.href === "/startup"}
-      title={lien.label}
-      className={LIEN}
-      activeClassName={LIEN_ACTIF}
-      inactiveClassName={LIEN_INACTIF}
-    >
+    <NavLink href={lien.href} match={lien.match} exact={lien.href === "/startup"} title={lien.label} className={LIEN} activeClassName={LIEN_ACTIF} inactiveClassName={LIEN_INACTIF}>
       {contenu}
     </NavLink>
   );
@@ -143,7 +135,10 @@ export async function StartupShell({ children }: { children: ReactNode }) {
               </div>
             </div>
             <div className="flex items-center gap-space-md">
-              <button type="button" className="inline-flex h-control-sm items-center gap-space-xs rounded-full bg-primary-container px-space-md text-on-primary shadow-xs transition-colors hover:bg-primary">
+              <button
+                type="button"
+                className="inline-flex h-control-sm items-center gap-space-xs rounded-full bg-primary-container px-space-md text-on-primary shadow-xs transition-colors hover:bg-primary"
+              >
                 <Icon name="auto_awesome" size="sm" />
                 <span className="text-label-sm font-semibold">Govern AI</span>
               </button>

@@ -20,7 +20,15 @@ function Meta({ icone, iconeClassName = "text-secondary", children }: { icone: s
 }
 
 /** En-tête de la fiche : badges, titre, métadonnées et actions. */
-export function EnTeteFiche({ fiche }: { fiche: FicheRisque }) {
+export function EnTeteFiche({
+  fiche,
+  cotation,
+  actions,
+}: {
+  fiche: FicheRisque;
+  /** Bouton de cotation réel (mode API). */ cotation?: ReactNode;
+  /** Opérations réelles (mode API), à la place de l’export et de la réévaluation des maquettes. */ actions?: ReactNode;
+}) {
   const r = fiche.risque;
   const critique = r.residuel.niveau === "critique";
   return (
@@ -34,13 +42,13 @@ export function EnTeteFiche({ fiche }: { fiche: FicheRisque }) {
             )}
           >
             <span className={cn("h-2 w-2 rounded-full", critique ? "animate-pulse bg-error" : "bg-secondary")} />
-            Risque Résiduel {NIVEAU_RESIDUEL[r.residuel.niveau]} (Score {r.residuel.score}/25)
+            {r.residuel.score > 0 ? `Risque Résiduel ${NIVEAU_RESIDUEL[r.residuel.niveau]} (Score ${r.residuel.score}/25)` : "Risque non coté"}
           </span>
-          <span className="rounded bg-surface-container px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-on-surface-variant">Code: {r.id}</span>
+          <span className="rounded bg-surface-container px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-on-surface-variant">Code: {r.reference ?? r.id}</span>
           <span className="rounded bg-secondary-container/60 px-2.5 py-0.5 font-label-sm text-label-sm font-semibold text-on-secondary-container">{fiche.secteur}</span>
         </div>
         <h1 className="font-headline-lg text-headline-lg font-bold tracking-tight text-primary">
-          {r.id} — {fiche.titre}
+          {r.reference ?? r.id} — {fiche.titre}
         </h1>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 font-body-sm text-body-sm text-on-surface-variant">
           <Meta icone="lan">
@@ -54,46 +62,57 @@ export function EnTeteFiche({ fiche }: { fiche: FicheRisque }) {
           <Meta icone="badge">
             Propriétaire :{" "}
             <strong className="font-semibold text-on-surface">
-              {r.proprietaire.nom} ({r.proprietaire.role})
+              {r.proprietaire.nom}
+              {r.proprietaire.role && ` (${r.proprietaire.role})`}
             </strong>
           </Meta>
           <Separateur />
           <Meta icone="history" iconeClassName="text-outline">
             Dernière revue : <span className="font-mono font-semibold text-on-surface">{r.derniereRevue}</span>
           </Meta>
-          <Separateur />
-          <Meta icone="event_upcoming" iconeClassName="text-error">
-            Prochaine revue : <span className="font-mono font-semibold text-error">{r.prochaineRevue}</span>
-          </Meta>
+          {r.prochaineRevue && (
+            <>
+              <Separateur />
+              <Meta icone="event_upcoming" iconeClassName="text-error">
+                Prochaine revue : <span className="font-mono font-semibold text-error">{r.prochaineRevue}</span>
+              </Meta>
+            </>
+          )}
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2.5 self-start lg:flex-nowrap">
-        <ToastButton
-          toast="Export de la fiche"
-          toastDescription={`Fiche ${r.id} exportée en PDF scellé (horodatage eIDAS).`}
-          className="flex h-9 items-center gap-1.5 rounded bg-surface-container-low px-3.5 font-label-md text-label-md text-on-surface shadow-xs transition-colors hover:bg-surface-container"
-        >
-          <span className="material-symbols-outlined text-icon-md text-outline">picture_as_pdf</span>
-          <span>Exporter (PDF scellé)</span>
-        </ToastButton>
-        <ToastButton
-          toast="Réévaluation exceptionnelle déclenchée"
-          toastDescription={`${r.proprietaire.nom} est invité(e) à revoir la cotation de ${r.id}.`}
-          toastTone="info"
-          className="flex h-9 items-center gap-1.5 rounded bg-surface-container px-3.5 font-label-md text-label-md text-on-surface transition-colors hover:bg-surface-container-high"
-        >
-          <span className="material-symbols-outlined text-icon-md text-secondary">sync_problem</span>
-          <span>Réévaluation exceptionnelle</span>
-        </ToastButton>
-        <ToastButton
-          toast="Modification de la cotation"
-          toastDescription="L'assistant de cotation probabilité × impact sera bientôt disponible."
-          toastTone="info"
-          className="flex h-9 items-center gap-1.5 rounded bg-primary-container px-4 font-label-md text-label-md font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary"
-        >
-          <span className="material-symbols-outlined text-icon-md">edit_square</span>
-          <span>Modifier la cotation</span>
-        </ToastButton>
+        {actions ?? (
+          <>
+            <ToastButton
+              toast="Export de la fiche"
+              toastDescription={`Fiche ${r.reference ?? r.id} exportée en PDF scellé (horodatage eIDAS).`}
+              className="flex h-9 items-center gap-1.5 rounded bg-surface-container-low px-3.5 font-label-md text-label-md text-on-surface shadow-xs transition-colors hover:bg-surface-container"
+            >
+              <span className="material-symbols-outlined text-icon-md text-outline">picture_as_pdf</span>
+              <span>Exporter (PDF scellé)</span>
+            </ToastButton>
+            <ToastButton
+              toast="Réévaluation exceptionnelle déclenchée"
+              toastDescription={`${r.proprietaire.nom} est invité(e) à revoir la cotation de ${r.reference ?? r.id}.`}
+              toastTone="info"
+              className="flex h-9 items-center gap-1.5 rounded bg-surface-container px-3.5 font-label-md text-label-md text-on-surface transition-colors hover:bg-surface-container-high"
+            >
+              <span className="material-symbols-outlined text-icon-md text-secondary">sync_problem</span>
+              <span>Réévaluation exceptionnelle</span>
+            </ToastButton>
+          </>
+        )}
+        {cotation ?? (
+          <ToastButton
+            toast="Modification de la cotation"
+            toastDescription="L'assistant de cotation probabilité × impact sera bientôt disponible."
+            toastTone="info"
+            className="flex h-9 items-center gap-1.5 rounded bg-primary-container px-4 font-label-md text-label-md font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary"
+          >
+            <span className="material-symbols-outlined text-icon-md">edit_square</span>
+            <span>Modifier la cotation</span>
+          </ToastButton>
+        )}
       </div>
     </div>
   );
@@ -114,8 +133,8 @@ export function AlerteAppetence({ fiche }: { fiche: FicheRisque }) {
             Dépassement critique du seuil d&apos;appétence au risque (Plafond toléré : {a.plafond}/25)
           </span>
           <p className="mt-0.5 font-body-md text-body-md leading-relaxed text-on-error-container/90">
-            Le score résiduel actuel de <strong className="font-bold underline decoration-error">{fiche.risque.residuel.score}/25</strong> excède le seuil de tolérance maximale fixé par le
-            Conseil d&apos;Administration. Un plan de remédiation d&apos;urgence à 45 jours a été activé et le Comité des Risques et d&apos;Audit a reçu notification automatique le{" "}
+            Le score résiduel actuel de <strong className="font-bold underline decoration-error">{fiche.risque.residuel.score}/25</strong> excède le seuil de tolérance maximale fixé par le Conseil
+            d&apos;Administration. Un plan de remédiation d&apos;urgence à 45 jours a été activé et le Comité des Risques et d&apos;Audit a reçu notification automatique le{" "}
             <span className="font-mono font-semibold">{a.notification}</span>.
           </p>
         </div>
@@ -181,7 +200,18 @@ export function Evaluation({ fiche }: { fiche: FicheRisque }) {
   const rt = fiche.residuelTexte;
   const critique = r.residuel.niveau === "critique";
   return (
-    <Section icone="balance" titre="Évaluation & Double Scoring Réglementaire">
+    <Section
+      icone="balance"
+      titre="Évaluation & Double Scoring Réglementaire"
+      droite={
+        fiche.methode && (
+          <div className="flex items-center gap-1.5 rounded bg-secondary-container/40 px-2.5 py-1 font-caption text-caption font-bold tracking-wider text-primary-container uppercase">
+            <span className="material-symbols-outlined text-icon-sm">tune</span>
+            {fiche.methode}
+          </div>
+        )
+      }
+    >
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <BlocCotation
           titre="Risque Inhérent (Brut)"
@@ -258,13 +288,7 @@ function CourbeKri({ kri }: { kri: KriRisque }) {
         <circle key={`n${n}`} className="fill-surface-container-lowest stroke-outline" cx={kri.points[n][0]} cy={kri.points[n][1]} r="3" strokeWidth="1.5" />
       ))}
       {kri.pointsAlerte.map((n) => (
-        <circle
-          key={`a${n}`}
-          className={kri.alerte ? "fill-error" : "fill-risk-eleve-fg"}
-          cx={kri.points[n][0]}
-          cy={kri.points[n][1]}
-          r={n === dernier ? (kri.alerte ? 4.5 : 4) : 3.5}
-        />
+        <circle key={`a${n}`} className={kri.alerte ? "fill-error" : "fill-risk-eleve-fg"} cx={kri.points[n][0]} cy={kri.points[n][1]} r={n === dernier ? (kri.alerte ? 4.5 : 4) : 3.5} />
       ))}
     </svg>
   );
@@ -369,7 +393,7 @@ export function PlanTraitement({ fiche }: { fiche: FicheRisque }) {
           </div>
           <ToastButton
             toast="Nouvelle action de traitement"
-            toastDescription={`Le formulaire de création d'action pour ${fiche.risque.id} sera bientôt disponible.`}
+            toastDescription={`Le formulaire de création d'action pour ${fiche.risque.reference ?? fiche.risque.id} sera bientôt disponible.`}
             toastTone="info"
             className="flex h-8 items-center gap-1.5 self-start rounded bg-surface-container px-3 font-label-sm text-label-sm font-semibold text-primary-container transition-colors hover:bg-secondary-container/50 sm:self-auto"
           >
@@ -567,8 +591,8 @@ export function Journal({ fiche }: { fiche: FicheRisque }) {
       }
     >
       <div className="relative space-y-4 pl-5 before:absolute before:top-2 before:bottom-2 before:left-2 before:w-0.5 before:bg-outline-variant before:content-['']">
-        {fiche.journal.map((e) => (
-          <div key={e.horodatage} className="relative">
+        {fiche.journal.map((e, n) => (
+          <div key={`${e.horodatage}-${n}`} className="relative">
             <span className={cn("absolute top-1 -left-5 h-2.5 w-2.5 rounded-full ring-4 ring-surface-container-lowest", POINT[e.ton])} />
             <div className="flex flex-col gap-0.5">
               <span className="font-mono text-mini font-semibold text-outline">{e.horodatage}</span>

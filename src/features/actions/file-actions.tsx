@@ -23,16 +23,14 @@ type FiltreObjet = "tous" | NatureObjet;
 type FiltrePriorite = "toutes" | PrioriteFile;
 type FiltreEcheance = "trimestre" | "mois" | "semaine" | "toutes";
 
-const OPTIONS_OBJET = [
-  { valeur: "tous" as FiltreObjet, libelle: "Tous les objets" },
-  ...(Object.keys(OBJETS) as NatureObjet[]).map((n) => ({ valeur: n as FiltreObjet, libelle: OBJETS[n].libelle })),
-];
+const OPTIONS_OBJET = [{ valeur: "tous" as FiltreObjet, libelle: "Tous les objets" }, ...(Object.keys(OBJETS) as NatureObjet[]).map((n) => ({ valeur: n as FiltreObjet, libelle: OBJETS[n].libelle }))];
 const OPTIONS_PRIORITE: { valeur: FiltrePriorite; libelle: string }[] = [
   { valeur: "toutes", libelle: "Toutes" },
   { valeur: "critique", libelle: "Critique" },
   { valeur: "urgente", libelle: "Urgente" },
   { valeur: "haute", libelle: "Haute" },
   { valeur: "moyenne", libelle: "Moyenne" },
+  { valeur: "basse", libelle: "Basse" },
 ];
 const OPTIONS_ECHEANCE: { valeur: FiltreEcheance; libelle: string }[] = [
   { valeur: "trimestre", libelle: "Ce trimestre" },
@@ -66,14 +64,18 @@ function dansFenetre(action: ActionOperationnelle, filtre: FiltreEcheance, refer
 /** Onglets, filtres, file d'actions sélectionnable et panneau de détail. */
 export function FileActions({ donnees }: { donnees: MesActions }) {
   const toast = useToast();
+  /** Données de l’API réelle : pagination effective et aucune fenêtre d’échéance par défaut. */
+  const reel = donnees.actions.some((a) => a.api);
+  const fenetreDefaut: FiltreEcheance = reel ? "toutes" : "trimestre";
+  const [numero, setNumero] = useState(0);
   const [onglet, setOnglet] = useState<OngletFile>("a-faire");
   const [recherche, setRecherche] = useState("");
   const [objet, setObjet] = useState<FiltreObjet>("tous");
   const [priorite, setPriorite] = useState<FiltrePriorite>("toutes");
-  const [echeance, setEcheance] = useState<FiltreEcheance>("trimestre");
+  const [echeance, setEcheance] = useState<FiltreEcheance>(fenetreDefaut);
   const [selection, setSelection] = useState(donnees.actions[0]?.id ?? "");
 
-  const filtresActifs = recherche.trim() !== "" || objet !== "tous" || priorite !== "toutes" || echeance !== "trimestre";
+  const filtresActifs = recherche.trim() !== "" || objet !== "tous" || priorite !== "toutes" || echeance !== fenetreDefaut;
 
   const visibles = useMemo(() => {
     const q = recherche.trim().toLowerCase();
@@ -87,15 +89,19 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
     );
   }, [donnees, onglet, objet, priorite, echeance, recherche]);
 
-  const page = visibles.slice(0, PAR_PAGE);
-  const total = filtresActifs ? visibles.length : Math.max(donnees.compteurs[onglet], visibles.length);
+  const pages = Math.max(1, Math.ceil(visibles.length / PAR_PAGE));
+  const courante = reel ? Math.min(numero, pages - 1) : 0;
+  const page = visibles.slice(courante * PAR_PAGE, (courante + 1) * PAR_PAGE);
+  const total = filtresActifs || reel ? visibles.length : Math.max(donnees.compteurs[onglet], visibles.length);
+  const debut = courante * PAR_PAGE + 1;
   const active = page.find((a) => a.id === selection) ?? page[0];
 
   const reinitialiser = () => {
     setRecherche("");
     setObjet("tous");
     setPriorite("toutes");
-    setEcheance("trimestre");
+    setEcheance(fenetreDefaut);
+    setNumero(0);
   };
 
   return (
@@ -113,7 +119,10 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
                     role="tab"
                     aria-selected={actif}
                     type="button"
-                    onClick={() => setOnglet(o.id)}
+                    onClick={() => {
+                      setOnglet(o.id);
+                      setNumero(0);
+                    }}
                     className={cn(classeOnglet(actif), retard && !actif && "text-error")}
                   >
                     <IconeOnglet nom={o.icone} actif={actif} />
@@ -183,27 +192,31 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
             </div>
           )}
           <div className="px-space-lg py-3 bg-surface-container-low flex items-center justify-between text-on-surface-variant font-caption text-caption">
-            <span className="tabular">
-              {page.length ? `Affichage de 1 à ${page.length} sur ${total} actions` : "Aucune action affichée"}
-            </span>
+            <span className="tabular">{page.length ? `Affichage de ${debut} à ${debut + page.length - 1} sur ${total} actions` : "Aucune action affichée"}</span>
             <div className="flex items-center gap-1">
-              <button className="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-40" disabled type="button" aria-label="Page précédente">
+              <button
+                className="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-40"
+                disabled={courante === 0}
+                onClick={() => setNumero(courante - 1)}
+                type="button"
+                aria-label="Page précédente"
+              >
                 <span className="material-symbols-outlined text-icon-sm">chevron_left</span>
               </button>
-              <span className="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-bold">1</span>
+              <span className="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-bold tabular">{courante + 1}</span>
               <button
                 className="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-40"
                 type="button"
                 aria-label="Page suivante"
-                disabled={total <= page.length}
-                onClick={() => toast({ title: "Page suivante", description: "Données de démonstration : seule la première page est disponible.", tone: "info" })}
+                disabled={reel ? courante >= pages - 1 : total <= page.length}
+                onClick={() => (reel ? setNumero(courante + 1) : toast({ title: "Page suivante", description: "Données de démonstration : seule la première page est disponible.", tone: "info" }))}
               >
                 <span className="material-symbols-outlined text-icon-sm">chevron_right</span>
               </button>
             </div>
           </div>
         </div>
-        {active && <DetailAction key={active.id} action={active} />}
+        {active && <DetailAction key={active.id} action={active} aujourdHui={donnees.dateReference.split("/").reverse().join("-")} />}
       </div>
     </>
   );
@@ -247,9 +260,7 @@ function LigneAction({ action: a, selectionnee, onSelect }: { action: ActionOper
               {a.objet.precision && <span className="text-on-surface-variant text-tiny">{a.objet.precision}</span>}
             </Link>
           </div>
-          <span className={cn("px-2.5 py-0.5 rounded-full font-caption text-caption shrink-0", a.critique ? PRIORITE_CRITIQUE : PRIORITES[a.priorite].classes)}>
-            {PRIORITES[a.priorite].libelle}
-          </span>
+          <span className={cn("px-2.5 py-0.5 rounded-full font-caption text-caption shrink-0", a.critique ? PRIORITE_CRITIQUE : PRIORITES[a.priorite].classes)}>{PRIORITES[a.priorite].libelle}</span>
         </div>
         <Titre
           className={cn(

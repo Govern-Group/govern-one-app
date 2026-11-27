@@ -3,34 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Drawer, ProgressBar, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type {
-  CentreExport,
-  ChiffrementExportId,
-  EntiteExportId,
-  ExportHistorique,
-  FormatExportId,
-  PerimetreExportId,
-  StatutExport,
-} from "@/types/administration-export";
-import {
-  BOUTON,
-  BOUTON_ICONE,
-  EnTeteSection,
-  ETIQUETTE,
-  empreinteCourte,
-  formatDuree,
-  formatNombre,
-  formatTaille,
-  SECTION,
-  STATUTS_EXPORT,
-  SURTITRE,
-  TITRE_CARTE,
-} from "./commun";
+import type { CentreExport, ChiffrementExportId, EntiteExportId, ExportHistorique, FormatExportId, PerimetreExportId, StatutExport } from "@/types/administration-export";
+import { BOUTON, BOUTON_ICONE, EnTeteSection, ETIQUETTE, empreinteCourte, formatDuree, formatNombre, formatTaille, SECTION, STATUTS_EXPORT, SURTITRE, TITRE_CARTE } from "./commun";
 
-type Donnees = Pick<
-  CentreExport,
-  "perimetres" | "entites" | "formats" | "chiffrements" | "motifs" | "debitMoParMinute" | "conservationJours" | "historique" | "demandeurCourant" | "aujourdhui"
->;
+type Donnees = Pick<CentreExport, "perimetres" | "entites" | "formats" | "chiffrements" | "motifs" | "debitMoParMinute" | "conservationJours" | "historique" | "demandeurCourant" | "aujourdhui">;
 
 const FILTRES_STATUT: { valeur: "" | StatutExport | "actifs"; libelle: string }[] = [
   { valeur: "", libelle: "Tous les statuts" },
@@ -191,7 +167,10 @@ export function CentreExportVue({ donnees }: { donnees: Donnees }) {
 
   const telecharger = (e: ExportHistorique) => {
     if (e.statut === "termine") {
-      toast({ title: `Téléchargement de ${e.id}`, description: `${formatTaille(e.tailleMo)} · lien signé à usage unique, valable 15 minutes. Vérifiez l'empreinte ${empreinteCourte(e.sha256 ?? "")}.` });
+      toast({
+        title: `Téléchargement de ${e.id}`,
+        description: `${formatTaille(e.tailleMo)} · lien signé à usage unique, valable 15 minutes. Vérifiez l'empreinte ${empreinteCourte(e.sha256 ?? "")}.`,
+      });
     } else if (e.statut === "expire") {
       toast({ title: `Export ${e.id} expiré`, description: `Les exports sont conservés ${conservationJours} jours. Relancez-le depuis l'assistant.`, tone: "warning" });
     } else if (e.statut === "echec") {
@@ -209,10 +188,8 @@ export function CentreExportVue({ donnees }: { donnees: Donnees }) {
     toast({ title: "Empreinte SHA-256 copiée", description: `${e.id} · ${empreinteCourte(e.sha256)}`, tone: "info" });
   };
 
-  const libelleEntites = (ids: EntiteExportId[]) =>
-    ids.length === entites.length ? "Toutes les entités" : ids.map((id) => entites.find((e) => e.id === id)?.libelle ?? id).join(", ");
-  const libellePerimetres = (ids: PerimetreExportId[]) =>
-    ids.length === perimetres.length ? "Complet" : ids.map((id) => perimetres.find((p) => p.id === id)?.libelleCourt ?? id).join(" · ");
+  const libelleEntites = (ids: EntiteExportId[]) => (ids.length === entites.length ? "Toutes les entités" : ids.map((id) => entites.find((e) => e.id === id)?.libelle ?? id).join(", "));
+  const libellePerimetres = (ids: PerimetreExportId[]) => (ids.length === perimetres.length ? "Complet" : ids.map((id) => perimetres.find((p) => p.id === id)?.libelleCourt ?? id).join(" · "));
   const exportOuvert = exports.find((e) => e.id === ouvert) ?? null;
 
   return (
@@ -311,7 +288,9 @@ export function CentreExportVue({ donnees }: { donnees: Donnees }) {
                       onClick={() => setSelEntites((l) => basculer(l, e.id))}
                       className={cn(
                         "flex items-center gap-1.5 rounded-lg border px-space-md py-1.5 text-left transition-colors disabled:cursor-not-allowed",
-                        coche ? "border-primary-container bg-primary-container text-on-primary" : "border-outline-variant/70 bg-surface-container-lowest text-on-surface hover:bg-surface-container-low",
+                        coche
+                          ? "border-primary-container bg-primary-container text-on-primary"
+                          : "border-outline-variant/70 bg-surface-container-lowest text-on-surface hover:bg-surface-container-low",
                       )}
                     >
                       <span className="material-symbols-outlined text-icon-sm">{coche ? "check_box" : "check_box_outline_blank"}</span>
@@ -434,11 +413,7 @@ export function CentreExportVue({ donnees }: { donnees: Donnees }) {
             {!valide && (
               <p role="alert" className="flex items-start gap-1.5 rounded border border-error/20 bg-error-container/30 p-space-sm font-caption text-caption text-on-error-container">
                 <span className="material-symbols-outlined text-icon-sm">error</span>
-                {perimetresActifs.length === 0
-                  ? "Sélectionnez au moins un périmètre."
-                  : entitesActives.length === 0
-                    ? "Sélectionnez au moins une entité."
-                    : "Choisissez un chiffrement autorisé."}
+                {perimetresActifs.length === 0 ? "Sélectionnez au moins un périmètre." : entitesActives.length === 0 ? "Sélectionnez au moins une entité." : "Choisissez un chiffrement autorisé."}
               </p>
             )}
             <button
@@ -450,9 +425,7 @@ export function CentreExportVue({ donnees }: { donnees: Donnees }) {
               <span className="material-symbols-outlined text-icon-md">rocket_launch</span>
               Lancer l&apos;export
             </button>
-            <p className="font-caption text-caption text-on-surface-variant">
-              Demandé par {demandeurCourant.nom} · lancement notifié au RCCI et au CISO Groupe.
-            </p>
+            <p className="font-caption text-caption text-on-surface-variant">Demandé par {demandeurCourant.nom} · lancement notifié au RCCI et au CISO Groupe.</p>
           </aside>
         </div>
       </section>
@@ -509,7 +482,11 @@ export function CentreExportVue({ donnees }: { donnees: Donnees }) {
                   const enCours = e.statut === "en-cours" || e.statut === "en-file";
                   const formatLigne = formats.find((f) => f.id === e.format);
                   return (
-                    <tr key={e.id} onClick={() => setOuvert(e.id)} className={cn("cursor-pointer align-top transition-colors hover:bg-surface-container-low/40", ouvert === e.id && "bg-secondary-container/15")}>
+                    <tr
+                      key={e.id}
+                      onClick={() => setOuvert(e.id)}
+                      className={cn("cursor-pointer align-top transition-colors hover:bg-surface-container-low/40", ouvert === e.id && "bg-secondary-container/15")}
+                    >
                       <td className="px-space-md py-2.5">
                         <button type="button" onClick={() => setOuvert(e.id)} className="font-mono text-label-sm font-semibold text-primary-container hover:underline tabular">
                           {e.id}

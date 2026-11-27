@@ -102,11 +102,7 @@ export function Habilitations({ compte }: { compte: CompteUtilisateur }) {
                 <td className="px-space-md py-space-sm font-medium text-on-surface">{m.module}</td>
                 {DROITS.map((d) => (
                   <td key={d.cle} className="px-space-md py-space-sm text-center">
-                    {m.droits[d.cle] ? (
-                      <Icon name="check_circle" size="sm" className="text-success" title="Accordé" />
-                    ) : (
-                      <Icon name="remove" size="sm" className="text-outline" title="Non accordé" />
-                    )}
+                    {m.droits[d.cle] ? <Icon name="check_circle" size="sm" className="text-success" title="Accordé" /> : <Icon name="remove" size="sm" className="text-outline" title="Non accordé" />}
                   </td>
                 ))}
               </tr>

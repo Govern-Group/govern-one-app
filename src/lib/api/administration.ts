@@ -1,10 +1,17 @@
 import { cacheLife } from "next/cache";
 import { comptes, onboarding, politiqueSecurite, totalMembres } from "@/mocks/data/administration";
 import { getUtilisateurs } from "@/lib/api/organisation";
+import { modeApi } from "@/lib/server/backend";
 import type { AnnuaireUtilisateurs, CompteUtilisateur } from "@/types/administration";
+import { getAnnuaireReel } from "./administration-reels";
 
-/** Annuaire des comptes du tenant : données d'administration complétées par les fiches collaborateurs. */
+/** Annuaire des comptes : API réelle si `API_URL` est définie, sinon mocks. */
 export async function getAnnuaireUtilisateurs(): Promise<AnnuaireUtilisateurs> {
+  return modeApi() ? getAnnuaireReel() : getAnnuaireMock();
+}
+
+/** Annuaire mocké : données d'administration complétées par les fiches collaborateurs. */
+async function getAnnuaireMock(): Promise<AnnuaireUtilisateurs> {
   "use cache";
   cacheLife("hours");
   const collaborateurs = await getUtilisateurs();

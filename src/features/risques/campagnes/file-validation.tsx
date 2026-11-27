@@ -118,12 +118,24 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className={ENTETE_TABLEAU}>
-              <th className="w-20 px-4" scope="col">Risque</th>
-              <th className="min-w-72 px-3" scope="col">Libellé &amp; commentaire du propriétaire</th>
-              <th className="min-w-40 px-3" scope="col">Propriétaire</th>
-              <th className="min-w-36 px-3" scope="col">Cotation proposée</th>
-              <th className="min-w-24 px-3" scope="col">Soumise le</th>
-              <th className="min-w-48 px-3 text-right" scope="col">Décision</th>
+              <th className="w-20 px-4" scope="col">
+                Risque
+              </th>
+              <th className="min-w-72 px-3" scope="col">
+                Libellé &amp; commentaire du propriétaire
+              </th>
+              <th className="min-w-40 px-3" scope="col">
+                Propriétaire
+              </th>
+              <th className="min-w-36 px-3" scope="col">
+                Cotation proposée
+              </th>
+              <th className="min-w-24 px-3" scope="col">
+                Soumise le
+              </th>
+              <th className="min-w-48 px-3 text-right" scope="col">
+                Décision
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-outline-variant/30 font-body-sm text-body-sm text-on-surface">

@@ -66,7 +66,11 @@ export function KpisCockpitSection({ kpis }: { kpis: KpisCockpit }) {
         icon="fact_check"
         value={`${c.valeur}%`}
         valueClassName="text-primary-container"
-        suffix={<span className="text-body-sm font-medium text-on-surface-variant tabular">{c.efficaces} / {c.testes} testés</span>}
+        suffix={
+          <span className="text-body-sm font-medium text-on-surface-variant tabular">
+            {c.efficaces} / {c.testes} testés
+          </span>
+        }
       >
         <ProgressBar value={c.valeur} barClassName="bg-secondary" className="mb-space-sm" />
         {pied("Échantillon COSO audit Q1", "COSO / Bâle Conforme", "bg-secondary-fixed text-on-secondary-fixed-variant")}
@@ -162,8 +166,12 @@ const TONS_CELLULE: Record<TonCellule, string> = {
 const GRAISSES = { normal: "font-normal", medium: "font-medium", bold: "font-bold" } as const;
 
 /** Matrice thermique des risques résiduels (5 × 5) et légende de criticité. */
-export function MatriceThermique({ matrice }: { matrice: MatriceResiduelle }) {
-  const probabilites = ["5. Quotidien", "4. Fréquent", "3. Possible", "2. Rare", "1. Improbable"];
+/** Mode API : axes de la méthode en vigueur, sous-titre et appétit au risque réels (sans export de démonstration). */
+export type ContexteMatrice = { axes?: { probabilite: string[]; impact: string[] }; sousTitre: string; appetence: string };
+
+export function MatriceThermique({ matrice, contexte }: { matrice: MatriceResiduelle; contexte?: ContexteMatrice }) {
+  const probabilites = contexte?.axes ? contexte.axes.probabilite.map((l, k) => `${k + 1}. ${l}`).reverse() : ["5. Quotidien", "4. Fréquent", "3. Possible", "2. Rare", "1. Improbable"];
+  const impacts = contexte?.axes ? contexte.axes.impact.map((l, k) => `${k + 1} - ${l}`) : ["1 - Négligeable", "2 - Faible", "3 - Modéré", "4 - Majeur", "5 - Critique"];
   const cellules: HeatmapCell[][] = matrice.lignes.map((ligne, i) =>
     ligne.map((c, j) => ({
       count: c.nombre,
@@ -188,7 +196,7 @@ export function MatriceThermique({ matrice }: { matrice: MatriceResiduelle }) {
             <Icon name="grid_view" size="xl" className="text-primary-container" />
             <h2 className="text-headline-sm text-primary">Matrice Thermique des Risques Résiduels (5 × 5)</h2>
           </div>
-          <p className="mt-0.5 text-caption text-on-surface-variant">{matrice.totalRisques} risques résiduels positionnés après déduction des contrôles effectifs</p>
+          <p className="mt-0.5 text-caption text-on-surface-variant">{contexte?.sousTitre ?? `${matrice.totalRisques} risques résiduels positionnés après déduction des contrôles effectifs`}</p>
         </div>
         <Link
           href="/risques"
@@ -204,7 +212,7 @@ export function MatriceThermique({ matrice }: { matrice: MatriceResiduelle }) {
           cells={cellules}
           rowAxisLabel="Probabilité"
           rowLabels={probabilites}
-          colLabels={["1 - Négligeable", "2 - Faible", "3 - Modéré", "4 - Majeur", "5 - Critique"]}
+          colLabels={impacts}
           colAxisLabel={
             <span className="flex items-center gap-1">
               <span>Impact Financier &amp; Réglementaire (1 à 5)</span>
@@ -226,27 +234,46 @@ export function MatriceThermique({ matrice }: { matrice: MatriceResiduelle }) {
                 </div>
               ))}
             </div>
-            <div className="mt-space-lg rounded-lg bg-surface-container-lowest p-2.5">
-              <div className="mb-1 flex items-center gap-1.5 text-on-tertiary-fixed-variant">
-                <Icon name="show_chart" size="sm" />
-                <span className="text-mini font-bold tracking-tight uppercase">Seuil d&apos;Appétence CA</span>
+            {contexte ? (
+              <div className="mt-space-lg rounded-lg bg-surface-container-lowest p-2.5">
+                <div className="mb-1 flex items-center gap-1.5 text-on-tertiary-fixed-variant">
+                  <Icon name="show_chart" size="sm" />
+                  <span className="text-mini font-bold tracking-tight uppercase">Appétit au risque</span>
+                </div>
+                <p className="text-mini leading-tight text-on-surface-variant">{contexte.appetence}</p>
               </div>
-              <p className="text-mini leading-tight text-on-surface-variant">
-                Limite tolérée : <strong className="text-on-surface">Score ≤ {s.scoreMax}</strong> (zone rouge plafonnée à {s.zoneRougeMax} risques max).
-              </p>
-              <div className="mt-2 flex items-center gap-1 font-mono text-tiny font-bold text-error">
-                <span className="h-1.5 w-1.5 rounded-full bg-error" />
-                Écart constaté : +{s.ecart} risques
+            ) : (
+              <div className="mt-space-lg rounded-lg bg-surface-container-lowest p-2.5">
+                <div className="mb-1 flex items-center gap-1.5 text-on-tertiary-fixed-variant">
+                  <Icon name="show_chart" size="sm" />
+                  <span className="text-mini font-bold tracking-tight uppercase">Seuil d&apos;Appétence CA</span>
+                </div>
+                <p className="text-mini leading-tight text-on-surface-variant">
+                  Limite tolérée : <strong className="text-on-surface">Score ≤ {s.scoreMax}</strong> (zone rouge plafonnée à {s.zoneRougeMax} risques max).
+                </p>
+                <div className="mt-2 flex items-center gap-1 font-mono text-tiny font-bold text-error">
+                  <span className="h-1.5 w-1.5 rounded-full bg-error" />
+                  Écart constaté : +{s.ecart} risques
+                </div>
               </div>
-            </div>
+            )}
           </div>
-          <ToastButton
-            toast="Matrice exportée"
-            toastDescription="Export PDF/XBRL horodaté de la matrice résiduelle."
-            className="mt-space-md w-full rounded bg-surface-container-highest px-space-sm py-1.5 text-center text-caption font-semibold tracking-wider text-on-surface uppercase transition-colors hover:bg-surface-dim"
-          >
-            Exporter la matrice (PDF/XBRL)
-          </ToastButton>
+          {contexte ? (
+            <Link
+              href="/risques/cartographie"
+              className="mt-space-md w-full rounded bg-surface-container-highest px-space-sm py-1.5 text-center text-caption font-semibold tracking-wider text-on-surface uppercase transition-colors hover:bg-surface-dim"
+            >
+              Ouvrir la cartographie
+            </Link>
+          ) : (
+            <ToastButton
+              toast="Matrice exportée"
+              toastDescription="Export PDF/XBRL horodaté de la matrice résiduelle."
+              className="mt-space-md w-full rounded bg-surface-container-highest px-space-sm py-1.5 text-center text-caption font-semibold tracking-wider text-on-surface uppercase transition-colors hover:bg-surface-dim"
+            >
+              Exporter la matrice (PDF/XBRL)
+            </ToastButton>
+          )}
         </div>
       </div>
     </section>
@@ -368,10 +395,7 @@ export function ActionsPrioritaires({ actions, total }: { actions: Action[]; tot
         </div>
         <div className="space-y-space-sm">
           {actions.map((a) => (
-            <div
-              key={a.id}
-              className="flex flex-col justify-between gap-2 rounded-xl bg-surface-container-low p-space-md transition-colors hover:bg-surface-container sm:flex-row sm:items-center"
-            >
+            <div key={a.id} className="flex flex-col justify-between gap-2 rounded-xl bg-surface-container-low p-space-md transition-colors hover:bg-surface-container sm:flex-row sm:items-center">
               <div className="flex min-w-0 items-start gap-2.5">
                 <Icon name={a.icone} className={cn("mt-0.5 shrink-0", STATUTS[a.statut].icone)} />
                 <div className="min-w-0">

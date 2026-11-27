@@ -10,11 +10,16 @@ import type { CategorieRisque } from "@/types/risques";
 import type { FrequenceKri, KriDetaille, StatutKri } from "@/types/risques-kri";
 import { BoutonReinitialiser, ChampRecherche, ENTETE_TABLEAU, Initiales, ListeDeroulante } from "../filtres-vue";
 import { CourbeKri, formatValeurKri, sensSeuil, STATUT_KRI } from "./commun";
+import { GestionKriApi } from "./gestion-kri";
+import { EtatKriApi, SaisieKriApi } from "./saisie-kri";
 
-type Props = { kris: KriDetaille[]; periodes: string[]; categories: CategorieRisque[] };
+/** Valeur courante, ou tiret pour un KRI de l’API encore jamais mesuré. */
+const valeurAffichee = (k: KriDetaille) => (k.historique.length ? formatValeurKri(k.valeur, k.unite) : "—");
+
+type Props = { kris: KriDetaille[]; periodes: string[]; categories: CategorieRisque[]; /** Responsables possibles (API réelle). */ responsables?: { value: string; label: string }[] };
 
 const FREQUENCES: FrequenceKri[] = ["Quotidienne", "Hebdomadaire", "Mensuelle", "Trimestrielle"];
-const STATUTS: StatutKri[] = ["alerte", "vigilance", "normal"];
+const STATUTS: StatutKri[] = ["alerte", "non-mesure", "vigilance", "normal"];
 
 /** Indicateur après prise en compte des mesures saisies pendant la session. */
 function appliquerMesure(k: KriDetaille, mesure: number | undefined): KriDetaille {
@@ -34,7 +39,7 @@ function appliquerMesure(k: KriDetaille, mesure: number | undefined): KriDetaill
 
 function Variation({ kri }: { kri: KriDetaille }) {
   if (kri.variation === 0) return <span className="font-caption text-caption text-outline">Stable</span>;
-  const defavorable = (kri.variation > 0) === (kri.sens === "hausse");
+  const defavorable = kri.variation > 0 === (kri.sens === "hausse");
   return (
     <span className={cn("inline-flex items-center gap-0.5 font-caption text-caption tabular", defavorable ? "text-error" : "text-secondary")}>
       <span className="material-symbols-outlined text-icon-xs">{kri.variation > 0 ? "arrow_upward" : "arrow_downward"}</span>
@@ -44,7 +49,7 @@ function Variation({ kri }: { kri: KriDetaille }) {
 }
 
 /** Filtres, tableau des indicateurs et tiroir de détail avec saisie d'une mesure. */
-export function TableauKri({ kris, periodes, categories }: Props) {
+export function TableauKri({ kris, periodes, categories, responsables = [] }: Props) {
   const toast = useToast();
   const [recherche, setRecherche] = useState("");
   const [categorie, setCategorie] = useState("");
@@ -144,12 +149,24 @@ export function TableauKri({ kris, periodes, categories }: Props) {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className={ENTETE_TABLEAU}>
-                <th className="w-24 px-4" scope="col">Code</th>
-                <th className="min-w-56 px-3" scope="col">Indicateur &amp; risque lié</th>
-                <th className="min-w-40 px-3" scope="col">Propriétaire</th>
-                <th className="min-w-28 px-3 text-right" scope="col">Valeur</th>
-                <th className="w-36 px-3" scope="col">Tendance &amp; seuils</th>
-                <th className="min-w-36 px-3" scope="col">Statut &amp; collecte</th>
+                <th className="w-24 px-4" scope="col">
+                  Code
+                </th>
+                <th className="min-w-56 px-3" scope="col">
+                  Indicateur &amp; risque lié
+                </th>
+                <th className="min-w-40 px-3" scope="col">
+                  Propriétaire
+                </th>
+                <th className="min-w-28 px-3 text-right" scope="col">
+                  Valeur
+                </th>
+                <th className="w-36 px-3" scope="col">
+                  Tendance &amp; seuils
+                </th>
+                <th className="min-w-36 px-3" scope="col">
+                  Statut &amp; collecte
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/30 font-body-sm text-body-sm text-on-surface">
@@ -188,7 +205,7 @@ export function TableauKri({ kris, periodes, categories }: Props) {
                       <div className="font-label-md text-label-md font-semibold text-on-surface group-hover:text-primary">{k.libelle}</div>
                       <div className="mt-0.5 flex min-w-0 items-center gap-1 font-caption text-caption text-outline">
                         <Link href={`/risques/${k.risqueId}`} onClick={(e) => e.stopPropagation()} className="shrink-0 font-semibold text-secondary hover:underline">
-                          {k.risqueId}
+                          {k.risqueReference ?? k.risqueId}
                         </Link>
                         <span className="line-clamp-1">{k.risqueLibelle}</span>
                       </div>
@@ -203,7 +220,7 @@ export function TableauKri({ kris, periodes, categories }: Props) {
                       </div>
                     </td>
                     <td className="px-3 text-right">
-                      <div className={cn("font-label-md text-label-md font-bold whitespace-nowrap tabular", alerte ? "text-error" : "text-primary")}>{formatValeurKri(k.valeur, k.unite)}</div>
+                      <div className={cn("font-label-md text-label-md font-bold whitespace-nowrap tabular", alerte ? "text-error" : "text-primary")}>{valeurAffichee(k)}</div>
                       <Variation kri={k} />
                     </td>
                     <td className="px-3">
@@ -219,9 +236,13 @@ export function TableauKri({ kris, periodes, categories }: Props) {
                       </div>
                     </td>
                     <td className="px-3">
-                      <Badge tone={s.ton} icon={s.icone} size="sm">
-                        {s.libelle}
-                      </Badge>
+                      {k.api && k.api.etat !== "active" ? (
+                        <EtatKriApi etat={k.api.etat} />
+                      ) : (
+                        <Badge tone={s.ton} icon={s.icone} size="sm">
+                          {s.libelle}
+                        </Badge>
+                      )}
                       <div className={cn("mt-1 font-caption text-caption", k.aTemps ? "text-outline" : "font-semibold text-error")}>
                         {k.aTemps ? `${k.frequence} • ${k.derniereMesure}` : `${k.frequence} • collecte en retard`}
                       </div>
@@ -234,12 +255,24 @@ export function TableauKri({ kris, periodes, categories }: Props) {
         </div>
       </div>
 
-      <DetailKri kri={selection} periodes={periodes} onClose={() => setOuvert(null)} onMesure={enregistrer} />
+      <DetailKri kri={selection} periodes={periodes} responsables={responsables} onClose={() => setOuvert(null)} onMesure={enregistrer} />
     </>
   );
 }
 
-function DetailKri({ kri, periodes, onClose, onMesure }: { kri: KriDetaille | null; periodes: string[]; onClose: () => void; onMesure: (k: KriDetaille, v: number) => void }) {
+function DetailKri({
+  kri,
+  periodes,
+  responsables,
+  onClose,
+  onMesure,
+}: {
+  kri: KriDetaille | null;
+  periodes: string[];
+  responsables: { value: string; label: string }[];
+  onClose: () => void;
+  onMesure: (k: KriDetaille, v: number) => void;
+}) {
   const toast = useToast();
   const [valeur, setValeur] = useState("");
   const [commentaire, setCommentaire] = useState("");
@@ -260,6 +293,7 @@ function DetailKri({ kri, periodes, onClose, onMesure }: { kri: KriDetaille | nu
   };
 
   const s = kri ? STATUT_KRI[kri.statut] : null;
+  const periodesKri = kri?.api ? kri.api.periodes : periodes;
   return (
     <Drawer
       open={!!kri}
@@ -271,20 +305,22 @@ function DetailKri({ kri, periodes, onClose, onMesure }: { kri: KriDetaille | nu
         kri && (
           <>
             <Button variant="secondary" size="sm" icon="open_in_new" href={`/risques/${kri.risqueId}`}>
-              Fiche du risque {kri.risqueId}
+              Fiche du risque {kri.risqueReference ?? kri.risqueId}
             </Button>
-            <Button
-              size="sm"
-              icon="campaign"
-              onClick={() =>
-                toast({
-                  title: `${kri.code} escaladé au Comité des Risques`,
-                  description: `Inscription à l'ordre du jour de la prochaine séance ; ${kri.proprietaire.nom} est notifié.`,
-                })
-              }
-            >
-              Escalader au Comité des Risques
-            </Button>
+            {!kri.api && (
+              <Button
+                size="sm"
+                icon="campaign"
+                onClick={() =>
+                  toast({
+                    title: `${kri.code} escaladé au Comité des Risques`,
+                    description: `Inscription à l'ordre du jour de la prochaine séance ; ${kri.proprietaire.nom} est notifié.`,
+                  })
+                }
+              >
+                Escalader au Comité des Risques
+              </Button>
+            )}
           </>
         )
       }
@@ -294,19 +330,20 @@ function DetailKri({ kri, periodes, onClose, onMesure }: { kri: KriDetaille | nu
           <div className="flex flex-wrap items-end justify-between gap-space-md">
             <div>
               <div className="font-label-sm text-label-sm font-semibold tracking-wider text-outline uppercase">Dernière mesure • {kri.derniereMesure}</div>
-              <div className={cn("font-headline-xl text-headline-xl font-bold tabular", kri.statut === "alerte" ? "text-error" : "text-primary")}>
-                {formatValeurKri(kri.valeur, kri.unite)}
-              </div>
+              <div className={cn("font-headline-xl text-headline-xl font-bold tabular", kri.statut === "alerte" ? "text-error" : "text-primary")}>{valeurAffichee(kri)}</div>
             </div>
-            <Badge tone={s.ton} icon={s.icone} size="md">
-              {s.libelle}
-            </Badge>
+            <div className="flex flex-wrap items-center gap-space-xs">
+              {kri.api && <EtatKriApi etat={kri.api.etat} />}
+              <Badge tone={s.ton} icon={s.icone} size="md">
+                {s.libelle}
+              </Badge>
+            </div>
           </div>
 
           <div className="rounded-lg border border-outline-variant/40 bg-surface-container-low/50 p-space-md">
             <CourbeKri valeurs={kri.historique} kri={kri} statut={kri.statut} grand />
             <div className="mt-space-xs flex justify-between font-caption text-caption text-outline">
-              {periodes.map((p) => (
+              {periodesKri.map((p) => (
                 <span key={p}>{p}</span>
               ))}
             </div>
@@ -323,8 +360,11 @@ function DetailKri({ kri, periodes, onClose, onMesure }: { kri: KriDetaille | nu
           <dl className="grid grid-cols-1 gap-x-space-lg gap-y-space-md sm:grid-cols-2">
             {(
               [
-                ["Risque lié", <Link key="r" href={`/risques/${kri.risqueId}`} className="font-semibold text-secondary hover:underline">{`${kri.risqueId} — ${kri.risqueLibelle}`}</Link>],
-                ["Propriétaire", `${kri.proprietaire.nom} (${kri.proprietaire.role})`],
+                [
+                  "Risque lié",
+                  <Link key="r" href={`/risques/${kri.risqueId}`} className="font-semibold text-secondary hover:underline">{`${kri.risqueReference ?? kri.risqueId} — ${kri.risqueLibelle}`}</Link>,
+                ],
+                ["Propriétaire", kri.proprietaire.role ? `${kri.proprietaire.nom} (${kri.proprietaire.role})` : kri.proprietaire.nom],
                 ["Fréquence de collecte", `${kri.frequence} • ${kri.collecte}`],
                 ["Source de la donnée", kri.source],
               ] as const
@@ -347,11 +387,18 @@ function DetailKri({ kri, periodes, onClose, onMesure }: { kri: KriDetaille | nu
             <h3 className="font-label-md text-label-md font-semibold text-primary">Historique des mesures</h3>
             <table className="mt-space-xs w-full text-left font-body-sm text-body-sm">
               <tbody className="divide-y divide-outline-variant/30">
-                {kri.historique
-                  .map((v, i) => ({ v, p: periodes[i], st: statutKri(kri, v) }))
+                {kri.api && kri.api.mesures.length === 0 && (
+                  <tr>
+                    <td className="py-1.5 text-outline">Aucune mesure saisie.</td>
+                  </tr>
+                )}
+                {(kri.api
+                  ? kri.api.mesures.map((m) => ({ v: m.valeur ?? 0, p: new Date(m.periode).toLocaleDateString("fr-FR"), st: m.statut })).reverse()
+                  : kri.historique.map((v, i) => ({ v, p: periodes[i], st: statutKri(kri, v) }))
+                )
                   .reverse()
-                  .map(({ v, p, st }) => (
-                    <tr key={p}>
+                  .map(({ v, p, st }, i) => (
+                    <tr key={`${p}-${i}`}>
                       <td className="py-1.5 text-on-surface-variant">{p}</td>
                       <td className="py-1.5 text-right font-semibold tabular">{formatValeurKri(v, kri.unite)}</td>
                       <td className="py-1.5 pl-space-md text-right">
@@ -366,22 +413,29 @@ function DetailKri({ kri, periodes, onClose, onMesure }: { kri: KriDetaille | nu
             </table>
           </div>
 
-          <form onSubmit={soumettre} className="space-y-space-sm rounded-lg border border-outline-variant/40 p-space-md">
-            <h3 className="font-label-md text-label-md font-semibold text-primary">Saisir une nouvelle mesure</h3>
-            <div className="grid grid-cols-1 gap-space-sm sm:grid-cols-3">
-              <Field label={`Valeur (${kri.unite})`} htmlFor="kri-valeur" error={erreur || undefined}>
-                <Input id="kri-valeur" inputMode="decimal" value={valeur} invalid={!!erreur} onChange={(e) => setValeur(e.target.value)} placeholder={formatNombre(kri.valeur)} />
-              </Field>
-              <Field label="Commentaire" htmlFor="kri-commentaire" className="sm:col-span-2">
-                <Textarea id="kri-commentaire" rows={1} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} placeholder="Contexte de la mesure, justificatif..." />
-              </Field>
-            </div>
-            <div className="flex justify-end">
-              <Button type="submit" size="sm" variant="secondary" icon="save">
-                Enregistrer la mesure
-              </Button>
-            </div>
-          </form>
+          {kri.api ? (
+            <>
+              <SaisieKriApi kri={kri} />
+              <GestionKriApi kri={kri} responsables={responsables} />
+            </>
+          ) : (
+            <form onSubmit={soumettre} className="space-y-space-sm rounded-lg border border-outline-variant/40 p-space-md">
+              <h3 className="font-label-md text-label-md font-semibold text-primary">Saisir une nouvelle mesure</h3>
+              <div className="grid grid-cols-1 gap-space-sm sm:grid-cols-3">
+                <Field label={`Valeur (${kri.unite})`} htmlFor="kri-valeur" error={erreur || undefined}>
+                  <Input id="kri-valeur" inputMode="decimal" value={valeur} invalid={!!erreur} onChange={(e) => setValeur(e.target.value)} placeholder={formatNombre(kri.valeur)} />
+                </Field>
+                <Field label="Commentaire" htmlFor="kri-commentaire" className="sm:col-span-2">
+                  <Textarea id="kri-commentaire" rows={1} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} placeholder="Contexte de la mesure, justificatif..." />
+                </Field>
+              </div>
+              <div className="flex justify-end">
+                <Button type="submit" size="sm" variant="secondary" icon="save">
+                  Enregistrer la mesure
+                </Button>
+              </div>
+            </form>
+          )}
         </div>
       )}
     </Drawer>

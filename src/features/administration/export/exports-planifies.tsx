@@ -45,10 +45,12 @@ export function ExportsPlanifies({ planifies, formats, perimetres, nombreEntites
       <ul className="flex flex-col gap-space-sm">
         {planifies.map((p) => {
           const actif = actifs[p.id];
-          const perimetre =
-            p.perimetres.length === perimetres.length ? "Complet" : p.perimetres.map((id) => perimetres.find((x) => x.id === id)?.libelleCourt).join(" · ");
+          const perimetre = p.perimetres.length === perimetres.length ? "Complet" : p.perimetres.map((id) => perimetres.find((x) => x.id === id)?.libelleCourt).join(" · ");
           return (
-            <li key={p.id} className={cn("flex flex-col gap-space-sm rounded-lg border p-space-md transition-colors", actif ? "border-outline-variant/60" : "border-outline-variant/40 bg-surface-container-low/50")}>
+            <li
+              key={p.id}
+              className={cn("flex flex-col gap-space-sm rounded-lg border p-space-md transition-colors", actif ? "border-outline-variant/60" : "border-outline-variant/40 bg-surface-container-low/50")}
+            >
               <div className="flex items-start justify-between gap-space-md">
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <div className="flex flex-wrap items-center gap-x-space-sm gap-y-0.5">

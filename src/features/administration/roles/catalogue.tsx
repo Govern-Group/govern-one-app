@@ -25,12 +25,7 @@ export function CatalogueRoles() {
 
   const visibles = useMemo(() => {
     const terme = recherche.trim().toLowerCase();
-    return roles.filter(
-      (r) =>
-        (!terme || `${r.libelle} ${r.code} ${r.description}`.toLowerCase().includes(terme)) &&
-        (!criticite || r.criticite === criticite) &&
-        (!type || r.type === type),
-    );
+    return roles.filter((r) => (!terme || `${r.libelle} ${r.code} ${r.description}`.toLowerCase().includes(terme)) && (!criticite || r.criticite === criticite) && (!type || r.type === type));
   }, [roles, recherche, criticite, type]);
 
   const affectes = roles.reduce((s, r) => s + r.membres, 0);
@@ -84,13 +79,27 @@ export function CatalogueRoles() {
           <table className="w-full text-left font-body-sm text-body-sm">
             <thead className="bg-surface-container-low font-caption text-caption tracking-wider text-on-surface-variant uppercase select-none">
               <tr>
-                <th className={TH} scope="col">Rôle</th>
-                <th className={TH} scope="col">Périmètre</th>
-                <th className={cn(TH, "text-right")} scope="col">Membres</th>
-                <th className={TH} scope="col">Criticité</th>
-                <th className={TH} scope="col">Authentification</th>
-                <th className={TH} scope="col">Revue</th>
-                <th className={cn(TH, "text-center")} scope="col">SoD</th>
+                <th className={TH} scope="col">
+                  Rôle
+                </th>
+                <th className={TH} scope="col">
+                  Périmètre
+                </th>
+                <th className={cn(TH, "text-right")} scope="col">
+                  Membres
+                </th>
+                <th className={TH} scope="col">
+                  Criticité
+                </th>
+                <th className={TH} scope="col">
+                  Authentification
+                </th>
+                <th className={TH} scope="col">
+                  Revue
+                </th>
+                <th className={cn(TH, "text-center")} scope="col">
+                  SoD
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/40 text-on-surface">
@@ -123,9 +132,7 @@ export function CatalogueRoles() {
                                 lock
                               </span>
                             )}
-                            {actif && modifications > 0 && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-tertiary-container" title="Modifications non enregistrées" />
-                            )}
+                            {actif && modifications > 0 && <span className="h-1.5 w-1.5 rounded-full bg-tertiary-container" title="Modifications non enregistrées" />}
                           </span>
                           <span className="flex items-center gap-1.5 whitespace-nowrap font-caption text-caption text-on-surface-variant">
                             <span className="font-mono">{r.code}</span>
@@ -199,7 +206,7 @@ export function CatalogueRoles() {
         </div>
         <div className="flex flex-col items-center justify-between gap-space-sm border-t border-outline-variant/50 bg-surface-container-low/50 px-space-md py-3 sm:flex-row">
           <span className="font-caption text-caption text-on-surface-variant tabular">
-            {visibles.length} rôle{visibles.length > 1 ? "s" : ""} affiché{visibles.length > 1 ? "s" : ""} sur {roles.length} • {affectes} membres affectés sur{" "}
+            {visibles.length} rôle{visibles.length > 1 ? "s" : ""} affiché{visibles.length > 1 ? "s" : ""} sur {roles.length} • {donnees.membresAffectes ?? affectes} membres affectés sur{" "}
             {donnees.totalMembres} comptes
           </span>
           <span className="flex items-center gap-1 font-caption text-caption text-on-surface-variant">
