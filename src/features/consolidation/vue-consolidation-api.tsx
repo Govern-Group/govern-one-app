@@ -42,12 +42,15 @@ const EXEMPLE_AVANCE = JSON.stringify(
 );
 
 /** Champs du formulaire d’un modèle, préremplis avec les paramètres de sa version. */
-export const champsModele = (m: Brut): ChampOp[] => [
+export const champsModele = (m: Brut, entites: { id: string; nom: string }[] = []): ChampOp[] => [
   { nom: "name", label: "Nom", requis: true, defaut: texte(m.name) },
   {
     nom: "entityIds",
     label: "Entités du périmètre",
-    aide: "2 à 200 identifiants, séparés par des virgules.",
+    type: "coches",
+    options: entites.map((e) => ({ value: e.id, label: e.nom })),
+    requis: true,
+    aide: "2 à 200 entités.",
     defaut: Array.isArray(objet(m.scope).entityIds) ? (objet(m.scope).entityIds as string[]).join(", ") : "",
   },
   { nom: "includeChildren", label: "Inclure les entités filles", type: "case", defaut: String(objet(m.scope).includeChildren === true) },
@@ -72,3 +75,31 @@ export const champsModele = (m: Brut): ChampOp[] => [
     defaut: EXEMPLE_AVANCE,
   },
 ];
+
+/** Le même formulaire en trois étapes : périmètre, période, calcul. */
+export const etapesModele = (m: Brut, entites: { id: string; nom: string }[] = []) => {
+  const c = Object.fromEntries(champsModele(m, entites).map((x) => [x.nom, x]));
+  const demi = (x: ChampOp): ChampOp => ({ ...x, demi: true });
+  return [
+    { id: "perimetre", label: "Périmètre", description: "Le nom du modèle et les entités consolidées.", champs: [c.name, c.entityIds, c.includeChildren] },
+    { id: "periode", label: "Période", description: "Close au plus tard aujourd’hui ; 366 jours au plus.", champs: [c.periodKind, demi(c.periodFrom), demi(c.periodTo)] },
+    {
+      id: "calcul",
+      label: "Calcul",
+      description: "Devise, conversion et indicateurs agrégés.",
+      champs: [
+        demi(c.presentationCurrency),
+        demi(c.rateRule),
+        {
+          ...c.methodMismatch,
+          type: "cartes" as const,
+          options: [
+            { value: "flag", label: "Signaler", icone: "flag", description: "L’exécution aboutit, la divergence est signalée." },
+            { value: "block", label: "Bloquer l’exécution", icone: "block", description: "L’exécution est refusée tant que les méthodes divergent." },
+          ],
+        },
+        c.avance,
+      ],
+    },
+  ];
+};

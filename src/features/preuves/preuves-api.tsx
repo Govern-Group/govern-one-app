@@ -1,17 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Badge, type BadgeTone, Button, EmptyState, Field, Input, Modal, Select, Textarea, useToast } from "@/components/ui";
-import type { CoffrePreuves, EtatValidite, GelReel, PreuveReelle, TypeLien } from "@/lib/api/preuves-reelles";
+import { useMemo, useState } from "react";
+import {
+  Badge,
+  type BadgeTone,
+  Button,
+  EmptyState,
+  Field,
+  Input,
+  Select,
+  Textarea,
+} from "@/components/ui";
+import type {
+  CoffrePreuves,
+  EtatValidite,
+  GelReel,
+  PreuveReelle,
+  TypeLien,
+} from "@/lib/api/preuves-reelles";
 import { cn } from "@/lib/cn";
-import { fixerValidite, leverGel, lierPreuve, poserGel, qualifierPreuve, verserPreuves, type EtatPreuve } from "./actions-preuve";
+import {
+  fixerValidite,
+  leverGel,
+  lierPreuve,
+  poserGel,
+  qualifierPreuve,
+  verserPreuves,
+  type EtatPreuve,
+} from "./actions-preuve";
+import { Recap } from "@/features/commun/confirmation";
+import { ModaleOperation } from "@/features/commun/modale-operation";
 import { useT } from "@/i18n/client";
 
 type Operation = (e: EtatPreuve, f: FormData) => Promise<EtatPreuve>;
 
-const CARTE = "rounded-xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs";
-const BOUTON_LIGNE = "flex h-8 items-center gap-1 rounded px-2 font-label-sm text-label-sm font-semibold text-primary-container transition-colors hover:bg-secondary-container/50 disabled:opacity-50";
+const CARTE = "rounded-2xl border border-line bg-surface-container-lowest";
+const BOUTON_LIGNE =
+  "flex h-8 items-center gap-1 rounded px-2 font-label-sm text-label-sm font-semibold text-primary-container transition-colors hover:bg-secondary-container/50 disabled:opacity-50";
 
 const LIBELLES_LIEN: Record<TypeLien, string> = {
   action: "Actions",
@@ -23,7 +49,10 @@ const LIBELLES_LIEN: Record<TypeLien, string> = {
   policy: "Politiques",
 };
 
-const VALIDITE: Record<EtatValidite, { libelle: (fin: string) => string; ton: BadgeTone }> = {
+const VALIDITE: Record<
+  EtatValidite,
+  { libelle: (fin: string) => string; ton: BadgeTone }
+> = {
   "sans-echeance": { libelle: () => "Sans échéance", ton: "muted" },
   valide: { libelle: (fin) => `Valide jusqu’au ${fin}`, ton: "success" },
   "a-renouveler": { libelle: (fin) => `À renouveler (${fin})`, ton: "warning" },
@@ -48,118 +77,98 @@ function icone(p: PreuveReelle) {
   return "description";
 }
 
-function Erreur({ etat }: { etat: EtatPreuve }) {
-  return etat.erreur ? (
-    <p role="alert" className="rounded-lg bg-error-container p-space-sm text-body-sm text-on-error-container">
-      {etat.erreur}
-    </p>
-  ) : null;
-}
-
-/** Action serveur sans réinitialisation du formulaire (les champs restent remplis si l'API refuse). */
-function useFormulaire(action: Operation, titre: string, apres?: () => void) {
-  const toast = useToast();
-  const [etat, agir, enCours] = useActionState<EtatPreuve, FormData>(async (precedent, form) => {
-    const suivant = await action(precedent, form);
-    if (suivant.ok) {
-      apres?.();
-      toast({ title: titre, description: suivant.ok, tone: "success" });
-    }
-    return suivant;
-  }, {});
-  const soumettre = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const bouton = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    if (bouton?.name) form.set(bouton.name, bouton.value);
-    startTransition(() => agir(form));
-  };
-  return { etat, soumettre, enCours };
-}
-
-/** Bouton qui ouvre une modale contenant un formulaire d’action serveur. */
-function Modale({
-  id,
-  declencheur,
-  titre,
-  description,
-  operation,
-  toast,
-  envoyer,
-  children,
-}: {
-  id: string;
-  declencheur: (ouvrir: () => void) => ReactNode;
-  titre: string;
-  description: string;
-  operation: Operation;
-  toast: string;
-  envoyer: string;
-  children: ReactNode;
-}) {
-  const trad = useT();
-  const [ouvert, setOuvert] = useState(false);
-  const { etat, soumettre, enCours } = useFormulaire(operation, toast, () => setOuvert(false));
-  return (
-    <>
-      {declencheur(() => setOuvert(true))}
-      <Modal
-        open={ouvert}
-        onClose={() => setOuvert(false)}
-        title={titre}
-        description={description}
-        footer={
-          <>
-            <Button variant="ghost" type="button" onClick={() => setOuvert(false)}>
-              {trad("Fermer")}
-            </Button>
-            <Button type="submit" form={id} disabled={enCours}>
-              {enCours ? trad("Envoi…") : envoyer}
-            </Button>
-          </>
-        }
-      >
-        <form id={id} key={etat.envoi ?? 0} onSubmit={soumettre} className="flex flex-col gap-space-md">
-          {children}
-          <Erreur etat={etat} />
-        </form>
-      </Modal>
-    </>
-  );
+/** Fenêtre partagée autour d’une action serveur de ce module. */
+function Modale(
+  props: Omit<
+    Parameters<typeof ModaleOperation<EtatPreuve>>[0],
+    "operation"
+  > & { operation: Operation },
+) {
+  return <ModaleOperation {...props} />;
 }
 
 /** Bouton « Verser des pièces » et sa modale (`POST /evidence`, puis lien facultatif). */
-export function VerserPreuvesApi({ donnees, className }: { donnees: CoffrePreuves; className: string }) {
+export function VerserPreuvesApi({
+  donnees,
+  className,
+}: {
+  donnees: CoffrePreuves;
+  className: string;
+}) {
   const tr = useT();
   return (
     <Modale
       id="form-versement-api"
+      ancre="verser-une-preuve"
       declencheur={(ouvrir) => (
         <button type="button" className={className} onClick={ouvrir}>
-          <span className="material-symbols-outlined text-icon-md">upload_file</span>
+          <span className="material-symbols-outlined text-icon-md">
+            upload_file
+          </span>
           <span>Verser des pièces</span>
         </button>
       )}
       titre={tr("Verser des pièces")}
-      description={tr("Chaque fichier reçoit une empreinte SHA-256 et passe l’antivirus. Une pièce déposée ne se modifie ni ne se supprime.")}
+      description={tr(
+        "Chaque fichier reçoit une empreinte SHA-256 et passe l’antivirus. Une pièce déposée ne se modifie ni ne se supprime.",
+      )}
       operation={verserPreuves}
       toast={tr("Versement")}
       envoyer={tr("Verser")}
     >
-      <Field label={tr("Fichiers")} required htmlFor="vers-fichiers" hint={tr("PDF, PNG, JPEG, HEIC, DOCX, XLSX, CSV ou TXT · 25 Mo au plus par fichier ; archives, vidéos et macros refusées.")}>
-        <Input id="vers-fichiers" name="fichiers" type="file" multiple required accept={ACCEPTES} className="w-full" />
+      <Field
+        label={tr("Fichiers")}
+        required
+        htmlFor="vers-fichiers"
+        hint={tr(
+          "PDF, PNG, JPEG, HEIC, DOCX, XLSX, CSV ou TXT · 25 Mo au plus par fichier ; archives, vidéos et macros refusées.",
+        )}
+      >
+        <Input
+          id="vers-fichiers"
+          name="fichiers"
+          type="file"
+          multiple
+          required
+          accept={ACCEPTES}
+          className="w-full"
+        />
       </Field>
-      <Field label={tr("Entité de rattachement")} required htmlFor="vers-entite">
-        <Select id="vers-entite" name="entityId" defaultValue={donnees.options.entites[0]?.id} options={donnees.options.entites.map((e) => ({ value: e.id, label: e.libelle }))} />
+      <Field
+        label={tr("Entité de rattachement")}
+        required
+        htmlFor="vers-entite"
+      >
+        <Select
+          id="vers-entite"
+          name="entityId"
+          defaultValue={donnees.options.entites[0]?.id}
+          options={donnees.options.entites.map((e) => ({
+            value: e.id,
+            label: e.libelle,
+          }))}
+        />
       </Field>
-      <Field label={tr("Lier à")} htmlFor="vers-cible" hint={tr("Facultatif : la pièce peut être liée plus tard.")}>
+      <Field
+        label={tr("Lier à")}
+        htmlFor="vers-cible"
+        hint={tr("Facultatif : la pièce peut être liée plus tard.")}
+      >
         <SelectCible id="vers-cible" donnees={donnees} />
       </Field>
     </Modale>
   );
 }
 
-function SelectCible({ id, donnees, requis }: { id: string; donnees: CoffrePreuves; requis?: boolean }) {
+function SelectCible({
+  id,
+  donnees,
+  requis,
+}: {
+  id: string;
+  donnees: CoffrePreuves;
+  requis?: boolean;
+}) {
   const tr = useT();
   return (
     <select
@@ -185,7 +194,12 @@ function SelectCible({ id, donnees, requis }: { id: string; donnees: CoffrePreuv
   );
 }
 
-type Dossier = { id: string; libelle: string; icone: string; filtre: (p: PreuveReelle) => boolean };
+type Dossier = {
+  id: string;
+  libelle: string;
+  icone: string;
+  filtre: (p: PreuveReelle) => boolean;
+};
 
 /** Coffre des preuves : classement par objet lié, recherche, opérations par pièce et gels de conservation. */
 export function CoffrePreuvesApi({ donnees }: { donnees: CoffrePreuves }) {
@@ -194,27 +208,76 @@ export function CoffrePreuvesApi({ donnees }: { donnees: CoffrePreuves }) {
   const [recherche, setRecherche] = useState("");
 
   const dossiers = useMemo<Dossier[]>(() => {
-    const types = [...new Set(donnees.preuves.flatMap((p) => p.liens.map((l) => l.type)))];
+    const types = [
+      ...new Set(donnees.preuves.flatMap((p) => p.liens.map((l) => l.type))),
+    ];
     return [
-      { id: "toutes", libelle: tr("Toutes les preuves"), icone: "inventory_2", filtre: () => true },
-      { id: "a-qualifier", libelle: tr("À qualifier"), icone: "edit_note", filtre: (p) => p.aQualifier },
-      { id: "a-renouveler", libelle: tr("À renouveler"), icone: "event_busy", filtre: (p) => p.validite.etat === "a-renouveler" || p.validite.etat === "expiree" },
-      ...types.map((t) => ({ id: t, libelle: LIBELLES_LIEN[t] ?? t, icone: t === "risk" ? "shield" : "task_alt", filtre: (p: PreuveReelle) => p.liens.some((l) => l.type === t) })),
-      { id: "sans-lien", libelle: tr("Sans objet lié"), icone: "link_off", filtre: (p) => !p.liens.length },
-      { id: "gelees", libelle: tr("Sous gel"), icone: "lock_clock", filtre: (p) => p.gelee },
+      {
+        id: "toutes",
+        libelle: tr("Toutes les preuves"),
+        icone: "inventory_2",
+        filtre: () => true,
+      },
+      {
+        id: "a-qualifier",
+        libelle: tr("À qualifier"),
+        icone: "edit_note",
+        filtre: (p) => p.aQualifier,
+      },
+      {
+        id: "a-renouveler",
+        libelle: tr("À renouveler"),
+        icone: "event_busy",
+        filtre: (p) =>
+          p.validite.etat === "a-renouveler" || p.validite.etat === "expiree",
+      },
+      ...types.map((t) => ({
+        id: t,
+        libelle: LIBELLES_LIEN[t] ?? t,
+        icone: t === "risk" ? "shield" : "task_alt",
+        filtre: (p: PreuveReelle) => p.liens.some((l) => l.type === t),
+      })),
+      {
+        id: "sans-lien",
+        libelle: tr("Sans objet lié"),
+        icone: "link_off",
+        filtre: (p) => !p.liens.length,
+      },
+      {
+        id: "gelees",
+        libelle: tr("Sous gel"),
+        icone: "lock_clock",
+        filtre: (p) => p.gelee,
+      },
     ];
   }, [donnees.preuves]);
 
   const dossier = dossiers.find((d) => d.id === dossierId) ?? dossiers[0];
   const q = recherche.trim().toLowerCase();
   const visibles = donnees.preuves.filter(
-    (p) => dossier.filtre(p) && (!q || [p.nom, p.reference, p.qualification.type, p.qualification.source, ...p.liens.map((l) => l.libelle)].some((t) => t.toLowerCase().includes(q))),
+    (p) =>
+      dossier.filtre(p) &&
+      (!q ||
+        [
+          p.nom,
+          p.reference,
+          p.qualification.type,
+          p.qualification.source,
+          ...p.liens.map((l) => l.libelle),
+        ].some((t) => t.toLowerCase().includes(q))),
   );
 
   return (
     <div className="grid grid-cols-1 gap-space-xl lg:grid-cols-12">
-      <aside className={cn(CARTE, "flex flex-col gap-1 p-space-md lg:col-span-3 self-start")}>
-        <span className="px-2 pb-2 font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">{tr("Classement")}</span>
+      <aside
+        className={cn(
+          CARTE,
+          "flex flex-col gap-1 p-space-md lg:col-span-3 self-start",
+        )}
+      >
+        <span className="px-2 pb-2 font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
+          {tr("Classement")}
+        </span>
         {dossiers.map((d) => {
           const n = donnees.preuves.filter(d.filtre).length;
           const actif = d.id === dossier.id;
@@ -226,11 +289,15 @@ export function CoffrePreuvesApi({ donnees }: { donnees: CoffrePreuves }) {
               aria-pressed={actif}
               className={cn(
                 "flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left font-label-md text-label-md transition-colors",
-                actif ? "bg-primary-container text-on-primary" : "text-on-surface hover:bg-surface-container",
+                actif
+                  ? "bg-primary-container text-on-primary"
+                  : "text-on-surface hover:bg-surface-container",
               )}
             >
               <span className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-icon-md">{d.icone}</span>
+                <span className="material-symbols-outlined text-icon-md">
+                  {d.icone}
+                </span>
                 {tr(d.libelle)}
               </span>
               <span className="tabular font-caption text-caption">{n}</span>
@@ -238,7 +305,9 @@ export function CoffrePreuvesApi({ donnees }: { donnees: CoffrePreuves }) {
           );
         })}
         <div className="mt-space-md border-t border-outline-variant/40 px-2 pt-space-md font-caption text-caption text-on-surface-variant">
-          <span className="material-symbols-outlined mr-1 align-middle text-icon-sm">cloud</span>
+          <span className="material-symbols-outlined mr-1 align-middle text-icon-sm">
+            cloud
+          </span>
           {tr("{libelle} stockés", { libelle: donnees.stockage.libelle })}
         </div>
       </aside>
@@ -246,8 +315,15 @@ export function CoffrePreuvesApi({ donnees }: { donnees: CoffrePreuves }) {
       <section className={cn(CARTE, "flex flex-col lg:col-span-9")}>
         <div className="flex flex-col gap-space-sm border-b border-outline-variant/40 p-space-lg sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-headline-sm text-headline-sm font-semibold text-primary">{tr(dossier.libelle)}</h2>
-            <p className="text-caption text-on-surface-variant">{tr("{length} pièce(s) • empreinte SHA-256 et horodatage au dépôt, contenu immuable", { length: visibles.length })}</p>
+            <h2 className="font-headline-sm text-headline-sm font-semibold text-primary">
+              {tr(dossier.libelle)}
+            </h2>
+            <p className="text-caption text-on-surface-variant">
+              {tr(
+                "{length} pièce(s) • empreinte SHA-256 et horodatage au dépôt, contenu immuable",
+                { length: visibles.length },
+              )}
+            </p>
           </div>
           <Input
             type="search"
@@ -263,7 +339,13 @@ export function CoffrePreuvesApi({ donnees }: { donnees: CoffrePreuves }) {
             <EmptyState
               icon="folder_off"
               title={tr("Aucune pièce")}
-              description={donnees.preuves.length ? tr("Aucune pièce ne correspond à ce classement ou à la recherche.") : tr("Versez une première pièce pour alimenter le coffre.")}
+              description={
+                donnees.preuves.length
+                  ? tr(
+                      "Aucune pièce ne correspond à ce classement ou à la recherche.",
+                    )
+                  : tr("Versez une première pièce pour alimenter le coffre.")
+              }
             />
           </div>
         ) : (
@@ -274,29 +356,46 @@ export function CoffrePreuvesApi({ donnees }: { donnees: CoffrePreuves }) {
           </ul>
         )}
       </section>
-
-      {donnees.gelsLisibles && <Gels gels={donnees.gels} />}
     </div>
   );
 }
 
-function LignePreuve({ p, donnees }: { p: PreuveReelle; donnees: CoffrePreuves }) {
+function LignePreuve({
+  p,
+  donnees,
+}: {
+  p: PreuveReelle;
+  donnees: CoffrePreuves;
+}) {
   const tr = useT();
   const v = VALIDITE[p.validite.etat];
   return (
     <li className="flex flex-col gap-space-sm p-space-lg">
       <div className="flex items-start justify-between gap-space-md">
         <div className="flex min-w-0 items-start gap-space-sm">
-          <span className="material-symbols-outlined text-icon-xl text-secondary">{icone(p)}</span>
+          <span className="material-symbols-outlined text-icon-xl text-secondary">
+            {icone(p)}
+          </span>
           <div className="min-w-0">
-            <p className="truncate font-label-md text-label-md font-semibold text-on-surface">{p.nom}</p>
+            <p className="truncate font-label-md text-label-md font-semibold text-on-surface">
+              {p.nom}
+            </p>
             <p className="text-caption text-on-surface-variant">
-              <span className="font-mono tabular">{p.reference}</span> {tr("• {typeFichier} • {taille} • versée le", { typeFichier: p.typeFichier, taille: p.taille })}{" "}
-              <span className="tabular">{p.depotLe}</span> par {p.deposePar} • {p.entite}
+              <span className="font-mono tabular">{p.reference}</span>{" "}
+              {tr("• {typeFichier} • {taille} • versée le", {
+                typeFichier: p.typeFichier,
+                taille: p.taille,
+              })}{" "}
+              <span className="tabular">{p.depotLe}</span> par {p.deposePar} •{" "}
+              {p.entite}
             </p>
             <div className="mt-1 flex flex-wrap gap-1">
-              {p.aQualifier && <Badge tone="warning">{tr("À qualifier")}</Badge>}
-              {p.qualification.type && <Badge tone="primary-soft">{p.qualification.type}</Badge>}
+              {p.aQualifier && (
+                <Badge tone="warning">{tr("À qualifier")}</Badge>
+              )}
+              {p.qualification.type && (
+                <Badge tone="primary-soft">{p.qualification.type}</Badge>
+              )}
               <Badge tone={v.ton}>{v.libelle(p.validite.fin)}</Badge>
               {p.classification === "confidential" && (
                 <Badge tone="danger-soft" icon="lock">
@@ -312,17 +411,41 @@ function LignePreuve({ p, donnees }: { p: PreuveReelle; donnees: CoffrePreuves }
             </div>
           </div>
         </div>
-        <a href={`/preuves/${p.id}/contenu?nom=${encodeURIComponent(p.nom)}`} className={BOUTON_LIGNE} title={tr("Télécharger (journalisé)")}>
-          <span className="material-symbols-outlined text-icon-sm">download</span>
+        <a
+          href={`/preuves/${p.id}/contenu?nom=${encodeURIComponent(p.nom)}`}
+          className={BOUTON_LIGNE}
+          title={tr("Télécharger (journalisé)")}
+        >
+          <span className="material-symbols-outlined text-icon-sm">
+            download
+          </span>
           <span className="hidden sm:inline">{tr("Télécharger")}</span>
         </a>
       </div>
       {(p.qualification.source || p.qualification.debut) && (
         <p className="text-caption text-on-surface-variant">
-          {p.qualification.source && <>{tr("Source : {source}", { source: p.qualification.source })}</>}
-          {p.qualification.capture && <> {tr("• capturée le {v1}", { v1: p.qualification.capture.split("-").reverse().join("/") })}</>}
+          {p.qualification.source && (
+            <>{tr("Source : {source}", { source: p.qualification.source })}</>
+          )}
+          {p.qualification.capture && (
+            <>
+              {" "}
+              {tr("• capturée le {v1}", {
+                v1: p.qualification.capture.split("-").reverse().join("/"),
+              })}
+            </>
+          )}
           {p.qualification.debut && (
-            <> {tr("• période du {v1} au {v2}", { v1: p.qualification.debut.split("-").reverse().join("/"), v2: (p.qualification.fin || p.qualification.debut).split("-").reverse().join("/") })}</>
+            <>
+              {" "}
+              {tr("• période du {v1} au {v2}", {
+                v1: p.qualification.debut.split("-").reverse().join("/"),
+                v2: (p.qualification.fin || p.qualification.debut)
+                  .split("-")
+                  .reverse()
+                  .join("/"),
+              })}
+            </>
           )}
         </p>
       )}
@@ -331,17 +454,26 @@ function LignePreuve({ p, donnees }: { p: PreuveReelle; donnees: CoffrePreuves }
         {p.liens.length ? (
           p.liens.map((l) =>
             l.href ? (
-              <Link key={`${l.type}:${l.id}`} href={l.href} className="rounded bg-surface-container px-2 py-0.5 font-medium text-primary hover:underline">
+              <Link
+                key={`${l.type}:${l.id}`}
+                href={l.href}
+                className="rounded bg-surface-container px-2 py-0.5 font-medium text-primary hover:underline"
+              >
                 {tr(l.libelle)}
               </Link>
             ) : (
-              <span key={`${l.type}:${l.id}`} className="rounded bg-surface-container px-2 py-0.5 text-on-surface">
+              <span
+                key={`${l.type}:${l.id}`}
+                className="rounded bg-surface-container px-2 py-0.5 text-on-surface"
+              >
                 {tr(l.libelle)}
               </span>
             ),
           )
         ) : (
-          <span className="text-on-surface-variant italic">{tr("aucun objet")}</span>
+          <span className="text-on-surface-variant italic">
+            {tr("aucun objet")}
+          </span>
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -367,12 +499,16 @@ function Qualifier({ p, aujourdHui }: { p: PreuveReelle; aujourdHui: string }) {
       id={`qualif-${p.id}`}
       declencheur={(ouvrir) => (
         <button type="button" className={BOUTON_LIGNE} onClick={ouvrir}>
-          <span className="material-symbols-outlined text-icon-sm">edit_note</span>
+          <span className="material-symbols-outlined text-icon-sm">
+            edit_note
+          </span>
           Qualifier
         </button>
       )}
       titre={tr("Qualifier {reference}", { reference: p.reference })}
-      description={tr("Type, source et date de capture retirent le marqueur « à qualifier ». Chaque qualification est historisée.")}
+      description={tr(
+        "Type, source et date de capture retirent le marqueur « à qualifier ». Chaque qualification est historisée.",
+      )}
       operation={qualifierPreuve}
       toast={tr("Qualification")}
       envoyer={tr("Qualifier")}
@@ -380,13 +516,41 @@ function Qualifier({ p, aujourdHui }: { p: PreuveReelle; aujourdHui: string }) {
       <input type="hidden" name="preuveId" value={p.id} />
       <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2">
         <Field label={tr("Type de preuve")} required htmlFor={`q-type-${p.id}`}>
-          <Input id={`q-type-${p.id}`} name="type" required defaultValue={q.type} list="types-preuve" placeholder={tr("rapport, attestation, capture…")} className="w-full" />
+          <Input
+            id={`q-type-${p.id}`}
+            name="type"
+            required
+            defaultValue={q.type}
+            list="types-preuve"
+            placeholder={tr("rapport, attestation, capture…")}
+            className="w-full"
+          />
         </Field>
         <Field label={tr("Source")} required htmlFor={`q-source-${p.id}`}>
-          <Input id={`q-source-${p.id}`} name="source" required defaultValue={q.source} placeholder={tr("ERP comptable, SIRH…")} className="w-full" />
+          <Input
+            id={`q-source-${p.id}`}
+            name="source"
+            required
+            defaultValue={q.source}
+            placeholder={tr("ERP comptable, SIRH…")}
+            className="w-full"
+          />
         </Field>
-        <Field label={tr("Date de capture")} required htmlFor={`q-capture-${p.id}`} hint={tr("Pas dans le futur.")}>
-          <Input id={`q-capture-${p.id}`} name="capturedAt" type="date" required max={aujourdHui} defaultValue={q.capture} className="w-full" />
+        <Field
+          label={tr("Date de capture")}
+          required
+          htmlFor={`q-capture-${p.id}`}
+          hint={tr("Pas dans le futur.")}
+        >
+          <Input
+            id={`q-capture-${p.id}`}
+            name="capturedAt"
+            type="date"
+            required
+            max={aujourdHui}
+            defaultValue={q.capture}
+            className="w-full"
+          />
         </Field>
         <Field label={tr("Classe")} htmlFor={`q-classe-${p.id}`}>
           <Select
@@ -395,22 +559,53 @@ function Qualifier({ p, aujourdHui }: { p: PreuveReelle; aujourdHui: string }) {
             defaultValue={p.classification}
             options={[
               { value: "internal", label: tr("Interne") },
-              { value: "confidential", label: tr("Confidentielle (accès restreint)") },
+              {
+                value: "confidential",
+                label: tr("Confidentielle (accès restreint)"),
+              },
             ]}
           />
         </Field>
-        <Field label={tr("Période couverte : début")} htmlFor={`q-debut-${p.id}`}>
-          <Input id={`q-debut-${p.id}`} name="periodFrom" type="date" defaultValue={q.debut} className="w-full" />
+        <Field
+          label={tr("Période couverte : début")}
+          htmlFor={`q-debut-${p.id}`}
+        >
+          <Input
+            id={`q-debut-${p.id}`}
+            name="periodFrom"
+            type="date"
+            defaultValue={q.debut}
+            className="w-full"
+          />
         </Field>
         <Field label={tr("Période couverte : fin")} htmlFor={`q-fin-${p.id}`}>
-          <Input id={`q-fin-${p.id}`} name="periodTo" type="date" defaultValue={q.fin} className="w-full" />
+          <Input
+            id={`q-fin-${p.id}`}
+            name="periodTo"
+            type="date"
+            defaultValue={q.fin}
+            className="w-full"
+          />
         </Field>
       </div>
       <Field label={tr("Description")} htmlFor={`q-desc-${p.id}`}>
-        <Textarea id={`q-desc-${p.id}`} name="description" rows={2} defaultValue={q.description} />
+        <Textarea
+          id={`q-desc-${p.id}`}
+          name="description"
+          rows={2}
+          defaultValue={q.description}
+        />
       </Field>
       <datalist id="types-preuve">
-        {["rapport", "attestation", "capture", "extrait", tr("procès-verbal"), "contrat", tr("procédure")].map((t) => (
+        {[
+          "rapport",
+          "attestation",
+          "capture",
+          "extrait",
+          tr("procès-verbal"),
+          "contrat",
+          tr("procédure"),
+        ].map((t) => (
           <option key={t} value={t} />
         ))}
       </datalist>
@@ -420,7 +615,9 @@ function Qualifier({ p, aujourdHui }: { p: PreuveReelle; aujourdHui: string }) {
 
 function Validite({ p, aujourdHui }: { p: PreuveReelle; aujourdHui: string }) {
   const tr = useT();
-  const [mode, setMode] = useState(p.validite.etat === "sans-echeance" ? "sans" : "date");
+  const [mode, setMode] = useState(
+    p.validite.etat === "sans-echeance" ? "sans" : "date",
+  );
   return (
     <Modale
       id={`valid-${p.id}`}
@@ -431,7 +628,9 @@ function Validite({ p, aujourdHui }: { p: PreuveReelle; aujourdHui: string }) {
         </button>
       )}
       titre={tr("Validité de {reference}", { reference: p.reference })}
-      description={tr("Le déposant est alerté 30 jours avant le terme. « Sans échéance » doit être choisi explicitement.")}
+      description={tr(
+        "Le déposant est alerté 30 jours avant le terme. « Sans échéance » doit être choisi explicitement.",
+      )}
       operation={fixerValidite}
       toast={tr("Validité")}
       envoyer={tr("Enregistrer")}
@@ -439,15 +638,37 @@ function Validite({ p, aujourdHui }: { p: PreuveReelle; aujourdHui: string }) {
       <input type="hidden" name="preuveId" value={p.id} />
       <div className="flex flex-col gap-space-xs text-body-sm text-on-surface">
         <label className="flex items-center gap-space-sm">
-          <input type="radio" name="mode" value="date" checked={mode === "date"} onChange={() => setMode("date")} /> {tr("Valide jusqu’à une date")}
+          <input
+            type="radio"
+            name="mode"
+            value="date"
+            checked={mode === "date"}
+            onChange={() => setMode("date")}
+          />{" "}
+          {tr("Valide jusqu’à une date")}
         </label>
         <label className="flex items-center gap-space-sm">
-          <input type="radio" name="mode" value="sans" checked={mode === "sans"} onChange={() => setMode("sans")} /> {tr("Sans échéance")}
+          <input
+            type="radio"
+            name="mode"
+            value="sans"
+            checked={mode === "sans"}
+            onChange={() => setMode("sans")}
+          />{" "}
+          {tr("Sans échéance")}
         </label>
       </div>
       {mode === "date" && (
         <Field label={tr("Fin de validité")} required htmlFor={`v-fin-${p.id}`}>
-          <Input id={`v-fin-${p.id}`} name="validUntil" type="date" required min={aujourdHui} defaultValue={p.validite.finIso} className="w-full" />
+          <Input
+            id={`v-fin-${p.id}`}
+            name="validUntil"
+            type="date"
+            required
+            min={aujourdHui}
+            defaultValue={p.validite.finIso}
+            className="w-full"
+          />
         </Field>
       )}
     </Modale>
@@ -467,7 +688,9 @@ function Lier({ p, donnees }: { p: PreuveReelle; donnees: CoffrePreuves }) {
         </button>
       )}
       titre={tr("Liens de {reference}", { reference: p.reference })}
-      description={tr("Une preuve peut servir plusieurs objets. Le retrait d’un lien est motivé et tracé.")}
+      description={tr(
+        "Une preuve peut servir plusieurs objets. Le retrait d’un lien est motivé et tracé.",
+      )}
       operation={lierPreuve}
       toast={tr("Liens")}
       envoyer={operation === "lier" ? tr("Lier") : tr("Retirer le lien")}
@@ -476,10 +699,20 @@ function Lier({ p, donnees }: { p: PreuveReelle; donnees: CoffrePreuves }) {
       <input type="hidden" name="operation" value={operation} />
       {p.liens.length > 0 && (
         <div className="flex gap-space-sm">
-          <Button type="button" size="sm" variant={operation === "lier" ? "primary" : "ghost"} onClick={() => setOperation("lier")}>
+          <Button
+            type="button"
+            size="sm"
+            variant={operation === "lier" ? "primary" : "ghost"}
+            onClick={() => setOperation("lier")}
+          >
             {tr("Ajouter un lien")}
           </Button>
-          <Button type="button" size="sm" variant={operation === "retirer" ? "primary" : "ghost"} onClick={() => setOperation("retirer")}>
+          <Button
+            type="button"
+            size="sm"
+            variant={operation === "retirer" ? "primary" : "ghost"}
+            onClick={() => setOperation("retirer")}
+          >
             {tr("Retirer un lien")}
           </Button>
         </div>
@@ -490,11 +723,33 @@ function Lier({ p, donnees }: { p: PreuveReelle; donnees: CoffrePreuves }) {
         </Field>
       ) : (
         <>
-          <Field label={tr("Lien à retirer")} required htmlFor={`l-retrait-${p.id}`}>
-            <Select id={`l-retrait-${p.id}`} name="cible" options={p.liens.map((l) => ({ value: `${l.type}:${l.id}`, label: l.libelle }))} />
+          <Field
+            label={tr("Lien à retirer")}
+            required
+            htmlFor={`l-retrait-${p.id}`}
+          >
+            <Select
+              id={`l-retrait-${p.id}`}
+              name="cible"
+              options={p.liens.map((l) => ({
+                value: `${l.type}:${l.id}`,
+                label: l.libelle,
+              }))}
+            />
           </Field>
-          <Field label={tr("Motif")} required htmlFor={`l-motif-${p.id}`} hint={tr("20 caractères au moins.")}>
-            <Textarea id={`l-motif-${p.id}`} name="reason" rows={2} required minLength={20} />
+          <Field
+            label={tr("Motif")}
+            required
+            htmlFor={`l-motif-${p.id}`}
+            hint={tr("20 caractères au moins.")}
+          >
+            <Textarea
+              id={`l-motif-${p.id}`}
+              name="reason"
+              rows={2}
+              required
+              minLength={20}
+            />
           </Field>
         </>
       )}
@@ -509,46 +764,81 @@ function Geler({ p }: { p: PreuveReelle }) {
       id={`gel-${p.id}`}
       declencheur={(ouvrir) => (
         <button type="button" className={BOUTON_LIGNE} onClick={ouvrir}>
-          <span className="material-symbols-outlined text-icon-sm">lock_clock</span>
+          <span className="material-symbols-outlined text-icon-sm">
+            lock_clock
+          </span>
           Geler
         </button>
       )}
-      titre={tr("Gel de conservation · {reference}", { reference: p.reference })}
-      description={tr("Aucune purge ni suppression tant que le gel n’est pas levé ; la levée se fait à deux personnes.")}
+      titre={tr("Gel de conservation · {reference}", {
+        reference: p.reference,
+      })}
+      description={tr(
+        "Aucune purge ni suppression tant que le gel n’est pas levé ; la levée se fait à deux personnes.",
+      )}
       operation={poserGel}
       toast={tr("Gel de conservation")}
       envoyer={tr("Poser le gel")}
     >
       <input type="hidden" name="preuveId" value={p.id} />
       <Field label={tr("Origine")} htmlFor={`g-origine-${p.id}`}>
-        <Select id={`g-origine-${p.id}`} name="origin" defaultValue="manual" options={ORIGINES_GEL} />
+        <Select
+          id={`g-origine-${p.id}`}
+          name="origin"
+          defaultValue="manual"
+          options={ORIGINES_GEL}
+        />
       </Field>
-      <Field label={tr("Motif")} required htmlFor={`g-motif-${p.id}`} hint={tr("20 caractères au moins.")}>
-        <Textarea id={`g-motif-${p.id}`} name="reason" rows={2} required minLength={20} />
+      <Field
+        label={tr("Motif")}
+        required
+        htmlFor={`g-motif-${p.id}`}
+        hint={tr("20 caractères au moins.")}
+      >
+        <Textarea
+          id={`g-motif-${p.id}`}
+          name="reason"
+          rows={2}
+          required
+          minLength={20}
+        />
       </Field>
     </Modale>
   );
 }
 
-function Gels({ gels }: { gels: GelReel[] }) {
+export function Gels({ gels }: { gels: GelReel[] }) {
   const tr = useT();
   return (
-    <section className={cn(CARTE, "p-space-lg lg:col-span-12")}>
-      <h2 className="font-headline-sm text-headline-sm font-semibold text-primary">{tr("Gels de conservation actifs")}</h2>
+    <section className={cn(CARTE, "p-space-lg")}>
+      <h2 className="font-headline-sm text-headline-sm font-semibold text-primary">
+        {tr("Gels de conservation actifs")}
+      </h2>
       <p className="text-caption text-on-surface-variant">
-        {tr("Un objet gelé (et les preuves qui lui sont liées) ne peut être purgé. Levée : demande motivée, puis confirmation par une autre personne.")}
+        {tr(
+          "Un objet gelé (et les preuves qui lui sont liées) ne peut être purgé. Levée : demande motivée, puis confirmation par une autre personne.",
+        )}
       </p>
       {gels.length === 0 ? (
-        <p className="mt-space-md text-body-sm text-on-surface-variant">{tr("Aucun gel actif.")}</p>
+        <p className="mt-space-md text-body-sm text-on-surface-variant">
+          {tr("Aucun gel actif.")}
+        </p>
       ) : (
         <ul className="mt-space-md divide-y divide-outline-variant/30">
           {gels.map((g) => (
-            <li key={g.id} className="flex flex-col justify-between gap-2 py-space-sm sm:flex-row sm:items-center">
+            <li
+              key={g.id}
+              className="flex flex-col justify-between gap-2 py-space-sm sm:flex-row sm:items-center"
+            >
               <div className="min-w-0">
-                <p className="font-label-md text-label-md font-semibold text-on-surface">{g.motif}</p>
+                <p className="font-label-md text-label-md font-semibold text-on-surface">
+                  {g.motif}
+                </p>
                 <p className="text-caption text-on-surface-variant">
-                  {ORIGINES_GEL.find((o) => o.value === g.origine)?.label ?? g.origine} {tr("• {objets} objet(s) • posé le", { objets: g.objets })} <span className="tabular">{g.poseLe}</span> par{" "}
-                  {g.posePar}
+                  {ORIGINES_GEL.find((o) => o.value === g.origine)?.label ??
+                    g.origine}{" "}
+                  {tr("• {objets} objet(s) • posé le", { objets: g.objets })}{" "}
+                  <span className="tabular">{g.poseLe}</span> par {g.posePar}
                   {g.levee && <> • {g.levee}</>}
                 </p>
               </div>
@@ -571,20 +861,35 @@ function Lever({ gel }: { gel: GelReel }) {
       id={`levee-${gel.id}`}
       declencheur={(ouvrir) => (
         <button type="button" className={BOUTON_LIGNE} onClick={ouvrir}>
-          <span className="material-symbols-outlined text-icon-sm">lock_open</span>
+          <span className="material-symbols-outlined text-icon-sm">
+            lock_open
+          </span>
           Demander la levée
         </button>
       )}
       titre={tr("Demander la levée du gel")}
-      description={tr("La levée prend effet quand une autre personne habilitée la confirme.")}
+      description={tr(
+        "La levée prend effet quand une autre personne habilitée la confirme.",
+      )}
       operation={leverGel}
       toast={tr("Levée du gel")}
       envoyer={tr("Demander")}
     >
       <input type="hidden" name="gelId" value={gel.id} />
       <input type="hidden" name="operation" value="demander" />
-      <Field label={tr("Motif")} required htmlFor={`lev-motif-${gel.id}`} hint={tr("20 caractères au moins.")}>
-        <Textarea id={`lev-motif-${gel.id}`} name="reason" rows={2} required minLength={20} />
+      <Field
+        label={tr("Motif")}
+        required
+        htmlFor={`lev-motif-${gel.id}`}
+        hint={tr("20 caractères au moins.")}
+      >
+        <Textarea
+          id={`lev-motif-${gel.id}`}
+          name="reason"
+          rows={2}
+          required
+          minLength={20}
+        />
       </Field>
     </Modale>
   );
@@ -592,16 +897,28 @@ function Lever({ gel }: { gel: GelReel }) {
 
 function ConfirmerLevee({ gel }: { gel: GelReel }) {
   const tr = useT();
-  const { etat, soumettre, enCours } = useFormulaire(leverGel, "Levée du gel");
   return (
-    <form onSubmit={soumettre} className="flex items-center gap-2">
+    <Modale
+      titre={tr("Confirmer la levée du gel")}
+      description={tr(
+        "Vous êtes la seconde personne habilitée : la levée prend effet immédiatement et les pièces redeviennent purgeables.",
+      )}
+      icone="lock_open"
+      operation={leverGel}
+      toast={tr("Levée du gel")}
+      envoyer={tr("Confirmer la levée")}
+      declencheur={(ouvrir) => (
+        <button type="button" className={BOUTON_LIGNE} onClick={ouvrir}>
+          <span className="material-symbols-outlined text-icon-sm">
+            lock_open
+          </span>
+          {tr("Confirmer la levée")}
+        </button>
+      )}
+    >
       <input type="hidden" name="gelId" value={gel.id} />
       <input type="hidden" name="operation" value="confirmer" />
-      {etat.erreur && <span className="text-caption text-error">{etat.erreur}</span>}
-      <button type="submit" className={BOUTON_LIGNE} disabled={enCours}>
-        <span className="material-symbols-outlined text-icon-sm">lock_open</span>
-        {tr("Confirmer la levée")}
-      </button>
-    </form>
+      <Recap lignes={[["Gel", gel.id]]} />
+    </Modale>
   );
 }

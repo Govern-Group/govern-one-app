@@ -41,7 +41,7 @@ export function PageIncident({ incident, suivi, actions, initial }: Props) {
   const st = STATUT_INCIDENT[incident.statut];
   return (
     <FicheAOnglets initial={initial}>
-      <PageBand className="border-b border-line bg-surface-container-lowest pt-space-lg lg:px-space-3xl">
+      <PageBand className="border-b border-line pt-space-lg lg:px-space-3xl">
         <div className="flex flex-col gap-space-md">
           <FilAriane courant={incident.id} liens={[{ libelle: "Incidents et pertes", href: "/risques/incidents" }]} />
           <div className="flex flex-col gap-space-md lg:flex-row lg:items-end lg:justify-between">

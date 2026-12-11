@@ -8,9 +8,7 @@ import { CatalogueRoles } from "@/features/administration/roles/catalogue";
 import { RolesProvider } from "@/features/administration/roles/contexte";
 import { IndicateursRoles } from "@/features/administration/roles/indicateurs";
 import { JournalDroits } from "@/features/administration/roles/journal";
-import { MatriceRoleSelectionne } from "@/features/administration/roles/matrice";
 import { ModaleCreationRole } from "@/features/administration/roles/modale-creation";
-import { SeparationTaches } from "@/features/administration/roles/separation-taches";
 import { getT } from "@/i18n/serveur";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,8 +24,6 @@ async function Roles() {
       <OngletsAdministration actif="roles" pastille={`${donnees.roles.length} rôles`} actions={<ActionsEnTeteRoles classeBouton={BOUTON_EN_TETE} classePrincipal={BOUTON_EN_TETE_PRINCIPAL} />} />
       <IndicateursRoles />
       <CatalogueRoles />
-      <MatriceRoleSelectionne />
-      <SeparationTaches />
       <JournalDroits />
       <ModaleCreationRole />
     </RolesProvider>

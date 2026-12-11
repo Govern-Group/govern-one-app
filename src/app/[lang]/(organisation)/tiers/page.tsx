@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PageBody, PageMain } from "@/components/layout/page";
-import { getRegistreTiers } from "@/lib/api/tiers";
+import { PageMain } from "@/components/layout/page";
+import { IndicateursTiers, ModuleTiers, ONGLETS_TIERS } from "@/features/tiers/module-tiers";
 import { RegistreTiersInteractif } from "@/features/tiers/registre-tiers";
-import { CertificationRegistre, EnTeteTiers, KpisRegistreTiers, RappelReglementaire } from "@/features/tiers/sections";
+import { CertificationRegistre } from "@/features/tiers/sections";
 import { getT } from "@/i18n/serveur";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,19 +10,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Tiers") };
 }
 
-export default async function Page() {
-  const registre = await getRegistreTiers();
-  const destinataire = registre.tiers.find((t) => t.id === registre.tiersSelectionne) ?? registre.tiers[0];
+export default function Page() {
   return (
     <PageMain>
-      <PageBody>
-        <EnTeteTiers destinataire={destinataire} />
-        <KpisRegistreTiers kpis={registre.kpis} />
-        <RegistreTiersInteractif registre={registre}>
-          <RappelReglementaire rappel={registre.rappel} />
-        </RegistreTiersInteractif>
-        <CertificationRegistre certification={registre.certification} />
-      </PageBody>
+      <ModuleTiers actif={ONGLETS_TIERS.registre}>
+        {({ registre }) => (
+          <>
+            <IndicateursTiers kpis={registre.kpis} />
+            <RegistreTiersInteractif registre={registre} />
+            <CertificationRegistre certification={registre.certification} />
+          </>
+        )}
+      </ModuleTiers>
     </PageMain>
   );
 }

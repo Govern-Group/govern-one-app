@@ -14,10 +14,10 @@ export default async function Page() {
   const p = await getPasseportStartup();
   return (
     <PageMain>
-      <PageBand className="bg-surface-container-low py-space-xl">
+      <PageBand className="py-space-xl">
         <EnTetePasseport lienEphemere={p.lienEphemere} />
       </PageBand>
-      <PageBand className="sticky top-16 z-30 bg-surface-container-lowest shadow-xs">
+      <PageBand className="sticky top-16 z-30 bg-background shadow-xs">
         <OngletsPasseport horodatage={p.horodatage} />
       </PageBand>
       <PageBody>

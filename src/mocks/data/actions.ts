@@ -1,4 +1,4 @@
-import type { Action, ActionOperationnelle, IntervenantAction, MesActions } from "@/types/actions";
+import type { Action, ActionOperationnelle, IntervenantAction, MesActions, SuiviActions } from "@/types/actions";
 
 /** Actions prioritaires sous gouvernance (plan de 68 actions). */
 export const actions: Action[] = [
@@ -330,4 +330,52 @@ export const mesActions: MesActions = {
   derniereSynchro: "il y a 4 min",
   dateReference: "18/03/2025",
   actions: actionsOperationnelles,
+};
+
+/* ------------------------------------------------------------------ */
+/* Onglets « Reports demandés » et « Suivies par moi »                  */
+/* ------------------------------------------------------------------ */
+
+export const suiviActions: SuiviActions = {
+  reports: [
+    {
+      id: "REC-2025-02",
+      titre: "Connecteur SIRH – IAM : révocation des accès sous 24 h",
+      rang: 1,
+      demandeur: "DSI Architecture",
+      demandeLe: "14/03/2025",
+      echeanceActuelle: "30/04/2025",
+      echeanceDemandee: "30/06/2025",
+      ecart: "+61 j",
+      motif: "L’éditeur du SIRH livre l’API de désactivation en mai ; un contournement manuel quotidien est en place d’ici là.",
+      impact: "Recommandation d’audit AUD-2025-03 · risque R-071",
+    },
+    {
+      id: "ACT-CYBER-087",
+      titre: "Chiffrement des sauvegardes des agences",
+      rang: 2,
+      demandeur: "M. Koffi Touré",
+      demandeLe: "12/03/2025",
+      echeanceActuelle: "31/03/2025",
+      echeanceDemandee: "15/05/2025",
+      ecart: "+45 j",
+      motif: "Remplacement des boîtiers de stockage de six agences retardé par le dédouanement.",
+      impact: "Risque R-052 · remonte au directeur des risques",
+    },
+  ],
+  suivies: [
+    { id: "ACT-LCB-019", titre: "Mise à jour de la liste des personnes politiquement exposées", responsable: "Fatou Diagne", echeance: "20/03/2025", statut: "en-cours", derniereRelance: "Rappel J-7 envoyé", creeeParMoi: true },
+    { id: "REC-2024-21", titre: "Plan de continuité de l’agence Plateau", responsable: "Moussa Koné", echeance: "10/03/2025", statut: "en-retard", derniereRelance: "Relance J+3 · 13/03", creeeParMoi: true },
+    { id: "ACT-GOV-011", titre: "Registre des mandats des administrateurs", responsable: "Ibrahima Faye", echeance: "05/04/2025", statut: "en-cours", derniereRelance: "–", creeeParMoi: false },
+    { id: "OBL-BCEAO-07", titre: "Déclaration des grands risques du premier trimestre", responsable: "", echeance: "15/04/2025", statut: "sans-responsable", derniereRelance: "–", creeeParMoi: true },
+    { id: "DEF-2025-004", titre: "Rapprochement des comptes de suspens", responsable: "Direction comptable", echeance: "01/03/2025", statut: "en-retard", derniereRelance: "Escaladée · 11/03", creeeParMoi: false },
+    { id: "ACT-ETH-003", titre: "Campagne de déclaration des cadeaux et invitations", responsable: "Aminata Touré", echeance: "30/04/2025", statut: "a-demarrer", derniereRelance: "–", creeeParMoi: true },
+  ],
+  relances: [
+    { quand: "J-7", quoi: "Rappel au responsable", ton: "normal" },
+    { quand: "Jour J", quoi: "Rappel au responsable et au valideur", ton: "normal" },
+    { quand: "J+3", quoi: "Relance avec copie au manager", ton: "attention" },
+    { quand: "J+10", quoi: "Escalade au directeur du domaine", ton: "escalade" },
+  ],
+  orpheline: { id: "OBL-BCEAO-07", motif: "Sans responsable depuis le départ de S. Faye" },
 };

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { PageBody, PageMain } from "@/components/layout/page";
-import { getViePrivee } from "@/lib/api/vie-privee";
-import { EspaceViePrivee } from "@/features/vie-privee/espace-vie-privee";
-import { CertificationDpo, EnTeteViePrivee, IncidentViolation, KpisRegistreDpo } from "@/features/vie-privee/sections";
+import { PageMain } from "@/components/layout/page";
+import { ModuleViePrivee, ONGLETS_VIE_PRIVEE } from "@/features/vie-privee/module-vie-privee";
+import { RegistreTraitements } from "@/features/vie-privee/onglets-vie-privee";
 import { getT } from "@/i18n/serveur";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,16 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Vie privée") };
 }
 
-export default async function Page() {
-  const donnees = await getViePrivee();
+export default function Page() {
   return (
     <PageMain>
-      <PageBody>
-        <EnTeteViePrivee />
-        <KpisRegistreDpo kpis={donnees.kpis} />
-        <EspaceViePrivee donnees={donnees} incident={<IncidentViolation violation={donnees.violation} />} />
-        <CertificationDpo certification={donnees.certification} />
-      </PageBody>
+      <ModuleViePrivee actif={ONGLETS_VIE_PRIVEE.traitements}>{({ registre }) => <RegistreTraitements donnees={registre} />}</ModuleViePrivee>
     </PageMain>
   );
 }

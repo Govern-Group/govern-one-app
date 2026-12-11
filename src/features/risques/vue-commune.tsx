@@ -21,7 +21,7 @@ export const TITRE_CARTE = "font-headline-sm text-headline-sm font-semibold text
 /** Bandeau d'en-tête commun aux vues du module (fil d'Ariane, titre, description, actions). */
 export function EnTeteVue({ courant, titre, description, actions }: { courant: string; titre: string; description: string; actions: ReactNode }) {
   return (
-    <PageBand className="border-b border-line bg-surface-container-lowest py-space-xl lg:px-space-3xl">
+    <PageBand className="py-space-xl lg:px-space-3xl">
       <div className="flex flex-col gap-space-lg lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-4xl space-y-space-xs">
           <FilAriane courant={courant} />

@@ -151,3 +151,50 @@ export type MesActions = {
   dateReference: string;
   actions: ActionOperationnelle[];
 };
+
+/* ------------------------------------------------------------------ */
+/* Onglets « Reports demandés » et « Suivies par moi »                  */
+/* ------------------------------------------------------------------ */
+
+/** Demande de report d’échéance soumise au valideur de l’action. */
+export type DemandeReport = {
+  id: string;
+  titre: string;
+  /** Rang du report pour cette action (un deuxième report remonte au directeur du domaine). */
+  rang: number;
+  demandeur: string;
+  demandeLe: string;
+  echeanceActuelle: string;
+  echeanceDemandee: string;
+  /** Écart affiché (ex. « +61 j »). */
+  ecart: string;
+  motif: string;
+  /** Objets touchés par le report. */
+  impact: string;
+  /** Échéance fixée par un régulateur : décision à joindre. */
+  reglementaire?: boolean;
+};
+
+export type StatutSuivi = "en-cours" | "en-retard" | "sans-responsable" | "a-demarrer";
+
+/** Action créée ou déléguée par l’utilisateur, exécutée par une autre personne. */
+export type ActionSuivie = {
+  id: string;
+  titre: string;
+  responsable: string;
+  echeance: string;
+  statut: StatutSuivi;
+  derniereRelance: string;
+  creeeParMoi: boolean;
+};
+
+/** Palier du circuit de relance automatique. */
+export type PalierRelance = { quand: string; quoi: string; ton: "normal" | "attention" | "escalade" };
+
+export type SuiviActions = {
+  reports: DemandeReport[];
+  suivies: ActionSuivie[];
+  relances: PalierRelance[];
+  /** Action orpheline à réaffecter (départ du responsable), le cas échéant. */
+  orpheline?: { id: string; motif: string };
+};

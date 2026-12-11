@@ -17,7 +17,7 @@ const FILTRES = [
 export function SeparationTaches() {
   const t = useT();
   const toast = useToast();
-  const { donnees, conflits, selectionner, selection } = useRoles();
+  const { donnees, conflits, ouvrir } = useRoles();
   const [filtre, setFiltre] = useState<(typeof FILTRES)[number]["valeur"]>("toutes");
   const libelleModule = (c: CaseSod) => `${donnees.modules.find((m) => m.id === c.module)?.libelle} · ${libelleDroit(c.droit)}`;
   const aTraiter = conflits.filter((c) => !c.derogation).length;
@@ -115,8 +115,8 @@ export function SeparationTaches() {
                 <div key={c.role.id} className="flex flex-wrap items-center justify-between gap-2 rounded bg-surface-container-lowest px-space-sm py-1.5 shadow-xs">
                   <button
                     type="button"
-                    onClick={() => selectionner(c.role.id)}
-                    className={cn("flex min-w-0 items-center gap-1.5 font-label-md text-label-sm font-semibold hover:underline", c.role.id === selection.id ? "text-primary" : "text-on-surface")}
+                    onClick={() => ouvrir(c.role.id)}
+                    className={cn("flex min-w-0 items-center gap-1.5 font-label-md text-label-sm font-semibold hover:underline", "text-on-surface")}
                   >
                     <span className={cn("material-symbols-outlined text-icon-sm", c.derogation ? "text-warning" : "text-error")}>{c.derogation ? "gpp_maybe" : "gpp_bad"}</span>
                     <span className="truncate">{t(c.role.libelle)}</span>

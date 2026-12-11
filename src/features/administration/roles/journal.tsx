@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Badge, useToast, type BadgeTone } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { StatutModification } from "@/types/administration-roles";
@@ -15,12 +14,12 @@ const STATUT: Record<StatutModification, { libelle: string; ton: BadgeTone }> = 
 const TH = "px-3 py-3 font-semibold";
 
 /** Journal des dernières modifications de droits, filtrable sur le rôle sélectionné. */
-export function JournalDroits() {
+/** Journal des modifications : tous les rôles, ou ceux d’un seul rôle (`roleId`, page du rôle). */
+export function JournalDroits({ roleId }: { roleId?: string }) {
   const t = useT();
   const toast = useToast();
-  const { journal, roles, selection, selectionner } = useRoles();
-  const [roleSeul, setRoleSeul] = useState(false);
-  const lignes = roleSeul ? journal.filter((m) => m.roleId === selection.id) : journal;
+  const { journal, roles, ouvrir } = useRoles();
+  const lignes = roleId ? journal.filter((m) => m.roleId === roleId) : journal;
   const libelleRole = (id: string) => roles.find((r) => r.id === id)?.libelle ?? id;
 
   return (
@@ -34,12 +33,6 @@ export function JournalDroits() {
           <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">{t("Traçabilité WORM horodatée : chaque changement est soumis à double validation avant prise d'effet.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-space-sm">
-          <label className="flex cursor-pointer items-center gap-2 font-label-md text-label-sm text-on-surface">
-            <input type="checkbox" checked={roleSeul} onChange={(e) => setRoleSeul(e.target.checked)} className="h-4 w-4 cursor-pointer rounded accent-primary-container" />
-            <span>
-              {t("Rôle sélectionné uniquement")} <span className="text-on-surface-variant">({t(selection.libelle)})</span>
-            </span>
-          </label>
           <button
             type="button"
             onClick={() => toast({ title: "Journal exporté", description: "Historique des droits sur 12 mois (CSV scellé RFC 3161).", tone: "info" })}
@@ -96,11 +89,7 @@ export function JournalDroits() {
                     </div>
                   </td>
                   <td className="px-3 py-3">
-                    <button
-                      type="button"
-                      onClick={() => selectionner(m.roleId)}
-                      className={cn("text-left font-medium hover:underline", m.roleId === selection.id ? "text-primary" : "text-on-surface")}
-                    >
+                    <button type="button" onClick={() => ouvrir(m.roleId)} className={cn("text-left font-medium hover:underline", m.roleId === roleId ? "text-primary" : "text-on-surface")}>
                       {libelleRole(m.roleId)}
                     </button>
                   </td>

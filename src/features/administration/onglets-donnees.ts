@@ -1,5 +1,5 @@
 /** Rubriques de l'administration, partagées entre la navigation latérale (client) et l'en-tête de rubrique (serveur). */
-export type IdOnglet = "utilisateurs" | "roles" | "entites" | "securite" | "journal" | "ia" | "offre" | "export";
+export type IdOnglet = "utilisateurs" | "roles" | "separation" | "entites" | "securite" | "journal" | "ia" | "offre" | "export";
 
 export type Onglet = { id: IdOnglet; libelle: string; href: string; icone: string; description: string };
 
@@ -22,6 +22,13 @@ export const GROUPES_ADMINISTRATION: GroupeOnglets[] = [
         href: "/administration/roles",
         icone: "admin_panel_settings",
         description: "Définissez ce que chaque rôle peut faire et évitez les cumuls de droits à risque.",
+      },
+      {
+        id: "separation",
+        libelle: "Séparation des tâches",
+        href: "/administration/separation-taches",
+        icone: "rule",
+        description: "Les cumuls de droits incompatibles entre rôles, contrôlés en continu, et les dérogations accordées.",
       },
       {
         id: "entites",

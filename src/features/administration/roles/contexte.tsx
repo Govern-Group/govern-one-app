@@ -16,6 +16,8 @@ type ContexteRoles = {
   roles: RoleRbac[];
   selection: RoleRbac;
   selectionner: (id: string) => void;
+  /** Ouvre la page du rôle. */
+  ouvrir: (id: string) => void;
   /** Matrice affichée (brouillon s'il existe, sinon dernière version enregistrée). */
   matrice: (id: string) => MatriceRole;
   enregistree: (id: string) => MatriceRole;
@@ -45,13 +47,13 @@ export function useRoles() {
 const maintenant = () => `Aujourd'hui ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
 
 /** État local de l'écran Rôles & permissions : catalogue, matrices (brouillons), conflits SoD et journal. */
-export function RolesProvider({ donnees, children }: { donnees: RolesPermissions; children: ReactNode }) {
+export function RolesProvider({ donnees, initial, children }: { donnees: RolesPermissions; /** Rôle affiché (page d’un rôle). */ initial?: string; children: ReactNode }) {
   const t = useT();
   const toast = useToast();
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [roles, setRoles] = useState<RoleRbac[]>(donnees.roles);
-  const [selectionId, setSelectionId] = useState(donnees.roles[0].id);
+  const [selectionId, setSelectionId] = useState(() => (initial && donnees.roles.some((r) => r.id === initial) ? initial : donnees.roles[0].id));
   const [enregistrees, setEnregistrees] = useState<Record<string, MatriceRole>>(() => Object.fromEntries(donnees.roles.map((r) => [r.id, r.matrice])));
   const [brouillons, setBrouillons] = useState<Record<string, MatriceRole>>({});
   const [journal, setJournal] = useState<ModificationDroits[]>(donnees.journal);
@@ -86,7 +88,8 @@ export function RolesProvider({ donnees, children }: { donnees: RolesPermissions
       setCreationOuverte(false);
       setASelectionner(r.id);
       toast({ title: t("Rôle créé"), description: succes, tone: "success" });
-      router.refresh();
+      // Le nouveau rôle a sa page : on y va (les données sont relues au passage).
+      router.push(`/administration/roles/${encodeURIComponent(r.id)}`);
     });
 
   const selection = roles.find((r) => r.id === selectionId) ?? roles[0];
@@ -126,6 +129,7 @@ export function RolesProvider({ donnees, children }: { donnees: RolesPermissions
     roles,
     selection,
     selectionner: setSelectionId,
+    ouvrir: (id) => router.push(`/administration/roles/${encodeURIComponent(id)}`),
     matrice,
     enregistree,
     modifications,

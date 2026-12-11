@@ -119,7 +119,7 @@ export async function ModuleAudit({ actif, recherche, rendu, actions }: Props) {
   const lecture = annee.then(getAuditApi);
   return (
     <>
-      <PageBand className="border-b border-line bg-surface-container-lowest py-space-xl lg:px-space-3xl">
+      <PageBand className="py-space-xl lg:px-space-3xl">
         <div className="flex flex-col gap-space-lg lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-4xl space-y-space-xs">
             <nav aria-label={t("Fil d'Ariane")} className="flex items-center gap-1.5 font-caption text-caption text-outline">

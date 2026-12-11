@@ -39,7 +39,7 @@ export default async function Page() {
   const t = await getT();
   return (
     <PageMain>
-      <PageBand className="border-b border-line bg-surface-container-lowest py-space-xl lg:px-space-3xl">
+      <PageBand className="py-space-xl lg:px-space-3xl">
         <div className="flex flex-wrap items-end justify-between gap-space-lg">
           <div className="max-w-4xl min-w-0 flex-1 basis-96 space-y-space-xs">
             <FilAriane courant={t("Cartographie")} />

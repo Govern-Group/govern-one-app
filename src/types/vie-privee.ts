@@ -104,3 +104,58 @@ export type ViePrivee = {
   violation: ViolationDonnees;
   certification: { titre: string; texte: string; horodatage: string; empreinte: string };
 };
+
+/* ------------------------------------------------------------------ */
+/* Onglets Analyses d’impact, Demandes, Violations, Sous-traitants,     */
+/* Consentements                                                        */
+/* ------------------------------------------------------------------ */
+
+export type TonVp = "info" | "warning" | "danger-soft" | "success" | "muted";
+export type NiveauVp = "faible" | "modere" | "eleve" | "critique";
+
+export type AnalyseImpact = { ref: string; titre: string; criteres: string; risque: NiveauVp; statut: string; ton: TonVp; revue: string };
+export type RisqueAnalyse = { titre: string; niveau: NiveauVp; mesure: string };
+
+export type DemandePersonne = {
+  ref: string;
+  demandeur: string;
+  recueLe: string;
+  droit: string;
+  identiteVerifiee: boolean;
+  echeance: string;
+  reste: string;
+  urgent: boolean;
+  statut: string;
+  ton: TonVp;
+};
+
+export type EtapeDemande = { titre: string; detail: string; etat: "fait" | "en-cours" | "a-venir" };
+
+export type ViolationClose = { ref: string; titre: string; personnes: string; notification: string; closeLe: string };
+
+export type SousTraitant = {
+  nom: string;
+  role: string;
+  traitements: string;
+  contrat: string;
+  tonContrat: TonVp;
+  localisation: string;
+  transfert: string;
+  tonTransfert: TonVp;
+  tiers: string;
+};
+
+export type TauxConsentement = { finalite: string; taux: number; detail: string };
+export type MentionInformation = { titre: string; canal: string; version: string; publieeLe: string; statut: string; ton: TonVp };
+
+export type OngletsViePrivee = {
+  analyses: AnalyseImpact[];
+  risquesAnalyse: { ref: string; risques: RisqueAnalyse[] };
+  demandes: DemandePersonne[];
+  etapesDemande: { ref: string; etapes: EtapeDemande[] };
+  chronologie: { quand: string; quoi: string; alerte: boolean; avenir?: boolean }[];
+  violationsCloses: ViolationClose[];
+  sousTraitants: SousTraitant[];
+  consentements: TauxConsentement[];
+  mentions: MentionInformation[];
+};

@@ -5,13 +5,24 @@ import { cn } from "@/lib/cn";
 import type { ConsolidationApi } from "@/lib/api/analyse-reelle";
 import { Op } from "@/features/commun/operation-champs";
 import { CARTE_G, Indicateur, PremiersPas, TITRE_G } from "@/features/gouvernance/elements-api";
-import { champsModele } from "./vue-consolidation-api";
+import { etapesModele } from "./vue-consolidation-api";
 import { Cycle, etapeVersion, INDICATEURS, jourFr, METHODES, PERIODES, TAUX, versionCourante } from "./elements-consolidation";
 import { operationConsolidation as action } from "./actions-consolidation";
 import { useT } from "@/i18n/client";
 
-export function NouveauModele({ principal = true }: { principal?: boolean }) {
-  return <Op op="creer" titre="Créer un modèle de consolidation" bouton="Nouveau modèle" icone="add" principal={principal} action={action} champs={champsModele({})} />;
+export function NouveauModele({ entites, principal = true }: { entites: { id: string; nom: string }[]; principal?: boolean }) {
+  return (
+    <Op
+      op="creer"
+      titre="Créer un modèle de consolidation"
+      bouton="Nouveau modèle"
+      icone="add"
+      principal={principal}
+      action={action}
+      etapes={etapesModele({ scope: { entityIds: entites.map((e) => e.id) } }, entites)}
+      envoi="Créer le modèle"
+    />
+  );
 }
 
 function CarteModele({ m, donnees }: { m: Brut; donnees: ConsolidationApi }) {
@@ -98,7 +109,7 @@ function CarteModele({ m, donnees }: { m: Brut; donnees: ConsolidationApi }) {
       <div className="flex flex-wrap items-center gap-space-xs border-t border-line pt-space-md">
         {etape === 1 && (
           <>
-            <Op op="modifier" titre="Modifier le brouillon" bouton="Modifier" icone="edit" petit action={action} caches={caches} champs={champsModele(p)} />
+            <Op op="modifier" titre="Modifier le brouillon" bouton="Modifier" icone="edit" petit action={action} caches={caches} etapes={etapesModele(p, donnees.entites)} />
             <Op op="demander-approbation" titre="Demander l’approbation" bouton="Demander l’approbation" icone="send" petit principal action={action} caches={caches} envoi="Demander" />
           </>
         )}
@@ -182,7 +193,7 @@ export function ModelesApi({ donnees }: { donnees: ConsolidationApi }) {
           ["Exécuter", "Résultat figé à la date d’arrêté."],
           ["Faire attester", "Par un expert-comptable."],
         ]}
-        action={<NouveauModele />}
+        action={<NouveauModele entites={donnees.entites} />}
       />
     );
   const etapes = modeles.map((m) => etapeVersion(versionCourante(m)));

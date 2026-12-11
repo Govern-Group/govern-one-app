@@ -19,7 +19,9 @@ const modele = (form: FormData) => {
   } catch {
     return "Paramètres avancés : JSON illisible.";
   }
-  const entites = liste(v(form, "entityIds"));
+  // Une valeur par case cochée (ou une liste séparée par des virgules).
+  const entites = form.getAll("entityIds").flatMap((x) => liste(String(x)));
+  if (entites.length < 2) return "Choisissez au moins deux entités.";
   const [kind, from, to] = [v(form, "periodKind"), v(form, "periodFrom"), v(form, "periodTo")];
   return {
     ...(v(form, "name") ? { name: v(form, "name") } : {}),

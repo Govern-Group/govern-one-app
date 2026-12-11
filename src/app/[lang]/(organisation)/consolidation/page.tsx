@@ -23,7 +23,7 @@ export default async function Page() {
     );
   return (
     <PageMain>
-      <ModuleConsolidation actif="/consolidation" rendu={(d) => <ModelesApi donnees={d} />} actions={() => <NouveauModele />} />
+      <ModuleConsolidation actif="/consolidation" rendu={(d) => <ModelesApi donnees={d} />} actions={(d) => <NouveauModele entites={d.entites} />} />
     </PageMain>
   );
 }

@@ -14,7 +14,7 @@ export default async function Page() {
   const cohorte = await getCohorte();
   return (
     <PageMain>
-      <PageBand className="bg-surface-container-lowest py-space-xl">
+      <PageBand className="py-space-xl">
         <EnTeteCohorte cohorte={cohorte} />
       </PageBand>
       <PageBody>

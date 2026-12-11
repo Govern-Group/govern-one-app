@@ -201,7 +201,9 @@ async function BarreDuHaut() {
   const moi = await getIdentiteConnectee();
   const [notifications, t] = await Promise.all([getNotifications("organisation"), getT(CADRE)]);
   return (
-    <header className={`fixed top-0 right-0 ${REPLI.barreDuHautFlottante} z-40 flex h-16 items-center justify-between bg-transparent px-space-xl backdrop-blur-md`}>
+    <header
+      className={`fixed top-space-md right-space-md ${REPLI.barreDuHautFlottante} z-40 flex h-16 items-center justify-between rounded-full border border-line/70 bg-surface-container-lowest/90 px-space-lg shadow-xs backdrop-blur-md`}
+    >
       <div className="flex items-center gap-space-lg">
         <RechercheGlobale />
       </div>
@@ -243,7 +245,7 @@ async function BarreDuHaut() {
 
 /** Barre du haut vide le temps de lire la session (même hauteur, pas de saut de mise en page). */
 function BarreDuHautAttente() {
-  return <header className={`fixed top-0 right-0 ${REPLI.barreDuHautFlottante} z-40 h-16`} />;
+  return <header className={`fixed top-space-md right-space-md ${REPLI.barreDuHautFlottante} z-40 h-16 rounded-full border border-line/70 bg-surface-container-lowest shadow-xs`} />;
 }
 
 /** Cadre de l'espace organisation : barre latérale flottante repliable (240 px / 72 px) et barre du haut fixe, sans fond. */
@@ -251,10 +253,13 @@ export function OrganisationShell({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
       <CadreRepliable className="bg-background text-on-surface antialiased">
-        <Suspense fallback={<aside aria-hidden className={`fixed top-space-md bottom-space-md left-space-md z-50 ${REPLI.barre} rounded-full border border-line/70 bg-surface-container-lowest shadow-xs`} />}>
+        <Suspense
+          fallback={<aside aria-hidden className={`fixed top-space-md bottom-space-md left-space-md z-50 ${REPLI.barre} rounded-full border border-line/70 bg-surface-container-lowest shadow-xs`} />}
+        >
           <BarreLaterale />
         </Suspense>
-        <div className={REPLI.contenuFlottant}>
+        {/* La capsule du haut est décalée de space-md : le contenu descend d’autant. */}
+        <div className={`${REPLI.contenuFlottant} pt-space-md`}>
           <Suspense fallback={<BarreDuHautAttente />}>
             <BarreDuHaut />
           </Suspense>

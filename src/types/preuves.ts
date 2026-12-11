@@ -83,3 +83,70 @@ export type BibliothequePreuves = {
   pages: number;
   formulaire: FormulaireVersement;
 };
+
+/* ------------------------------------------------------------------ */
+/* Onglets Demandes, Documents, Validité, Conservation                  */
+/* ------------------------------------------------------------------ */
+
+export type TonSuivi = "info" | "warning" | "danger-soft" | "success" | "muted";
+
+/** Demande de preuve adressée à une personne interne ou à un tiers (lien sécurisé). */
+export type DemandePreuve = {
+  ref: string;
+  titre: string;
+  envoyeeLe: string;
+  externe: boolean;
+  destinataire: string;
+  /** Objet que la preuve justifiera. */
+  pour: string;
+  echeance: string;
+  statut: string;
+  ton: TonSuivi;
+  /** Réponse reçue, à vérifier avant classement. */
+  reponse?: { recueLe: string; fichier: string; controles: string; message: string; lien: string };
+};
+
+export type VersionDocument = { version: string; date: string; auteur: string; note: string };
+
+/** Document de la GED : versions figées, verrou d’édition, droits d’accès. */
+export type DocumentGed = {
+  id: string;
+  titre: string;
+  icone: string;
+  dossier: string;
+  version: string;
+  proprietaire: string;
+  modifieLe: string;
+  statut: string;
+  ton: TonSuivi;
+  verrouPar?: string;
+  versions: VersionDocument[];
+  acces: { qui: string; droit: string }[];
+};
+
+/** Ligne commune de l’onglet Validité (données de démonstration ou réelles). */
+export type LigneValidite = {
+  id: string;
+  titre: string;
+  type: string;
+  objet: string;
+  echeance: string;
+  dans: string;
+  urgent: boolean;
+  responsable: string;
+  statut: string;
+  ton: TonSuivi;
+};
+
+export type RegleConservation = { categorie: string; duree: string; base: string; volume: string; statut: string; ton: TonSuivi };
+export type GelConservation = { ref: string; motif: string; objets: number; poseLe: string; posePar: string };
+
+export type GedEtConservation = {
+  demandes: DemandePreuve[];
+  dossiersGed: { libelle: string; nombre: number }[];
+  documents: DocumentGed[];
+  validite: LigneValidite[];
+  retention: RegleConservation[];
+  gels: GelConservation[];
+  purge: { lot: string; pieces: number; categorie: string; echue: string };
+};

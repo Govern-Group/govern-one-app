@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { api } from "@/lib/server/backend";
 import { getCoffrePreuves } from "./preuves-reelles";
 import { getRisquesReels } from "./risques-reels";
-import { getIdentiteConnectee } from "./session";
+import { correspond } from "@/features/recherche/index-pages";
+import type { ResultatObjet } from "./recherche-types";
 import { getTRequete } from "@/i18n/serveur";
 
 /*
@@ -15,25 +16,16 @@ type Brut = Record<string, unknown>;
 const texte = (v: unknown) => (typeof v === "string" ? v : "");
 const liste = (v: unknown) => (Array.isArray(v) ? v : ((v as { items?: unknown[]; obligations?: unknown[] } | null)?.items ?? (v as { obligations?: unknown[] } | null)?.obligations ?? [])) as Brut[];
 
-export type ResultatRecherche = { type: string; icone: string; reference: string; titre: string; detail: string; href: string };
-export type GroupeResultats = { type: string; icone: string; resultats: ResultatRecherche[] };
-
-/** Minuscules sans accents, pour comparer « échéance » et « echeance ». */
-const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-
 const MAX_PAR_TYPE = 20;
+const date = (v: unknown) => texte(v).slice(0, 10).split("-").reverse().join("/");
 
-export async function rechercher(q: string): Promise<GroupeResultats[]> {
+/** Objets réels correspondant à tous les termes, limités à 20 par famille ; seuls les modules de l’offre sont interrogés. */
+export async function rechercherReel(termes: string[], modules: string[]): Promise<ResultatObjet[]> {
   const tr = await getTRequete();
   await connection();
-  const termes = normaliser(q).split(/\s+/).filter(Boolean);
   if (!termes.length) return [];
-  const correspond = (...champs: string[]) => {
-    const texteComplet = normaliser(champs.join(" "));
-    return termes.every((t) => texteComplet.includes(t));
-  };
-  const moi = await getIdentiteConnectee();
-  const inclus = (m: string) => moi.modules.includes(m);
+  const ok = (...champs: string[]) => correspond(termes, ...champs);
+  const inclus = (m: string) => modules.includes(m);
 
   const [risques, actions, coffre, obligations, rapports] = await Promise.all([
     inclus("risks") ? getRisquesReels().catch(() => []) : Promise.resolve([]),
@@ -43,56 +35,41 @@ export async function rechercher(q: string): Promise<GroupeResultats[]> {
     inclus("reporting") ? (api("GET /reports") as Promise<unknown>).then(liste).catch(() => [] as Brut[]) : Promise.resolve([] as Brut[]),
   ]);
 
-  const groupes: GroupeResultats[] = [
-    {
-      type: "Risques",
-      icone: "crisis_alert",
-      resultats: risques
-        .filter((r) => correspond(r.reference ?? "", r.libelle, r.description, r.categorieLibelle))
-        .map((r) => ({ type: "Risque", icone: "crisis_alert", reference: r.reference ?? "", titre: r.libelle, detail: r.categorieLibelle, href: `/risques/${r.id}` })),
-    },
-    {
-      type: "Actions",
-      icone: "task_alt",
-      resultats: actions
-        .filter((a) => correspond(texte(a.reference), texte(a.title), texte(a.description)))
-        .map((a) => ({
-          type: "Action",
-          icone: "task_alt",
-          reference: texte(a.reference),
-          titre: texte(a.title),
-          detail: texte(a.dueDate) ? `Échéance ${texte(a.dueDate).split("-").reverse().join("/")}` : "",
-          href: "/actions",
-        })),
-    },
-    {
-      type: "Preuves",
-      icone: "folder_supervised",
-      resultats: (coffre?.preuves ?? [])
-        .filter((p) => correspond(p.reference, p.nom))
-        .map((p) => ({ type: "Preuve", icone: "description", reference: p.reference, titre: p.nom, detail: tr("Déposée le {d}", { d: p.depotLe }), href: "/preuves" })),
-    },
-    {
-      type: "Obligations",
-      icone: "menu_book",
-      resultats: obligations
-        .filter((o) => correspond(texte(o.article), texte(o.key), texte(o.title), texte(o.statement)))
-        .map((o) => ({
-          type: "Obligation",
-          icone: "gavel",
-          reference: texte(o.article) || texte(o.key),
-          titre: texte(o.title),
-          detail: texte((o.pack as Brut | undefined)?.key),
-          href: "/packs",
-        })),
-    },
-    {
-      type: "Rapports",
-      icone: "summarize",
-      resultats: rapports
-        .filter((r) => correspond(texte(r.reference), texte(r.title), texte(r.templateKey)))
-        .map((r) => ({ type: "Rapport", icone: "summarize", reference: texte(r.reference), titre: texte(r.title), detail: "", href: "/rapports" })),
-    },
+  const familles: ResultatObjet[][] = [
+    risques
+      .filter((r) => ok(r.reference ?? "", r.libelle, r.description, r.categorieLibelle))
+      .map((r) => ({ type: "Risques", icone: "crisis_alert", reference: r.reference ?? "", titre: r.libelle, detail: r.categorieLibelle, chemin: "Risques › Registre des risques", module: "Risques", href: `/risques/${r.id}` })),
+    actions
+      .filter((a) => ok(texte(a.reference), texte(a.title), texte(a.description)))
+      .map((a) => ({
+        type: "Actions",
+        icone: "task_alt",
+        reference: texte(a.reference),
+        titre: texte(a.title),
+        detail: texte(a.description).slice(0, 160),
+        statut: texte(a.dueDate) ? tr("Échéance {d}", { d: date(a.dueDate) }) : undefined,
+        chemin: "Mes actions",
+        module: "Mes actions",
+        href: "/actions",
+      })),
+    (coffre?.preuves ?? [])
+      .filter((p) => ok(p.reference, p.nom))
+      .map((p) => ({ type: "Preuves", icone: "description", reference: p.reference, titre: p.nom, detail: tr("Déposée le {d}", { d: p.depotLe }), chemin: "Preuves & documents › Coffre de preuves", module: "Preuves & documents", href: "/preuves" })),
+    obligations
+      .filter((o) => ok(texte(o.article), texte(o.key), texte(o.title), texte(o.statement)))
+      .map((o) => ({
+        type: "Obligations",
+        icone: "gavel",
+        reference: texte(o.article) || texte(o.key),
+        titre: texte(o.title),
+        detail: texte(o.statement).slice(0, 160),
+        chemin: `Packs réglementaires${texte((o.pack as Brut | undefined)?.key) ? ` › ${texte((o.pack as Brut).key)}` : ""}`,
+        module: "Packs réglementaires",
+        href: "/packs",
+      })),
+    rapports
+      .filter((r) => ok(texte(r.reference), texte(r.title), texte(r.templateKey)))
+      .map((r) => ({ type: "Rapports", icone: "summarize", reference: texte(r.reference), titre: texte(r.title), chemin: "Rapports › Rapports générés", module: "Rapports", href: "/rapports/generes" })),
   ];
-  return groupes.filter((g) => g.resultats.length).map((g) => ({ ...g, resultats: g.resultats.slice(0, MAX_PAR_TYPE) }));
+  return familles.flatMap((f) => f.slice(0, MAX_PAR_TYPE));
 }

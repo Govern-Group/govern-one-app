@@ -61,7 +61,7 @@ async function Fiche({ params, searchParams }: { params: Promise<{ riskId: strin
 
   return (
     <FicheAOnglets initial={initial}>
-      <PageBand className="border-b border-line bg-surface-container-lowest pt-space-lg lg:px-space-3xl">
+      <PageBand className="border-b border-line pt-space-lg lg:px-space-3xl">
         <div className="flex flex-col gap-space-md">
           <FilAriane courant={reference} liens={[{ libelle: "Registre", href: "/risques" }]} />
           <EnTeteRisque

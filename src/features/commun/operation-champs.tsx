@@ -17,8 +17,9 @@ export type Option = {
 export type ChampOp = {
   nom: string;
   label: string;
+  /** `coches` : choix multiple en cases à cocher, une valeur par case cochée (`defaut` : valeurs séparées par des virgules). */
   /** `cartes` : choix exclusif présenté en cartes (décision, niveau…), `options` avec description facultative. */
-  type?: "texte" | "zone" | "nombre" | "date" | "choix" | "cartes" | "case" | "fichier";
+  type?: "texte" | "zone" | "nombre" | "date" | "choix" | "cartes" | "coches" | "case" | "fichier";
   options?: Option[];
   requis?: boolean;
   defaut?: string;
@@ -40,6 +41,29 @@ export function ChampsOperation({ champs, prefixe }: { champs: ChampOp[]; prefix
           <input type="checkbox" name={c.nom} defaultChecked={c.defaut === "true"} /> {t(c.label)}
         </label>
       );
+    if (c.type === "coches") {
+      const cochees = (c.defaut ?? "").split(",").map((x) => x.trim());
+      return (
+        <fieldset key={c.nom} className="m-0 flex min-w-0 flex-col gap-space-sm border-0 p-0">
+          <legend className="mb-1 text-label-sm text-on-surface-variant">
+            {t(c.label)}
+            {c.requis && <span className="text-error"> *</span>}
+          </legend>
+          <div className="grid max-h-64 gap-space-xs overflow-y-auto rounded-lg border border-line p-space-sm sm:grid-cols-2">
+            {(c.options ?? []).map((o) => (
+              <label
+                key={o.value}
+                className="flex cursor-pointer items-center gap-space-sm rounded-md px-space-xs py-1.5 text-body-sm text-on-surface hover:bg-surface-container-low has-[:checked]:bg-forest-tint has-[:checked]:font-semibold"
+              >
+                <input type="checkbox" name={c.nom} value={o.value} defaultChecked={cochees.includes(o.value)} className="accent-forest" />
+                <span className="min-w-0 truncate">{t(o.label)}</span>
+              </label>
+            ))}
+          </div>
+          {c.aide && <p className="text-body-sm text-on-surface-variant">{t(c.aide)}</p>}
+        </fieldset>
+      );
+    }
     if (c.type === "cartes")
       return (
         <fieldset key={c.nom} className="m-0 flex min-w-0 flex-col gap-space-sm border-0 p-0">

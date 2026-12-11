@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { modeApi } from "@/lib/server/backend";
-import { actions, mesActions, totalActionsPlan } from "@/mocks/data/actions";
+import { actions, mesActions, suiviActions, totalActionsPlan } from "@/mocks/data/actions";
 import { getMesActionsReelles } from "./actions-reelles";
 
 /** Actions prioritaires (non terminées), triées par échéance. */
@@ -32,4 +32,11 @@ async function getMesActionsMock() {
   "use cache";
   cacheLife("hours");
   return mesActions;
+}
+
+/** Onglets « Reports demandés » et « Suivies par moi » (données de démonstration). */
+export async function getSuiviActions() {
+  "use cache";
+  cacheLife("hours");
+  return suiviActions;
 }

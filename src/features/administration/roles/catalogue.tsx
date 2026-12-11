@@ -20,7 +20,7 @@ const TH = "px-3 py-3 font-semibold";
 /** Catalogue des rôles RBAC : recherche, filtres et sélection du rôle à éditer. */
 export function CatalogueRoles() {
   const t = useT();
-  const { roles, selection, selectionner, conflits, donnees, modifications } = useRoles();
+  const { roles, ouvrir, conflits, donnees } = useRoles();
   const [recherche, setRecherche] = useState("");
   const [criticite, setCriticite] = useState("");
   const [type, setType] = useState("");
@@ -106,35 +106,27 @@ export function CatalogueRoles() {
             </thead>
             <tbody className="divide-y divide-outline-variant/40 text-on-surface">
               {visibles.map((r) => {
-                const actif = r.id === selection.id;
                 const sod = conflits.filter((c) => c.role.id === r.id);
                 const ouverts = sod.filter((c) => !c.derogation).length;
                 return (
-                  <tr
-                    key={r.id}
-                    onClick={() => selectionner(r.id)}
-                    aria-selected={actif}
-                    className={cn("cursor-pointer transition-colors", actif ? "bg-secondary-container/20 hover:bg-secondary-container/30" : "hover:bg-surface-container-low")}
-                  >
+                  <tr key={r.id} onClick={() => ouvrir(r.id)} className="cursor-pointer transition-colors hover:bg-surface-container-low">
                     <td className="px-3 py-3">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          selectionner(r.id);
+                          ouvrir(r.id);
                         }}
                         className="flex items-start gap-2 text-left focus-visible:outline-2 focus-visible:outline-primary-container"
                       >
-                        <span className={cn("mt-0.5 h-8 w-1 shrink-0 rounded-full", actif ? "bg-primary-container" : "bg-transparent")} />
                         <span className="flex flex-col">
-                          <span className={cn("flex items-center gap-1.5 font-label-md text-label-md font-semibold", actif ? "text-primary" : "text-on-surface")}>
+                          <span className="flex items-center gap-1.5 font-label-md text-label-md font-semibold text-on-surface">
                             {t(r.libelle)}
                             {r.verrouille && (
                               <span className="material-symbols-outlined text-icon-xs text-on-surface-variant" title={t("Rôle verrouillé par la politique réglementaire")}>
                                 lock
                               </span>
                             )}
-                            {actif && modifications > 0 && <span className="h-1.5 w-1.5 rounded-full bg-tertiary-container" title={t("Modifications non enregistrées")} />}
                           </span>
                           <span className="flex items-center gap-1.5 whitespace-nowrap font-caption text-caption text-on-surface-variant">
                             <span className="font-mono">{r.code}</span>

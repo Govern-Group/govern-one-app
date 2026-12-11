@@ -6,7 +6,7 @@ export default async function Loading() {
   const t = await getT();
   return (
     <PageMain>
-      <PageBand className="border-b border-line bg-surface-container-lowest py-space-xl">
+      <PageBand className="py-space-xl">
         <div aria-busy="true" aria-label={t("Chargement de l’incident")} className="flex flex-col gap-space-sm">
           <div className="h-3 w-64 animate-pulse rounded bg-surface-container" />
           <div className="h-8 w-2/3 animate-pulse rounded-lg bg-surface-container" />

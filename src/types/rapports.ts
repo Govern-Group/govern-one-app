@@ -109,3 +109,51 @@ export type ApercuRapport = {
   remediations: { segments: SegmentRemediation[]; filiales: RemediationFiliale[] };
   notice: NoticeMethodologique;
 };
+
+/* ------------------------------------------------------------------ */
+/* Onglets Générés, À valider & signer, Envois, Journal des exports     */
+/* ------------------------------------------------------------------ */
+
+export type TonRapport = "info" | "warning" | "danger-soft" | "success" | "muted";
+
+export type RapportGenere = {
+  ref: string;
+  titre: string;
+  version: string;
+  perimetre: string;
+  periode: string;
+  auteur: string;
+  genereLe: string;
+  formats: string;
+  statut: string;
+  ton: TonRapport;
+  historique: { quand: string; quoi: string }[];
+};
+
+/** Rapport en attente de validation ou de signature, avec son circuit en quatre étapes. */
+export type RapportASigner = {
+  ref: string;
+  titre: string;
+  perimetre: string;
+  statut: string;
+  ton: TonRapport;
+  echeance: string;
+  dans: string;
+  urgent: boolean;
+  /** Nombre d’étapes franchies sur Rédaction, Revue, Validation, Signature. */
+  etapesFaites: number;
+  attendu: string;
+  action: "Signer" | "Valider";
+};
+
+export type EnvoiPlanifie = { id: string; titre: string; modele: string; frequence: string; prochain: string; destinataires: string; format: string; actif: boolean };
+
+export type ExportJournal = { id: string; quand: string; qui: string; objet: string; format: string; classification: string; resultat: string; ton: TonRapport };
+
+export type OngletsRapports = {
+  dernierParModele: Record<string, string>;
+  generes: RapportGenere[];
+  aSigner: RapportASigner[];
+  envois: EnvoiPlanifie[];
+  journal: ExportJournal[];
+};

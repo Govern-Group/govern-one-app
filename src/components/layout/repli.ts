@@ -17,5 +17,6 @@ export const REPLI = {
   barreDuHaut: "left-(--largeur-barre) transition-[left] duration-200",
   /** Barre flottante (espace organisation) : détachée du bord de space-md. */
   contenuFlottant: "pl-[calc(var(--largeur-barre)+var(--spacing-space-md))] transition-[padding] duration-200",
-  barreDuHautFlottante: "left-[calc(var(--largeur-barre)+var(--spacing-space-md))] transition-[left] duration-200",
+  /** Barre du haut en capsule : un écart space-md après la barre latérale (elle-même à space-md du bord). */
+  barreDuHautFlottante: "left-[calc(var(--largeur-barre)+2*var(--spacing-space-md))] transition-[left] duration-200",
 } as const;

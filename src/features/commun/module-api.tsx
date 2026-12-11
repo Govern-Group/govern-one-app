@@ -14,18 +14,44 @@ type Props<T> = {
   rendu: (donnees: T) => ReactNode;
 };
 
-async function Contenu<T>({ module, charger, rendu }: Pick<Props<T>, "module" | "charger" | "rendu">) {
+async function Contenu<T>({
+  module,
+  charger,
+  rendu,
+}: Pick<Props<T>, "module" | "charger" | "rendu">) {
   const lecture = await charger();
-  if (!lecture.ok) return <ModuleIndisponible module={module} horsEdition={lecture.horsEdition} message={lecture.message} />;
+  if (!lecture.ok)
+    return (
+      <ModuleIndisponible
+        module={module}
+        horsEdition={lecture.horsEdition}
+        message={lecture.message}
+      />
+    );
   return <>{rendu(lecture.donnees)}</>;
 }
 
 /** Écran réel d’un module : en-tête et onglets, puis données lues derrière Suspense (ou état hors Édition). */
-export function ModuleApi<T>({ module, titre, sous, onglets = [], actif = "", charger, rendu }: Props<T>) {
+export function ModuleApi<T>({
+  module,
+  titre,
+  sous,
+  onglets = [],
+  actif = "",
+  charger,
+  rendu,
+}: Props<T>) {
   return (
     <>
       <EnTeteModule titre={titre} sous={sous} onglets={onglets} actif={actif} />
-      <Suspense fallback={<div aria-busy="true" className="h-96 animate-pulse rounded-lg bg-surface-container" />}>
+      <Suspense
+        fallback={
+          <div
+            aria-busy="true"
+            className="h-96 animate-pulse rounded-lg bg-surface-container"
+          />
+        }
+      >
         <Contenu module={module} charger={charger} rendu={rendu} />
       </Suspense>
     </>
