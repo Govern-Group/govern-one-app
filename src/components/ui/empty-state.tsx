@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
+import { Tr } from "@/i18n/client";
 
 type Props = { icon?: string; title: string; description?: ReactNode; action?: ReactNode; className?: string };
 
@@ -11,8 +12,14 @@ export function EmptyState({ icon = "inbox", title, description, action, classNa
       <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-container text-on-surface-variant">
         <Icon name={icon} size="2xl" />
       </span>
-      <p className="text-label-md text-on-surface">{title}</p>
-      {description && <p className="max-w-sm text-body-sm text-on-surface-variant">{description}</p>}
+      <p className="text-label-md text-on-surface">
+        <Tr>{title}</Tr>
+      </p>
+      {description && (
+        <p className="max-w-sm text-body-sm text-on-surface-variant">
+          <Tr>{description}</Tr>
+        </p>
+      )}
       {action}
     </div>
   );

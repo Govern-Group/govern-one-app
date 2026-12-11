@@ -1,11 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/client";
+import { CADRE } from "@/i18n/en/cadre";
 import { useEffect, useRef } from "react";
 import { Icon } from "@/components/ui";
 
 /** Champ de recherche de la barre du haut : Ctrl+K (ou ⌘K) le sélectionne, Entrée ouvre les résultats. */
 export function RechercheGlobale() {
+  const t = useT(CADRE);
   const router = useRouter();
   const champ = useRef<HTMLInputElement>(null);
 
@@ -38,8 +41,8 @@ export function RechercheGlobale() {
         type="search"
         name="q"
         minLength={2}
-        aria-label="Recherche globale"
-        placeholder="Rechercher obligation, risque, preuve..."
+        aria-label={t("Recherche globale")}
+        placeholder={t("Rechercher obligation, risque, preuve...")}
         className="h-input w-80 rounded-lg border border-outline-variant/70 bg-surface-container-lowest pr-14 pl-9 text-body-sm text-on-surface transition-all placeholder:text-on-surface-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-hidden"
       />
       <kbd className="pointer-events-none absolute right-space-md rounded border border-outline-variant/50 bg-surface-container px-1.5 py-0.5 text-mini text-on-surface-variant">Ctrl+K</kbd>

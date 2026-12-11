@@ -1,5 +1,6 @@
 import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
+import { Tr } from "@/i18n/client";
 
 export type StepStatus = "done" | "current" | "todo" | "locked";
 export type Step = { label: string; description?: string; status: StepStatus };
@@ -17,11 +18,7 @@ export function Stepper({ steps, orientation = "horizontal", className }: { step
   return (
     <ol className={cn(vertical ? "flex flex-col gap-space-md" : "flex items-start gap-space-sm", className)}>
       {steps.map((step, i) => (
-        <li
-          key={step.label}
-          aria-current={step.status === "current" ? "step" : undefined}
-          className={cn("flex gap-space-sm", vertical ? "items-start" : "flex-1 flex-col items-center text-center")}
-        >
+        <li key={step.label} aria-current={step.status === "current" ? "step" : undefined} className={cn("flex gap-space-sm", vertical ? "items-start" : "flex-1 flex-col items-center text-center")}>
           <div className={cn("flex items-center", !vertical && "w-full")}>
             {!vertical && <span className={cn("h-px flex-1", i === 0 ? "bg-transparent" : "bg-outline-variant")} />}
             <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-label-sm font-bold tabular", PASTILLES[step.status])}>
@@ -30,8 +27,14 @@ export function Stepper({ steps, orientation = "horizontal", className }: { step
             {!vertical && <span className={cn("h-px flex-1", i === steps.length - 1 ? "bg-transparent" : "bg-outline-variant")} />}
           </div>
           <div className="min-w-0">
-            <p className={cn("text-label-sm", step.status === "current" ? "text-primary" : "text-on-surface")}>{step.label}</p>
-            {step.description && <p className="text-body-sm text-on-surface-variant">{step.description}</p>}
+            <p className={cn("text-label-sm", step.status === "current" ? "text-primary" : "text-on-surface")}>
+              <Tr>{step.label}</Tr>
+            </p>
+            {step.description && (
+              <p className="text-body-sm text-on-surface-variant">
+                <Tr>{step.description}</Tr>
+              </p>
+            )}
           </div>
         </li>
       ))}

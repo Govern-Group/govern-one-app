@@ -138,8 +138,8 @@ export const espaceGovernAI: EspaceGovernAI = {
       citation: 1,
       titre: "Circulaire BCEAO n°04-2021/CB/C",
       badge: "PDF Certifié",
-      chapitre: "Titre III — De l'organisation du contrôle interne, Chapitre 2 : Du contrôle de la conformité",
-      article: "Article 42 (Alinéas 1 à 4) — Date d'application : 01/01/2022",
+      chapitre: "Titre III · De l'organisation du contrôle interne, Chapitre 2 : Du contrôle de la conformité",
+      article: "Article 42 (Alinéas 1 à 4) · Date d'application : 01/01/2022",
       extrait:
         "« Les établissements assujettis sont tenus de mettre en place une fonction permanente et indépendante de contrôle de la conformité. Le responsable de cette fonction ne peut exercer aucune activité opérationnelle génératrice de revenus. Il dispose d'un droit d'accès direct et sans restriction à l'ensemble des informations, procès-verbaux, contrats et systèmes d'information nécessaires à l'accomplissement de sa mission. Il informe directement le Conseil d'Administration ou le Comité d'Audit de tout dysfonctionnement majeur constaté. »",
       journal: "Journal Officiel BCEAO / Commission Bancaire",
@@ -158,8 +158,8 @@ export const espaceGovernAI: EspaceGovernAI = {
       citation: 2,
       titre: "Circulaire BCEAO n°04-2021/CB/C",
       badge: "PDF Certifié",
-      chapitre: "Titre III — De l'organisation du contrôle interne, Chapitre 2 : Du contrôle de la conformité",
-      article: "Article 44 (Alinéas 1 et 2) — Date d'application : 01/01/2022",
+      chapitre: "Titre III · De l'organisation du contrôle interne, Chapitre 2 : Du contrôle de la conformité",
+      article: "Article 44 (Alinéas 1 et 2) · Date d'application : 01/01/2022",
       extrait:
         "« La fonction de conformité tient à jour un inventaire des textes législatifs et réglementaires applicables à l'établissement. Elle procède à l'identification et à l'évaluation des risques de non-conformité et en rend compte périodiquement à l'organe délibérant. »",
       journal: "Journal Officiel BCEAO / Commission Bancaire",
@@ -178,8 +178,8 @@ export const espaceGovernAI: EspaceGovernAI = {
       citation: 3,
       titre: "Circulaire BCEAO n°04-2021/CB/C",
       badge: "PDF Certifié",
-      chapitre: "Titre III — De l'organisation du contrôle interne, Chapitre 2 : Du contrôle de la conformité",
-      article: "Article 46 (Alinéa 1) — Date d'application : 01/01/2022",
+      chapitre: "Titre III · De l'organisation du contrôle interne, Chapitre 2 : Du contrôle de la conformité",
+      article: "Article 46 (Alinéa 1) · Date d'application : 01/01/2022",
       extrait:
         "« Tout nouveau produit ou toute modification significative d'un produit existant fait l'objet d'un avis écrit préalable de la fonction de conformité, versé au dossier d'approbation soumis à la Direction Générale. »",
       journal: "Journal Officiel BCEAO / Commission Bancaire",
@@ -197,8 +197,8 @@ export const espaceGovernAI: EspaceGovernAI = {
       citation: 4,
       titre: "Instruction BCEAO n°007-09-2017",
       badge: "PDF Certifié",
-      chapitre: "Chapitre IV — Des obligations de vigilance, Section 3 : De la formation du personnel",
-      article: "Article 21 — Date d'application : 01/10/2017",
+      chapitre: "Chapitre IV · Des obligations de vigilance, Section 3 : De la formation du personnel",
+      article: "Article 21 · Date d'application : 01/10/2017",
       extrait:
         "« Les institutions financières mettent en œuvre des programmes de formation continue destinés à sensibiliser leurs personnels aux obligations de lutte contre le blanchiment de capitaux et le financement du terrorisme. »",
       journal: "Journal Officiel BCEAO / CENTIF",

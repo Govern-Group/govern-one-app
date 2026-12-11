@@ -24,6 +24,7 @@ import type {
 } from "@/types/risques";
 import type { FilialeId } from "@/types/commun";
 import type { DimensionImpact, FormulaireCotation, NiveauMethode } from "@/types/risques-methode";
+import { getTRequete } from "@/i18n/serveur";
 
 /*
  * Registre des risques lu dans l'API (`/risks`).
@@ -37,7 +38,7 @@ type StatutRisque = RiskView["status"];
 
 export const STATUTS_RISQUE: Record<StatutRisque, { libelle: string; ton: TonPlan }> = {
   draft: { libelle: "Brouillon", ton: "neutre" },
-  identified: { libelle: "Identifié — à coter", ton: "neutre" },
+  identified: { libelle: "Identifié · à coter", ton: "neutre" },
   assessed: { libelle: "Évalué", ton: "conforme" },
   treating: { libelle: "En traitement", ton: "alerte" },
   accepted: { libelle: "Accepté", ton: "conforme" },
@@ -49,11 +50,11 @@ type CategorieApi = { code: string; label?: string; name?: string; active?: bool
 
 const SANS_PROPRIETAIRE: ProprietaireRisque = {
   utilisateurId: "aucun",
-  initiales: "—",
+  initiales: "–",
   nom: "Sans propriétaire",
   fonction: "À désigner",
   libelleFiltre: "Sans propriétaire",
-  role: "—",
+  role: "–",
 };
 
 function initiales(nom: string) {
@@ -145,7 +146,7 @@ async function versRisque(r: RiskView): Promise<RisqueDetaille> {
     id: r._id,
     reference: r.reference,
     libelle: r.title,
-    description: [r.cause, r.event, r.consequence].filter(Boolean).join(" — "),
+    description: [r.cause, r.event, r.consequence].filter(Boolean).join(" · "),
     categorie: (r.categoryCode ?? "") as CategorieRisqueId,
     categorieLibelle: ref.categories.find((c) => c.id === r.categoryCode)?.libelle ?? r.categoryCode ?? "Non classé",
     proprietaireId: r.ownerId ?? SANS_PROPRIETAIRE.utilisateurId,
@@ -195,8 +196,8 @@ export async function getSyntheseReelle(): Promise<SyntheseRegistre> {
   return {
     totalPrecedent: resume.total,
     seuilCritiques: 0,
-    couverture: { taux: "—", variation: "", risquesCouverts: 0 },
-    campagne: { libelle: "Aucune campagne", taux: "—", cloture: "", revuesEnCours: resume.byStatus.review ?? 0, echeance: "" },
+    couverture: { taux: "–", variation: "", risquesCouverts: 0 },
+    campagne: { libelle: "Aucune campagne", taux: "–", cloture: "", revuesEnCours: resume.byStatus.review ?? 0, echeance: "" },
     synchronisation: "en temps réel (API)",
     session: "",
   };
@@ -204,6 +205,7 @@ export async function getSyntheseReelle(): Promise<SyntheseRegistre> {
 
 /** Fiche d'un risque de l'API : cotation officielle et historique des cotations ; sections non encore servies laissées vides. */
 export async function getFicheReelle(id: string): Promise<FicheRisque | null> {
+  const tr = await getTRequete();
   const risque = await getRisqueReel(id);
   if (!risque) return null;
   const ref = await referentiels();
@@ -218,7 +220,7 @@ export async function getFicheReelle(id: string): Promise<FicheRisque | null> {
   const methode = off ? await api("GET /parameter-sets/{key}/versions/{version}", { params: { key: off.methodKey, version: String(off.methodVersion) } }).catch(() => null) : null;
   const echelon = (liste: string, n: number) => {
     const v = (methode?.values as Record<string, { label?: string; definition?: string }[]> | undefined)?.[liste]?.[n - 1];
-    return v ? `${v.label} — ${v.definition}` : "";
+    return v ? `${v.label} · ${v.definition}` : "";
   };
   const DIMENSION: Record<string, string> = {
     financial: "financière",
@@ -230,7 +232,7 @@ export async function getFicheReelle(id: string): Promise<FicheRisque | null> {
   };
   const NIVEAU_LIBELLE: Record<NiveauMethode, string> = { low: "Faible", moderate: "Modéré", high: "Élevé", critical: "Critique" };
   const ecartNiveaux = off ? ["low", "moderate", "high", "critical"].indexOf(off.inherent.level) - ["low", "moderate", "high", "critical"].indexOf(off.residual.level) : 0;
-  const nom = (uid: string | null) => ref.proprietaires.find((p) => p.utilisateurId === uid)?.nom ?? "—";
+  const nom = (uid: string | null) => ref.proprietaires.find((p) => p.utilisateurId === uid)?.nom ?? "–";
 
   return {
     risque,
@@ -239,25 +241,25 @@ export async function getFicheReelle(id: string): Promise<FicheRisque | null> {
     titre: risque.libelle,
     inherentTexte: {
       qualification: off ? `Niveau ${NIVEAU_LIBELLE[off.inherent.level]}` : "Non coté",
-      probabiliteNote: off ? `${off.inherent.likelihood}/5` : "—",
+      probabiliteNote: off ? `${off.inherent.likelihood}/5` : "–",
       probabilite: off ? echelon("likelihood", off.inherent.likelihood) : (brut.cause ?? "Cause non renseignée."),
-      impactNote: off ? `${off.inherent.impact}/5` : "—",
+      impactNote: off ? `${off.inherent.impact}/5` : "–",
       impact: off ? `${echelon("impact", off.inherent.impact)} (dimension ${DIMENSION[off.dimension] ?? off.dimension})` : (brut.consequence ?? "Conséquence non renseignée."),
       argumentaire: [brut.cause, brut.event, brut.consequence].filter(Boolean).join(" → "),
     },
     residuelTexte: {
       qualification: off ? `Niveau ${NIVEAU_LIBELLE[off.residual.level]}` : "Non coté",
-      attenuation: off ? (ecartNiveaux > 0 ? `-${ecartNiveaux} niveau${ecartNiveaux > 1 ? "x" : ""}` : "Sans atténuation") : "—",
-      impactAffiche: off ? String(off.residual.impact) : "—",
+      attenuation: off ? (ecartNiveaux > 0 ? `-${ecartNiveaux} niveau${ecartNiveaux > 1 ? "x" : ""}` : "Sans atténuation") : "–",
+      impactAffiche: off ? String(off.residual.impact) : "–",
       impactUnite: off ? "/5" : "",
-      probabiliteNote: off ? `${off.residual.likelihood}/5` : "—",
+      probabiliteNote: off ? `${off.residual.likelihood}/5` : "–",
       probabilite: off ? echelon("likelihood", off.residual.likelihood) : "Aucun contrôle rattaché pour l’instant.",
-      impactNote: off ? `${off.residual.impact}/5` : "—",
+      impactNote: off ? `${off.residual.impact}/5` : "–",
       impact: off ? echelon("impact", off.residual.impact) : "",
       argumentaire: derniere?.justification ?? (off ? "Aucune justification saisie." : `Statut : ${STATUTS_RISQUE[brut.status].libelle}.`),
     },
     kris: [],
-    plan: { objectif: "Aucun plan de traitement", avancement: 0, dateCible: "", budget: "—", actions: [] },
+    plan: { objectif: "Aucun plan de traitement", avancement: 0, dateCible: "", budget: "–", actions: [] },
     controlesDescription: "Contrôles clés atténuant la probabilité ou l'impact du risque.",
     controlesLies: [],
     exigences: [],
@@ -278,7 +280,7 @@ export async function getFicheReelle(id: string): Promise<FicheRisque | null> {
           t: new Date(v.createdAt).getTime(),
           horodatage: new Date(v.createdAt).toLocaleString("fr-FR", { timeZone: historique.timezone }),
           ton: "outline" as const,
-          texte: `Version ${v.version} — ${v.change ?? "modification"}${v.change !== "création" && modifies.length ? ` (${modifies.map((k) => CHAMPS_RISQUE[k] ?? k).join(", ")})` : ""}${statut ? " :" : ""}`,
+          texte: `Version ${v.version} · ${v.change ?? "modification"}${v.change !== "création" && modifies.length ? ` (${modifies.map((k) => CHAMPS_RISQUE[k] ?? k).join(", ")})` : ""}${statut ? " :" : ""}`,
           valeur: statut,
           auteur: nom(v.changedBy),
         };
@@ -287,7 +289,7 @@ export async function getFicheReelle(id: string): Promise<FicheRisque | null> {
       .sort((a, b) => b.t - a.t)
       .map(({ t: _t, ...e }) => e),
     sceau: "",
-    methode: off ? `Méthode version ${off.methodVersion}` : "Non coté",
+    methode: off ? tr("Méthode version {v}", { v: String(off.methodVersion) }) : tr("Non coté"),
   };
 }
 
@@ -401,10 +403,11 @@ function carte(cases: CaseApi[]): CarteThermique {
   return { lignes, repartition };
 }
 
-const pourcentage = (n: number, d: number) => (d ? `${((n / d) * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "—");
+const pourcentage = (n: number, d: number) => (d ? `${((n / d) * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %` : "–");
 
 /** Cartographie inhérente / résiduelle de la méthode en vigueur (`GET /risks/heatmap`). */
 export async function getCartographieReelle(): Promise<Cartographie> {
+  const tr = await getTRequete();
   const [h, appetit, ref] = await Promise.all([api("GET /risks/heatmap") as Promise<HeatmapApi>, (api("GET /risks/appetite") as Promise<AppetitApi>).catch(() => null), referentiels()]);
   const m = h.maps[0];
   const vide: CaseApi[] = [];
@@ -422,7 +425,7 @@ export async function getCartographieReelle(): Promise<Cartographie> {
   // Case sélectionnée par défaut : la case résiduelle occupée de plus haut niveau.
   const rang: Record<NiveauMethode, number> = { low: 0, moderate: 1, high: 2, critical: 3 };
   const occupee = [...(m?.residual ?? vide)].filter((c) => c.count > 0).sort((a, b) => rang[b.level] - rang[a.level] || b.likelihood * b.impact - a.likelihood * a.impact)[0];
-  const niveauxCases = [1, 2, 3, 4, 5].map((p) => [1, 2, 3, 4, 5].map((i) => m?.residual.find((c) => c.likelihood === p && c.impact === i)?.label ?? "—"));
+  const niveauxCases = [1, 2, 3, 4, 5].map((p) => [1, 2, 3, 4, 5].map((i) => m?.residual.find((c) => c.likelihood === p && c.impact === i)?.label ?? "–"));
   const evalues = m?.assessed ?? 0;
 
   return {
@@ -436,29 +439,31 @@ export async function getCartographieReelle(): Promise<Cartographie> {
       total: h.total,
       partCritiques: pourcentage(inherent.repartition.critique, evalues),
       residuelsCritiques: residuel.repartition.critique,
-      attenuationCritiques: inherent.repartition.critique ? pourcentage(residuel.repartition.critique - inherent.repartition.critique, inherent.repartition.critique) : "—",
-      efficaciteControles: "—",
+      attenuationCritiques: inherent.repartition.critique ? pourcentage(residuel.repartition.critique - inherent.repartition.critique, inherent.repartition.critique) : "–",
+      efficaciteControles: "–",
       controlesEvalues: 0,
       depassements: 0,
     },
-    attenuationBrute: brut ? pourcentage(net - brut, brut) : "—",
+    attenuationBrute: brut ? pourcentage(net - brut, brut) : "–",
     inherent,
     residuel,
     selection: occupee ? { probabilite: occupee.likelihood, impact: occupee.impact } : { probabilite: 3, impact: 3 },
     methodologie:
       h.notice ??
-      (m
-        ? `${evalues} risque${evalues > 1 ? "s" : ""} évalué${evalues > 1 ? "s" : ""} selon la méthode version ${m.method.version}`
-        : "Faites approuver une méthode d’évaluation pour produire la cartographie."),
-    horodatage: `Empreinte ${h.fingerprint.slice(0, 16)}`,
+      (m ? tr("{n} risque(s) évalué(s) selon la méthode version {v}", { n: evalues, v: String(m.method.version) }) : tr("Faites approuver une méthode d’évaluation pour produire la cartographie.")),
+    horodatage: tr("Empreinte {e}", { e: h.fingerprint.slice(0, 16) }),
     niveauxCases,
     axes: m ? { probabilite: m.likelihood, impact: m.impact } : undefined,
     appetence: appetit
       ? {
-          libelle: appetit.covered ? `Appétit au risque : ${appetit.covered}/${appetit.total} catégories avec seuil` : `Appétit au risque : aucun seuil défini (${appetit.total} catégories)`,
+          libelle: appetit.covered
+            ? tr("Appétit au risque : {c}/{t} catégories avec seuil", { c: appetit.covered, t: appetit.total })
+            : tr("Appétit au risque : aucun seuil défini ({t} catégories)", { t: appetit.total }),
           actif: appetit.covered > 0,
         }
       : { libelle: "Appétit au risque non lu", actif: false },
     compteurs: { nonEvalues: h.counters.unassessed, aMigrer: h.counters.toMigrate, brouillons: h.counters.drafts },
+    methodeCarte: m ? { cle: m.method.key, version: m.method.version } : undefined,
+    niveauxResiduels: [5, 4, 3, 2, 1].map((p) => [1, 2, 3, 4, 5].map((i) => CLE_NIVEAU[m?.residual.find((c) => c.likelihood === p && c.impact === i)?.level ?? "low"])),
   };
 }

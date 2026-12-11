@@ -3,17 +3,15 @@ import { cn } from "@/lib/cn";
 import type { Entite } from "@/types/administration-entites";
 import type { FilialeId } from "@/types/commun";
 import { CARTE, CONSOLIDATION, SURTITRE } from "./constantes";
+import { useT } from "@/i18n/client";
 
 type Props = { entites: Entite[]; selection: FilialeId; onSelection: (id: FilialeId) => void };
 
-const LIGNE = "flex items-baseline justify-between gap-space-sm";
-const CLE = "shrink-0 font-caption text-caption text-on-surface-variant";
 const TRAIT = "bg-outline-variant";
 
 function NoeudEntite({ entite, actif, onClick, holding }: { entite: Entite; actif: boolean; onClick: () => void; holding?: boolean }) {
+  const t = useT();
   const conso = CONSOLIDATION[entite.consolidation.statut];
-  const packsActifs = entite.packs.filter((p) => p.etat !== "en-cours").length;
-  const packsEnCours = entite.packs.length - packsActifs;
   return (
     <button
       type="button"
@@ -37,50 +35,10 @@ function NoeudEntite({ entite, actif, onClick, holding }: { entite: Entite; acti
         <span className="shrink-0 rounded bg-surface-container-high px-1.5 py-0.5 font-mono text-tiny font-semibold text-on-surface">{entite.parametres.devise}</span>
       </div>
 
-      <div className={cn("grid gap-x-space-lg gap-y-1", holding && "md:grid-cols-2")}>
-        <div className={LIGNE}>
-          <span className={CLE}>Juridiction</span>
-          <span className="truncate font-caption text-caption font-semibold text-on-surface">{entite.juridiction}</span>
-        </div>
-        <div className={LIGNE}>
-          <span className={CLE}>Régulateur</span>
-          <span className="text-right font-caption text-caption text-on-surface">{entite.regulateur}</span>
-        </div>
-        {entite.api ? (
-          <div className={LIGNE}>
-            <span className={CLE}>Fuseau</span>
-            <span className="truncate font-caption text-caption text-on-surface">{entite.api.fuseau || "—"}</span>
-          </div>
-        ) : (
-          <>
-            <div className={LIGNE}>
-              <span className={CLE}>Agrément</span>
-              <span className="truncate font-mono text-tiny text-on-surface tabular">{entite.agrement}</span>
-            </div>
-            <div className={LIGNE}>
-              <span className={CLE}>Conformité</span>
-              <span className="truncate font-caption text-caption text-on-surface">
-                {entite.responsable.prenom} {entite.responsable.nom}
-              </span>
-            </div>
-          </>
-        )}
-      </div>
-
       <div className="mt-auto flex flex-wrap items-center justify-between gap-space-xs border-t border-outline-variant/40 pt-space-sm">
-        <div className="flex items-center gap-space-md font-caption text-caption text-on-surface-variant">
-          <span className="flex items-center gap-1" title="Utilisateurs">
-            <span className="material-symbols-outlined text-icon-xs">group</span>
-            <span className="font-semibold text-on-surface tabular">{entite.utilisateurs}</span>
-          </span>
-          <span className="flex items-center gap-1" title="Packs réglementaires activés">
-            <span className="material-symbols-outlined text-icon-xs">inventory_2</span>
-            <span className="font-semibold text-on-surface tabular">{packsActifs}</span>
-            {packsEnCours > 0 && <span className="text-warning tabular">+{packsEnCours}</span>}
-          </span>
-        </div>
+        <span className="truncate text-caption text-on-surface-variant">{entite.juridiction}</span>
         <Badge tone={conso.ton} size="xs" dot={conso.point}>
-          {entite.consolidation.libelle}
+          {t(entite.consolidation.libelle)}
         </Badge>
       </div>
     </button>
@@ -89,6 +47,7 @@ function NoeudEntite({ entite, actif, onClick, holding }: { entite: Entite; acti
 
 /** Arborescence du groupe : holding consolidante puis entités rattachées, reliées par des traits. */
 export function Organigramme({ entites, selection, onSelection }: Props) {
+  const t = useT();
   const holding = entites.find((e) => !e.parent);
   const filles = entites.filter((e) => e.parent);
   if (!holding) return null;
@@ -98,10 +57,10 @@ export function Organigramme({ entites, selection, onSelection }: Props) {
       <div className="flex flex-col justify-between gap-space-sm md:flex-row md:items-start">
         <div>
           <h2 id="titre-organigramme" className="font-headline-sm text-headline-sm text-on-surface">
-            Organigramme — {holding.nom}
+            {t("Organigramme · {nom}", { nom: holding.nom })}
           </h2>
           <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-            Périmètre de surveillance consolidée et cloisonnement des données par entité. Sélectionnez une entité pour afficher sa fiche et ses paramètres.
+            {t("Périmètre de surveillance consolidée et cloisonnement des données par entité. Sélectionnez une entité pour afficher sa fiche et ses paramètres.")}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-x-space-md gap-y-1">
@@ -111,7 +70,7 @@ export function Organigramme({ entites, selection, onSelection }: Props) {
               exemple && (
                 <span key={statut} className="flex items-center gap-1 font-caption text-caption text-on-surface-variant">
                   <span className={cn("h-1.5 w-1.5 rounded-full", c.point)} />
-                  {exemple.consolidation.libelle}
+                  {t(exemple.consolidation.libelle)}
                 </span>
               )
             );
@@ -124,7 +83,7 @@ export function Organigramme({ entites, selection, onSelection }: Props) {
           <NoeudEntite entite={holding} holding actif={holding.id === selection} onClick={() => onSelection(holding.id)} />
         </div>
         <div className={cn("mx-auto hidden h-space-xl w-px xl:block", TRAIT)} />
-        <span className={cn(SURTITRE, "mt-space-md mb-space-sm xl:hidden")}>Entités rattachées ({filles.length})</span>
+        <span className={cn(SURTITRE, "mt-space-md mb-space-sm xl:hidden")}>{t("Entités rattachées ({length})", { length: filles.length })}</span>
         <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 xl:grid-cols-4 xl:gap-0">
           {filles.map((e, i) => (
             <div key={e.id} className="relative xl:px-space-sm xl:pt-space-xl">

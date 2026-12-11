@@ -28,7 +28,7 @@ export const notifications: Record<EspaceNotifications, Notification[]> = {
     {
       id: "NTF-2025-0408",
       titre: "Action en retard de 4 jours",
-      description: "Mise à jour du registre des Personnes Politiquement Exposées (PEP) — assignée à M. Diallo.",
+      description: "Mise à jour du registre des Personnes Politiquement Exposées (PEP) · assignée à M. Diallo.",
       date: "Hier, 08:00",
       icone: "assignment_late",
       ton: "alerte",
@@ -49,7 +49,7 @@ export const notifications: Record<EspaceNotifications, Notification[]> = {
     },
     {
       id: "NTF-2025-0401",
-      titre: "Nouveau message chiffré — SIG-2025-04",
+      titre: "Nouveau message chiffré · SIG-2025-04",
       description: "Le lanceur d'alerte a répondu au déontologue sur le canal sécurisé.",
       date: "13/03/2025",
       icone: "lock",

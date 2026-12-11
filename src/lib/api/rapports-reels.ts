@@ -110,16 +110,16 @@ function versSection(s: Brut, k: number): SectionContenu {
   const d = (s.data ?? s) as Brut;
   const indicateurs = liste(d.indicators).map((i) => ({
     libelle: texte(i.label) || texte(i.key),
-    valeur: i.value == null ? "—" : `${typeof i.value === "number" && !Number.isInteger(i.value) ? i.value.toFixed(1).replace(".", ",") : String(i.value)}${texte(i.unit) === "%" ? " %" : ""}`,
+    valeur: i.value == null ? "–" : `${typeof i.value === "number" && !Number.isInteger(i.value) ? i.value.toFixed(1).replace(".", ",") : String(i.value)}${texte(i.unit) === "%" ? " %" : ""}`,
     detail: [FEUX[texte(i.status)], dateFr(i.date)].filter(Boolean).join(" · "),
   }));
   const risques = liste(d.risks).map((r) => ({
-    libelle: `${texte(r.reference)} — ${texte(r.title)}`,
+    libelle: `${texte(r.reference)} · ${texte(r.title)}`,
     valeur: r.score == null ? "" : String(r.score),
     detail: NIVEAUX[texte(r.level)] ?? texte(r.level),
   }));
   const actions = liste(d.actions).map((x) => ({
-    libelle: `${texte(x.reference)} — ${texte(x.title)}`,
+    libelle: `${texte(x.reference)} · ${texte(x.title)}`,
     valeur: x.overdueDays != null ? `${String(x.overdueDays)} j de retard` : dateFr(x.dueDate),
     detail: texte(x.ownerName ?? x.owner),
   }));
@@ -146,8 +146,8 @@ export const getRapportsReels = cache(async (): Promise<RapportsReels> => {
   const details = await Promise.all(rapportsBruts.map((r) => (api("GET /reports/{id}", { params: { id: texte(r.id ?? r._id) } }) as Promise<unknown>).then((d) => d as Brut).catch(() => r)));
   details.sort((a, b) => texte(b.createdAt).localeCompare(texte(a.createdAt)));
 
-  const nom = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "—");
-  const nomEntite = (id: string) => options.entites.find((e) => e.id === id)?.libelle ?? "—";
+  const nom = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "–");
+  const nomEntite = (id: string) => options.entites.find((e) => e.id === id)?.libelle ?? "–";
 
   const modeles: ModeleRapportReel[] = modelesBruts.map((m) => {
     const courante = (m.current ?? (Array.isArray(m.versions) ? (m.versions as Brut[]).at(-1) : null) ?? m) as Brut;

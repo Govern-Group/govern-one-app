@@ -7,6 +7,7 @@ import type { NiveauRisque } from "@/types/commun";
 import type { Droit, IdModule, MatriceRole, ModificationDroits, RoleRbac, RolesPermissions } from "@/types/administration-roles";
 import { creerRole, modifierRole } from "./actions";
 import { basculerDroit, detecterConflits, ecarts, type ConflitSod } from "./sod";
+import { useT } from "@/i18n/client";
 
 export type NouveauRole = { libelle: string; description: string; criticite: NiveauRisque; perimetre: string[]; modeleId: string };
 
@@ -45,6 +46,7 @@ const maintenant = () => `Aujourd'hui ${new Date().toLocaleTimeString("fr-FR", {
 
 /** État local de l'écran Rôles & permissions : catalogue, matrices (brouillons), conflits SoD et journal. */
 export function RolesProvider({ donnees, children }: { donnees: RolesPermissions; children: ReactNode }) {
+  const t = useT();
   const toast = useToast();
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
@@ -72,18 +74,18 @@ export function RolesProvider({ donnees, children }: { donnees: RolesPermissions
   const api = donnees.api;
   /** Permissions fines correspondant aux cases cochées de la matrice. */
   const permissionsDe = (m: MatriceRole) => (api?.catalogue ?? []).filter((p) => m[p.domaine][p.droit]).map((p) => p.cle);
-  const horsEdition = () => toast({ title: "Rôles personnalisés indisponibles", description: `L’Édition ${api?.edition ?? ""} ne permet que les rôles par défaut.`, tone: "warning" });
+  const horsEdition = () => toast({ title: t("Rôles personnalisés indisponibles"), description: t("L’Édition {v1} ne permet que les rôles par défaut.", { v1: api?.edition ?? "" }), tone: "warning" });
   /** Crée le rôle dans l'API, puis relit la page et sélectionne le nouveau rôle. */
   const creerDansApi = (libelle: string, description: string, base: MatriceRole, succes: string) =>
     demarrer(async () => {
       const r = await creerRole(libelle, description, permissionsDe(base));
       if (!r.ok) {
-        toast({ title: "Création refusée", description: r.erreur, tone: "danger" });
+        toast({ title: t("Création refusée"), description: r.erreur, tone: "danger" });
         return;
       }
       setCreationOuverte(false);
       setASelectionner(r.id);
-      toast({ title: "Rôle créé", description: succes, tone: "success" });
+      toast({ title: t("Rôle créé"), description: succes, tone: "success" });
       router.refresh();
     });
 
@@ -144,7 +146,7 @@ export function RolesProvider({ donnees, children }: { donnees: RolesPermissions
         delete n[selection.id];
         return n;
       });
-      toast({ title: "Modifications annulées", description: `Matrice du rôle « ${selection.libelle} » rétablie.`, tone: "info" });
+      toast({ title: t("Modifications annulées"), description: t("Matrice du rôle « {libelle} » rétablie.", { libelle: selection.libelle }), tone: "info" });
     },
     enregistrer: () => {
       const brouillon = brouillons[selection.id];
@@ -154,10 +156,16 @@ export function RolesProvider({ donnees, children }: { donnees: RolesPermissions
         demarrer(async () => {
           const r = await modifierRole(role.id, permissionsDe(brouillon));
           if (!r.ok) {
-            toast({ title: "Enregistrement refusé", description: r.erreur, tone: "danger" });
+            toast({ title: t("Enregistrement refusé"), description: r.erreur, tone: "danger" });
             return;
           }
-          toast({ title: "Rôle enregistré", description: `Permissions de « ${role.libelle} » mises à jour (dépendances ajoutées d’office).`, tone: "success" });
+          toast({
+            title: t("Rôle enregistré"),
+            description: r.ajoutees?.length
+              ? `Permissions de « ${role.libelle} » mises à jour ; ${r.ajoutees.length} permission(s) requise(s) ajoutée(s) d’office : ${r.ajoutees.join(", ")}.`
+              : `Permissions de « ${role.libelle} » mises à jour.`,
+            tone: "success",
+          });
           router.refresh();
         });
         return;
@@ -172,7 +180,7 @@ export function RolesProvider({ donnees, children }: { donnees: RolesPermissions
       });
       tracer("Matrice modifiée", "edit_square", selection.id, `${nb} droit${nb > 1 ? "s" : ""} modifié${nb > 1 ? "s" : ""} ; soumis à double validation.`);
       toast({
-        title: "Matrice soumise à validation",
+        title: t("Matrice soumise à validation"),
         description: ouverts
           ? `${nb} changement${nb > 1 ? "s" : ""} pour « ${selection.libelle} » ; ${ouverts} conflit${ouverts > 1 ? "s" : ""} SoD à justifier avant approbation.`
           : `${nb} changement${nb > 1 ? "s" : ""} pour « ${selection.libelle} » en attente du second valideur (quatre yeux).`,
@@ -216,7 +224,7 @@ export function RolesProvider({ donnees, children }: { donnees: RolesPermissions
       ajouterRole(role);
       setCreationOuverte(false);
       tracer("Rôle créé", "add_moderator", role.id, modele ? `Créé à partir du modèle « ${modele.libelle} ».` : "Créé avec un socle en lecture seule.");
-      toast({ title: "Rôle créé", description: `« ${libelle} » (${role.code}) ajouté au catalogue, sans membre pour l'instant.` });
+      toast({ title: t("Rôle créé"), description: t("« {libelle} » ({code}) ajouté au catalogue, sans membre pour l'instant.", { libelle, code: role.code }) });
     },
     dupliquer: () => {
       const libelle = `Copie de ${selection.libelle}`;
@@ -238,7 +246,7 @@ export function RolesProvider({ donnees, children }: { donnees: RolesPermissions
       };
       ajouterRole(role);
       tracer("Rôle dupliqué", "content_copy", role.id, `Copie de « ${selection.libelle} » (${selection.code}).`);
-      toast({ title: "Rôle dupliqué", description: `« ${libelle} » reprend la matrice de ${selection.code} ; ajustez-la avant toute affectation.` });
+      toast({ title: t("Rôle dupliqué"), description: t("« {libelle} » reprend la matrice de {code} ; ajustez-la avant toute affectation.", { libelle, code: selection.code }) });
     },
     enCours,
   };

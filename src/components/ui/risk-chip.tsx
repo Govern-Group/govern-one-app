@@ -1,5 +1,6 @@
 import { cn } from "@/lib/cn";
 import type { NiveauRisque } from "@/types/commun";
+import { Tr } from "@/i18n/client";
 
 export const NIVEAU_LIBELLES: Record<NiveauRisque, string> = {
   faible: "Faible",
@@ -43,7 +44,7 @@ export function RiskChip({ niveau, score, sur = 25, size = "md", className }: Pr
         className,
       )}
     >
-      {NIVEAU_LIBELLES[niveau]}
+      <Tr>{NIVEAU_LIBELLES[niveau]}</Tr>
       {score !== undefined && ` ${score}/${sur}`}
     </span>
   );

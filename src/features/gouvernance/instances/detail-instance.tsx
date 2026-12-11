@@ -6,18 +6,9 @@ import { ProgressBar } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { Administrateur, InstanceVue } from "@/types/gouvernance-instances";
 import { formatPct } from "../anneau";
-import {
-  AGREMENTS,
-  BOUTON_PETIT,
-  formatNote,
-  formatPart,
-  QUALITES,
-  STATUTS_CALENDRIER,
-  STATUTS_RECOMMANDATION,
-  tonAssiduite,
-  tonEcheance,
-} from "./commun";
+import { AGREMENTS, BOUTON_PETIT, formatNote, formatPart, QUALITES, STATUTS_CALENDRIER, STATUTS_RECOMMANDATION, tonAssiduite, tonEcheance } from "./commun";
 import { ModaleComposition } from "./modales";
+import { useT } from "@/i18n/client";
 
 const CARTE = "flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs";
 const TITRE_BLOC = "flex items-center gap-space-xs font-headline-sm text-body-lg font-semibold text-on-surface";
@@ -29,11 +20,12 @@ const ENTETE = "px-space-sm py-space-sm text-left font-caption text-caption font
 
 /** En-tête de l'instance sélectionnée et tableau de composition. */
 export function CompositionInstance({ instance, administrateurs }: { instance: InstanceVue; administrateurs: Administrateur[] }) {
+  const trad = useT();
   const [modale, setModale] = useState(false);
   const synthese: [string, string][] = [
     ["Président", `${instance.president.administrateur.civilite} ${instance.president.administrateur.nom}`],
     ["Secrétaire", instance.secretaire],
-    ["Quorum statutaire", `≥ ${instance.quorum.seuil} % — ${instance.quorum.reference}`],
+    ["Quorum statutaire", `≥ ${instance.quorum.seuil} % · ${instance.quorum.reference}`],
     ["Règle de majorité", instance.majorite],
   ];
 
@@ -47,7 +39,7 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-space-xs">
               <span className="rounded bg-secondary-fixed px-2 py-0.5 text-caption font-semibold text-on-secondary-fixed-variant">{instance.nature}</span>
-              <span className="tabular rounded bg-surface-container px-2 py-0.5 text-caption font-medium text-on-surface-variant">Sigle : {instance.sigle}</span>
+              <span className="tabular rounded bg-surface-container px-2 py-0.5 text-caption font-medium text-on-surface-variant">{trad("Sigle : {sigle}", { sigle: instance.sigle })}</span>
               <span
                 className={cn(
                   "inline-flex items-center gap-1 rounded px-2 py-0.5 text-caption font-semibold",
@@ -55,7 +47,7 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
                 )}
               >
                 <span className="material-symbols-outlined text-icon-xs">{instance.conformeIndependance ? "verified" : "error"}</span>
-                {instance.conformeIndependance ? "Composition conforme" : "Composition non conforme"}
+                {instance.conformeIndependance ? trad("Composition conforme") : trad("Composition non conforme")}
               </span>
             </div>
             <h2 id="instance-active" className="font-headline-md text-headline-md tracking-tight text-primary">
@@ -67,7 +59,7 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
         <div className="flex shrink-0 flex-wrap items-center gap-space-xs">
           <Link href={instance.prochaine?.href ?? "/gouvernance/reunions"} className={BOUTON_PETIT}>
             <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">event_note</span>
-            Séances de l&apos;instance
+            {trad("Séances de l'instance")}
           </Link>
           <button
             type="button"
@@ -75,7 +67,7 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
             className="flex h-8 items-center gap-1.5 rounded bg-primary-container px-space-md text-caption font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary"
           >
             <span className="material-symbols-outlined text-icon-sm">group_add</span>
-            Modifier la composition
+            {trad("Modifier la composition")}
           </button>
         </div>
       </div>
@@ -92,13 +84,17 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
       <div className="flex flex-wrap items-baseline justify-between gap-space-sm">
         <h3 className={TITRE_BLOC}>
           <span className="material-symbols-outlined text-icon-md text-primary">groups</span>
-          Composition
+          {trad("Composition")}
           <span className="tabular font-body-sm text-body-sm font-normal text-on-surface-variant">
-            — {instance.membres.length} membres, {instance.independants} indépendants ({formatPct(instance.partIndependants * 100)} %)
+            {trad("· {length} membres, {independants} indépendants ({formatPct} %)", {
+              length: instance.membres.length,
+              independants: instance.independants,
+              formatPct: formatPct(instance.partIndependants * 100),
+            })}
           </span>
         </h3>
         <span className="font-caption text-caption text-on-surface-variant">
-          Exigence : {instance.exigenceIndependance.libelle.toLowerCase()} (≥ {formatPart(instance.exigenceIndependance.part)})
+          {trad("Exigence : {v1} (≥ {formatPart})", { v1: instance.exigenceIndependance.libelle.toLowerCase(), formatPart: formatPart(instance.exigenceIndependance.part) })}
         </span>
       </div>
 
@@ -106,12 +102,24 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
         <table className="w-full min-w-200 border-collapse text-body-sm">
           <thead>
             <tr className="border-b border-line bg-surface-container-low/60">
-              <th scope="col" className={ENTETE}>Membre</th>
-              <th scope="col" className={ENTETE}>Qualité</th>
-              <th scope="col" className={ENTETE}>Rôle</th>
-              <th scope="col" className={ENTETE}>Mandat d&apos;administrateur</th>
-              <th scope="col" className={ENTETE}>Assiduité</th>
-              <th scope="col" className={ENTETE}>Compétences</th>
+              <th scope="col" className={ENTETE}>
+                {trad("Membre")}
+              </th>
+              <th scope="col" className={ENTETE}>
+                {trad("Qualité")}
+              </th>
+              <th scope="col" className={ENTETE}>
+                {trad("Rôle")}
+              </th>
+              <th scope="col" className={ENTETE}>
+                {trad("Mandat d'administrateur")}
+              </th>
+              <th scope="col" className={ENTETE}>
+                {trad("Assiduité")}
+              </th>
+              <th scope="col" className={ENTETE}>
+                {trad("Compétences")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -141,24 +149,24 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
                   </td>
                   <td className="px-space-sm py-space-sm">
                     <div className="flex flex-col items-start gap-1">
-                      <span className={cn("rounded px-1.5 py-0.5 text-tiny font-semibold", QUALITES[a.qualite].classes)}>{QUALITES[a.qualite].libelle}</span>
+                      <span className={cn("rounded px-1.5 py-0.5 text-tiny font-semibold", QUALITES[a.qualite].classes)}>{trad(QUALITES[a.qualite].libelle)}</span>
                       <span className={cn("flex items-center gap-0.5 text-caption whitespace-nowrap", agrement.classes)}>
                         <span className="material-symbols-outlined text-icon-xs">{agrement.icone}</span>
-                        {agrement.libelle}
+                        {trad(agrement.libelle)}
                       </span>
                     </div>
                   </td>
                   <td className="px-space-sm py-space-sm">
                     <div className="flex flex-col">
-                      <span className={cn("font-semibold", m.role === "president" ? "text-primary" : "text-on-surface")}>{m.role === "president" ? "Président(e)" : "Membre"}</span>
-                      <span className="tabular text-caption whitespace-nowrap text-on-surface-variant">depuis le {m.designationTexte}</span>
+                      <span className={cn("font-semibold", m.role === "president" ? "text-primary" : "text-on-surface")}>{m.role === "president" ? trad("Président(e)") : trad("Membre")}</span>
+                      <span className="tabular text-caption whitespace-nowrap text-on-surface-variant">{trad("depuis le {designationTexte}", { designationTexte: m.designationTexte })}</span>
                     </div>
                   </td>
                   <td className="px-space-sm py-space-sm">
                     <div className="flex flex-col gap-0.5">
-                      <span className="tabular text-caption whitespace-nowrap text-on-surface-variant">Nommé(e) le {m.nominationTexte}</span>
+                      <span className="tabular text-caption whitespace-nowrap text-on-surface-variant">{trad("Nommé(e) le {nominationTexte}", { nominationTexte: m.nominationTexte })}</span>
                       <span className="flex flex-wrap items-center gap-1">
-                        <span className="tabular font-semibold whitespace-nowrap text-on-surface">Fin : {m.finMandatTexte}</span>
+                        <span className="tabular font-semibold whitespace-nowrap text-on-surface">{trad("Fin : {finMandatTexte}", { finMandatTexte: m.finMandatTexte })}</span>
                         {m.joursAvantFin <= 365 && <span className={cn("tabular rounded px-1 py-0.5 text-tiny font-semibold", tonEcheance(m.joursAvantFin))}>J-{m.joursAvantFin}</span>}
                       </span>
                     </div>
@@ -172,10 +180,10 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
                           </span>
                           <span className={cn("tabular font-semibold", ton.texte)}>{formatPct(m.assiduite)} %</span>
                         </div>
-                        <ProgressBar value={m.assiduite} size="xs" barClassName={ton.barre} label={`Assiduité ${a.nom}`} />
+                        <ProgressBar value={m.assiduite} size="xs" barClassName={ton.barre} label={trad("Assiduité {nom}", { nom: a.nom })} />
                       </div>
                     ) : (
-                      <span className="text-caption text-on-surface-variant">Aucune séance</span>
+                      <span className="text-caption text-on-surface-variant">{trad("Aucune séance")}</span>
                     )}
                   </td>
                   <td className="px-space-sm py-space-sm">
@@ -197,11 +205,11 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
       <div className="flex flex-wrap items-center gap-x-space-md gap-y-1 rounded-lg bg-surface-container-low/60 px-space-md py-space-sm text-caption text-on-surface-variant">
         <span className="flex items-center gap-1 font-semibold text-on-surface">
           <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">record_voice_over</span>
-          Invités permanents :
+          {trad("Invités permanents :")}
         </span>
         {instance.invites.map((i) => (
           <span key={i.nom}>
-            <strong className="font-semibold text-on-surface">{i.nom}</strong> — {i.fonction}
+            <strong className="font-semibold text-on-surface">{i.nom}</strong> · {i.fonction}
           </span>
         ))}
       </div>
@@ -217,13 +225,14 @@ export function CompositionInstance({ instance, administrateurs }: { instance: I
 
 /** Attributions et textes de référence, calendrier annuel et évaluation de l'instance sélectionnée. */
 export function BlocsInstance({ instance }: { instance: InstanceVue }) {
+  const trad = useT();
   const ev = instance.evaluation;
   return (
     <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-2 2xl:grid-cols-3">
       <section aria-labelledby="attributions" className={CARTE}>
         <h3 id="attributions" className={TITRE_BLOC}>
           <span className="material-symbols-outlined text-icon-md text-primary">gavel</span>
-          Attributions
+          {trad("Attributions")}
         </h3>
         <ol className="flex flex-col gap-space-sm">
           {instance.attributions.map((t, i) => (
@@ -234,15 +243,15 @@ export function BlocsInstance({ instance }: { instance: InstanceVue }) {
           ))}
         </ol>
         <div className="flex flex-col gap-space-xs border-t border-line pt-space-md">
-          <span className="font-caption text-caption font-semibold tracking-wider text-on-surface-variant uppercase">Textes de référence</span>
+          <span className="font-caption text-caption font-semibold tracking-wider text-on-surface-variant uppercase">{trad("Textes de référence")}</span>
           {instance.referentiels.map((r, i) => (
             <Link key={r.code} href={r.href} className="group flex items-center gap-space-sm rounded-lg bg-surface-container-low px-space-sm py-1.5 transition-colors hover:bg-surface-container">
               <span className="material-symbols-outlined text-icon-sm text-primary">{i === 0 ? "menu_book" : "policy"}</span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-label-sm font-medium text-on-surface group-hover:text-primary">{r.titre}</span>
+                <span className="truncate text-label-sm font-medium text-on-surface group-hover:text-primary">{trad(r.titre)}</span>
                 <span className="tabular text-caption text-on-surface-variant">
                   {r.code} • {r.version} • {r.statut}
-                  {i === 0 && " • Charte de l'instance"}
+                  {i === 0 && trad(" • Charte de l'instance")}
                 </span>
               </span>
               <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">arrow_forward</span>
@@ -255,10 +264,10 @@ export function BlocsInstance({ instance }: { instance: InstanceVue }) {
         <div className="flex items-center justify-between gap-space-sm">
           <h3 id="calendrier" className={TITRE_BLOC}>
             <span className="material-symbols-outlined text-icon-md text-primary">calendar_month</span>
-            Calendrier 2025
+            {trad("Calendrier 2025")}
           </h3>
           <span className="tabular font-caption text-caption text-on-surface-variant">
-            {instance.calendrier.length} séances • min. {instance.seancesMinimum}/an
+            {trad("{length} séances • min. {seancesMinimum}/an", { length: instance.calendrier.length, seancesMinimum: instance.seancesMinimum })}
           </span>
         </div>
         <ul className="flex flex-col gap-space-xs">
@@ -278,21 +287,21 @@ export function BlocsInstance({ instance }: { instance: InstanceVue }) {
                     <span className="text-tiny text-on-surface-variant">{s.dateCourte.split(" ").slice(1).join(" ")}</span>
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-label-sm font-medium text-on-surface group-hover:text-primary">{s.libelle}</span>
+                    <span className="truncate text-label-sm font-medium text-on-surface group-hover:text-primary">{trad(s.libelle)}</span>
                     <span className="tabular text-caption text-on-surface-variant">
                       {s.reference}
-                      {s.nature === "extraordinaire" && " • Extraordinaire"}
-                      {s.seanceId && " • Dossier instruit"}
+                      {s.nature === "extraordinaire" && trad(" • Extraordinaire")}
+                      {s.seanceId && trad(" • Dossier instruit")}
                     </span>
                   </span>
-                  <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-tiny font-semibold", statut.classes)}>{statut.libelle}</span>
+                  <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-tiny font-semibold", statut.classes)}>{trad(statut.libelle)}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
         <Link href="/gouvernance/reunions" className="flex items-center gap-1 self-start text-caption font-semibold text-secondary hover:text-primary hover:underline">
-          Ouvrir l&apos;espace Réunions &amp; Séances
+          {trad("Ouvrir l'espace Réunions & Séances")}
           <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
         </Link>
       </section>
@@ -302,10 +311,10 @@ export function BlocsInstance({ instance }: { instance: InstanceVue }) {
           <div className="flex flex-col">
             <h3 id="evaluation" className={TITRE_BLOC}>
               <span className="material-symbols-outlined text-icon-md text-primary">rate_review</span>
-              Évaluation annuelle
+              {trad("Évaluation annuelle")}
             </h3>
             <span className="font-caption text-caption text-on-surface-variant">
-              {ev.exercice} • restituée le <span className="tabular">{ev.dateTexte}</span>
+              {trad("{exercice} • restituée le", { exercice: ev.exercice })} <span className="tabular">{ev.dateTexte}</span>
             </span>
           </div>
           <div className="flex shrink-0 items-baseline gap-0.5">
@@ -314,32 +323,32 @@ export function BlocsInstance({ instance }: { instance: InstanceVue }) {
           </div>
         </div>
         <p className="rounded-lg bg-surface-container-low px-space-sm py-1.5 text-caption text-on-surface-variant">
-          {ev.methode} — {ev.evaluateur}
+          {ev.methode} · {ev.evaluateur}
         </p>
         <ul className="flex flex-col gap-space-sm">
           {ev.criteres.map((c) => (
             <li key={c.libelle} className="flex flex-col gap-1">
               <div className="flex items-center justify-between gap-space-sm text-caption">
-                <span className="text-on-surface">{c.libelle}</span>
+                <span className="text-on-surface">{trad(c.libelle)}</span>
                 <span className="tabular font-semibold text-on-surface">{formatNote(c.note)}</span>
               </div>
-              <ProgressBar value={(c.note / 5) * 100} size="xs" barClassName={c.note >= 3.5 ? "bg-secondary" : "bg-warning"} label={c.libelle} />
+              <ProgressBar value={(c.note / 5) * 100} size="xs" barClassName={c.note >= 3.5 ? "bg-secondary" : "bg-warning"} label={trad(c.libelle)} />
             </li>
           ))}
         </ul>
         <div className="flex flex-col gap-space-xs border-t border-line pt-space-md">
-          <span className="font-caption text-caption font-semibold tracking-wider text-on-surface-variant uppercase">Plan d&apos;amélioration</span>
+          <span className="font-caption text-caption font-semibold tracking-wider text-on-surface-variant uppercase">{trad("Plan d'amélioration")}</span>
           {ev.recommandations.map((r) => (
             <div key={r.texte} className="flex items-start justify-between gap-space-sm text-body-sm text-on-surface">
-              <span>{r.texte}</span>
-              <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-tiny font-semibold", STATUTS_RECOMMANDATION[r.statut].classes)}>{STATUTS_RECOMMANDATION[r.statut].libelle}</span>
+              <span>{trad(r.texte)}</span>
+              <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-tiny font-semibold", STATUTS_RECOMMANDATION[r.statut].classes)}>{trad(STATUTS_RECOMMANDATION[r.statut].libelle)}</span>
             </div>
           ))}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-space-sm">
-          <span className="font-caption text-caption text-on-surface-variant">Prochaine : {ev.prochaine}</span>
+          <span className="font-caption text-caption text-on-surface-variant">{trad("Prochaine : {prochaine}", { prochaine: ev.prochaine })}</span>
           <Link href="/actions" className="flex items-center gap-1 text-caption font-semibold text-secondary hover:text-primary hover:underline">
-            Suivre dans Mes actions
+            {trad("Suivre dans Mes actions")}
             <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
           </Link>
         </div>

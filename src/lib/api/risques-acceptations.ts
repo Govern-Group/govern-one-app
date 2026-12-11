@@ -4,7 +4,7 @@ import { api } from "@/lib/server/backend";
 import type { UserView } from "@/types/api.gen";
 import type { AcceptationRisque, AcceptationsRisque } from "@/types/risques-acceptations";
 
-/* Acceptations d'un risque (`GET /risks/{id}/acceptances`) — lecture tolérante : réponse non typée dans l'OpenAPI. */
+/* Acceptations d'un risque (`GET /risks/{id}/acceptances`), lecture tolérante : réponse non typée dans l'OpenAPI. */
 
 type Brut = Record<string, unknown>;
 const texte = (v: unknown) => (typeof v === "string" ? v : "");
@@ -36,7 +36,7 @@ export async function getAcceptationsRisque(riskId: string): Promise<Acceptation
     api("GET /risks/{id}", { params: { id: riskId } }),
     api("GET /users").catch(() => [] as UserView[]),
   ]);
-  const nom = (id: string) => utilisateurs.find((u) => u._id === id)?.name ?? "—";
+  const nom = (id: string) => utilisateurs.find((u) => u._id === id)?.name ?? "–";
   const liste = (Array.isArray(brut) ? brut : ((brut as { items?: unknown[] })?.items ?? [])) as Brut[];
   const acceptations = liste.map((a) => versAcceptation(a, nom));
   const evaluation = (risque as typeof risque & { assessment?: { residual?: { level?: string } } | null }).assessment;

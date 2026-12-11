@@ -4,7 +4,7 @@ import type { ConsoleSignalements, EspaceDeclarations } from "@/types/anti-corru
 export const espaceDeclarations: EspaceDeclarations = {
   statutEthique: { declarationsEnAttente: 0 },
   campagne: {
-    titre: "Campagne Annuelle 2027 — Déclaration d'Intérêts & Liens",
+    titre: "Campagne Annuelle 2027 · Déclaration d'Intérêts & Liens",
     echeance: "31/01/2027",
     description:
       "Attestation obligatoire annuelle d'absence de conflit d'intérêts, d'activités annexes ou de mandats croisés pour l'exercice 2027 conformément aux exigences prudentielles.",
@@ -15,7 +15,7 @@ export const espaceDeclarations: EspaceDeclarations = {
   brouillon: {
     id: "DEF-2025-019",
     sens: "recu",
-    interlocuteur: "M. Amadou Fall — Directeur Grands Comptes",
+    interlocuteur: "M. Amadou Fall · Directeur Grands Comptes",
     organisation: "Société Sahélienne de BTP / Fournisseur référencé",
     valeur: 75000,
     devise: "XOF",
@@ -31,7 +31,7 @@ export const espaceDeclarations: EspaceDeclarations = {
       date: "10/12/2024",
       montant: 35000,
       devise: "XOF",
-      titre: "Déjeuner d'affaires — Cabinet KPMG",
+      titre: "Déjeuner d'affaires · Cabinet KPMG",
       contexte: "Hospitalité professionnelle (Bilan d'audit)",
       statut: "enregistre-sans-reserve",
       libelleJustificatif: "Consulter l'attestation KPMG",
@@ -41,7 +41,7 @@ export const espaceDeclarations: EspaceDeclarations = {
       date: "15/09/2024",
       montant: 120000,
       devise: "XOF",
-      titre: "Montre connectée — Fournisseur IT",
+      titre: "Montre connectée · Fournisseur IT",
       contexte: "Colis non sollicité en période d'appel d'offres",
       statut: "refuse-pool",
       libelleJustificatif: "Consulter le certificat de remise",
@@ -165,7 +165,7 @@ export const consoleSignalements: ConsoleSignalements = {
     },
     {
       id: "SIG-2025-03",
-      titre: "Suspicion de conflit d'intérêts non déclaré — Partenariat d'affacturage PME",
+      titre: "Suspicion de conflit d'intérêts non déclaré · Partenariat d'affacturage PME",
       typologie: "Conflit d'intérêts occulte",
       recuLe: "28/02/2025",
       anonymat: { libelle: "Identité déclarée", ton: "neutre" },
@@ -261,7 +261,7 @@ export const consoleSignalements: ConsoleSignalements = {
     },
     {
       id: "SIG-2025-01",
-      titre: "Cadeaux répétés d'un prestataire monétique à un acheteur — Filiale Cameroun",
+      titre: "Cadeaux répétés d'un prestataire monétique à un acheteur · Filiale Cameroun",
       typologie: "Avantage indu",
       recuLe: "21/01/2025",
       anonymat: { libelle: "Identité déclarée", ton: "neutre" },
@@ -301,11 +301,11 @@ export const consoleSignalements: ConsoleSignalements = {
       typologie: "Fraude aux achats",
       recuLe: "25/12/2024",
       anonymat: { libelle: "Anonymat strict", ton: "neutre" },
-      pastille: { libelle: "Clôturé — Sans suite", ton: "cloture" },
+      pastille: { libelle: "Clôturé · Sans suite", ton: "cloture" },
       filtre: "cloture",
       cloture: "Traité en 24j • Clôturé le 18/01/2025",
       detail: {
-        statutDossier: "Clôturé — Sans suite",
+        statutDossier: "Clôturé · Sans suite",
         hash: "b5bb9d8...8fe1",
         dateDepot: "25 Décembre 2024",
         canal: "Portail HTTPS/Tor",
@@ -336,11 +336,11 @@ export const consoleSignalements: ConsoleSignalements = {
       typologie: "Paiement de facilitation",
       recuLe: "02/10/2024",
       anonymat: { libelle: "Anonymat strict", ton: "neutre" },
-      pastille: { libelle: "Clôturé — Sanction", ton: "cloture" },
+      pastille: { libelle: "Clôturé · Sanction", ton: "cloture" },
       filtre: "cloture",
       cloture: "Traité en 61j • Clôturé le 02/12/2024",
       detail: {
-        statutDossier: "Clôturé — Sanction",
+        statutDossier: "Clôturé · Sanction",
         hash: "3e23e81...c6d9",
         dateDepot: "2 Octobre 2024",
         canal: "Portail HTTPS/Tor",

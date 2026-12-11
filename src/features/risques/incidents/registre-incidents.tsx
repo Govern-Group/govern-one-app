@@ -1,22 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
-import { Badge, Button, Drawer, Field, Input, Modal, Select, Textarea, useToast } from "@/components/ui";
+import { useRouter } from "next/navigation";
+import { useMemo, useState, type ReactNode } from "react";
+import { Badge, Field, Input, Select, Textarea, useToast, WizardModal } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatMillionsFcfa, formatNombre } from "@/lib/format";
 import type { EntiteFiltre } from "@/types/risques";
 import type { CategorieBale, GraviteIncident, IncidentDetaille, RegistreIncidents as Registre, StatutIncident } from "@/types/risques-incidents";
-import { BoutonReinitialiser, ChampRecherche, ENTETE_TABLEAU, Initiales, ListeDeroulante } from "../filtres-vue";
+import { BoutonReinitialiser, ChampRecherche, ENTETE_TABLEAU, ListeDeroulante } from "../filtres-vue";
 import { BOUTON_PRINCIPAL } from "../vue-commune";
 import { GRAVITE, STATUT_INCIDENT } from "./commun";
-import { SuiviIncidentApi } from "./incident-api";
+import { useT } from "@/i18n/client";
 
-type Props = { incidents: IncidentDetaille[]; categories: CategorieBale[]; entites: EntiteFiltre[]; suivi?: Registre["suivi"] };
+type Props = {
+  incidents: IncidentDetaille[];
+  categories: CategorieBale[];
+  entites: EntiteFiltre[];
+  synthese: Registre["synthese"];
+  /** Graphiques de pertes, affichés à partir de {@link SEUIL_GRAPHIQUES} incidents. */
+  graphiques?: ReactNode;
+};
+
+/** Nombre d’incidents à partir duquel les graphiques et les filtres s’affichent. */
+export const SEUIL_GRAPHIQUES = 3;
+
+/** Étapes du traitement d’un incident, dans l’ordre. */
+const ETAPES: StatutIncident[] = ["declare", "analyse", "remediation", "clos"];
+
+/** Barre d’avancement en quatre étapes. */
+function Avancement({ statut }: { statut: StatutIncident }) {
+  const trad = useT();
+  const rang = ETAPES.indexOf(statut);
+  return (
+    <div>
+      <div className="flex gap-0.5" aria-hidden>
+        {ETAPES.map((e, k) => (
+          <span key={e} className={cn("h-1.5 flex-1 rounded-full", k < rang || statut === "clos" ? "bg-primary-container" : k === rang ? "bg-secondary" : "bg-surface-container-high")} />
+        ))}
+      </div>
+      <div className="mt-1 text-caption text-on-surface">{trad(STATUT_INCIDENT[statut].libelle)}</div>
+    </div>
+  );
+}
 
 /** Lien vers la fiche du risque lié (référence affichée), ou mention sans risque lié. */
 function LienRisque({ incident, texte, className }: { incident: IncidentDetaille; texte?: string; className: string }) {
-  if (!incident.risqueId) return <span className="text-outline">Aucun risque lié</span>;
+  const trad = useT();
+  if (!incident.risqueId) return <span className="text-outline">{trad("Aucun risque lié")}</span>;
   return (
     <Link href={`/risques/${incident.risqueId}`} onClick={(e) => e.stopPropagation()} className={className}>
       {texte ?? incident.risqueReference ?? incident.risqueId}
@@ -27,15 +58,18 @@ function LienRisque({ incident, texte, className }: { incident: IncidentDetaille
 const GRAVITES = Object.keys(GRAVITE) as GraviteIncident[];
 const STATUTS = Object.keys(STATUT_INCIDENT) as StatutIncident[];
 
-/** Filtres, tableau des incidents et tiroir de détail. */
-export function RegistreIncidents({ incidents, categories, entites, suivi }: Props) {
-  const toast = useToast();
+/** Adresse de la page d’un incident. */
+export const lienIncident = (i: IncidentDetaille) => `/risques/incidents/${encodeURIComponent(i.id)}`;
+
+/** Filtres et tableau des incidents ; chaque ligne ouvre la page de l’incident. */
+export function RegistreIncidents({ incidents, categories, entites, synthese, graphiques }: Props) {
+  const trad = useT();
+  const router = useRouter();
   const [recherche, setRecherche] = useState("");
   const [categorie, setCategorie] = useState("");
   const [entite, setEntite] = useState("");
   const [gravite, setGravite] = useState("");
   const [statut, setStatut] = useState("");
-  const [ouvert, setOuvert] = useState<string | null>(null);
 
   const filtres = useMemo(() => {
     const q = recherche.trim().toLowerCase();
@@ -48,8 +82,6 @@ export function RegistreIncidents({ incidents, categories, entites, suivi }: Pro
         (!statut || i.statut === statut),
     );
   }, [incidents, recherche, categorie, entite, gravite, statut]);
-  const selection = incidents.find((i) => i.id === ouvert) ?? null;
-  const total = (f: (i: IncidentDetaille) => number) => filtres.reduce((t, i) => t + f(i), 0);
 
   const reinitialiser = () => {
     setRecherche("");
@@ -59,285 +91,270 @@ export function RegistreIncidents({ incidents, categories, entites, suivi }: Pro
     setStatut("");
   };
 
+  const nb = incidents.length;
+  const complet = nb >= SEUIL_GRAPHIQUES;
+  const aQualifier = incidents.filter((i) => i.statut === "declare");
+  const majeurs = incidents.filter((i) => i.gravite === "majeur" && i.statut !== "clos");
+  const clotures = incidents.filter((i) => i.api?.cloture && !i.api.cloture.valideePar);
+  const enRemediation = incidents.filter((i) => i.statut === "remediation");
+  const aFaire = [
+    aQualifier.length > 0 && {
+      cle: "qualifier",
+      icone: "fact_check",
+      ton: "warning" as const,
+      titre: trad("{n} incident(s) à qualifier", { n: aQualifier.length }),
+      liste: aQualifier,
+      action: trad("Qualifier"),
+    },
+    majeurs.length > 0 && {
+      cle: "majeurs",
+      icone: "crisis_alert",
+      ton: "danger" as const,
+      titre: trad("{n} incident(s) majeur(s) ouvert(s)", { n: majeurs.length }),
+      liste: majeurs,
+      action: trad("Voir"),
+    },
+    clotures.length > 0 && { cle: "clotures", icone: "task_alt", ton: "warning" as const, titre: trad("{n} clôture(s) à valider", { n: clotures.length }), liste: clotures, action: trad("Valider") },
+    enRemediation.length > 0 && {
+      cle: "remediation",
+      icone: "build",
+      ton: "neutre" as const,
+      titre: trad("{n} en remédiation", { n: enRemediation.length }),
+      liste: enRemediation,
+      action: trad("Suivre"),
+    },
+  ].filter((x) => !!x);
+  const brute = Math.round(synthese.perteBrute * 10) / 10;
+  const recuperee = Math.round(synthese.recuperation * 10) / 10;
+  const nette = Math.round(synthese.perteNette * 10) / 10;
+  const consommation = synthese.appetenceAnnuelle > 0 ? Math.min(Math.round((nette / synthese.appetenceAnnuelle) * 100), 100) : 0;
+  const parStatut = (st: StatutIncident) => incidents.filter((i) => i.statut === st).length;
+
   return (
     <>
-      <div className="space-y-space-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-space-xl shadow-xs">
-        <div className="grid grid-cols-1 items-center gap-space-sm md:grid-cols-12">
-          <div className="md:col-span-4">
-            <ChampRecherche label="Rechercher un incident" placeholder="Rechercher par référence, intitulé, risque lié, ligne métier..." value={recherche} onChange={setRecherche} />
+      <div className="grid grid-cols-1 gap-space-lg xl:grid-cols-[minmax(0,1fr)_28rem]">
+        <section className="rounded-2xl border border-line bg-surface-container-lowest p-space-lg">
+          <div className="flex items-baseline justify-between gap-space-sm">
+            <h2 className="text-body-lg font-semibold text-ink">{trad("À faire")}</h2>
+            <span className="text-caption text-on-surface-variant">{aFaire.length ? trad("{n} élément(s)", { n: aFaire.length }) : trad("Rien en attente")}</span>
           </div>
-          <div className="md:col-span-2">
-            <ListeDeroulante label="Catégorie Bâle" value={categorie} onChange={setCategorie}>
-              <option value="">Toutes catégories Bâle</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.libelle}
-                </option>
+          {aFaire.length ? (
+            <ul className="mt-space-sm flex flex-wrap gap-space-sm">
+              {aFaire.map((x) => (
+                <li key={x.cle} className="min-w-52 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => router.push(lienIncident(x.liste[0]))}
+                    className={cn(
+                      "flex w-full items-center gap-space-sm rounded-xl border px-space-md py-space-sm text-left transition-colors",
+                      x.ton === "danger"
+                        ? "border-error/30 bg-error-container/30 hover:bg-error-container/50"
+                        : x.ton === "warning"
+                          ? "border-warning-line bg-warning-tint hover:bg-warning-tint/70"
+                          : "border-line bg-forest-tint hover:bg-forest-tint/70",
+                    )}
+                  >
+                    <span aria-hidden className={cn("material-symbols-outlined text-icon-lg", x.ton === "danger" ? "text-error" : x.ton === "warning" ? "text-warning" : "text-primary-container")}>
+                      {x.icone}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-body-sm font-semibold text-ink">{x.titre}</span>
+                      <span className="block truncate font-mono text-caption text-on-surface-variant">{x.liste.map((i) => i.id).join(", ")}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 text-caption font-semibold text-primary-container">
+                      {x.action}
+                      <span aria-hidden className="material-symbols-outlined text-icon-sm">
+                        arrow_forward
+                      </span>
+                    </span>
+                  </button>
+                </li>
               ))}
-            </ListeDeroulante>
+            </ul>
+          ) : (
+            <p className="mt-space-sm text-body-sm text-on-surface-variant">{trad("Aucun incident n’attend de qualification ni de clôture.")}</p>
+          )}
+        </section>
+        <section className="rounded-2xl border border-line bg-surface-container-lowest p-space-lg">
+          <div className="flex items-baseline justify-between gap-space-sm">
+            <h2 className="text-body-lg font-semibold text-ink">{trad("Pertes")}</h2>
+            <span className="text-caption text-on-surface-variant tabular">{trad("{n} incident(s)", { n: nb })}</span>
           </div>
-          <div className="md:col-span-2">
-            <ListeDeroulante label="Entité" value={entite} onChange={setEntite}>
-              <option value="">Toutes entités</option>
-              {entites
-                .filter((e) => e.id !== "groupe")
-                .map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.libelle}
-                  </option>
+          {brute > 0 ? (
+            <>
+              <dl className="mt-space-sm grid grid-cols-3 gap-space-sm">
+                {(
+                  [
+                    [trad("Brutes"), brute, "text-ink"],
+                    [trad("Récupérées"), recuperee, "text-secondary"],
+                    [trad("Nettes"), nette, "text-ink"],
+                  ] as const
+                ).map(([libelle, montant, couleur]) => (
+                  <div key={libelle}>
+                    <dt className="text-caption text-on-surface-variant">{libelle}</dt>
+                    <dd className={cn("text-body-lg font-bold tabular", couleur)}>{formatMillionsFcfa(montant)}</dd>
+                  </div>
                 ))}
-            </ListeDeroulante>
-          </div>
-          <div className="md:col-span-2">
-            <ListeDeroulante label="Gravité" value={gravite} onChange={setGravite}>
-              <option value="">Toutes gravités</option>
-              {GRAVITES.map((g) => (
-                <option key={g} value={g}>
-                  {GRAVITE[g].libelle}
-                </option>
-              ))}
-            </ListeDeroulante>
-          </div>
-          <div className="md:col-span-2">
-            <ListeDeroulante label="Statut" value={statut} onChange={setStatut}>
-              <option value="">Tous statuts</option>
-              {STATUTS.map((s) => (
-                <option key={s} value={s}>
-                  {STATUT_INCIDENT[s].libelle}
-                </option>
-              ))}
-            </ListeDeroulante>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-space-sm border-t border-outline-variant/20 pt-space-xs font-caption text-caption text-outline">
-          <div className="flex flex-wrap items-center gap-space-md">
-            <span className="font-semibold text-primary tabular">{filtres.length} incidents</span>
-            <span>•</span>
-            <span className="tabular">Pertes brutes {formatMillionsFcfa(Math.round(total((i) => i.perteBrute) * 10) / 10)}</span>
-            <span>•</span>
-            <span className="tabular">Pertes nettes {formatMillionsFcfa(Math.round(total((i) => i.perteNette) * 10) / 10)}</span>
-          </div>
-          <BoutonReinitialiser onClick={reinitialiser} />
-        </div>
+              </dl>
+              {synthese.appetenceAnnuelle > 0 ? (
+                <div className="mt-space-sm">
+                  <div className="flex justify-between text-caption text-on-surface-variant">
+                    <span>{trad("Enveloppe de pertes nettes")}</span>
+                    <span className="tabular">{trad("{n} sur {e}", { n: formatMillionsFcfa(nette), e: formatMillionsFcfa(synthese.appetenceAnnuelle) })}</span>
+                  </div>
+                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-surface-container">
+                    <span
+                      className={cn("block h-2 rounded-full", consommation >= 100 ? "bg-error" : consommation >= 80 ? "bg-warning" : "bg-primary-container")}
+                      style={{ width: `${consommation}%` }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-space-sm text-caption text-on-surface-variant">{trad("Aucune enveloppe de pertes fixée.")}</p>
+              )}
+            </>
+          ) : (
+            <p className="mt-space-sm rounded-xl bg-surface-container-low p-space-md text-body-sm text-on-surface">
+              {nb ? trad("Aucune perte chiffrée pour l’instant. Les montants s’afficheront dès qu’un incident en déclare une.") : trad("Aucun incident déclaré.")}
+            </p>
+          )}
+        </section>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-outline-variant/40 bg-surface-container-lowest shadow-xs">
+      {complet && graphiques}
+
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface-container-lowest">
+        {complet && (
+          <div className="flex flex-wrap items-center gap-space-sm border-b border-surface-container px-space-md py-space-sm">
+            <div className="w-full max-w-xs">
+              <ChampRecherche label={trad("Rechercher un incident")} placeholder={trad("Rechercher un incident ou un risque")} value={recherche} onChange={setRecherche} />
+            </div>
+            {(["", ...STATUTS] as (StatutIncident | "")[]).map((st) => (
+              <button
+                key={st || "tous"}
+                type="button"
+                aria-pressed={statut === st}
+                onClick={() => setStatut(st)}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full border px-space-sm text-body-sm font-semibold transition-colors",
+                  statut === st ? "border-primary-container bg-primary-container text-on-primary" : "border-line bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low",
+                )}
+              >
+                {st ? trad(STATUT_INCIDENT[st].libelle) : trad("Tous")}
+                <span className="opacity-75 tabular">{st ? parStatut(st) : nb}</span>
+              </button>
+            ))}
+            <div className="ml-auto flex flex-wrap items-center gap-space-sm">
+              <ListeDeroulante label={trad("Catégorie")} value={categorie} onChange={setCategorie}>
+                <option value="">{trad("Toutes catégories")}</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {trad(c.libelle)}
+                  </option>
+                ))}
+              </ListeDeroulante>
+              <ListeDeroulante label={trad("Entité")} value={entite} onChange={setEntite}>
+                <option value="">{trad("Toutes entités")}</option>
+                {entites
+                  .filter((e) => e.id !== "groupe")
+                  .map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {trad(e.libelle)}
+                    </option>
+                  ))}
+              </ListeDeroulante>
+              <ListeDeroulante label={trad("Gravité")} value={gravite} onChange={setGravite}>
+                <option value="">{trad("Toutes gravités")}</option>
+                {GRAVITES.map((g) => (
+                  <option key={g} value={g}>
+                    {trad(GRAVITE[g].libelle)}
+                  </option>
+                ))}
+              </ListeDeroulante>
+              {(recherche || statut || categorie || entite || gravite) && <BoutonReinitialiser onClick={reinitialiser} />}
+            </div>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className={ENTETE_TABLEAU}>
-                <th className="w-36 px-4" scope="col">
-                  Réf. &amp; gravité
+                <th className="min-w-80 px-space-md" scope="col">
+                  {trad("Incident")}
                 </th>
-                <th className="min-w-72 px-3" scope="col">
-                  Incident &amp; catégorie Bâle
+                <th className="min-w-36 px-space-md" scope="col">
+                  {trad("Survenance")}
                 </th>
-                <th className="min-w-40 px-3" scope="col">
-                  Entité
+                <th className="min-w-28 px-space-md text-right" scope="col">
+                  {trad("Perte nette")}
                 </th>
-                <th className="min-w-28 px-3" scope="col">
-                  Survenance
-                </th>
-                <th className="min-w-32 px-3 text-right" scope="col">
-                  Perte nette
-                </th>
-                <th className="min-w-36 px-3" scope="col">
-                  Statut
+                <th className="w-44 px-space-md" scope="col">
+                  {trad("Avancement")}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-outline-variant/30 font-body-sm text-body-sm text-on-surface">
+            <tbody className="divide-y divide-surface-container text-body-sm text-on-surface">
               {filtres.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-space-xl text-center font-caption text-caption text-outline">
-                    Aucun incident ne correspond aux filtres sélectionnés.
+                  <td colSpan={4} className="px-space-md py-space-xl text-center text-caption text-outline">
+                    {nb ? trad("Aucun incident ne correspond aux filtres sélectionnés.") : trad("Aucun incident déclaré.")}
                   </td>
                 </tr>
               )}
-              {filtres.map((i) => {
-                const majeur = i.gravite === "majeur";
-                const st = STATUT_INCIDENT[i.statut];
-                return (
-                  <tr
-                    key={i.id}
-                    onClick={() => setOuvert(i.id)}
-                    className={cn(
-                      "group cursor-pointer transition-colors",
-                      majeur ? "border-l-4 border-l-error bg-error-container/10 hover:bg-error-container/20" : "hover:bg-surface-container-low/40",
-                    )}
-                  >
-                    <td className="px-4">
-                      <button
-                        type="button"
-                        className={cn("font-mono font-semibold whitespace-nowrap hover:underline", majeur ? "text-error" : "text-primary")}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOuvert(i.id);
-                        }}
-                      >
-                        {i.id}
-                      </button>
-                      <span className="mt-0.5 flex items-center gap-1.5 font-caption text-caption">
-                        <span className={cn("h-2 w-2 shrink-0 rounded-full", GRAVITE[i.gravite].point)} />
-                        <span className={cn(majeur ? "font-semibold text-error" : "text-on-surface-variant")}>{i.api ? i.api.graviteLibelle : GRAVITE[i.gravite].libelle}</span>
-                      </span>
-                    </td>
-                    <td className="px-3 py-3">
-                      <div className="font-label-md text-label-md font-semibold text-on-surface group-hover:text-primary">{i.titre}</div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-space-xs font-caption text-caption text-outline">
-                        <span>{i.categorieLibelle}</span>
-                        <span>•</span>
-                        <LienRisque incident={i} className="font-semibold text-secondary hover:underline" />
-                      </div>
-                    </td>
-                    <td className="px-3">
-                      <div className="font-label-sm text-label-sm">{i.entiteLibelle}</div>
-                      <div className="font-caption text-caption text-outline">{i.ligneMetier}</div>
-                    </td>
-                    <td className="px-3 tabular">
-                      <div className="font-label-sm text-label-sm">{i.survenance}</div>
-                      <div className="font-caption text-caption text-outline">Détecté le {i.detection.slice(0, 5)}</div>
-                    </td>
-                    <td className="px-3 text-right tabular">
-                      <div className="font-label-md text-label-md font-bold text-primary">{formatNombre(i.perteNette)} M</div>
-                      <div className="font-caption text-caption text-outline">Brute {formatNombre(i.perteBrute)} M</div>
-                    </td>
-                    <td className="px-3">
-                      <Badge tone={st.ton} icon={st.icone} size="sm" className="whitespace-nowrap">
-                        {st.libelle}
+              {filtres.map((i) => (
+                <tr key={i.id} onClick={() => router.push(lienIncident(i))} className="cursor-pointer transition-colors hover:bg-surface-container-low/60">
+                  <td className="px-space-md py-space-sm">
+                    <div className="flex flex-wrap items-center gap-space-xs">
+                      <span className="font-mono text-caption text-outline">{i.id}</span>
+                      <Badge tone={GRAVITE[i.gravite].ton} size="sm">
+                        {i.api ? i.api.graviteLibelle : trad(GRAVITE[i.gravite].libelle)}
                       </Badge>
-                      {i.declarationRegulateur && <div className="mt-1 font-caption text-caption text-error">Déclaré au superviseur</div>}
-                    </td>
-                  </tr>
-                );
-              })}
+                      {i.declarationRegulateur && (
+                        <Badge tone="danger" size="sm" icon="account_balance">
+                          {trad("Déclaré au superviseur")}
+                        </Badge>
+                      )}
+                    </div>
+                    <Link href={lienIncident(i)} onClick={(e) => e.stopPropagation()} className="mt-0.5 block font-semibold text-ink hover:underline">
+                      {trad(i.titre)}
+                    </Link>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-1 text-caption text-on-surface-variant">
+                      <span>{trad(i.categorieLibelle)}</span>
+                      <span>·</span>
+                      <LienRisque incident={i} className="font-semibold text-primary-container hover:underline" />
+                    </div>
+                  </td>
+                  <td className="px-space-md py-space-sm">
+                    <div className="tabular">{i.survenance}</div>
+                    <div className="text-caption text-on-surface-variant">{i.entiteLibelle}</div>
+                  </td>
+                  <td className={cn("px-space-md py-space-sm text-right font-semibold tabular", i.perteNette > 0 ? "text-ink" : "text-outline")}>
+                    {i.perteNette > 0 ? `${formatNombre(i.perteNette)} M` : "—"}
+                  </td>
+                  <td className="px-space-md py-space-sm">
+                    <Avancement statut={i.statut} />
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-      </div>
-
-      <Drawer
-        open={!!selection}
-        onClose={() => setOuvert(null)}
-        width="max-w-2xl"
-        title={selection ? `${selection.id} • ${selection.titre}` : ""}
-        description={selection ? `${selection.categorieLibelle} • ${selection.entiteLibelle}` : undefined}
-        footer={
-          selection && (
-            <>
-              {selection.risqueId && (
-                <Button variant="secondary" size="sm" icon="open_in_new" href={`/risques/${selection.risqueId}`}>
-                  Fiche du risque {selection.risqueReference ?? selection.risqueId}
-                </Button>
-              )}
-              <Button variant="secondary" size="sm" icon="task_alt" href="/actions">
-                Plan d&apos;actions
-              </Button>
-              {selection.statut !== "clos" && !selection.api && (
-                <Button
-                  size="sm"
-                  icon="lock"
-                  onClick={() => toast({ title: `Clôture de ${selection.id} soumise`, description: "La demande de clôture est transmise à la Direction des Risques pour validation (2nde ligne)." })}
-                >
-                  Demander la clôture
-                </Button>
-              )}
-            </>
-          )
-        }
-      >
-        {selection && (
-          <div className="space-y-space-lg">
-            <div className="flex flex-wrap items-center gap-space-sm">
-              <Badge tone={GRAVITE[selection.gravite].ton} size="md">
-                Gravité : {selection.api ? selection.api.graviteLibelle : GRAVITE[selection.gravite].libelle}
-              </Badge>
-              <Badge tone={STATUT_INCIDENT[selection.statut].ton} icon={STATUT_INCIDENT[selection.statut].icone} size="md">
-                {STATUT_INCIDENT[selection.statut].libelle}
-              </Badge>
-            </div>
-            <p className="font-body-md text-body-md text-on-surface">{selection.description}</p>
-            {selection.api && suivi && <SuiviIncidentApi incident={selection.api} gravites={suivi.gravites[selection.entite] ?? []} risques={suivi.risques} actions={suivi.actions} />}
-
-            <div className="grid grid-cols-3 divide-x divide-outline-variant/40 rounded-lg border border-outline-variant/40 bg-surface-container-low/50">
-              {(
-                [
-                  ["Perte brute", selection.perteBrute, "text-error"],
-                  ["Récupérations", selection.recuperation, "text-secondary"],
-                  ["Perte nette", selection.perteNette, "text-primary"],
-                ] as const
-              ).map(([libelle, montant, couleur]) => (
-                <div key={libelle} className="p-space-md">
-                  <div className="font-label-sm text-label-sm font-semibold tracking-wider text-outline uppercase">{libelle}</div>
-                  <div className={cn("mt-0.5 font-headline-sm text-headline-sm font-bold tabular", couleur)}>{formatNombre(montant)}</div>
-                  <div className="font-caption text-caption text-outline">M FCFA</div>
-                </div>
-              ))}
-            </div>
-
-            {selection.declarationRegulateur && (
-              <div className="flex items-center gap-space-sm rounded-lg border border-error/30 bg-error-container/20 p-space-md font-body-sm text-body-sm text-on-error-container">
-                <span className="material-symbols-outlined text-icon-md text-error">account_balance</span>
-                {selection.declarationRegulateur}
-              </div>
-            )}
-
-            <dl className="grid grid-cols-1 gap-x-space-lg gap-y-space-md sm:grid-cols-2">
-              {(
-                [
-                  ["Date de survenance", selection.survenance],
-                  ["Date de détection", selection.detection],
-                  ["Ligne métier", selection.ligneMetier],
-                  [
-                    "Risque du registre",
-                    <LienRisque
-                      key="r"
-                      incident={selection}
-                      texte={selection.risqueId ? `${selection.risqueReference ?? selection.risqueId} — ${selection.risqueLibelle}` : undefined}
-                      className="font-semibold text-secondary hover:underline"
-                    />,
-                  ],
-                ] as const
-              ).map(([terme, valeur]) => (
-                <div key={terme}>
-                  <dt className="font-label-sm text-label-sm font-semibold tracking-wider text-outline uppercase">{terme}</dt>
-                  <dd className="mt-0.5 font-body-sm text-body-sm text-on-surface tabular">{valeur}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div>
-              <h3 className="font-label-md text-label-md font-semibold text-primary">Analyse des causes</h3>
-              <p className="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">{selection.causes || "Non qualifié : causes à documenter."}</p>
-            </div>
-
-            <div>
-              <h3 className="font-label-md text-label-md font-semibold text-primary">Mesures correctives</h3>
-              <ul className="mt-space-xs space-y-space-xs">
-                {selection.mesures.map((m) => (
-                  <li key={m} className="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
-                    <span className="material-symbols-outlined text-icon-sm text-secondary">check_small</span>
-                    {m}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="flex items-center gap-space-sm border-t border-outline-variant/30 pt-space-md">
-              <Initiales initiales={selection.declarant.initiales} />
-              <div className="font-caption text-caption text-on-surface-variant">
-                Déclaré par <span className="font-semibold text-on-surface">{selection.declarant.nom}</span> • {selection.declarant.fonction}
-              </div>
-            </div>
-          </div>
+        {!complet && nb > 0 && (
+          <p className="flex items-center gap-space-xs border-t border-surface-container px-space-md py-space-sm text-caption text-on-surface-variant">
+            <span aria-hidden className="material-symbols-outlined text-icon-sm text-outline">
+              lightbulb
+            </span>
+            {trad("Les graphiques et les filtres apparaîtront à partir de {n} incidents.", { n: SEUIL_GRAPHIQUES })}
+          </p>
         )}
-      </Drawer>
+      </div>
     </>
   );
 }
 
 /** Bouton d'en-tête ouvrant le formulaire de déclaration d'un incident. */
 export function DeclarerIncident({ categories, entites }: { categories: CategorieBale[]; entites: EntiteFiltre[] }) {
+  const trad = useT();
   const toast = useToast();
   const [ouvert, setOuvert] = useState(false);
   const [titre, setTitre] = useState("");
@@ -348,13 +365,12 @@ export function DeclarerIncident({ categories, entites }: { categories: Categori
     setTitre("");
     setErreur("");
   };
-  const soumettre = (e: FormEvent) => {
-    e.preventDefault();
+  const soumettre = () => {
     if (!titre.trim()) {
       setErreur("Indiquez un intitulé pour l'incident.");
       return;
     }
-    toast({ title: "Incident déclaré", description: `« ${titre.trim()} » est enregistré sous la référence INC-2025-015 et transmis à la Direction des Risques.` });
+    toast({ title: trad("Incident déclaré"), description: trad("« {v1} » est enregistré sous la référence INC-2025-015 et transmis à la Direction des Risques.", { v1: titre.trim() }) });
     fermer();
   };
 
@@ -362,47 +378,48 @@ export function DeclarerIncident({ categories, entites }: { categories: Categori
     <>
       <button type="button" className={BOUTON_PRINCIPAL} onClick={() => setOuvert(true)}>
         <span className="material-symbols-outlined text-icon-md">add_alert</span>
-        <span>Déclarer un incident</span>
+        <span>{trad("Déclarer un incident")}</span>
       </button>
-      <Modal
+      <WizardModal
         open={ouvert}
         onClose={fermer}
         title="Déclarer un incident"
         description="Événement de risque opérationnel, perte avérée ou quasi-incident."
-        footer={
-          <>
-            <Button variant="secondary" size="sm" onClick={fermer}>
-              Annuler
-            </Button>
-            <Button size="sm" icon="send" type="submit" form="form-incident">
-              Déclarer
-            </Button>
-          </>
-        }
-      >
-        <form id="form-incident" onSubmit={soumettre} className="space-y-space-md">
-          <Field label="Intitulé" htmlFor="incident-titre" required error={erreur || undefined}>
-            <Input id="incident-titre" value={titre} invalid={!!erreur} onChange={(e) => setTitre(e.target.value)} placeholder="Ex. : Retrait frauduleux sur un GAB de Thiès" />
-          </Field>
-          <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2">
-            <Field label="Catégorie Bâle" htmlFor="incident-categorie">
-              <Select id="incident-categorie" className="w-full" options={categories.map((c) => ({ value: c.id, label: c.libelle }))} />
-            </Field>
-            <Field label="Entité" htmlFor="incident-entite">
-              <Select id="incident-entite" className="w-full" options={entites.filter((x) => x.id !== "groupe").map((x) => ({ value: x.id, label: x.libelle }))} />
-            </Field>
-            <Field label="Date de survenance" htmlFor="incident-date">
-              <Input id="incident-date" type="date" defaultValue="2025-03-17" />
-            </Field>
-            <Field label="Perte brute estimée (M FCFA)" htmlFor="incident-perte">
-              <Input id="incident-perte" inputMode="decimal" placeholder="0" />
-            </Field>
-          </div>
-          <Field label="Description" htmlFor="incident-description">
-            <Textarea id="incident-description" rows={3} placeholder="Circonstances, impacts constatés, premières mesures conservatoires..." />
-          </Field>
-        </form>
-      </Modal>
+        icon="add_alert"
+        onSubmit={soumettre}
+        steps={[
+          {
+            id: "incident",
+            label: "Déclarer un incident",
+            nextLabel: "Déclarer",
+            nextIcon: "send",
+            content: (
+              <>
+                <Field label={trad("Intitulé")} htmlFor="incident-titre" required error={erreur || undefined}>
+                  <Input id="incident-titre" value={titre} invalid={!!erreur} onChange={(e) => setTitre(e.target.value)} placeholder={trad("Ex. : Retrait frauduleux sur un GAB de Thiès")} />
+                </Field>
+                <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2">
+                  <Field label={trad("Catégorie Bâle")} htmlFor="incident-categorie">
+                    <Select id="incident-categorie" className="w-full" options={categories.map((c) => ({ value: c.id, label: c.libelle }))} />
+                  </Field>
+                  <Field label={trad("Entité")} htmlFor="incident-entite">
+                    <Select id="incident-entite" className="w-full" options={entites.filter((x) => x.id !== "groupe").map((x) => ({ value: x.id, label: x.libelle }))} />
+                  </Field>
+                  <Field label={trad("Date de survenance")} htmlFor="incident-date">
+                    <Input id="incident-date" type="date" defaultValue="2025-03-17" />
+                  </Field>
+                  <Field label={trad("Perte brute estimée (M FCFA)")} htmlFor="incident-perte">
+                    <Input id="incident-perte" inputMode="decimal" placeholder="0" />
+                  </Field>
+                </div>
+                <Field label={trad("Description")} htmlFor="incident-description">
+                  <Textarea id="incident-description" rows={3} placeholder={trad("Circonstances, impacts constatés, premières mesures conservatoires...")} />
+                </Field>
+              </>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }

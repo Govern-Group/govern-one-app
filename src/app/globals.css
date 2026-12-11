@@ -3,7 +3,7 @@
 @import "material-symbols/outlined.css" layer(base);
 
 /*
- * Design tokens Govern One — « Sovereign Institutional GRC ».
+ * Design tokens Govern One : « Sovereign Institutional GRC ».
  * Source : design/DESIGN.md + configuration Tailwind des exports Stitch.
  * Les noms reprennent ceux des maquettes Stitch : les classes du HTML
  * exporté (bg-primary-container, text-on-surface-variant, p-space-lg…)
@@ -68,6 +68,7 @@
   --color-forest-secondary: #2d6a4f;
   --color-forest-tint: #e8f1ec;
   --color-canvas: #f7f8f6;
+  --color-canvas-vert: #f3f5f3; /* fond vert très léger de l’accueil client */
   --color-ink: #1a1f1c;
   --color-ink-muted: #5b6660;
   --color-line: #dde3df;
@@ -94,19 +95,19 @@
   --color-risk-critique: #b42318;
   --color-risk-critique-fg: #ffffff;
 
-  /* Typographie : IBM Plex Sans auto-hébergée (@fontsource-variable/ibm-plex-sans) */
-  --font-plex: 'IBM Plex Sans Variable', 'IBM Plex Sans';
-  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-body-lg: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-body-md: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-body-sm: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-caption: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-headline-lg: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-headline-md: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-headline-sm: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-headline-xl: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-label-md: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-label-sm: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  /* Typographie : Inter auto-hébergée (@fontsource-variable/inter) */
+  --font-principale: 'Inter Variable', 'Inter';
+  --font-sans: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-body-lg: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-body-md: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-body-sm: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-caption: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-md: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-sm: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-headline-xl: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-label-md: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
+  --font-label-sm: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
 
   --text-body-lg: 16px;
   --text-body-lg--line-height: 24px;
@@ -223,23 +224,49 @@
 }
 
 @layer base {
-  html, body { margin: 0; padding: 0; }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
   body {
     background: var(--color-background);
     color: var(--color-on-surface);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
   /* Compatibilité avec le preflight Tailwind v3 des exports Stitch */
-  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-line); }
-  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
-  input::placeholder, textarea::placeholder { color: var(--color-outline); opacity: 1; }
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-line);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-outline);
+    opacity: 1;
+  }
 }
 
 /* Chiffres tabulaires pour montants, ratios, scores, références */
-@utility tabular { font-variant-numeric: tabular-nums; }
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Icônes : material-symbols/outlined.css, importé dans le layout racine */
-.material-symbols-outlined { user-select: none; }
-.icon-filled { font-variation-settings: "FILL" 1; }
+.material-symbols-outlined {
+  user-select: none;
+}
+.icon-filled {
+  font-variation-settings: "FILL" 1;
+}

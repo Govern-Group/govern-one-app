@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Icon, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { EtatSection, PieceJustificative, QuestionnaireTiers } from "@/types/externe";
+import { useT } from "@/i18n/client";
 
 const BADGE_OBLIGATOIRE = "rounded bg-error-container px-2 py-0.5 text-caption font-semibold text-on-error-container uppercase";
 
@@ -53,6 +54,7 @@ const TUILES: Record<EtatSection, { carte: string; numero: string; icone: string
 
 /** En-tête d'une question (numéro, titre, énoncé, mention obligatoire). */
 function EnTeteQuestion({ numero, titre, question }: { numero: string; titre: string; question: string }) {
+  const tr = useT();
   return (
     <div className="flex items-start justify-between gap-space-md">
       <div className="flex items-start gap-space-sm">
@@ -62,7 +64,7 @@ function EnTeteQuestion({ numero, titre, question }: { numero: string; titre: st
           <p className="mt-1 text-body-md text-on-surface-variant">{question}</p>
         </div>
       </div>
-      <span className={BADGE_OBLIGATOIRE}>Obligatoire</span>
+      <span className={BADGE_OBLIGATOIRE}>{tr("Obligatoire")}</span>
     </div>
   );
 }
@@ -92,6 +94,7 @@ type Props = {
 
 /** Questionnaire tiers : réponses de la section active, progression recalculée à la saisie et barre d'actions. */
 export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
+  const tr = useT();
   const toast = useToast();
   const [q21, setQ21] = useState(q.q21.reponse);
   const [piece, setPiece] = useState<PieceJustificative | null>(q.q21.piece);
@@ -109,10 +112,12 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
   const fichierRapport = useRef<HTMLInputElement>(null);
 
   /** Toute saisie déclenche la sauvegarde automatique. */
-  const saisir = <T,>(maj: (v: T) => void) => (v: T) => {
-    maj(v);
-    setEnregistrement(`Dernier enregistrement à ${heure()} (à l'instant)`);
-  };
+  const saisir =
+    <T,>(maj: (v: T) => void) =>
+    (v: T) => {
+      maj(v);
+      setEnregistrement(`Dernier enregistrement à ${heure()} (à l'instant)`);
+    };
 
   const completes = [
     q21 === "non" || (piece !== null && expiration.trim() !== "" && numeroCertif.trim() !== ""),
@@ -139,20 +144,20 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
 
   const enregistrer = () => {
     setEnregistrement(`Dernier enregistrement à ${heure()} (à l'instant)`);
-    toast({ title: "Brouillon enregistré", description: "Vos réponses sont horodatées et chiffrées (WORM)." });
+    toast({ title: tr("Brouillon enregistré"), description: tr("Vos réponses sont horodatées et chiffrées (WORM).") });
   };
 
   const sectionSuivante = () => {
     if (nbCompletes < completes.length) {
       toast({
-        title: "Section incomplète",
-        description: `${completes.length - nbCompletes} question(s) obligatoire(s) restent à compléter dans la section 2.`,
+        title: tr("Section incomplète"),
+        description: tr("{v1} question(s) obligatoire(s) restent à compléter dans la section 2.", { v1: completes.length - nbCompletes }),
         tone: "warning",
       });
       return;
     }
     const suivante = q.sections[q.sectionActive.numero];
-    toast({ title: "Section 2 enregistrée", description: `Passage à la section ${suivante.numero} « ${suivante.titre} ».` });
+    toast({ title: tr("Section 2 enregistrée"), description: tr("Passage à la section {numero} « {titre} ».", { numero: suivante.numero, titre: suivante.titre }) });
   };
 
   return (
@@ -164,21 +169,19 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
           <div className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
             <div className="mb-space-md flex items-center justify-between">
               <div className="flex items-center gap-space-sm">
-                <span className="text-headline-sm text-on-surface">Progression de la soumission</span>
+                <span className="text-headline-sm text-on-surface">{tr("Progression de la soumission")}</span>
                 <span className="tabular rounded-full bg-secondary-container px-2 py-0.5 text-label-sm font-semibold text-on-secondary-container">
-                  {pourcentage}% complété
+                  {tr("{pourcentage}% complété", { pourcentage })}
                 </span>
               </div>
-              <span className="tabular text-caption text-on-surface-variant">
-                {validees} sur {q.exigencesTotal} exigences validées
-              </span>
+              <span className="tabular text-caption text-on-surface-variant">{tr("{validees} sur {exigencesTotal} exigences validées", { validees, exigencesTotal: q.exigencesTotal })}</span>
             </div>
             <div
               role="progressbar"
               aria-valuenow={pourcentage}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label="Progression de la soumission"
+              aria-label={tr("Progression de la soumission")}
               className="mb-space-lg h-2 w-full overflow-hidden rounded-full bg-surface-container"
             >
               <div className="h-full rounded-full bg-secondary transition-all duration-500" style={{ width: `${pourcentage}%` }} />
@@ -196,7 +199,7 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                     onClick={() =>
                       s.etat !== "en-cours" &&
                       toast({
-                        title: `Section ${s.numero} — ${s.titre}`,
+                        title: `Section ${s.numero} · ${s.titre}`,
                         description: "Enregistrez la section active avant de changer de domaine.",
                         tone: "info",
                       })
@@ -207,7 +210,7 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                       <span className={cn("text-caption font-semibold", t.numero)}>{s.numero}</span>
                       <Icon name={t.nomIcone} size="sm" className={t.icone} />
                     </div>
-                    <span className={cn("line-clamp-1 text-label-sm font-semibold", t.titre)}>{s.titre}</span>
+                    <span className={cn("line-clamp-1 text-label-sm font-semibold", t.titre)}>{tr(s.titre)}</span>
                     <span className={cn("text-caption", t.statut)}>{s.statut}</span>
                   </button>
                 );
@@ -219,7 +222,7 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
             <div className="flex flex-col justify-between gap-space-sm pb-space-lg sm:flex-row sm:items-center">
               <div>
                 <span className="text-caption font-semibold tracking-wider text-secondary uppercase">{q.sectionActive.surtitre}</span>
-                <h2 className="text-headline-md font-semibold text-on-surface">{q.sectionActive.titre}</h2>
+                <h2 className="text-headline-md font-semibold text-on-surface">{tr(q.sectionActive.titre)}</h2>
               </div>
               <span className="inline-flex items-center gap-1 rounded bg-surface-container px-space-sm py-1 text-caption text-on-surface-variant">
                 <Icon name="security" size="sm" />
@@ -229,29 +232,19 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
 
             {/* Q 2.1 */}
             <CarteQuestion>
-              <EnTeteQuestion numero="Q 2.1" titre={q.q21.titre} question={q.q21.question} />
+              <EnTeteQuestion numero="Q 2.1" titre={tr(q.q21.titre)} question={q.q21.question} />
               <div className="mt-space-xs grid grid-cols-1 gap-space-md sm:grid-cols-2">
                 {q.q21.options.map((o) => {
                   const choisie = q21 === o.valeur;
                   return (
                     <label
                       key={o.valeur}
-                      className={cn(
-                        "flex cursor-pointer items-center gap-space-md rounded bg-surface-container-lowest p-space-md",
-                        choisie ? "shadow-xs" : "opacity-70 hover:opacity-100",
-                      )}
+                      className={cn("flex cursor-pointer items-center gap-space-md rounded bg-surface-container-lowest p-space-md", choisie ? "shadow-xs" : "opacity-70 hover:opacity-100")}
                     >
-                      <input
-                        className="h-4 w-4 accent-primary"
-                        name="q2_1"
-                        type="radio"
-                        value={o.valeur}
-                        checked={choisie}
-                        onChange={() => saisir(setQ21)(o.valeur)}
-                      />
+                      <input className="h-4 w-4 accent-primary" name="q2_1" type="radio" value={o.valeur} checked={choisie} onChange={() => saisir(setQ21)(o.valeur)} />
                       <div className="flex flex-col">
-                        <span className="text-label-md font-semibold text-on-surface">{o.titre}</span>
-                        <span className="text-caption text-on-surface-variant">{o.texte}</span>
+                        <span className="text-label-md font-semibold text-on-surface">{tr(o.titre)}</span>
+                        <span className="text-caption text-on-surface-variant">{tr(o.texte)}</span>
                       </div>
                     </label>
                   );
@@ -278,11 +271,9 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-space-sm">
                         <Icon name="verified" size="lg" className="text-secondary" />
-                        <span className="text-label-md font-semibold text-on-surface">Document justificatif déposé</span>
+                        <span className="text-label-md font-semibold text-on-surface">{tr("Document justificatif déposé")}</span>
                       </div>
-                      <span className="rounded bg-secondary-container px-2 py-0.5 text-caption font-semibold text-secondary">
-                        Horodaté &amp; Contrôlé SHA-256
-                      </span>
+                      <span className="rounded bg-secondary-container px-2 py-0.5 text-caption font-semibold text-secondary">{tr("Horodaté & Contrôlé SHA-256")}</span>
                     </div>
                     <div className="flex flex-col justify-between gap-space-md rounded bg-surface-container-low p-space-md sm:flex-row sm:items-center">
                       <div className="flex min-w-0 items-center gap-space-md">
@@ -301,11 +292,11 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                           className="flex items-center gap-1 rounded bg-surface-container px-space-md py-1.5 text-label-sm text-on-surface transition-colors hover:bg-surface-container-high"
                         >
                           <Icon name="visibility" size="sm" />
-                          Consulter
+                          {tr("Consulter")}
                         </button>
                         <button
                           type="button"
-                          aria-label="Supprimer le document"
+                          aria-label={tr("Supprimer le document")}
                           onClick={() => {
                             saisir(setPiece)(null);
                             toast({ title: "Document retiré", description: piece.nom, tone: "warning" });
@@ -324,8 +315,8 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                         <Icon name="upload_file" size="xl" />
                       </div>
                       <div>
-                        <span className="block text-label-md font-semibold text-on-surface">Certificat ou rapport d&apos;audit en vigueur</span>
-                        <span className="text-caption text-on-surface-variant">Fichier PDF émis par l&apos;organisme certificateur (Max 25 Mo)</span>
+                        <span className="block text-label-md font-semibold text-on-surface">{tr("Certificat ou rapport d'audit en vigueur")}</span>
+                        <span className="text-caption text-on-surface-variant">{tr("Fichier PDF émis par l'organisme certificateur (Max 25 Mo)")}</span>
                       </div>
                     </div>
                     <button
@@ -334,14 +325,14 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                       className="flex items-center gap-2 rounded bg-surface-container-lowest px-space-lg py-2 text-label-md font-semibold whitespace-nowrap text-on-surface shadow-xs transition-colors hover:bg-surface"
                     >
                       <Icon name="add_circle" />
-                      Déposer un fichier
+                      {tr("Déposer un fichier")}
                     </button>
                   </div>
                 )}
                 <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2">
                   <div>
                     <label htmlFor="q21-expiration" className="mb-1 block text-caption font-medium text-on-surface-variant">
-                      Date d&apos;expiration du certificat
+                      {tr("Date d'expiration du certificat")}
                     </label>
                     <div className="relative">
                       <input
@@ -356,7 +347,7 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                   </div>
                   <div>
                     <label htmlFor="q21-numero" className="mb-1 block text-caption font-medium text-on-surface-variant">
-                      Numéro de certification officiel
+                      {tr("Numéro de certification officiel")}
                     </label>
                     <input
                       id="q21-numero"
@@ -372,28 +363,21 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
 
             {/* Q 2.2 */}
             <CarteQuestion>
-              <EnTeteQuestion numero="Q 2.2" titre={q.q22.titre} question={q.q22.question} />
+              <EnTeteQuestion numero="Q 2.2" titre={tr(q.q22.titre)} question={q.q22.question} />
               <div className="flex flex-col gap-space-sm rounded bg-surface-container-lowest p-space-md shadow-xs">
                 <div className="flex items-center justify-between pb-space-xs text-on-surface-variant">
                   <div className="flex items-center gap-space-sm">
                     {FORMATS.map((f) => (
-                      <button
-                        key={f.icone}
-                        type="button"
-                        title={f.libelle}
-                        aria-label={f.libelle}
-                        onClick={() => formater(f.avant, f.apres)}
-                        className="flex hover:text-on-surface"
-                      >
+                      <button key={f.icone} type="button" title={tr(f.libelle)} aria-label={tr(f.libelle)} onClick={() => formater(f.avant, f.apres)} className="flex hover:text-on-surface">
                         <Icon name={f.icone} />
                       </button>
                     ))}
                   </div>
-                  <span className="font-mono text-caption text-outline">Formatage Markdown supporté</span>
+                  <span className="font-mono text-caption text-outline">{tr("Formatage Markdown supporté")}</span>
                 </div>
                 <textarea
                   ref={zoneTexte}
-                  aria-label={q.q22.titre}
+                  aria-label={tr(q.q22.titre)}
                   className="w-full resize-y bg-transparent text-body-md leading-relaxed text-on-surface outline-hidden"
                   rows={4}
                   maxLength={q.q22.longueurMax}
@@ -404,12 +388,12 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                   {q22Suffisante ? (
                     <span className="inline-flex items-center gap-1 text-caption text-secondary">
                       <Icon name="check" size="xs" />
-                      Spécification technique suffisante
+                      {tr("Spécification technique suffisante")}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-caption text-error">
                       <Icon name="error" size="xs" />
-                      Spécification insuffisante ({q.q22.longueurMin} caractères minimum)
+                      {tr("Spécification insuffisante ({longueurMin} caractères minimum)", { longueurMin: q.q22.longueurMin })}
                     </span>
                   )}
                   <span className="tabular font-mono text-caption text-on-surface-variant">
@@ -421,7 +405,7 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
 
             {/* Q 2.3 */}
             <CarteQuestion>
-              <EnTeteQuestion numero="Q 2.3" titre={q.q23.titre} question={q.q23.question} />
+              <EnTeteQuestion numero="Q 2.3" titre={tr(q.q23.titre)} question={q.q23.question} />
               <div className="flex flex-col gap-space-lg rounded bg-surface-container-lowest p-space-lg shadow-xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-space-sm">
@@ -431,16 +415,11 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                       aria-checked={praActif}
                       aria-label={q.q23.libelleOui}
                       onClick={() => saisir(setPraActif)(!praActif)}
-                      className={cn(
-                        "relative flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors",
-                        praActif ? "bg-primary" : "bg-outline-variant",
-                      )}
+                      className={cn("relative flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors", praActif ? "bg-primary" : "bg-outline-variant")}
                     >
                       <span className={cn("h-5 w-5 rounded-full bg-on-primary shadow-xs transition-all", praActif && "ml-auto")} />
                     </button>
-                    <span className="text-label-md font-semibold text-on-surface">
-                      {praActif ? q.q23.libelleOui : "Non, aucun PRA testé au cours des 12 derniers mois"}
-                    </span>
+                    <span className="text-label-md font-semibold text-on-surface">{praActif ? q.q23.libelleOui : tr("Non, aucun PRA testé au cours des 12 derniers mois")}</span>
                   </div>
                   {praActif && <span className="text-caption font-semibold text-secondary">{q.q23.dernierExercice}</span>}
                 </div>
@@ -453,7 +432,7 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                       ].map((c) => (
                         <div key={c.id} className="flex flex-col gap-space-xs rounded bg-surface-container-low p-space-md">
                           <label htmlFor={`q23-${c.id}`} className="text-caption font-medium text-on-surface-variant uppercase">
-                            {c.libelle}
+                            {tr(c.libelle)}
                           </label>
                           <div className="flex items-center gap-space-sm">
                             <input
@@ -463,23 +442,18 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                               value={c.valeur}
                               onChange={(e) => saisir(c.maj)(e.target.value)}
                             />
-                            <span className="text-caption whitespace-nowrap text-on-surface-variant">{c.note}</span>
+                            <span className="text-caption whitespace-nowrap text-on-surface-variant">{tr(c.note)}</span>
                           </div>
                         </div>
                       ))}
                     </div>
                     <div className="flex flex-col items-center justify-between gap-space-md rounded bg-surface-container-low p-space-lg sm:flex-row">
                       <div className="flex items-center gap-space-md">
-                        <div
-                          className={cn(
-                            "flex h-10 w-10 items-center justify-center rounded",
-                            rapport ? "bg-tertiary-fixed text-tertiary" : "bg-surface-container-high text-on-surface-variant",
-                          )}
-                        >
+                        <div className={cn("flex h-10 w-10 items-center justify-center rounded", rapport ? "bg-tertiary-fixed text-tertiary" : "bg-surface-container-high text-on-surface-variant")}>
                           <Icon name={rapport ? "description" : "upload_file"} size="xl" />
                         </div>
                         <div>
-                          <span className="block text-label-md font-semibold text-on-surface">{q.q23.rapport.titre}</span>
+                          <span className="block text-label-md font-semibold text-on-surface">{tr(q.q23.rapport.titre)}</span>
                           <span className="text-caption text-on-surface-variant">{rapport ?? q.q23.rapport.texte}</span>
                         </div>
                       </div>
@@ -503,7 +477,7 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                         className="flex items-center gap-2 rounded bg-surface-container-lowest px-space-lg py-2 text-label-md font-semibold whitespace-nowrap text-on-surface shadow-xs transition-colors hover:bg-surface"
                       >
                         <Icon name={rapport ? "sync" : "add_circle"} />
-                        {rapport ? "Remplacer le fichier" : "Déposer un fichier"}
+                        {rapport ? tr("Remplacer le fichier") : tr("Déposer un fichier")}
                       </button>
                     </div>
                   </>
@@ -513,27 +487,19 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
 
             {/* Q 2.4 */}
             <CarteQuestion>
-              <EnTeteQuestion numero="Q 2.4" titre={q.q24.titre} question={q.q24.question} />
+              <EnTeteQuestion numero="Q 2.4" titre={tr(q.q24.titre)} question={q.q24.question} />
               <div className="mt-space-xs grid grid-cols-1 gap-space-sm">
                 {q.q24.reponses.map((r) => {
                   const coche = cases[r.id];
                   return (
                     <label
                       key={r.id}
-                      className={cn(
-                        "flex cursor-pointer items-start gap-space-md rounded bg-surface-container-lowest p-space-md",
-                        coche ? "shadow-xs" : "opacity-70 hover:opacity-100",
-                      )}
+                      className={cn("flex cursor-pointer items-start gap-space-md rounded bg-surface-container-lowest p-space-md", coche ? "shadow-xs" : "opacity-70 hover:opacity-100")}
                     >
-                      <input
-                        className="mt-1 h-4 w-4 rounded accent-primary"
-                        type="checkbox"
-                        checked={coche}
-                        onChange={(e) => saisir(setCases)({ ...cases, [r.id]: e.target.checked })}
-                      />
+                      <input className="mt-1 h-4 w-4 rounded accent-primary" type="checkbox" checked={coche} onChange={(e) => saisir(setCases)({ ...cases, [r.id]: e.target.checked })} />
                       <div className="flex flex-col">
-                        <span className="text-label-md font-semibold text-on-surface">{r.titre}</span>
-                        <span className="text-body-sm text-on-surface-variant">{r.texte}</span>
+                        <span className="text-label-md font-semibold text-on-surface">{tr(r.titre)}</span>
+                        <span className="text-body-sm text-on-surface-variant">{tr(r.texte)}</span>
                       </div>
                     </label>
                   );
@@ -545,12 +511,12 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
         {colonne}
       </div>
 
-      <aside aria-label="Actions réglementaires" className="fixed right-0 bottom-0 left-0 z-40 bg-surface-container-lowest px-gutter-desktop py-space-md shadow-bar">
+      <aside aria-label={tr("Actions réglementaires")} className="fixed right-0 bottom-0 left-0 z-40 bg-surface-container-lowest px-gutter-desktop py-space-md shadow-bar">
         <div className="mx-auto flex max-w-content flex-col items-center justify-between gap-space-md md:flex-row">
           <div className="flex items-center gap-space-md">
             <div className="flex items-center gap-space-xs text-secondary">
               <Icon name="cloud_done" />
-              <span className="text-caption font-semibold">Sauvegarde automatique active</span>
+              <span className="text-caption font-semibold">{tr("Sauvegarde automatique active")}</span>
             </div>
             <span className="text-caption text-outline">•</span>
             <span className="text-caption text-on-surface-variant" aria-live="polite">
@@ -560,11 +526,11 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
           <div className="hidden items-center gap-space-sm rounded bg-surface-container px-space-md py-1 xl:flex">
             <Icon name={nbCompletes === completes.length ? "check_box" : "indeterminate_check_box"} size="sm" className="text-secondary" />
             <span className="text-label-sm font-medium text-on-surface">
-              Section {q.sectionActive.numero} :{" "}
+              {tr("Section {numero} :", { numero: q.sectionActive.numero })}{" "}
               <strong className="tabular">
                 {nbCompletes} / {completes.length}
               </strong>{" "}
-              questions complétées
+              {tr("questions complétées")}
             </span>
           </div>
           <div className="flex w-full items-center justify-end gap-space-md md:w-auto">
@@ -574,24 +540,24 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
               className="flex items-center gap-1.5 rounded bg-surface-container px-space-md py-2 text-label-md font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
             >
               <Icon name="save" size="sm" />
-              Enregistrer brouillon
+              {tr("Enregistrer brouillon")}
             </button>
             <button
               type="button"
               onClick={sectionSuivante}
               className="flex items-center gap-1.5 rounded bg-secondary px-space-lg py-2 text-label-md font-semibold text-on-secondary shadow-xs transition-all hover:opacity-95"
             >
-              <span>Section suivante</span>
+              <span>{tr("Section suivante")}</span>
               <Icon name="arrow_forward" size="sm" />
             </button>
             <button
               type="button"
               disabled
-              title="Toutes les sections (1 à 5) doivent être validées à 100% avant la signature finale."
+              title={tr("Toutes les sections (1 à 5) doivent être validées à 100% avant la signature finale.")}
               className="hidden cursor-not-allowed items-center gap-1.5 rounded bg-surface-container-high px-space-md py-2 text-label-md font-semibold text-outline opacity-60 sm:inline-flex"
             >
               <Icon name="draw" size="sm" />
-              <span>Signature eIDAS</span>
+              <span>{tr("Signature eIDAS")}</span>
             </button>
           </div>
         </div>

@@ -73,7 +73,7 @@ export const incidents: Incident[] = [
   },
   {
     id: "INC-2025-004",
-    titre: "Détournement de fonds en caisse — agence Dakar Médina",
+    titre: "Détournement de fonds en caisse · agence Dakar Médina",
     description: "Manipulation des arrêtés de caisse par un caissier principal sur sept semaines, révélée lors d'un inventaire inopiné.",
     categorie: "fraude-interne",
     ligneMetier: "Banque de détail",

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { useToast } from "@/components/ui";
 import type { Delegation, RegistreDelegations } from "@/types/gouvernance-delegations";
 import { dateFr } from "./outils";
+import { useT } from "@/i18n/client";
 
 export type Modale = { type: "nouvelle" } | { type: "revoquer"; id: string } | { type: "prolonger"; id: string } | null;
 
@@ -25,6 +26,7 @@ const AUTEUR = "A. Okonkwo (RCCI)";
 
 /** État local du registre (ajouts, révocations, prolongations sur les données simulées). */
 export function DelegationsProvider({ registre, children }: { registre: RegistreDelegations; children: ReactNode }) {
+  const t = useT();
   const toast = useToast();
   const [delegations, setDelegations] = useState(registre.delegations);
   const [selectionId, setSelectionId] = useState(registre.delegations[0]?.id ?? "");
@@ -42,8 +44,8 @@ export function DelegationsProvider({ registre, children }: { registre: Registre
       setSelectionId(d.id);
       setModale(null);
       toast({
-        title: `Délégation ${d.id} enregistrée`,
-        description: `Statut : ${d.statut === "active" ? "active" : "planifiée"}. L'acte est prêt pour la signature électronique qualifiée.`,
+        title: t("Délégation {id} enregistrée", { id: d.id }),
+        description: t("Statut : {v1}. L'acte est prêt pour la signature électronique qualifiée.", { v1: d.statut === "active" ? "active" : "planifiée" }),
       });
     },
     [toast],
@@ -58,13 +60,13 @@ export function DelegationsProvider({ registre, children }: { registre: Registre
                 ...d,
                 statut: "revoquee",
                 revocation: { date: registre.dateReference, motif },
-                historique: [...d.historique, { date: aujourdhui, libelle: `Délégation révoquée — ${motif}`, auteur: AUTEUR, icone: "block" }],
+                historique: [...d.historique, { date: aujourdhui, libelle: t("Délégation révoquée · {motif}", { motif }), auteur: AUTEUR, icone: "block" }],
               }
             : d,
         ),
       );
       setModale(null);
-      toast({ title: `Délégation ${id} révoquée`, description: "Le délégataire et les contreparties bancaires vont être notifiés.", tone: "warning" });
+      toast({ title: t("Délégation {id} révoquée", { id }), description: t("Le délégataire et les contreparties bancaires vont être notifiés."), tone: "warning" });
     },
     [aujourdhui, registre.dateReference, toast],
   );
@@ -74,12 +76,12 @@ export function DelegationsProvider({ registre, children }: { registre: Registre
       setDelegations((l) =>
         l.map((d) =>
           d.id === id
-            ? { ...d, fin, historique: [...d.historique, { date: aujourdhui, libelle: `Prolongation jusqu'au ${dateFr(fin)} (avenant à signer)`, auteur: AUTEUR, icone: "update" }] }
+            ? { ...d, fin, historique: [...d.historique, { date: aujourdhui, libelle: t("Prolongation jusqu'au {v1} (avenant à signer)", { v1: dateFr(fin) }), auteur: AUTEUR, icone: "update" }] }
             : d,
         ),
       );
       setModale(null);
-      toast({ title: `Délégation ${id} prolongée`, description: `Nouvelle échéance : ${dateFr(fin)}. Avenant envoyé en signature eIDAS.` });
+      toast({ title: t("Délégation {id} prolongée", { id }), description: t("Nouvelle échéance : {v1}. Avenant envoyé en signature eIDAS.", { v1: dateFr(fin) }) });
     },
     [aujourdhui, toast],
   );

@@ -109,7 +109,7 @@ export async function getExportsReels(): Promise<ExportsReels> {
     (api("GET /users/me/mfa") as Promise<unknown>).catch(() => null) as Promise<Brut | null>,
   ]);
   const details = await Promise.all(liste_.map((e) => (api("GET /exports/{id}", { params: { id: texte(e.id ?? e._id) } }) as Promise<unknown>).then((d) => d as Brut).catch(() => e)));
-  const nom = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "—");
+  const nom = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "–");
 
   const parDossier = new Map<string, { objets: number; octets: number }>();
   for (const o of liste((objets as Brut | null)?.objects)) {

@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { getLangueRequete } from "@/i18n/serveur";
 import type { Routes } from "@/types/api.gen";
 import { lireSession } from "./session";
 
@@ -73,7 +74,8 @@ export async function appelBrut<K extends keyof Routes>(route: K, opts: Options<
   const base = urlApi();
   if (!base) throw new Error("API_URL n'est pas configurée : l'application est en mode données mockées.");
   const [methode, chemin] = (route as string).split(" ");
-  const headers: Record<string, string> = { Accept: "application/json", ...opts.headers };
+  // Langue de l’utilisateur transmise à l’API (messages et contenus dans cette langue quand elle les propose).
+  const headers: Record<string, string> = { Accept: "application/json", "Accept-Language": await getLangueRequete(), ...opts.headers };
 
   if (opts.authentifie !== false) {
     const session = await lireSession();
@@ -125,6 +127,16 @@ export function libelleErreur(e: unknown): string {
     case "RECENT_MFA_REQUIRED":
       return "Cette action demande une confirmation récente de votre second facteur.";
     default:
-      return e.message;
+      return [e.message, ...reglesEnErreur(e.details)].join(" ");
   }
+}
+
+/** Règles de saisie non respectées, quand l’API les détaille (`errors: [{ field, rule }]`). */
+function reglesEnErreur(details: unknown): string[] {
+  const erreurs = (details as { errors?: unknown } | undefined)?.errors;
+  if (!Array.isArray(erreurs)) return [];
+  return erreurs
+    .map((x) => x as { field?: unknown; rule?: unknown })
+    .filter((x) => typeof x.field === "string" && typeof x.rule === "string")
+    .map((x) => `${x.field} : ${x.rule}.`);
 }

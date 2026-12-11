@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useId } from "react";
-import { Icon, useToast } from "@/components/ui";
+import { useId, useState } from "react";
+import { Button, Icon, Modal, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { useMenuDeroulant } from "./use-menu-deroulant";
+import { useT } from "@/i18n/client";
+import { CADRE } from "@/i18n/en/cadre";
 
 export type EntreeMenu = { href: string; label: string; icon: string; description?: string };
 
@@ -31,6 +33,21 @@ export function MenuUtilisateur({ prenom, nom, initiales, fonction, email, role,
   const { ouvert, setOuvert, conteneur, surToucheMenu } = useMenuDeroulant();
   const menuId = useId();
   const toast = useToast();
+  const t = useT(CADRE);
+  const [confirmation, setConfirmation] = useState(false);
+  const [deconnexionEnCours, setDeconnexionEnCours] = useState(false);
+
+  function deconnecter() {
+    if (deconnexionReelle) {
+      setDeconnexionEnCours(true);
+      // /deconnexion est un Route Handler (efface le cookie de session) : navigation complète voulue.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/deconnexion");
+      return;
+    }
+    setConfirmation(false);
+    toast({ title: t("Déconnexion simulée"), description: t("Aucune authentification réelle dans cette démonstration."), tone: "warning" });
+  }
 
   const entree =
     "flex w-full items-center gap-space-md rounded-lg px-space-md py-space-sm text-left text-body-sm text-on-surface transition-colors hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-hidden";
@@ -40,7 +57,7 @@ export function MenuUtilisateur({ prenom, nom, initiales, fonction, email, role,
       <button
         type="button"
         aria-haspopup="menu"
-        aria-label={`Compte de ${prenom} ${nom}`}
+        aria-label={t("Compte de {nom}", { nom: `${prenom} ${nom}` })}
         aria-expanded={ouvert}
         aria-controls={menuId}
         onClick={() => setOuvert((o) => !o)}
@@ -54,7 +71,7 @@ export function MenuUtilisateur({ prenom, nom, initiales, fonction, email, role,
             <span className="text-label-sm font-semibold text-on-surface">
               {prenom} {nom}
             </span>
-            {verifie && <Icon name="verified" size="xs" className="text-primary" title="Accréditation eIDAS active" />}
+            {verifie && <Icon name="verified" size="xs" className="text-primary" title={t("Accréditation eIDAS active")} />}
           </span>
           <span className="max-w-42.5 truncate text-mini text-on-surface-variant">{fonction}</span>
         </span>
@@ -65,7 +82,7 @@ export function MenuUtilisateur({ prenom, nom, initiales, fonction, email, role,
         <div
           id={menuId}
           role="menu"
-          aria-label="Menu du compte"
+          aria-label={t("Menu du compte")}
           onKeyDown={surToucheMenu}
           className="absolute top-full right-0 z-50 mt-space-sm w-80 rounded-xl border border-line bg-surface-container-lowest shadow-popover"
         >
@@ -102,11 +119,11 @@ export function MenuUtilisateur({ prenom, nom, initiales, fonction, email, role,
               className={entree}
               onClick={() => {
                 setOuvert(false);
-                toast({ title: "Support réglementaire", description: "Votre correspondant Govern One vous recontactera sous 4 h ouvrées.", tone: "info" });
+                toast({ title: t("Support réglementaire"), description: t("Votre correspondant Govern One vous recontactera sous 4 h ouvrées."), tone: "info" });
               }}
             >
               <Icon name="help_outline" className="text-on-surface-variant" />
-              <span className="font-medium">Aide &amp; support</span>
+              <span className="font-medium">{t("Aide & support")}</span>
             </button>
             <button
               type="button"
@@ -114,21 +131,42 @@ export function MenuUtilisateur({ prenom, nom, initiales, fonction, email, role,
               className={cn(entree, "text-danger hover:bg-danger-tint focus:bg-danger-tint")}
               onClick={() => {
                 setOuvert(false);
-                if (deconnexionReelle) {
-                  // /deconnexion est un Route Handler (efface le cookie de session) : navigation complète voulue.
-                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                  window.location.assign("/deconnexion");
-                  return;
-                }
-                toast({ title: "Déconnexion simulée", description: "Aucune authentification réelle dans cette démonstration.", tone: "warning" });
+                setConfirmation(true);
               }}
             >
               <Icon name="logout" />
-              <span className="font-medium">Se déconnecter</span>
+              <span className="font-medium">{t("Se déconnecter")}</span>
             </button>
           </div>
         </div>
       )}
+
+      <Modal
+        open={confirmation}
+        onClose={() => !deconnexionEnCours && setConfirmation(false)}
+        title="Se déconnecter ?"
+        className="max-w-md"
+        footer={
+          <>
+            <Button variant="secondary" type="button" disabled={deconnexionEnCours} onClick={() => setConfirmation(false)}>
+              {t("Annuler")}
+            </Button>
+            <Button variant="danger" type="button" icon="logout" disabled={deconnexionEnCours} onClick={deconnecter}>
+              {deconnexionEnCours ? t("Déconnexion…") : t("Se déconnecter")}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex items-start gap-space-md">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger-tint text-danger">
+            <Icon name="logout" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-space-xs">
+            <p className="text-body-md text-on-surface">{t("Vous allez fermer votre session sur cet appareil.")}</p>
+            <p className="text-body-sm text-on-surface-variant">{t("Vos autres sessions restent ouvertes. Pour revenir, il faudra vous reconnecter.")}</p>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useT } from "@/i18n/client";
+import { CADRE } from "@/i18n/en/cadre";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
@@ -52,10 +54,35 @@ export function CadreRepliable({ largeur = "standard", className, children }: { 
   );
 }
 
-/** Bouton de repli / dépli de la barre latérale. */
-export function BoutonRepli({ className }: { className?: string }) {
-  const { replie, basculer } = useContext(ContexteRepli);
-  const libelle = replie ? "Déplier le menu" : "Replier le menu";
+const sansAbonnement = () => () => {};
+
+/** Bouton de repli / dépli de la barre latérale. `icone` : bouton carré sans libellé (barre flottante). */
+export function BoutonRepli({ className, variante = "ligne" }: { className?: string; variante?: "ligne" | "icone" }) {
+  const contexte = useContext(ContexteRepli);
+  // La barre latérale s’hydrate dans un Suspense, parfois après la restauration de la préférence par le cadre :
+  // pendant sa propre hydratation, le bouton rend l’état serveur (déplié), puis l’état réel aussitôt après.
+  const hydrate = useSyncExternalStore(
+    sansAbonnement,
+    () => true,
+    () => false,
+  );
+  const replie = hydrate && contexte.replie;
+  const { basculer } = contexte;
+  const t = useT(CADRE);
+  const libelle = replie ? t("Déplier le menu") : t("Replier le menu");
+  if (variante === "icone")
+    return (
+      <button
+        type="button"
+        onClick={basculer}
+        aria-expanded={!replie}
+        aria-label={libelle}
+        title={libelle}
+        className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-container-lowest text-ink-muted transition-colors hover:bg-surface-container-low hover:text-ink", className)}
+      >
+        <Icon name={replie ? "left_panel_open" : "left_panel_close"} size="md" />
+      </button>
+    );
   return (
     <button
       type="button"
@@ -70,7 +97,7 @@ export function BoutonRepli({ className }: { className?: string }) {
       )}
     >
       <Icon name={replie ? "left_panel_open" : "left_panel_close"} />
-      <span className="group-data-[replie=true]/cadre:hidden">Replier le menu</span>
+      <span className="group-data-[replie=true]/cadre:hidden">{t("Replier le menu")}</span>
     </button>
   );
 }

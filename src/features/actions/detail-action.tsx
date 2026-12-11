@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import type { ActionOperationnelle, EchangeAction, PreuveJointe } from "@/types/actions";
 import { OperationsActionApi } from "./operations-api";
 import { PRIORITES } from "./styles";
+import { useT } from "@/i18n/client";
 
 const ICONE_BOUTON = "w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container transition-colors";
 
@@ -29,6 +30,7 @@ function horodatage() {
 
 /** Panneau de détail de l'action sélectionnée : preuves, fil d'avancement et clôture. */
 export function DetailAction({ action, aujourdHui }: { action: ActionOperationnelle; aujourdHui?: string }) {
+  const t = useT();
   const toast = useToast();
   const { detail } = action;
   const [preuves, setPreuves] = useState<PreuveJointe[]>(detail.preuves);
@@ -44,7 +46,7 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
     if (!fichiers?.length) return;
     const nouvelles = Array.from(fichiers).map((f) => ({ nom: f.name, icone: iconeFichier(f.name), taille: tailleMo(f.size), mention: "En attente de scellement" }));
     setPreuves((l) => [...l, ...nouvelles]);
-    toast({ title: nouvelles.length > 1 ? `${nouvelles.length} livrables joints` : "Livrable joint", description: "L'empreinte SHA-256 sera horodatée à la soumission." });
+    toast({ title: nouvelles.length > 1 ? `${nouvelles.length} livrables joints` : "Livrable joint", description: t("L'empreinte SHA-256 sera horodatée à la soumission.") });
   };
 
   const deposer = (e: DragEvent<HTMLLabelElement>) => {
@@ -56,12 +58,12 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
   const publier = () => {
     const texte = note.trim();
     if (!texte) {
-      toast({ title: "Note vide", description: "Saisissez une note de suivi avant de publier.", tone: "warning" });
+      toast({ title: t("Note vide"), description: t("Saisissez une note de suivi avant de publier."), tone: "warning" });
       return;
     }
     setEchanges((l) => [...l, { auteur: "Adesuwa Okonkwo (RCCI)", date: horodatage(), message: texte, validateur: true }]);
     setNote("");
-    toast({ title: "Note publiée", description: `Ajoutée au fil d'avancement de ${action.id}.` });
+    toast({ title: t("Note publiée"), description: t("Ajoutée au fil d'avancement de {id}.", { id: action.id }) });
   };
 
   return (
@@ -71,16 +73,16 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="font-caption text-caption font-bold px-2 py-0.5 rounded bg-primary-container text-on-primary tabular">{action.id}</span>
-              <span className={cn("px-2 py-0.5 rounded-full font-caption text-caption", PRIORITES[action.priorite].classes)}>{PRIORITES[action.priorite].libelle}</span>
+              <span className={cn("px-2 py-0.5 rounded-full font-caption text-caption", PRIORITES[action.priorite].classes)}>{t(PRIORITES[action.priorite].libelle)}</span>
             </div>
             {api ? (
-              <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-caption text-caption">{api.statutLibelle}</span>
+              <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-caption text-caption">{t(api.statutLibelle)}</span>
             ) : (
               <div className="flex items-center gap-1 text-on-surface-variant">
                 <button
                   className={ICONE_BOUTON}
-                  title="Historique d'audit"
-                  aria-label="Historique d'audit"
+                  title={t("Historique d'audit")}
+                  aria-label={t("Historique d'audit")}
                   type="button"
                   onClick={() => toast({ title: "Historique d'audit", description: `Journal horodaté de ${action.id} exporté vers votre espace.`, tone: "info" })}
                 >
@@ -88,8 +90,8 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
                 </button>
                 <button
                   className={ICONE_BOUTON}
-                  title="Partager"
-                  aria-label="Partager"
+                  title={t("Partager")}
+                  aria-label={t("Partager")}
                   type="button"
                   onClick={() => toast({ title: "Lien de partage copié", description: `Accès restreint aux intervenants de ${action.id}.`, tone: "info" })}
                 >
@@ -101,7 +103,7 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
           <h2 className="font-headline-sm text-headline-sm text-primary font-bold">{action.titreCourt}</h2>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-caption text-caption">
             <span className="material-symbols-outlined text-icon-sm text-secondary">verified_user</span>
-            <span>Objet rattaché :</span>
+            <span>{t("Objet rattaché :")}</span>
             <Link href={action.objet.href} className="font-semibold text-primary hover:underline">
               {action.objet.libelleDetail}
             </Link>
@@ -109,42 +111,42 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
         </div>
         <div className="grid grid-cols-2 gap-space-md p-space-md rounded-xl bg-surface-container-low font-body-sm text-body-sm">
           <div>
-            <span className="font-caption text-caption uppercase text-on-surface-variant block mb-0.5">Responsable Exécution</span>
+            <span className="font-caption text-caption uppercase text-on-surface-variant block mb-0.5">{t("Responsable Exécution")}</span>
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-primary font-bold text-mini shrink-0">{detail.executant.initiales}</div>
-              <span className="font-medium text-on-surface">{detail.executant.libelle}</span>
+              <span className="font-medium text-on-surface">{t(detail.executant.libelle)}</span>
             </div>
           </div>
           <div>
-            <span className="font-caption text-caption uppercase text-on-surface-variant block mb-0.5">Validateur / Bénéficiaire</span>
+            <span className="font-caption text-caption uppercase text-on-surface-variant block mb-0.5">{t("Validateur / Bénéficiaire")}</span>
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-mini shrink-0">{detail.validateur.initiales}</div>
-              <span className="font-medium text-on-surface">{detail.validateur.libelle}</span>
+              <span className="font-medium text-on-surface">{t(detail.validateur.libelle)}</span>
             </div>
           </div>
         </div>
         <div className="space-y-1.5">
-          <span className="font-caption text-caption uppercase tracking-wider text-on-surface-variant font-semibold">Description &amp; Objectifs d&apos;atténuation</span>
-          <p className="font-body-sm text-body-sm text-on-surface leading-relaxed">{detail.description}</p>
+          <span className="font-caption text-caption uppercase tracking-wider text-on-surface-variant font-semibold">{t("Description & Objectifs d'atténuation")}</span>
+          <p className="font-body-sm text-body-sm text-on-surface leading-relaxed">{t(detail.description)}</p>
         </div>
         <div className="space-y-2 p-space-md rounded-xl bg-surface-container-low">
           <div className="flex items-center justify-between text-body-sm">
-            <span className="font-label-md text-label-md font-semibold text-primary">Avancement opérationnel</span>
-            <span className="font-bold text-secondary tabular">{detail.avancement}% réalisé</span>
+            <span className="font-label-md text-label-md font-semibold text-primary">{t("Avancement opérationnel")}</span>
+            <span className="font-bold text-secondary tabular">{t("{avancement}% réalisé", { avancement: detail.avancement })}</span>
           </div>
           <div className="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
             <div className="bg-secondary h-2 rounded-full transition-all duration-500" style={{ width: `${detail.avancement}%` }} />
           </div>
           <div className="flex justify-between font-caption text-caption text-on-surface-variant">
-            <span className="tabular">Début : {detail.debut}</span>
-            <span className={cn("font-semibold tabular", echeanceDepassee ? "text-error" : "text-on-surface")}>Échéance finale : {action.echeance}</span>
+            <span className="tabular">{t("Début : {debut}", { debut: detail.debut })}</span>
+            <span className={cn("font-semibold tabular", echeanceDepassee ? "text-error" : "text-on-surface")}>{t("Échéance finale : {echeance}", { echeance: action.echeance })}</span>
           </div>
         </div>
         {api && detail.preuves.length > 0 && (
           <div className="space-y-space-sm">
             <span className="font-label-md text-label-md font-semibold text-primary flex items-center gap-1.5">
               <span className="material-symbols-outlined text-icon-md text-secondary">task</span>
-              <span>Preuves liées</span>
+              <span>{t("Preuves liées")}</span>
             </span>
             {detail.preuves.map((p, i) => (
               <div key={`${p.nom}-${i}`} className="p-space-sm rounded-lg bg-surface-container-low flex items-center gap-2.5">
@@ -164,7 +166,7 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
             <div className="flex items-center justify-between">
               <span className="font-label-md text-label-md font-semibold text-primary flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-icon-md text-secondary">task</span>
-                <span>Preuves opposables jointes</span>
+                <span>{t("Preuves opposables jointes")}</span>
               </span>
               <span className="font-caption text-caption text-on-surface-variant">{detail.referentielPreuves}</span>
             </div>
@@ -186,7 +188,7 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
               </div>
               <div>
                 <p className="font-label-md text-label-md font-medium text-primary">
-                  Glissez votre livrable ou <span className="text-secondary underline">parcourez vos fichiers</span>
+                  {t("Glissez votre livrable ou")} <span className="text-secondary underline">{t("parcourez vos fichiers")}</span>
                 </p>
                 <p className="font-caption text-caption text-on-surface-variant mt-0.5">{detail.aideDepot}</p>
               </div>
@@ -216,8 +218,8 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
                     <button
                       className="w-7 h-7 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors"
                       type="button"
-                      title="Télécharger"
-                      aria-label={`Télécharger ${p.nom}`}
+                      title={t("Télécharger")}
+                      aria-label={t("Télécharger {nom}", { nom: p.nom })}
                       onClick={() => toast({ title: "Téléchargement lancé", description: p.nom, tone: "info" })}
                     >
                       <span className="material-symbols-outlined text-icon-md">download</span>
@@ -229,8 +231,8 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
           </div>
         )}
         <div className="space-y-3 pt-2">
-          <span className="font-caption text-caption uppercase tracking-wider text-on-surface-variant font-semibold">Fil d&apos;avancement &amp; Échanges d&apos;audit</span>
-          {api && echanges.length === 0 && <p className="font-body-sm text-body-sm text-on-surface-variant">Aucun point d’avancement pour l’instant.</p>}
+          <span className="font-caption text-caption uppercase tracking-wider text-on-surface-variant font-semibold">{t("Fil d'avancement & Échanges d'audit")}</span>
+          {api && echanges.length === 0 && <p className="font-body-sm text-body-sm text-on-surface-variant">{t("Aucun point d’avancement pour l’instant.")}</p>}
           {echanges.length > 0 && (
             <div className="flex flex-col gap-3">
               {echanges.map((e, i) => (
@@ -250,9 +252,9 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
                 <textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  aria-label="Note de suivi"
+                  aria-label={t("Note de suivi")}
                   className="w-full p-2.5 rounded-lg bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-hidden focus:ring-1 focus:ring-primary-container resize-none"
-                  placeholder="Ajouter une note de suivi d'avancement ou consigne d'audit..."
+                  placeholder={t("Ajouter une note de suivi d'avancement ou consigne d'audit...")}
                   rows={2}
                 />
               </div>
@@ -260,14 +262,14 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
                 <label className="h-8 px-2.5 rounded text-on-surface-variant hover:bg-surface-container font-caption text-caption flex items-center gap-1.5 transition-colors cursor-pointer">
                   <input type="file" className="sr-only" onChange={(e) => ajouterFichiers(e.target.files)} />
                   <span className="material-symbols-outlined text-icon-sm">attach_file</span>
-                  <span>Joindre note</span>
+                  <span>{t("Joindre note")}</span>
                 </label>
                 <button
                   className="h-8 px-4 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-medium transition-colors"
                   type="button"
                   onClick={publier}
                 >
-                  Publier
+                  {t("Publier")}
                 </button>
               </div>
             </div>
@@ -287,7 +289,7 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
               }
             >
               <span className="material-symbols-outlined text-icon-md">verified</span>
-              <span>Proposer la clôture avec preuve (Visa RCCI requis)</span>
+              <span>{t("Proposer la clôture avec preuve (Visa RCCI requis)")}</span>
             </button>
             <button
               className="w-full h-9 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-medium flex items-center justify-center gap-2 transition-colors"
@@ -295,7 +297,7 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
               onClick={() => toast({ title: "Brouillon enregistré", description: `Avancement de ${action.id} sauvegardé.` })}
             >
               <span className="material-symbols-outlined text-icon-sm">save</span>
-              <span>Enregistrer le brouillon d&apos;avancement</span>
+              <span>{t("Enregistrer le brouillon d'avancement")}</span>
             </button>
           </div>
         )}
@@ -304,8 +306,8 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
         <div className="p-space-md rounded-xl bg-surface-container-low flex items-center gap-3 text-on-surface-variant">
           <span className="material-symbols-outlined text-secondary text-icon-xl shrink-0">encrypted</span>
           <div className="flex flex-col text-mini leading-tight">
-            <span className="font-semibold text-primary">Intégrité &amp; Horodatage eIDAS Certifiés</span>
-            <span className="text-on-surface-variant">Conforme BCEAO Circulaire 003-2020 / IIA Standard 2500 · Réf Hash: {detail.hash}</span>
+            <span className="font-semibold text-primary">{t("Intégrité & Horodatage eIDAS Certifiés")}</span>
+            <span className="text-on-surface-variant">{t("Conforme BCEAO Circulaire 003-2020 / IIA Standard 2500 · Réf Hash: {hash}", { hash: detail.hash })}</span>
           </div>
         </div>
       )}

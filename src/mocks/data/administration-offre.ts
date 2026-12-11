@@ -32,10 +32,10 @@ export const offreSouscrite: OffreSouscrite = {
   lignes: [
     { libelle: "Socle Govern One Enterprise", detail: "150 sièges, 5 entités, 500 Go de preuves, 500 requêtes Govern AI / mois", montantHt: 79_200_000 },
     { libelle: "Sièges supplémentaires (+25)", detail: "Extension souscrite le 01/09/2024", montantHt: 9_600_000 },
-    { libelle: "Pack LCB-FT UEMOA — multi-entités", detail: "Option : Sénégal & Côte d'Ivoire", montantHt: 9_600_000 },
+    { libelle: "Pack LCB-FT UEMOA · multi-entités", detail: "Option : Sénégal & Côte d'Ivoire", montantHt: 9_600_000 },
   ],
   hebergement: "Zone UEMOA (Dakar Tier-III)",
-  sla: "99,9 % — support 24/7",
+  sla: "99,9 % · support 24/7",
   interlocuteur: { nom: "Claire Mensah", fonction: "Gestionnaire de compte Govern One", email: "c.mensah@govern-one.africa" },
 };
 
@@ -56,15 +56,15 @@ export const modulesOffre: ModuleOffre[] = [
 
 /** Situation contractuelle de chaque pack du catalogue (par identifiant de pack). */
 export const situationPacks: Record<string, { etat: EtatModule; detail: string; prixAnnuelHt?: number }> = {
-  "bceao-gouvernance": { etat: "inclus", detail: "Inclus dans le socle — 4 entités" },
+  "bceao-gouvernance": { etat: "inclus", detail: "Inclus dans le socle · 4 entités" },
   "cdp-rgpd": { etat: "inclus", detail: "Inclus dans le socle" },
-  "lcb-ft-uemoa": { etat: "option", detail: "Option souscrite — Sénégal & Côte d'Ivoire", prixAnnuelHt: 9_600_000 },
+  "lcb-ft-uemoa": { etat: "option", detail: "Option souscrite · Sénégal & Côte d'Ivoire", prixAnnuelHt: 9_600_000 },
   "dora-cyber": { etat: "essai", detail: "Bêta assistée gratuite jusqu'au 30/06/2025" },
   "cobac-controle-interne": { etat: "disponible", detail: "Recommandé pour la Filiale Cameroun", prixAnnuelHt: 7_200_000 },
   "gabac-lcb-ft-cemac": { etat: "disponible", detail: "Recommandé pour la Filiale Cameroun", prixAnnuelHt: 6_600_000 },
   "acpr-controle-interne": { etat: "disponible", detail: "Recommandé pour le Bureau Paris", prixAnnuelHt: 6_000_000 },
   "anti-corruption-sapin": { etat: "disponible", detail: "Disponible en option", prixAnnuelHt: 4_800_000 },
-  "bale-icaap": { etat: "disponible", detail: "Offre régulée — sur devis" },
+  "bale-icaap": { etat: "disponible", detail: "Offre régulée · sur devis" },
 };
 
 /** Quotas de l'offre ; la consommation des sièges, entités et requêtes Govern AI vient des modules concernés. */
@@ -105,13 +105,13 @@ export const lignesComparaison: LigneComparaison[] = [
 
 const HOLDING = "Groupe Atlantique (Holding)";
 const abonnement2024 = [
-  { libelle: "Socle Govern One Enterprise — trimestre", quantite: 1, prixUnitaireHt: 19_800_000 },
-  { libelle: "Pack LCB-FT UEMOA (Sénégal) — trimestre", quantite: 1, prixUnitaireHt: 2_100_000 },
+  { libelle: "Socle Govern One Enterprise · trimestre", quantite: 1, prixUnitaireHt: 19_800_000 },
+  { libelle: "Pack LCB-FT UEMOA (Sénégal) · trimestre", quantite: 1, prixUnitaireHt: 2_100_000 },
 ];
 const abonnement2025 = [
-  { libelle: "Socle Govern One Enterprise — trimestre", quantite: 1, prixUnitaireHt: 19_800_000 },
-  { libelle: "Sièges supplémentaires (+25) — trimestre", quantite: 1, prixUnitaireHt: 2_400_000 },
-  { libelle: "Pack LCB-FT UEMOA multi-entités — trimestre", quantite: 1, prixUnitaireHt: 2_400_000 },
+  { libelle: "Socle Govern One Enterprise · trimestre", quantite: 1, prixUnitaireHt: 19_800_000 },
+  { libelle: "Sièges supplémentaires (+25) · trimestre", quantite: 1, prixUnitaireHt: 2_400_000 },
+  { libelle: "Pack LCB-FT UEMOA multi-entités · trimestre", quantite: 1, prixUnitaireHt: 2_400_000 },
 ];
 
 /** Historique de facturation, du plus récent au plus ancien. */
@@ -119,7 +119,7 @@ export const factures: Facture[] = [
   {
     numero: "FAC-2025-0096",
     type: "abonnement",
-    objet: "Abonnement Enterprise — T2 2025",
+    objet: "Abonnement Enterprise · T2 2025",
     periode: "01/04/2025 – 30/06/2025",
     annee: 2025,
     emission: "17/03/2025",
@@ -145,7 +145,7 @@ export const factures: Facture[] = [
   {
     numero: "FAC-2025-0058",
     type: "prestation",
-    objet: "Formation des administrateurs — Douala",
+    objet: "Formation des administrateurs · Douala",
     periode: "Janvier 2025",
     annee: 2025,
     emission: "20/01/2025",
@@ -158,7 +158,7 @@ export const factures: Facture[] = [
   {
     numero: "FAC-2025-0021",
     type: "abonnement",
-    objet: "Abonnement Enterprise — T1 2025",
+    objet: "Abonnement Enterprise · T1 2025",
     periode: "01/01/2025 – 31/03/2025",
     annee: 2025,
     emission: "02/01/2025",
@@ -171,7 +171,7 @@ export const factures: Facture[] = [
   {
     numero: "FAC-2024-0468",
     type: "abonnement",
-    objet: "Abonnement Enterprise — T4 2024",
+    objet: "Abonnement Enterprise · T4 2024",
     periode: "01/10/2024 – 31/12/2024",
     annee: 2024,
     emission: "01/10/2024",
@@ -179,12 +179,12 @@ export const factures: Facture[] = [
     entite: HOLDING,
     statut: "payee",
     suivi: "Réglée le 28/10/2024 par virement",
-    lignes: [...abonnement2024, { libelle: "Sièges supplémentaires (+25) — trimestre", quantite: 1, prixUnitaireHt: 2_400_000 }],
+    lignes: [...abonnement2024, { libelle: "Sièges supplémentaires (+25) · trimestre", quantite: 1, prixUnitaireHt: 2_400_000 }],
   },
   {
     numero: "FAC-2024-0398",
     type: "option",
-    objet: "Sièges supplémentaires (+25) — prorata",
+    objet: "Sièges supplémentaires (+25) · prorata",
     periode: "01/09/2024 – 30/09/2024",
     annee: 2024,
     emission: "02/09/2024",
@@ -197,7 +197,7 @@ export const factures: Facture[] = [
   {
     numero: "FAC-2024-0347",
     type: "abonnement",
-    objet: "Abonnement Enterprise — T3 2024",
+    objet: "Abonnement Enterprise · T3 2024",
     periode: "01/07/2024 – 30/09/2024",
     annee: 2024,
     emission: "01/07/2024",
@@ -210,7 +210,7 @@ export const factures: Facture[] = [
   {
     numero: "FAC-2024-0231",
     type: "abonnement",
-    objet: "Abonnement Enterprise — T2 2024",
+    objet: "Abonnement Enterprise · T2 2024",
     periode: "01/04/2024 – 30/06/2024",
     annee: 2024,
     emission: "01/04/2024",
@@ -239,7 +239,7 @@ export const factures: Facture[] = [
   {
     numero: "FAC-2024-0112",
     type: "abonnement",
-    objet: "Abonnement Enterprise — T1 2024",
+    objet: "Abonnement Enterprise · T1 2024",
     periode: "01/01/2024 – 31/03/2024",
     annee: 2024,
     emission: "02/01/2024",
@@ -259,7 +259,7 @@ export const moyensPaiement: MoyenPaiement[] = [
     libelle: "Virement bancaire (SICA-UEMOA)",
     icone: "account_balance",
     masque: "SN•• •••• •••• •••• 4471",
-    detail: "Banque Atlantique Sénégal — paiement à 30 jours, référence de facture obligatoire",
+    detail: "Banque Atlantique Sénégal · paiement à 30 jours, référence de facture obligatoire",
     parDefaut: true,
   },
   {
@@ -268,14 +268,14 @@ export const moyensPaiement: MoyenPaiement[] = [
     libelle: "Carte corporate Visa",
     icone: "credit_card",
     masque: "•••• •••• •••• 4417",
-    detail: "Expire le 09/2027 — réservée aux prestations ponctuelles",
+    detail: "Expire le 09/2027 · réservée aux prestations ponctuelles",
     parDefaut: false,
   },
 ];
 
 export const coordonneesFacturation: CoordonneesFacturation = {
   raisonSociale: "Groupe Atlantique SA",
-  entite: "Holding — siège de Dakar",
+  entite: "Holding · siège de Dakar",
   adresse: "Avenue Léopold Sédar Senghor, Dakar-Plateau",
   ville: "Dakar",
   pays: "Sénégal",

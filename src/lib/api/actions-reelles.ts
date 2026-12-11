@@ -4,6 +4,8 @@ import { api } from "@/lib/server/backend";
 import type { UserView } from "@/types/api.gen";
 import type { ActionOperationnelle, EchangeAction, PreuveJointe, MesActions, NatureObjet, OngletFile, PrioriteFile, SuiviFile, TonEcheance } from "@/types/actions";
 import { getOptionsCreationRisque, getRisquesReels } from "./risques-reels";
+import { getTRequete } from "@/i18n/serveur";
+import type { Traducteur } from "@/i18n/langues";
 
 /*
  * « Mes actions » (`/actions/me`, E07) : file personnelle du plan d’actions transverse.
@@ -72,7 +74,7 @@ function objetRattache(origine: Brut, nomRisque: (id: string) => { reference: st
       pictogramme: "🛡️",
       libelle: `Risque ${ref}`,
       precision: r ? `(${r.libelle})` : undefined,
-      libelleDetail: r ? `${ref} — ${r.libelle}` : "Risque du registre",
+      libelleDetail: r ? `${ref} · ${r.libelle}` : "Risque du registre",
       href: id ? `/risques/${id}` : "/risques",
     };
   }
@@ -86,15 +88,15 @@ function objetRattache(origine: Brut, nomRisque: (id: string) => { reference: st
   return { nature: "politique" as NatureObjet, pictogramme: "📌", libelle: "Action libre", libelleDetail: "Action sans objet rattaché", href: "/actions" };
 }
 
-function echeance(dueIso: string, aujourdHui: number, termine: boolean): { libelle: string; ton: TonEcheance } {
-  if (!dueIso) return { libelle: "Sans échéance", ton: "normale" };
+function echeance(dueIso: string, aujourdHui: number, termine: boolean, tr: Traducteur): { libelle: string; ton: TonEcheance } {
+  if (!dueIso) return { libelle: tr("Sans échéance"), ton: "normale" };
   const ecart = Math.round((new Date(`${dueIso}T00:00:00`).getTime() - aujourdHui) / JOUR);
-  if (termine) return { libelle: `Échéance ${dateFr(dueIso)}`, ton: "normale" };
-  if (ecart < 0) return { libelle: `Retard ${-ecart} j`, ton: "retard" };
-  if (ecart === 0) return { libelle: "Aujourd’hui", ton: "imminente" };
-  if (ecart <= 7) return { libelle: `Dans ${ecart} j`, ton: "imminente" };
-  if (ecart <= 30) return { libelle: `Dans ${ecart} j`, ton: "alerte" };
-  return { libelle: `Dans ${ecart} j`, ton: "normale" };
+  if (termine) return { libelle: tr("Échéance {d}", { d: dateFr(dueIso) }), ton: "normale" };
+  if (ecart < 0) return { libelle: tr("Retard {n} j", { n: -ecart }), ton: "retard" };
+  if (ecart === 0) return { libelle: tr("Aujourd’hui"), ton: "imminente" };
+  if (ecart <= 7) return { libelle: tr("Dans {n} j", { n: ecart }), ton: "imminente" };
+  if (ecart <= 30) return { libelle: tr("Dans {n} j", { n: ecart }), ton: "alerte" };
+  return { libelle: tr("Dans {n} j", { n: ecart }), ton: "normale" };
 }
 
 function suivi(a: Brut, statut: string): SuiviFile {
@@ -106,7 +108,7 @@ function suivi(a: Brut, statut: string): SuiviFile {
   return { type: "progression", libelle: `${STATUTS_ACTION[statut] ?? "En cours"} (${num(a.progress)} %)`, valeur: num(a.progress), ton: statut === "in-progress" ? "secondary" : "primary" };
 }
 
-function echanges(d: Brut, nom: (id: string) => string): EchangeAction[] {
+function echanges(d: Brut, nom: (id: string) => string, tr: Traducteur): EchangeAction[] {
   const points = liste(d.updates).map((u) => ({
     t: texte(u.at ?? u.createdAt ?? u.date),
     e: {
@@ -120,16 +122,20 @@ function echanges(d: Brut, nom: (id: string) => string): EchangeAction[] {
     e: {
       auteur: nom(texte(r.by ?? r.requestedBy)),
       date: horodatageFr(r.at ?? r.createdAt),
-      message: `Échéance reportée${r.from ? ` du ${dateFr(r.from)}` : ""} au ${dateFr(r.to ?? r.dueDate)} : ${texte(r.reason)}`,
+      message: r.from
+        ? tr("Échéance reportée du {de} au {a} : {motif}", { de: dateFr(r.from), a: dateFr(r.to ?? r.dueDate), motif: texte(r.reason) })
+        : tr("Échéance reportée au {a} : {motif}", { a: dateFr(r.to ?? r.dueDate), motif: texte(r.reason) }),
     },
   }));
   const cloture = (d.closure ?? null) as Brut | null;
-  const proposition = cloture ? [{ t: texte(cloture.at), e: { auteur: nom(texte(cloture.by)), date: horodatageFr(cloture.at), message: `Clôture proposée : ${texte(cloture.summary)}` } }] : [];
+  const proposition = cloture
+    ? [{ t: texte(cloture.at), e: { auteur: nom(texte(cloture.by)), date: horodatageFr(cloture.at), message: tr("Clôture proposée : {s}", { s: texte(cloture.summary) }) } }]
+    : [];
   const motifs = liste(d.statusHistory)
     .filter((h) => texte(h.reason))
     .map((h) => ({
       t: texte(h.at),
-      e: { auteur: nom(texte(h.by)), date: horodatageFr(h.at), message: `${STATUTS_ACTION[texte(h.to)] ?? texte(h.to)} : ${texte(h.reason)}` },
+      e: { auteur: nom(texte(h.by)), date: horodatageFr(h.at), message: `${tr(STATUTS_ACTION[texte(h.to)] ?? texte(h.to))} : ${texte(h.reason)}` },
     }));
   const validation = (d.validation ?? null) as Brut | null;
   const visa = validation
@@ -139,7 +145,7 @@ function echanges(d: Brut, nom: (id: string) => string): EchangeAction[] {
           e: {
             auteur: nom(texte(validation.by ?? validation.validatedBy)),
             date: horodatageFr(validation.at ?? validation.decidedAt),
-            message: validation.accept === false || validation.accepted === false ? `Clôture refusée : ${texte(validation.reason)}` : "Clôture visée.",
+            message: validation.accept === false || validation.accepted === false ? tr("Clôture refusée : {m}", { m: texte(validation.reason) }) : tr("Clôture visée."),
             validateur: true,
           },
         },
@@ -158,13 +164,14 @@ function versPreuve(p: Brut): PreuveJointe {
   return {
     nom,
     icone: /.pdf$/i.test(nom) ? "picture_as_pdf" : /.(xlsx?|csv)$/i.test(nom) ? "table_chart" : /.(png|jpe?g|heic)$/i.test(nom) ? "image" : "description",
-    taille: !taille ? "—" : taille < 1024 * 1024 ? `${Math.max(1, Math.round(taille / 1024))} Ko` : `${(taille / (1024 * 1024)).toFixed(1)} Mo`,
+    taille: !taille ? "–" : taille < 1024 * 1024 ? `${Math.max(1, Math.round(taille / 1024))} Ko` : `${(taille / (1024 * 1024)).toFixed(1)} Mo`,
     mention: expiree ? "Expirée" : empreinte ? `SHA-256 ${empreinte.slice(0, 12)}…` : "Déposée",
     certifiee: !expiree && !!empreinte,
   };
 }
 
 export async function getMesActionsReelles(): Promise<MesActions> {
+  const tr = await getTRequete();
   await connection(); // échéances relatives au jour de la requête
   const [file, utilisateurs, moi, risques] = await Promise.all([
     api("GET /actions/me") as Promise<unknown>,
@@ -206,7 +213,7 @@ export async function getMesActionsReelles(): Promise<MesActions> {
   const detailParId = new Map(details);
   const preuvesParId = new Map(preuves);
 
-  const nom = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "—");
+  const nom = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "–");
   const nomRisque = (id: string) => {
     const r = risques.find((x) => x.id === id);
     return r ? { reference: r.reference ?? r.id, libelle: r.libelle } : null;
@@ -220,7 +227,7 @@ export async function getMesActionsReelles(): Promise<MesActions> {
     const statut = texte(a.status) || "open";
     const termine = TERMINE.has(statut);
     const due = texte(a.dueDate).slice(0, 10);
-    const ech = echeance(due, aujourdHui, termine);
+    const ech = echeance(due, aujourdHui, termine, tr);
     if (!termine && ech.ton === "retard") ongletsAction.add("en-retard");
     if (termine) {
       ongletsAction.clear();
@@ -239,7 +246,7 @@ export async function getMesActionsReelles(): Promise<MesActions> {
       titre,
       titreCourt: titre,
       echeanceLibelle: ech.libelle,
-      echeance: dateFr(due) || "—",
+      echeance: dateFr(due) || "–",
       tonEcheance: ech.ton,
       responsable,
       suivi: suivi(a, statut),
@@ -249,11 +256,11 @@ export async function getMesActionsReelles(): Promise<MesActions> {
         validateur: { initiales: initiales(valideur), libelle: valideur },
         description: description(a.description) || "Aucune description saisie.",
         avancement: Math.max(0, Math.min(100, num(a.progress))),
-        debut: dateFr(premier?.at ?? a.createdAt) || "—",
+        debut: dateFr(premier?.at ?? a.createdAt) || "–",
         referentielPreuves: num(a.postponed) ? `${num(a.postponed)} report(s) d’échéance` : "Échéance initiale tenue",
-        aideDepot: "PDF, DOCX, XLSX ou ZIP — joints à la proposition de clôture.",
+        aideDepot: "PDF, DOCX, XLSX ou ZIP · joints à la proposition de clôture.",
         preuves: (preuvesParId.get(id) ?? []).map(versPreuve),
-        echanges: echanges(a, nom),
+        echanges: echanges(a, nom, tr),
         hash: "",
       },
       api: {

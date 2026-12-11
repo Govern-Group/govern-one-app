@@ -12,6 +12,13 @@ import { getOptionsCreationRisque, getReferentielsReels, getRisquesReels } from 
 
 type Brut = Record<string, unknown>;
 const texte = (v: unknown) => (typeof v === "string" ? v : "");
+
+/** Titre tiré de la description : première phrase, coupée sur un mot au-delà de 90 caractères. */
+const resume = (d: string) => {
+  const phrase = d.split(/(?<=[.!?])\s|\s:\s/)[0].trim();
+  if (phrase.length <= 90) return phrase;
+  return phrase.slice(0, phrase.lastIndexOf(" ", 90)).replace(/[\s,;:]+$/, "") + "…";
+};
 const num = (v: unknown): number | null => (typeof v === "number" ? v : null);
 const dateFr = (v: unknown) => (typeof v === "string" && v ? new Date(v).toLocaleDateString("fr-FR") : "");
 const liste = (v: unknown) => (Array.isArray(v) ? v : ((v as { items?: unknown[] } | null)?.items ?? [])) as Brut[];
@@ -57,8 +64,10 @@ function rangGravite(v: unknown): number | null {
 }
 
 export async function getRegistreIncidentsReel(): Promise<RegistreIncidents> {
-  const [brut, ref, options, risques, utilisateurs, actionsBrutes] = await Promise.all([
+  const [brut, sensibles, ref, options, risques, utilisateurs, actionsBrutes] = await Promise.all([
     api("GET /incidents") as Promise<unknown>,
+    // Incidents sensibles : ceux que j’ai déclarés et, avec la permission dédiée, ceux du périmètre.
+    (api("GET /incidents/sensitive") as Promise<unknown>).then(liste).catch(() => [] as Brut[]),
     getReferentielsReels(),
     getOptionsCreationRisque(),
     getRisquesReels(),
@@ -66,8 +75,15 @@ export async function getRegistreIncidentsReel(): Promise<RegistreIncidents> {
     (api("GET /actions") as Promise<unknown>).then(liste).catch(() => [] as Brut[]),
   ]);
   // La liste ne donne qu’un résumé (sans description ni qualification) : on lit le détail de chaque incident.
+  const vus = new Set<string>();
+  const resumes = [...liste(brut), ...sensibles].filter((r) => {
+    const id = texte(r._id ?? r.id);
+    if (!id || vus.has(id)) return false;
+    vus.add(id);
+    return true;
+  });
   const incidents = await Promise.all(
-    liste(brut).map((r) =>
+    resumes.map((r) =>
       Promise.all([
         api("GET /incidents/{id}", { params: { id: texte(r._id ?? r.id) } }).catch(() => ({})),
         (api("GET /incidents/{id}/declarations", { params: { id: texte(r._id ?? r.id) } }) as Promise<unknown>).then(liste).catch(() => [] as Brut[]),
@@ -78,7 +94,7 @@ export async function getRegistreIncidentsReel(): Promise<RegistreIncidents> {
   const nom = (id: string): ProprietaireRisque => {
     const connu = ref.proprietaires.find((p) => p.utilisateurId === id);
     if (connu) return connu;
-    const n = utilisateurs.find((u) => u._id === id)?.name ?? "—";
+    const n = utilisateurs.find((u) => u._id === id)?.name ?? "–";
     return { utilisateurId: id, initiales: n.slice(0, 2).toUpperCase(), nom: n, fonction: "", libelleFiltre: n } as ProprietaireRisque;
   };
   const categories: CategorieBale[] = ref.categories.map((c) => ({ id: c.id as unknown as CategorieBaleId, libelle: c.libelle, icone: "category" }));
@@ -92,7 +108,7 @@ export async function getRegistreIncidentsReel(): Promise<RegistreIncidents> {
     const perteBrute = pertes.reduce((t, p) => t + (p.amountConverted ?? p.amount ?? 0), 0) / 1_000_000;
     return {
       id: texte(i.reference) || id,
-      titre: texte(i.title) || texte(i.description).slice(0, 80),
+      titre: texte(i.title) || resume(texte(i.description)),
       description: texte(i.description),
       categorie: texte(i.categoryCode) as CategorieBaleId,
       ligneMetier: options.processus.find((p) => p.id === texte(i.processId))?.libelle ?? "",
@@ -129,6 +145,13 @@ export async function getRegistreIncidentsReel(): Promise<RegistreIncidents> {
           echeance: dateHeure(d.dueAt ?? d.deadline ?? d.due),
           reference: texte(d.reference ?? d.acknowledgement),
         })),
+        pieces: liste(i.attachments).map((p) => ({
+          id: texte(p.fileId ?? p.id ?? p._id),
+          nom: texte(p.name ?? p.filename ?? p.originalName) || "Pièce",
+          type: texte(p.type ?? p.mimeType ?? p.contentType),
+          taille: Number(p.size) || 0,
+          ajouteLe: dateFr(p.uploadedAt ?? p.createdAt ?? p.at),
+        })),
         actions: Array.isArray(i.actionIds) ? (i.actionIds as string[]) : liste(i.actions).map((a) => texte(a.id ?? a._id ?? a.actionId)),
       },
     };
@@ -138,8 +161,8 @@ export async function getRegistreIncidentsReel(): Promise<RegistreIncidents> {
     incidents: detailles,
     suivi: {
       gravites: echelles,
-      risques: risques.map((r) => ({ id: r.id, libelle: `${r.reference ?? r.id} — ${r.libelle}` })),
-      actions: actionsBrutes.filter((a) => !["closed", "cancelled"].includes(texte(a.status))).map((a) => ({ id: texte(a.id ?? a._id), libelle: `${texte(a.reference)} — ${texte(a.title)}` })),
+      risques: risques.map((r) => ({ id: r.id, libelle: `${r.reference ?? r.id} · ${r.libelle}` })),
+      actions: actionsBrutes.filter((a) => !["closed", "cancelled"].includes(texte(a.status))).map((a) => ({ id: texte(a.id ?? a._id), libelle: `${texte(a.reference)} · ${texte(a.title)}` })),
     },
     categories,
     // Six derniers mois de survenance présents dans la base.
@@ -180,4 +203,46 @@ export async function getChoixIncident(): Promise<ChoixIncident> {
   const options = await getOptionsCreationRisque();
   const gravites = await echellesGravite(options.entites.map((e) => e.id));
   return { entites: options.entites, processus: options.processus, categories: options.categories, gravites };
+}
+
+/** Action corrective rattachée à un incident, pour l’onglet Actions correctives de sa page. */
+export type ActionIncident = { id: string; reference: string; titre: string; responsable: string; echeance: string; statut: string; avancement: number; terminee: boolean; priorite: string };
+
+const STATUT_ACTION: Record<string, string> = {
+  draft: "Brouillon",
+  open: "Ouverte",
+  "in-progress": "En cours",
+  blocked: "Bloquée",
+  "pending-validation": "Clôture à viser",
+  closing: "Clôture à viser",
+  "closure-requested": "Clôture à viser",
+  closed: "Terminée",
+  done: "Terminée",
+  validated: "Terminée",
+  cancelled: "Annulée",
+};
+const PRIORITE_ACTION: Record<string, string> = { critical: "critique", high: "haute", medium: "moyenne", low: "basse" };
+
+/** Détail des actions rattachées (`GET /actions/{id}`) ; une action illisible garde son identifiant. */
+export async function getActionsIncident(ids: string[]): Promise<ActionIncident[]> {
+  if (!ids.length) return [];
+  const [details, utilisateurs] = await Promise.all([
+    Promise.all(ids.map((id) => (api("GET /actions/{id}", { params: { id } }) as Promise<unknown>).then((d) => (d ?? {}) as Brut).catch(() => ({}) as Brut))),
+    api("GET /users").catch(() => [] as UserView[]),
+  ]);
+  return ids.map((id, i) => {
+    const a = details[i];
+    const statut = texte(a.status);
+    return {
+      id,
+      reference: texte(a.reference) || id.slice(-6).toUpperCase(),
+      titre: texte(a.title) || "Action",
+      responsable: utilisateurs.find((u) => u._id === texte(a.ownerId))?.name ?? "–",
+      echeance: dateFr(a.dueDate),
+      statut: STATUT_ACTION[statut] ?? (statut || "–"),
+      avancement: Math.max(0, Math.min(100, num(a.progress) ?? 0)),
+      terminee: ["closed", "done", "validated"].includes(statut),
+      priorite: PRIORITE_ACTION[texte(a.priority)] ?? "",
+    };
+  });
 }

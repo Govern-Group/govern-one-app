@@ -91,3 +91,42 @@ export async function reaffecterElement(etat: EtatCampagne, form: FormData): Pro
     return echec(e, etat.envoi);
   }
 }
+
+/** Modifier le nom ou la date de fin d’une campagne non close. */
+export async function modifierCampagne(etat: EtatCampagne, form: FormData): Promise<EtatCampagne> {
+  const id = champ(form, "campagneId");
+  const name = champ(form, "name");
+  const endDate = champ(form, "endDate");
+  const body: { name?: string; endDate?: string } = {};
+  if (name && name !== champ(form, "avant-name")) body.name = name;
+  if (endDate && endDate !== champ(form, "avant-endDate")) body.endDate = endDate;
+  if (name && name.length < 3) return { erreur: "Nom : 3 caractères au moins.", envoi: etat.envoi };
+  if (!Object.keys(body).length) return { erreur: "Aucune modification.", envoi: etat.envoi };
+  try {
+    await api("PATCH /risk-campaigns/{id}", { params: { id }, body });
+    return reussite(etat, "Campagne modifiée.");
+  } catch (e) {
+    return echec(e, etat.envoi);
+  }
+}
+
+export type ApercuCampagne = { erreur?: string; elements: number | null; proprietaires: number | null; sansProprietaire: number | null; recoupements: { nom: string; periode: string }[] };
+
+/** Aperçu avant lancement : éléments et propriétaires concernés, campagnes en cours qui se recoupent. */
+export async function apercuCampagne(id: string): Promise<ApercuCampagne> {
+  try {
+    const r = ((await api("GET /risk-campaigns/{id}/preview", { params: { id } })) ?? {}) as Record<string, unknown>;
+    const n = (v: unknown) => (typeof v === "number" ? v : null);
+    const t = (v: unknown) => (typeof v === "string" ? v : "");
+    const chevauche = (Array.isArray(r.overlaps) ? r.overlaps : Array.isArray(r.overlapping) ? r.overlapping : []) as Record<string, unknown>[];
+    return {
+      elements: n(r.items ?? r.itemCount ?? r.risks),
+      proprietaires: n(r.owners ?? r.ownerCount),
+      sansProprietaire: n(r.unowned ?? r.withoutOwner),
+      recoupements: chevauche.map((c) => ({ nom: t(c.name), periode: [t(c.startDate).slice(0, 10), t(c.endDate).slice(0, 10)].filter(Boolean).join(" → ") })),
+    };
+  } catch (e) {
+    unstable_rethrow(e);
+    return { erreur: libelleErreur(e), elements: null, proprietaires: null, sansProprietaire: null, recoupements: [] };
+  }
+}

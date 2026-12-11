@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Tr } from "@/i18n/client";
 
 const SELECT =
   "w-full h-9 pl-2.5 pr-8 bg-surface border border-outline-variant/70 rounded-md font-body-sm text-body-sm text-on-surface appearance-none focus:outline-hidden focus:border-primary-container cursor-pointer";
@@ -38,7 +39,9 @@ export function BoutonReinitialiser({ onClick }: { onClick: () => void }) {
   return (
     <button className="flex items-center gap-1 text-secondary hover:underline" type="button" onClick={onClick}>
       <span className="material-symbols-outlined text-icon-xs">restart_alt</span>
-      <span>Réinitialiser les filtres</span>
+      <span>
+        <Tr>{"Réinitialiser les filtres"}</Tr>
+      </span>
     </button>
   );
 }

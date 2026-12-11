@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
+import { useT } from "@/i18n/client";
 
 type Props = {
   total: number;
@@ -27,6 +28,7 @@ function pagesVisibles(page: number, total: number): Array<number | "…"> {
 
 /** Pagination interactive (état local, données mockées). */
 export function Pagination({ total, defaultPage = 1, onChange, showEdges, textual, className, buttonClassName }: Props) {
+  const t = useT();
   const [page, setPage] = useState(defaultPage);
   const aller = (p: number) => {
     const n = Math.max(1, Math.min(total, p));
@@ -38,14 +40,14 @@ export function Pagination({ total, defaultPage = 1, onChange, showEdges, textua
   const bouton = cn(base, inactif, buttonClassName);
   const actifCls = cn(base, "border-primary-container bg-primary-container font-semibold text-on-primary hover:bg-primary", buttonClassName);
   return (
-    <nav aria-label="Pagination" className={cn("flex items-center gap-1", className)}>
+    <nav aria-label={t("Pagination")} className={cn("flex items-center gap-1", className)}>
       {showEdges && (
-        <button type="button" className={bouton} disabled={page === 1} onClick={() => aller(1)} aria-label="Première page">
+        <button type="button" className={bouton} disabled={page === 1} onClick={() => aller(1)} aria-label={t("Première page")}>
           <Icon name="first_page" size="sm" />
         </button>
       )}
-      <button type="button" className={bouton} disabled={page === 1} onClick={() => aller(page - 1)} aria-label="Page précédente">
-        {textual ? "Précédent" : <Icon name="chevron_left" size="sm" />}
+      <button type="button" className={bouton} disabled={page === 1} onClick={() => aller(page - 1)} aria-label={t("Page précédente")}>
+        {textual ? t("Précédent") : <Icon name="chevron_left" size="sm" />}
       </button>
       {pagesVisibles(page, total).map((p, i) =>
         p === "…" ? (
@@ -53,22 +55,16 @@ export function Pagination({ total, defaultPage = 1, onChange, showEdges, textua
             …
           </span>
         ) : (
-          <button
-            key={p}
-            type="button"
-            aria-current={p === page ? "page" : undefined}
-            onClick={() => aller(p)}
-            className={p === page ? actifCls : bouton}
-          >
+          <button key={p} type="button" aria-current={p === page ? "page" : undefined} onClick={() => aller(p)} className={p === page ? actifCls : bouton}>
             {p}
           </button>
         ),
       )}
-      <button type="button" className={bouton} disabled={page === total} onClick={() => aller(page + 1)} aria-label="Page suivante">
-        {textual ? "Suivant" : <Icon name="chevron_right" size="sm" />}
+      <button type="button" className={bouton} disabled={page === total} onClick={() => aller(page + 1)} aria-label={t("Page suivante")}>
+        {textual ? t("Suivant") : <Icon name="chevron_right" size="sm" />}
       </button>
       {showEdges && (
-        <button type="button" className={bouton} disabled={page === total} onClick={() => aller(total)} aria-label="Dernière page">
+        <button type="button" className={bouton} disabled={page === total} onClick={() => aller(total)} aria-label={t("Dernière page")}>
           <Icon name="last_page" size="sm" />
         </button>
       )}

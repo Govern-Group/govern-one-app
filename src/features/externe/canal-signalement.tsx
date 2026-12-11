@@ -7,6 +7,7 @@ import type { CanalSignalement } from "@/types/externe";
 import { FormulaireSignalement } from "./formulaire-signalement";
 import { RecepisseSignalement } from "./recepisse-signalement";
 import { SuiviDossier } from "./suivi-dossier";
+import { useT } from "@/i18n/client";
 
 type Vue = "nouveau" | "suivi";
 
@@ -64,6 +65,7 @@ type Props = {
 
 /** Canal de signalement : bascule « nouveau dépôt / suivi de dossier », formulaire et récépissé. */
 export function CanalSignalementVues({ canal, garanties, session }: Props) {
+  const t = useT();
   const vue = useSyncExternalStore(abonnerAncre, lireVue, vueServeur);
   const [recepisseOuvert, setRecepisseOuvert] = useState(false);
   /** Identifiants préremplis dans l'espace de suivi (depuis le récépissé). */
@@ -99,7 +101,7 @@ export function CanalSignalementVues({ canal, garanties, session }: Props) {
               <p className="text-body-sm text-on-surface-variant">{canal.protocole}</p>
             </div>
           </div>
-          <div role="tablist" aria-label="Type de démarche" className="inline-flex w-full justify-center rounded-lg bg-surface-container p-1 lg:w-auto">
+          <div role="tablist" aria-label={t("Type de démarche")} className="inline-flex w-full justify-center rounded-lg bg-surface-container p-1 lg:w-auto">
             {ONGLETS.map((o) => {
               const actif = vue === o.vue;
               return (
@@ -115,7 +117,7 @@ export function CanalSignalementVues({ canal, garanties, session }: Props) {
                   )}
                 >
                   <Icon name={o.icone} />
-                  <span>{o.libelle}</span>
+                  <span>{t(o.libelle)}</span>
                 </button>
               );
             })}
@@ -133,13 +135,7 @@ export function CanalSignalementVues({ canal, garanties, session }: Props) {
       ) : (
         <SuiviDossier key={acces?.identifiant ?? "vide"} dossier={canal.dossierDemo} acces={acces} />
       )}
-      <RecepisseSignalement
-        open={recepisseOuvert}
-        onClose={() => setRecepisseOuvert(false)}
-        entite={canal.entite}
-        dossier={canal.dossierDemo}
-        onSuivi={allerVersSuivi}
-      />
+      <RecepisseSignalement open={recepisseOuvert} onClose={() => setRecepisseOuvert(false)} entite={canal.entite} dossier={canal.dossierDemo} onSuivi={allerVersSuivi} />
     </>
   );
 }

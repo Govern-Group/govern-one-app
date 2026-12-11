@@ -1,4 +1,4 @@
-/** Administration — offre souscrite, consommation, comparaison des offres, factures et facturation. */
+/** Administration, offre souscrite, consommation, comparaison des offres, factures et facturation. */
 
 /** Ligne de l'abonnement annuel (socle, options). Montants HT en XOF. */
 export type LigneAbonnement = { libelle: string; detail: string; montantHt: number };

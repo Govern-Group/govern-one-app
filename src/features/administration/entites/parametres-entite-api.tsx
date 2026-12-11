@@ -6,24 +6,26 @@ import { cn } from "@/lib/cn";
 import type { Entite, EntiteApi } from "@/types/administration-entites";
 import { deplacerEntite, type EtatDeplacement } from "./actions";
 import { CARTE, SURTITRE } from "./constantes";
+import { useT } from "@/i18n/client";
 
 /** Paramètres réels de l’entité (`/entities`) : localisation, rattachement et historique des déplacements. */
-export function ParametresEntiteApi({ entite, api }: { entite: Entite; api: EntiteApi }) {
+export function ParametresEntiteApi({ entite, api, integre }: { entite: Entite; api: EntiteApi; integre?: boolean }) {
+  const t = useT();
   const lignes = [
-    { cle: "Pays", valeur: api.pays ? `${api.libellePays} (${api.pays})` : "—" },
-    { cle: "Devise de référence", valeur: api.devise || "—", mono: true },
-    { cle: "Fuseau horaire", valeur: api.fuseau ? `${api.fuseau}${api.fuseauHerite ? " (hérité)" : ""}` : "—" },
-    { cle: "Créée le", valeur: api.creeLe || "—", mono: true },
+    { cle: "Pays", valeur: api.pays ? `${api.libellePays} (${api.pays})` : "–" },
+    { cle: "Devise de référence", valeur: api.devise || "–", mono: true },
+    { cle: "Fuseau horaire", valeur: api.fuseau ? `${api.fuseau}${api.fuseauHerite ? " (hérité)" : ""}` : "–" },
+    { cle: "Créée le", valeur: api.creeLe || "–", mono: true },
   ];
   return (
-    <section aria-label={`Paramètres — ${entite.nom}`} className={cn(CARTE, "flex flex-col gap-space-lg")}>
+    <section aria-label={t("Paramètres · {nom}", { nom: entite.nom })} className={cn(!integre && CARTE, "flex flex-col gap-space-lg")}>
       <div className="flex flex-wrap items-start justify-between gap-space-md">
         <div className="flex flex-col gap-space-xs">
-          <span className={SURTITRE}>Paramètres de l’entité</span>
-          <h2 className="font-headline-sm text-headline-sm text-on-surface">{entite.nom}</h2>
+          <span className={SURTITRE}>{t("Paramètres de l’entité")}</span>
+          {!integre && <h2 className="font-headline-sm text-headline-sm text-on-surface">{entite.nom}</h2>}
           {api.gestionSeule && (
             <Badge tone="warning" size="xs" icon="info" className="self-start">
-              Pays hors référentiel : couche gestion seule
+              {t("Pays hors référentiel : couche gestion seule")}
             </Badge>
           )}
         </div>
@@ -38,17 +40,17 @@ export function ParametresEntiteApi({ entite, api }: { entite: Entite; api: Enti
           </div>
         ))}
       </dl>
-      <p className="font-caption text-caption text-on-surface-variant">Le fuseau sert aux échéances, mandats et relances de l’entité. Pays, devise et fuseau sont fixés à la création.</p>
+      <p className="font-caption text-caption text-on-surface-variant">{t("Le fuseau sert aux échéances, mandats et relances de l’entité. Pays, devise et fuseau sont fixés à la création.")}</p>
 
       <div className="flex flex-col gap-space-sm">
-        <span className={SURTITRE}>Historique des déplacements</span>
+        <span className={SURTITRE}>{t("Historique des déplacements")}</span>
         {api.historique.length === 0 ? (
-          <p className="font-body-sm text-body-sm text-on-surface-variant">Aucun déplacement depuis sa création.</p>
+          <p className="font-body-sm text-body-sm text-on-surface-variant">{t("Aucun déplacement depuis sa création.")}</p>
         ) : (
           <ol className="flex flex-col gap-space-xs border-l-2 border-outline-variant pl-space-md">
             {api.historique.map((h, k) => (
               <li key={k} className="font-caption text-caption text-on-surface-variant">
-                <span className="font-semibold text-on-surface">{h.libelle}</span> · {h.auteur}
+                <span className="font-semibold text-on-surface">{t(h.libelle)}</span> · {h.auteur}
                 {h.date && ` · ${h.date}`}
                 {h.motif && <span className="block italic">« {h.motif} »</span>}
               </li>
@@ -62,13 +64,15 @@ export function ParametresEntiteApi({ entite, api }: { entite: Entite; api: Enti
 
 /** Déplacement en deux temps : aperçu d’impact, puis confirmation motivée. */
 function Deplacer({ entite, api }: { entite: Entite; api: EntiteApi }) {
+  const tr = useT();
+  const t = useT();
   const toast = useToast();
   const [ouvert, setOuvert] = useState(false);
   const [etat, agir, enCours] = useActionState<EtatDeplacement, FormData>(async (precedent, form) => {
     const suivant = await deplacerEntite(precedent, form);
     if (suivant.ok) {
       setOuvert(false);
-      toast({ title: "Entité déplacée", description: suivant.ok, tone: "success" });
+      toast({ title: t("Entité déplacée"), description: suivant.ok, tone: "success" });
     }
     return suivant;
   }, {});
@@ -76,20 +80,20 @@ function Deplacer({ entite, api }: { entite: Entite; api: EntiteApi }) {
   return (
     <>
       <Button variant="secondary" icon="drive_file_move" onClick={() => setOuvert(true)}>
-        Déplacer
+        {t("Déplacer")}
       </Button>
       <Modal
         open={ouvert}
         onClose={() => setOuvert(false)}
-        title={`Déplacer « ${entite.nom} »`}
-        description="Ses entités filles la suivent ; affectations héritées et périmètres sont recalculés. L’aperçu ne modifie rien."
+        title={t("Déplacer « {nom} »", { nom: entite.nom })}
+        description={t("Ses entités filles la suivent ; affectations héritées et périmètres sont recalculés. L’aperçu ne modifie rien.")}
         footer={
           <>
             <Button variant="ghost" type="button" onClick={() => setOuvert(false)}>
-              Fermer
+              {tr("Fermer")}
             </Button>
             <Button type="submit" form={`deplacer-${entite.id}`} name="etape" value={apercu ? "confirmer" : "apercu"} disabled={enCours}>
-              {enCours ? "Envoi…" : apercu ? "Confirmer le déplacement" : "Voir l’impact"}
+              {enCours ? tr("Envoi…") : apercu ? tr("Confirmer le déplacement") : tr("Voir l’impact")}
             </Button>
           </>
         }
@@ -107,7 +111,7 @@ function Deplacer({ entite, api }: { entite: Entite; api: EntiteApi }) {
           className="flex flex-col gap-space-md"
         >
           <input type="hidden" name="entityId" value={entite.id} />
-          <Field label="Nouveau parent" required htmlFor={`deplacer-parent-${entite.id}`}>
+          <Field label={t("Nouveau parent")} required htmlFor={`deplacer-parent-${entite.id}`}>
             <Select
               id={`deplacer-parent-${entite.id}`}
               name={apercu ? undefined : "parentId"}
@@ -120,21 +124,21 @@ function Deplacer({ entite, api }: { entite: Entite; api: EntiteApi }) {
             <>
               <input type="hidden" name="parentId" value={apercu.parentId} />
               <div className="rounded bg-surface-container-low p-space-sm">
-                <p className="mb-space-xs text-label-sm font-semibold text-on-surface">Impact du déplacement</p>
+                <p className="mb-space-xs text-label-sm font-semibold text-on-surface">{t("Impact du déplacement")}</p>
                 {apercu.lignes.length === 0 ? (
-                  <p className="text-caption text-on-surface-variant">Aucun impact signalé.</p>
+                  <p className="text-caption text-on-surface-variant">{t("Aucun impact signalé.")}</p>
                 ) : (
                   <dl className="flex flex-col gap-1">
                     {apercu.lignes.map((l) => (
                       <div key={l.libelle} className="flex justify-between gap-space-md text-caption">
-                        <dt className="text-on-surface-variant">{l.libelle}</dt>
+                        <dt className="text-on-surface-variant">{t(l.libelle)}</dt>
                         <dd className="font-semibold text-on-surface tabular">{l.valeur}</dd>
                       </div>
                     ))}
                   </dl>
                 )}
               </div>
-              <Field label="Motif" required htmlFor={`deplacer-motif-${entite.id}`} hint="20 caractères au moins ; tracé dans l’historique.">
+              <Field label={t("Motif")} required htmlFor={`deplacer-motif-${entite.id}`} hint={t("20 caractères au moins ; tracé dans l’historique.")}>
                 <Textarea id={`deplacer-motif-${entite.id}`} name="reason" rows={2} required minLength={20} />
               </Field>
             </>

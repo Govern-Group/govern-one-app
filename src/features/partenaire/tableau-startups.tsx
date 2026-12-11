@@ -6,6 +6,7 @@ import { Icon, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { NiveauMaturite, StartupCohorte, TonAlerte } from "@/types/partenaire";
 import { MenuFiltre, type OptionFiltre } from "./menu-filtre";
+import { useT } from "@/i18n/client";
 
 const PAR_PAGE = 6;
 
@@ -39,10 +40,7 @@ const INITIALES_CLASSES: Record<StartupCohorte["initialesTon"], string> = {
 
 const TOUS = "tous";
 
-const OPTIONS_MATURITE: OptionFiltre[] = [
-  { valeur: TOUS, libelle: "Tous les niveaux" },
-  ...([1, 2, 3, 4, 5] as const).map((n) => ({ valeur: String(n), libelle: `Niveau ${n}` })),
-];
+const OPTIONS_MATURITE: OptionFiltre[] = [{ valeur: TOUS, libelle: "Tous les niveaux" }, ...([1, 2, 3, 4, 5] as const).map((n) => ({ valeur: String(n), libelle: `Niveau ${n}` }))];
 
 const OPTIONS_PARTAGE: OptionFiltre[] = [
   { valeur: TOUS, libelle: "Tous les statuts" },
@@ -61,6 +59,7 @@ const BOUTON_SECONDAIRE = "h-8 rounded-lg px-space-sm text-label-sm font-medium 
 
 /** Menu « ⋮ » d'une ligne de startup. */
 function MenuLigne({ startup }: { startup: StartupCohorte }) {
+  const t = useT();
   const [ouvert, setOuvert] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
   const toast = useToast();
@@ -84,7 +83,7 @@ function MenuLigne({ startup }: { startup: StartupCohorte }) {
     <div ref={racine} className="relative">
       <button
         type="button"
-        aria-label={`Options pour ${startup.nom}`}
+        aria-label={t("Options pour {nom}", { nom: startup.nom })}
         aria-haspopup="menu"
         aria-expanded={ouvert}
         onClick={() => setOuvert((o) => !o)}
@@ -97,16 +96,16 @@ function MenuLigne({ startup }: { startup: StartupCohorte }) {
           {startup.cockpitHref && (
             <Link role="menuitem" href={`${startup.cockpitHref}/passeport`} className={ITEM}>
               <Icon name="badge" size="sm" className="text-outline" />
-              Voir le passeport
+              {t("Voir le passeport")}
             </Link>
           )}
           <button type="button" role="menuitem" className={ITEM} onClick={() => action("Message envoyé", `${startup.fondateur} (${startup.nom}) a été notifié.`)}>
             <Icon name="mail" size="sm" className="text-outline" />
-            Contacter le fondateur
+            {t("Contacter le fondateur")}
           </button>
           <button type="button" role="menuitem" className={ITEM} onClick={() => action("Fiche exportée", `La fiche de suivi de ${startup.nom} a été générée.`)}>
             <Icon name="file_download" size="sm" className="text-outline" />
-            Exporter la fiche
+            {t("Exporter la fiche")}
           </button>
         </div>
       )}
@@ -115,6 +114,7 @@ function MenuLigne({ startup }: { startup: StartupCohorte }) {
 }
 
 function ActionPrincipale({ startup }: { startup: StartupCohorte }) {
+  const t = useT();
   const toast = useToast();
   if (startup.action === "demander-acces") {
     return (
@@ -123,7 +123,7 @@ function ActionPrincipale({ startup }: { startup: StartupCohorte }) {
         onClick={() => toast({ title: "Demande d'accès envoyée", description: `${startup.fondateur} doit consentir au partage nominatif des données de ${startup.nom}.`, tone: "info" })}
         className="h-8 rounded-lg bg-primary-container px-space-sm text-label-sm font-medium text-on-primary transition-colors hover:bg-primary"
       >
-        Demander accès
+        {t("Demander accès")}
       </button>
     );
   }
@@ -134,7 +134,7 @@ function ActionPrincipale({ startup }: { startup: StartupCohorte }) {
         onClick={() => toast({ title: "Relance envoyée", description: `${startup.nom} : dernière activité ${startup.derniereActivite.toLowerCase()}.` })}
         className={cn(BOUTON_SECONDAIRE, "bg-surface-container-high hover:bg-surface-container")}
       >
-        Relancer
+        {t("Relancer")}
       </button>
     );
   }
@@ -142,7 +142,7 @@ function ActionPrincipale({ startup }: { startup: StartupCohorte }) {
   if (startup.cockpitHref) {
     return (
       <Link href={startup.cockpitHref} className={classes}>
-        Voir cockpit
+        {t("Voir cockpit")}
       </Link>
     );
   }
@@ -152,13 +152,14 @@ function ActionPrincipale({ startup }: { startup: StartupCohorte }) {
       onClick={() => toast({ title: "Cockpit non disponible", description: `Le cockpit de ${startup.nom} n'est pas inclus dans la démonstration.`, tone: "info" })}
       className={classes}
     >
-      Voir cockpit
+      {t("Voir cockpit")}
     </button>
   );
 }
 
 /** Tableau des startups de la cohorte : recherche, filtres (secteur, maturité, partage) et pagination. */
 export function TableauStartups({ startups }: { startups: StartupCohorte[] }) {
+  const t = useT();
   const [recherche, setRecherche] = useState("");
   const [secteur, setSecteur] = useState(TOUS);
   const [maturite, setMaturite] = useState(TOUS);
@@ -167,7 +168,7 @@ export function TableauStartups({ startups }: { startups: StartupCohorte[] }) {
 
   const optionsSecteur = useMemo<OptionFiltre[]>(() => {
     const secteurs = [...new Set(startups.map((s) => s.secteur))];
-    return [{ valeur: TOUS, libelle: "Tous (FinTech, Health, ...)" }, ...secteurs.map((s) => ({ valeur: s, libelle: s }))];
+    return [{ valeur: TOUS, libelle: t("Tous (FinTech, Health, ...)") }, ...secteurs.map((s) => ({ valeur: s, libelle: s }))];
   }, [startups]);
 
   const filtrees = useMemo(() => {
@@ -205,21 +206,21 @@ export function TableauStartups({ startups }: { startups: StartupCohorte[] }) {
           <Icon name="search" className="absolute top-1/2 left-3 -translate-y-1/2 text-outline" />
           <input
             type="search"
-            aria-label="Rechercher une startup"
+            aria-label={t("Rechercher une startup")}
             value={recherche}
             onChange={(e) => filtrer(setRecherche)(e.target.value)}
-            placeholder="Rechercher une startup, un fondateur, un secteur..."
+            placeholder={t("Rechercher une startup, un fondateur, un secteur...")}
             className="h-9 w-full rounded-lg bg-surface-container-low pr-4 pl-9 text-body-sm text-on-surface placeholder:text-outline focus:ring-1 focus:ring-primary-container focus:outline-hidden"
           />
         </div>
         <div className="flex flex-wrap items-center gap-space-sm">
-          <MenuFiltre libelle="Secteur" options={optionsSecteur} valeur={secteur} onChange={filtrer(setSecteur)} />
-          <MenuFiltre libelle="Maturité" options={OPTIONS_MATURITE} valeur={maturite} onChange={filtrer(setMaturite)} />
-          <MenuFiltre libelle="Partage" options={OPTIONS_PARTAGE} valeur={partage} onChange={filtrer(setPartage)} />
+          <MenuFiltre libelle={t("Secteur")} options={optionsSecteur} valeur={secteur} onChange={filtrer(setSecteur)} />
+          <MenuFiltre libelle={t("Maturité")} options={OPTIONS_MATURITE} valeur={maturite} onChange={filtrer(setMaturite)} />
+          <MenuFiltre libelle={t("Partage")} options={OPTIONS_PARTAGE} valeur={partage} onChange={filtrer(setPartage)} />
           <button
             type="button"
-            title="Réinitialiser filtres"
-            aria-label="Réinitialiser les filtres"
+            title={t("Réinitialiser filtres")}
+            aria-label={t("Réinitialiser les filtres")}
             onClick={reinitialiser}
             className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-low text-outline transition-colors hover:bg-surface-container-high hover:text-on-surface"
           >
@@ -231,22 +232,36 @@ export function TableauStartups({ startups }: { startups: StartupCohorte[] }) {
         <table className="w-full text-left text-body-sm">
           <thead>
             <tr className="bg-surface-container-low text-label-sm tracking-wider text-outline uppercase">
-              <th className="px-space-lg py-space-md" scope="col">Startup &amp; Secteur</th>
-              <th className="px-space-md py-space-md" scope="col">Niveau de Maturité</th>
-              <th className="px-space-md py-space-md" scope="col">Progression (Étapes)</th>
-              <th className="px-space-md py-space-md" scope="col">Dernière Activité</th>
-              <th className="px-space-md py-space-md" scope="col">Partage Nominatif (Confidentialité)</th>
-              <th className="px-space-md py-space-md" scope="col">Alertes &amp; Statut</th>
-              <th className="px-space-lg py-space-md text-right" scope="col">Actions</th>
+              <th className="px-space-lg py-space-md" scope="col">
+                {t("Startup & Secteur")}
+              </th>
+              <th className="px-space-md py-space-md" scope="col">
+                {t("Niveau de Maturité")}
+              </th>
+              <th className="px-space-md py-space-md" scope="col">
+                {t("Progression (Étapes)")}
+              </th>
+              <th className="px-space-md py-space-md" scope="col">
+                {t("Dernière Activité")}
+              </th>
+              <th className="px-space-md py-space-md" scope="col">
+                {t("Partage Nominatif (Confidentialité)")}
+              </th>
+              <th className="px-space-md py-space-md" scope="col">
+                {t("Alertes & Statut")}
+              </th>
+              <th className="px-space-lg py-space-md text-right" scope="col">
+                {t("Actions")}
+              </th>
             </tr>
           </thead>
           <tbody className="text-on-surface">
             {visibles.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-space-lg py-space-3xl text-center text-body-sm text-on-surface-variant">
-                  Aucune startup ne correspond à ces critères.{" "}
+                  {t("Aucune startup ne correspond à ces critères.")}{" "}
                   <button type="button" onClick={reinitialiser} className="font-semibold text-secondary hover:underline">
-                    Réinitialiser les filtres
+                    {t("Réinitialiser les filtres")}
                   </button>
                 </td>
               </tr>
@@ -255,9 +270,7 @@ export function TableauStartups({ startups }: { startups: StartupCohorte[] }) {
               <tr key={s.id} className="transition-colors hover:bg-surface-container-low/50">
                 <td className="px-space-lg py-space-md">
                   <div className="flex items-center gap-space-sm">
-                    <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container text-caption font-bold", INITIALES_CLASSES[s.initialesTon])}>
-                      {s.initiales}
-                    </div>
+                    <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container text-caption font-bold", INITIALES_CLASSES[s.initialesTon])}>{s.initiales}</div>
                     <div>
                       <span className="block text-label-md leading-tight font-semibold text-on-surface">{s.nom}</span>
                       <span className="text-caption text-outline">
@@ -268,16 +281,14 @@ export function TableauStartups({ startups }: { startups: StartupCohorte[] }) {
                 </td>
                 <td className="px-space-md py-space-md">
                   <div className="flex items-center gap-1.5">
-                    <span className={cn("rounded-lg px-2 py-0.5 text-label-sm font-semibold", NIVEAU_CLASSES[s.niveau])}>Niveau {s.niveau}</span>
+                    <span className={cn("rounded-lg px-2 py-0.5 text-label-sm font-semibold", NIVEAU_CLASSES[s.niveau])}>{t("Niveau {niveau}", { niveau: s.niveau })}</span>
                     <span className="tabular text-caption font-semibold text-outline">{s.score}/100</span>
                   </div>
                 </td>
                 <td className="px-space-md py-space-md">
                   <div className="w-32 space-y-1">
                     <div className="flex justify-between text-caption">
-                      <span className="tabular font-semibold text-on-surface">
-                        Étape {s.etape}/{s.etapesTotal}
-                      </span>
+                      <span className="tabular font-semibold text-on-surface">{t("Étape {etape}/{etapesTotal}", { etape: s.etape, etapesTotal: s.etapesTotal })}</span>
                       <span className="tabular text-outline">{s.progression}%</span>
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-surface-container-high">
@@ -290,12 +301,12 @@ export function TableauStartups({ startups }: { startups: StartupCohorte[] }) {
                   {s.partage === "partage" ? (
                     <div title={s.partageDetail} className="flex w-fit items-center gap-1 rounded-lg bg-secondary-fixed px-2 py-0.5 text-label-sm font-semibold text-on-secondary-fixed-variant">
                       <Icon name="lock_open" size="xs" />
-                      <span>Partagé</span>
+                      <span>{t("Partagé")}</span>
                     </div>
                   ) : (
                     <div title={s.partageDetail} className="flex w-fit items-center gap-1 rounded-lg bg-surface-container-high px-2 py-0.5 text-label-sm font-semibold text-on-surface-variant">
                       <Icon name="lock" size="xs" className="text-outline" />
-                      <span>Agrégé seulement</span>
+                      <span>{t("Agrégé seulement")}</span>
                     </div>
                   )}
                 </td>
@@ -315,17 +326,17 @@ export function TableauStartups({ startups }: { startups: StartupCohorte[] }) {
       </div>
       <div className="flex items-center justify-between bg-surface-container-lowest px-space-lg py-space-md text-caption text-outline">
         <p>
-          Affichage de <span className="font-semibold text-on-surface">{visibles.length}</span> sur{" "}
-          <span className="font-semibold text-on-surface">{filtrees.length}</span> startups de la cohorte
+          {t("Affichage de")} <span className="font-semibold text-on-surface">{visibles.length}</span> sur <span className="font-semibold text-on-surface">{filtrees.length}</span>{" "}
+          {t("startups de la cohorte")}
         </p>
-        <nav aria-label="Pagination" className="flex items-center gap-1">
+        <nav aria-label={t("Pagination")} className="flex items-center gap-1">
           <button
             type="button"
             disabled={pageCourante === 1}
             onClick={() => setPage(pageCourante - 1)}
             className="rounded bg-surface-container-low px-2.5 py-1 text-on-surface-variant hover:bg-surface-container disabled:opacity-50 disabled:hover:bg-surface-container-low"
           >
-            Précédent
+            {t("Précédent")}
           </button>
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
             <button
@@ -347,7 +358,7 @@ export function TableauStartups({ startups }: { startups: StartupCohorte[] }) {
             onClick={() => setPage(pageCourante + 1)}
             className="rounded bg-surface-container-low px-2.5 py-1 text-on-surface-variant hover:bg-surface-container disabled:opacity-50 disabled:hover:bg-surface-container-low"
           >
-            Suivant
+            {t("Suivant")}
           </button>
         </nav>
       </div>

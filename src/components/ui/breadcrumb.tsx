@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
+import { Tr } from "@/i18n/client";
 
 export type BreadcrumbItem = { label: string; href?: string };
 
@@ -15,11 +16,11 @@ export function Breadcrumb({ items, className }: { items: BreadcrumbItem[]; clas
           <span key={item.label} className="flex items-center gap-1">
             {item.href && !dernier ? (
               <Link href={item.href} className="hover:text-primary hover:underline">
-                {item.label}
+                <Tr>{item.label}</Tr>
               </Link>
             ) : (
               <span aria-current={dernier ? "page" : undefined} className={cn(dernier && "font-semibold text-on-surface")}>
-                {item.label}
+                <Tr>{item.label}</Tr>
               </span>
             )}
             {!dernier && <Icon name="chevron_right" size="sm" />}

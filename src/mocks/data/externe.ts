@@ -149,7 +149,7 @@ export const questionnairesTiers: QuestionnaireTiers[] = [
       reference: "Réf. RFQ-2027-PSEE-CORE-049",
       titre: "Évaluation de Conformité & Résilience Tiers",
       donneurOrdre: "Groupe Atlantique",
-      direction: "— Direction des Achats & Contrôle des Risques Tiers.",
+      direction: "· Direction des Achats & Contrôle des Risques Tiers.",
       echeance: "Échéance : 30 Avril 2027 (J-18 restants)",
       cadre: "Conformité BCEAO / COBAC Circ. 04-2021",
     },

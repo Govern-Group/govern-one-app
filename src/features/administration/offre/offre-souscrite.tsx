@@ -2,17 +2,19 @@ import { Badge, ProgressBar, ToastButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { OffreFactures } from "@/types/administration-offre";
 import { BOUTON_CARTE, CARTE, formatEur, formatXof, RUBRIQUE } from "./commun";
+import { getT } from "@/i18n/serveur";
 
 /** Offre souscrite : identité du contrat, montant annuel, engagement et détail de l'abonnement. */
-export function OffreSouscriteCarte({ offre }: { offre: OffreFactures["offre"] }) {
+export async function OffreSouscriteCarte({ offre }: { offre: OffreFactures["offre"] }) {
+  const t = await getT();
   const avancement = Math.round((offre.moisEcoules / offre.dureeMois) * 100);
   const faits = [
-    { libelle: "Référence du contrat", valeur: offre.referenceContrat, tabular: true },
-    { libelle: "Facturation", valeur: offre.periodicite },
-    { libelle: "Prochaine facture", valeur: offre.prochaineEcheance, tabular: true },
-    { libelle: "Renouvellement", valeur: offre.reconduction },
-    { libelle: "Préavis de résiliation", valeur: `${offre.preavis} (au plus tard le ${offre.dateLimitePreavis})` },
-    { libelle: "Hébergement & SLA", valeur: `${offre.hebergement} — ${offre.sla}` },
+    { libelle: t("Référence du contrat"), valeur: offre.referenceContrat, tabular: true },
+    { libelle: t("Facturation"), valeur: offre.periodicite },
+    { libelle: t("Prochaine facture"), valeur: offre.prochaineEcheance, tabular: true },
+    { libelle: t("Renouvellement"), valeur: offre.reconduction },
+    { libelle: t("Préavis de résiliation"), valeur: `${offre.preavis} (au plus tard le ${offre.dateLimitePreavis})` },
+    { libelle: t("Hébergement & SLA"), valeur: `${offre.hebergement} · ${offre.sla}` },
   ];
 
   return (
@@ -23,7 +25,7 @@ export function OffreSouscriteCarte({ offre }: { offre: OffreFactures["offre"] }
             <span className="material-symbols-outlined text-icon-3xl">workspace_premium</span>
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <span className={RUBRIQUE}>Offre souscrite</span>
+            <span className={RUBRIQUE}>{t("Offre souscrite")}</span>
             <div className="flex flex-wrap items-center gap-x-space-sm gap-y-1">
               <h2 id="titre-offre" className="font-headline-md text-headline-md text-primary">
                 {offre.nom}
@@ -36,10 +38,10 @@ export function OffreSouscriteCarte({ offre }: { offre: OffreFactures["offre"] }
           </div>
         </div>
         <div className="flex shrink-0 flex-col md:items-end">
-          <span className={RUBRIQUE}>Montant annuel HT</span>
+          <span className={RUBRIQUE}>{t("Montant annuel HT")}</span>
           <span className="font-headline-md text-headline-md text-on-surface tabular">{formatXof(offre.montantAnnuelHt)}</span>
           <span className="font-body-sm text-body-sm text-on-surface-variant tabular">
-            soit {formatEur(offre.montantAnnuelEur)} (parité fixe 1 € = {offre.pariteEur.toString().replace(".", ",")} XOF)
+            {t("soit {formatEur} (parité fixe 1 € = {v2} XOF)", { formatEur: formatEur(offre.montantAnnuelEur), v2: offre.pariteEur.toString().replace(".", ",") })}
           </span>
         </div>
       </div>
@@ -47,38 +49,38 @@ export function OffreSouscriteCarte({ offre }: { offre: OffreFactures["offre"] }
       <div className="flex flex-col gap-space-sm rounded-lg border border-outline-variant/50 bg-surface-container-low/60 p-space-md">
         <div className="flex flex-wrap items-baseline justify-between gap-space-sm">
           <span className="font-label-md text-label-sm font-semibold text-on-surface">
-            Engagement de {offre.dureeMois} mois&nbsp;: du <span className="tabular">{offre.debut}</span> au <span className="tabular">{offre.fin}</span>
+            {t("Engagement de {dureeMois} mois : du", { dureeMois: offre.dureeMois })} <span className="tabular">{offre.debut}</span> au <span className="tabular">{offre.fin}</span>
           </span>
           <span className="font-caption text-caption text-on-surface-variant tabular">
             {offre.moisEcoules} / {offre.dureeMois} mois écoulés ({avancement} %)
           </span>
         </div>
-        <ProgressBar value={avancement} label="Avancement de l'engagement" barClassName="bg-secondary" />
+        <ProgressBar value={avancement} label={t("Avancement de l'engagement")} barClassName="bg-secondary" />
       </div>
 
       <dl className="grid grid-cols-1 gap-x-space-xl gap-y-space-md sm:grid-cols-2 lg:grid-cols-3">
         {faits.map((f) => (
           <div key={f.libelle} className="flex min-w-0 flex-col gap-0.5">
-            <dt className={RUBRIQUE}>{f.libelle}</dt>
+            <dt className={RUBRIQUE}>{t(f.libelle)}</dt>
             <dd className={cn("font-body-sm text-body-sm font-medium text-on-surface", f.tabular && "tabular")}>{f.valeur}</dd>
           </div>
         ))}
       </dl>
 
       <div className="flex flex-col gap-space-sm">
-        <span className={RUBRIQUE}>Composition de l&apos;abonnement annuel</span>
+        <span className={RUBRIQUE}>{t("Composition de l'abonnement annuel")}</span>
         <ul className="divide-y divide-outline-variant/40 rounded-lg border border-outline-variant/50">
           {offre.lignes.map((l) => (
             <li key={l.libelle} className="flex flex-wrap items-center justify-between gap-x-space-md gap-y-1 px-space-md py-space-sm">
               <div className="flex min-w-0 flex-col">
-                <span className="font-label-md text-label-sm font-semibold text-on-surface">{l.libelle}</span>
+                <span className="font-label-md text-label-sm font-semibold text-on-surface">{t(l.libelle)}</span>
                 <span className="font-body-sm text-body-sm text-on-surface-variant">{l.detail}</span>
               </div>
               <span className="font-label-md text-label-sm font-semibold text-on-surface tabular">{formatXof(l.montantHt)}</span>
             </li>
           ))}
           <li className="flex items-center justify-between gap-space-md bg-surface-container-low/60 px-space-md py-space-sm">
-            <span className="font-label-md text-label-sm font-semibold text-primary">Total annuel HT</span>
+            <span className="font-label-md text-label-sm font-semibold text-primary">{t("Total annuel HT")}</span>
             <span className="font-label-md text-label-sm font-bold text-primary tabular">{formatXof(offre.montantAnnuelHt)}</span>
           </li>
         </ul>
@@ -100,21 +102,21 @@ export function OffreSouscriteCarte({ offre }: { offre: OffreFactures["offre"] }
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-space-sm">
           <ToastButton
-            toast="Demande de modification transmise"
-            toastDescription={`${offre.interlocuteur.nom} vous recontacte sous 48 h ouvrées avec une proposition d'avenant.`}
+            toast={t("Demande de modification transmise")}
+            toastDescription={t("{nom} vous recontacte sous 48 h ouvrées avec une proposition d'avenant.", { nom: offre.interlocuteur.nom })}
             className={BOUTON_CARTE}
           >
             <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">edit_document</span>
-            <span>Demander un avenant</span>
+            <span>{t("Demander un avenant")}</span>
           </ToastButton>
           <ToastButton
-            toast="Conditions contractuelles"
-            toastDescription={`Contrat ${offre.referenceContrat} et conditions générales (PDF signé eIDAS) en cours de téléchargement.`}
+            toast={t("Conditions contractuelles")}
+            toastDescription={t("Contrat {referenceContrat} et conditions générales (PDF signé eIDAS) en cours de téléchargement.", { referenceContrat: offre.referenceContrat })}
             toastTone="info"
             className={BOUTON_CARTE}
           >
             <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">gavel</span>
-            <span>Conditions générales</span>
+            <span>{t("Conditions générales")}</span>
           </ToastButton>
         </div>
       </div>

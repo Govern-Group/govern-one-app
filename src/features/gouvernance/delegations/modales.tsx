@@ -6,6 +6,7 @@ import type { FilialeId } from "@/types/commun";
 import type { Delegation, NatureDelegationId } from "@/types/gouvernance-delegations";
 import { useDelegations } from "./contexte";
 import { acteurParId, ajouterJours, dateFr, joursEntre, xof } from "./outils";
+import { useT } from "@/i18n/client";
 
 type Erreurs = Partial<Record<"delegant" | "delegataire" | "intitule" | "plafond" | "debut" | "fin" | "base" | "perimetre", string>>;
 
@@ -13,13 +14,12 @@ const DUREE_MAX = 366;
 
 /** Prochaine référence DEL-<année>-NN du registre. */
 function prochaineReference(delegations: Delegation[], annee: string) {
-  const max = delegations
-    .map((d) => d.id.match(new RegExp(`^DEL-${annee}-(\\d+)$`)))
-    .reduce((m, r) => (r ? Math.max(m, Number(r[1])) : m), 0);
+  const max = delegations.map((d) => d.id.match(new RegExp(`^DEL-${annee}-(\\d+)$`))).reduce((m, r) => (r ? Math.max(m, Number(r[1])) : m), 0);
   return `DEL-${annee}-${String(max + 1).padStart(2, "0")}`;
 }
 
 function FormulaireNouvelle() {
+  const t = useT();
   const { registre, delegations, ouvrir, ajouter } = useDelegations();
   const ref = registre.dateReference;
   const [delegant, setDelegant] = useState("dg");
@@ -89,49 +89,55 @@ function FormulaireNouvelle() {
         .filter(Boolean),
       plafond: natureCourante?.financiere ? Number(plafond.replace(/\s/g, "")) : null,
       entite,
-      bases: [...(mere ? [{ libelle: `Subdélégation de ${mere.id}`, reference: mere.id }] : []), { libelle: base.trim(), reference: `BASE-${id}` }],
+      bases: [...(mere ? [{ libelle: t("Subdélégation de {id}", { id: mere.id }), reference: mere.id }] : []), { libelle: base.trim(), reference: `BASE-${id}` }],
       debut,
       fin,
       subdelegation: { autorisee: subdelegation, conditions: subdelegation ? "Subdélégation écrite, dans la limite du plafond délégué" : "Subdélégation interdite" },
       statut: joursEntre(ref, debut) > 0 ? "planifiee" : "active",
       parentId: mere?.id,
       conditions: ["Compte rendu d'exercice au délégant", "Acte à signer en QES eIDAS avant toute utilisation"],
-      historique: [{ date: dateFr(ref), libelle: "Délégation saisie au registre — acte généré pour signature", auteur: "A. Okonkwo (RCCI)", icone: "post_add" }],
+      historique: [{ date: dateFr(ref), libelle: t("Délégation saisie au registre · acte généré pour signature"), auteur: "A. Okonkwo (RCCI)", icone: "post_add" }],
     });
   }
 
   return (
     <form id="form-nouvelle-delegation" onSubmit={soumettre} noValidate className="flex flex-col gap-space-md">
       <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2">
-        <Field label="Délégant" htmlFor="del-delegant" required error={erreurs.delegant}>
+        <Field label={t("Délégant")} htmlFor="del-delegant" required error={erreurs.delegant}>
           <Select id="del-delegant" value={delegant} onChange={(e) => setDelegant(e.target.value)} options={delegants.map((a) => ({ value: a.id, label: a.nom }))} />
         </Field>
-        <Field label="Délégataire" htmlFor="del-delegataire" required error={erreurs.delegataire}>
+        <Field label={t("Délégataire")} htmlFor="del-delegataire" required error={erreurs.delegataire}>
           <Select
             id="del-delegataire"
             value={delegataire}
             onChange={(e) => setDelegataire(e.target.value)}
             aria-invalid={Boolean(erreurs.delegataire) || undefined}
-            options={[{ value: "", label: "Sélectionner…" }, ...delegataires.map((a) => ({ value: a.id, label: a.nom }))]}
+            options={[{ value: "", label: t("Sélectionner…") }, ...delegataires.map((a) => ({ value: a.id, label: a.nom }))]}
           />
         </Field>
-        <Field label="Nature" htmlFor="del-nature" required>
+        <Field label={t("Nature")} htmlFor="del-nature" required>
           <Select id="del-nature" value={nature} onChange={(e) => setNature(e.target.value as NatureDelegationId)} options={registre.natures.map((n) => ({ value: n.id, label: n.libelle }))} />
         </Field>
-        <Field label="Entité" htmlFor="del-entite" required>
+        <Field label={t("Entité")} htmlFor="del-entite" required>
           <Select id="del-entite" value={entite} onChange={(e) => setEntite(e.target.value as FilialeId)} options={registre.entites.map((x) => ({ value: x.id, label: x.libelle }))} />
         </Field>
       </div>
-      <Field label="Intitulé" htmlFor="del-intitule" required error={erreurs.intitule}>
-        <Input id="del-intitule" value={intitule} onChange={(e) => setIntitule(e.target.value)} invalid={Boolean(erreurs.intitule)} placeholder="Ex. Engagement de crédit — Filiale Côte d'Ivoire" />
+      <Field label={t("Intitulé")} htmlFor="del-intitule" required error={t(erreurs.intitule)}>
+        <Input
+          id="del-intitule"
+          value={intitule}
+          onChange={(e) => setIntitule(e.target.value)}
+          invalid={Boolean(erreurs.intitule)}
+          placeholder={t("Ex. Engagement de crédit · Filiale Côte d'Ivoire")}
+        />
       </Field>
       <div className="grid grid-cols-1 gap-space-md sm:grid-cols-3">
         <Field
-          label="Plafond (XOF)"
+          label={t("Plafond (XOF)")}
           htmlFor="del-plafond"
           required={natureCourante?.financiere}
           error={erreurs.plafond}
-          hint={natureCourante?.financiere ? (mere?.plafond ? `Max. ${xof(mere.plafond)}` : undefined) : "Sans objet (validation)"}
+          hint={natureCourante?.financiere ? (mere?.plafond ? t("Max. {v1}", { v1: xof(mere.plafond) }) : undefined) : t("Sans objet (validation)")}
         >
           <Input
             id="del-plafond"
@@ -144,34 +150,40 @@ function FormulaireNouvelle() {
             placeholder="500000000"
           />
         </Field>
-        <Field label="Début" htmlFor="del-debut" required error={erreurs.debut}>
+        <Field label={t("Début")} htmlFor="del-debut" required error={erreurs.debut}>
           <Input id="del-debut" type="date" className="tabular w-full" value={debut} onChange={(e) => setDebut(e.target.value)} invalid={Boolean(erreurs.debut)} />
         </Field>
-        <Field label="Fin" htmlFor="del-fin" required error={erreurs.fin}>
+        <Field label={t("Fin")} htmlFor="del-fin" required error={erreurs.fin}>
           <Input id="del-fin" type="date" className="tabular w-full" value={fin} onChange={(e) => setFin(e.target.value)} invalid={Boolean(erreurs.fin)} />
         </Field>
       </div>
-      <Field label="Base juridique" htmlFor="del-base" required error={erreurs.base}>
-        <Input id="del-base" value={base} onChange={(e) => setBase(e.target.value)} invalid={Boolean(erreurs.base)} placeholder="Ex. Décision du CA D-2025-02, Statuts art. 21" />
+      <Field label={t("Base juridique")} htmlFor="del-base" required error={erreurs.base}>
+        <Input id="del-base" value={base} onChange={(e) => setBase(e.target.value)} invalid={Boolean(erreurs.base)} placeholder={t("Ex. Décision du CA D-2025-02, Statuts art. 21")} />
       </Field>
-      <Field label="Périmètre précis (une opération par ligne)" htmlFor="del-perimetre" required error={erreurs.perimetre}>
+      <Field label={t("Périmètre précis (une opération par ligne)")} htmlFor="del-perimetre" required error={erreurs.perimetre}>
         <Textarea id="del-perimetre" rows={3} value={perimetre} onChange={(e) => setPerimetre(e.target.value)} aria-invalid={Boolean(erreurs.perimetre) || undefined} />
       </Field>
-      <Checkbox id="del-sub" checked={subdelegation} onChange={(e) => setSubdelegation(e.target.checked)} label="Subdélégation autorisée" description="Le délégataire pourra subdéléguer par écrit, dans la limite du plafond." />
+      <Checkbox
+        id="del-sub"
+        checked={subdelegation}
+        onChange={(e) => setSubdelegation(e.target.checked)}
+        label={t("Subdélégation autorisée")}
+        description={t("Le délégataire pourra subdéléguer par écrit, dans la limite du plafond.")}
+      />
       {mere && (
         <p className="flex items-start gap-space-xs rounded-lg bg-info-tint p-space-sm text-caption text-info">
           <span className="material-symbols-outlined text-icon-sm">account_tree</span>
           <span>
-            Subdélégation de <strong className="tabular">{mere.id}</strong> : plafond et échéance limités par l&apos;acte mère.
+            {t("Subdélégation de")} <strong className="tabular">{mere.id}</strong>  {t(": plafond et échéance limités par l'acte mère.")}
           </span>
         </p>
       )}
       <div className="flex justify-end gap-space-sm border-t border-line pt-space-md">
         <Button type="button" variant="secondary" onClick={() => ouvrir(null)}>
-          Annuler
+          {t("Annuler")}
         </Button>
         <Button type="submit" icon="post_add">
-          Enregistrer la délégation
+          {t("Enregistrer la délégation")}
         </Button>
       </div>
     </form>
@@ -179,6 +191,7 @@ function FormulaireNouvelle() {
 }
 
 function FormulaireRevocation({ d }: { d: Delegation }) {
+  const t = useT();
   const { ouvrir, revoquer } = useDelegations();
   const [motif, setMotif] = useState("");
   const [erreur, setErreur] = useState("");
@@ -193,17 +206,17 @@ function FormulaireRevocation({ d }: { d: Delegation }) {
       }}
     >
       <p className="text-body-sm text-on-surface-variant">
-        La révocation prend effet immédiatement. Le délégataire, les contreparties bancaires et, le cas échéant, le régulateur seront notifiés.
+        {t("La révocation prend effet immédiatement. Le délégataire, les contreparties bancaires et, le cas échéant, le régulateur seront notifiés.")}
       </p>
-      <Field label="Motif de la révocation" htmlFor="rev-motif" required error={erreur}>
+      <Field label={t("Motif de la révocation")} htmlFor="rev-motif" required error={erreur}>
         <Textarea id="rev-motif" rows={3} value={motif} onChange={(e) => setMotif(e.target.value)} aria-invalid={Boolean(erreur) || undefined} />
       </Field>
       <div className="flex justify-end gap-space-sm border-t border-line pt-space-md">
         <Button type="button" variant="secondary" onClick={() => ouvrir(null)}>
-          Annuler
+          {t("Annuler")}
         </Button>
         <Button type="submit" variant="danger" icon="block">
-          Révoquer {d.id}
+          {t("Révoquer {id}", { id: d.id })}
         </Button>
       </div>
     </form>
@@ -211,6 +224,7 @@ function FormulaireRevocation({ d }: { d: Delegation }) {
 }
 
 function FormulaireProlongation({ d }: { d: Delegation }) {
+  const t = useT();
   const { delegations, ouvrir, prolonger } = useDelegations();
   const [fin, setFin] = useState(ajouterJours(d.fin, 90));
   const [erreur, setErreur] = useState("");
@@ -229,17 +243,18 @@ function FormulaireProlongation({ d }: { d: Delegation }) {
       }}
     >
       <p className="text-body-sm text-on-surface-variant">
-        Échéance actuelle : <strong className="tabular text-on-surface">{dateFr(d.fin)}</strong>. Un avenant sera généré et envoyé en signature électronique qualifiée.
+        {t("Échéance actuelle :")} <strong className="tabular text-on-surface">{dateFr(d.fin)}</strong>
+        {t(". Un avenant sera généré et envoyé en signature électronique qualifiée.")}
       </p>
-      <Field label="Nouvelle échéance" htmlFor="pro-fin" required error={erreur} hint={mere ? `Limite : échéance de ${mere.id} (${dateFr(mere.fin)})` : undefined}>
+      <Field label={t("Nouvelle échéance")} htmlFor="pro-fin" required error={erreur} hint={mere ? t("Limite : échéance de {id} ({v2})", { id: mere.id, v2: dateFr(mere.fin) }) : undefined}>
         <Input id="pro-fin" type="date" className="tabular w-full" value={fin} onChange={(e) => setFin(e.target.value)} invalid={Boolean(erreur)} />
       </Field>
       <div className="flex justify-end gap-space-sm border-t border-line pt-space-md">
         <Button type="button" variant="secondary" onClick={() => ouvrir(null)}>
-          Annuler
+          {t("Annuler")}
         </Button>
         <Button type="submit" icon="update">
-          Prolonger
+          {t("Prolonger")}
         </Button>
       </div>
     </form>
@@ -248,6 +263,7 @@ function FormulaireProlongation({ d }: { d: Delegation }) {
 
 /** Modales du registre : nouvelle délégation, révocation, prolongation. */
 export function ModalesDelegations() {
+  const t = useT();
   const { delegations, modale, ouvrir } = useDelegations();
   const fermer = () => ouvrir(null);
   const cible = modale && modale.type !== "nouvelle" ? delegations.find((d) => d.id === modale.id) : undefined;
@@ -256,16 +272,16 @@ export function ModalesDelegations() {
       <Modal
         open={modale?.type === "nouvelle"}
         onClose={fermer}
-        title="Nouvelle délégation de pouvoirs"
-        description="Saisie au registre ; l'acte sera généré pour signature électronique qualifiée (eIDAS)."
+        title={t("Nouvelle délégation de pouvoirs")}
+        description={t("Saisie au registre ; l'acte sera généré pour signature électronique qualifiée (eIDAS).")}
         className="max-w-2xl"
       >
         <FormulaireNouvelle />
       </Modal>
-      <Modal open={modale?.type === "revoquer" && Boolean(cible)} onClose={fermer} title={`Révoquer la délégation ${cible?.id ?? ""}`} description={cible?.intitule}>
+      <Modal open={modale?.type === "revoquer" && Boolean(cible)} onClose={fermer} title={t("Révoquer la délégation {v1}", { v1: cible?.id ?? "" })} description={t(cible?.intitule)}>
         {cible && <FormulaireRevocation key={cible.id} d={cible} />}
       </Modal>
-      <Modal open={modale?.type === "prolonger" && Boolean(cible)} onClose={fermer} title={`Prolonger la délégation ${cible?.id ?? ""}`} description={cible?.intitule}>
+      <Modal open={modale?.type === "prolonger" && Boolean(cible)} onClose={fermer} title={t("Prolonger la délégation {v1}", { v1: cible?.id ?? "" })} description={t(cible?.intitule)}>
         {cible && <FormulaireProlongation key={cible.id} d={cible} />}
       </Modal>
     </>

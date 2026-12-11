@@ -28,6 +28,40 @@ const reussite = (etat: EtatRapport, ok: string): EtatRapport => {
 
 const refus = (etat: EtatRapport, erreur: string): EtatRapport => ({ erreur, envoi: etat.envoi });
 
+type Brut = Record<string, unknown>;
+const texteBrut = (v: unknown) => (typeof v === "string" ? v : "");
+const listeBrute = (v: unknown) => (Array.isArray(v) ? v : ((v as { items?: unknown[] } | null)?.items ?? [])) as Brut[];
+const dateHeure = (v: unknown) => (texteBrut(v) ? new Date(texteBrut(v)).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "");
+
+export type DetailPlanification = {
+  erreur?: string;
+  occurrences: { date: string; statut: string; rapport: string; detail: string }[];
+  historique: { date: string; action: string; motif: string }[];
+};
+
+/** Occurrences (passées et à venir) et historique d’une planification (`GET /report-schedules/{id}`). */
+export async function lireDetailPlanification(id: string): Promise<DetailPlanification> {
+  try {
+    const p = ((await api("GET /report-schedules/{id}", { params: { id } })) ?? {}) as Brut;
+    return {
+      occurrences: listeBrute(p.occurrences ?? p.runs ?? p.upcoming).map((o) => ({
+        date: dateHeure(o.at ?? o.date ?? o.scheduledAt ?? o.runAt),
+        statut: texteBrut(o.status),
+        rapport: texteBrut(o.reportReference ?? o.reportId),
+        detail: texteBrut(o.error ?? o.reason ?? o.message),
+      })),
+      historique: listeBrute(p.history ?? p.events).map((h) => ({
+        date: dateHeure(h.at ?? h.date),
+        action: texteBrut(h.action ?? h.type ?? h.event),
+        motif: texteBrut(h.reason),
+      })),
+    };
+  } catch (e) {
+    unstable_rethrow(e);
+    return { erreur: libelleErreur(e), occurrences: [], historique: [] };
+  }
+}
+
 type Type = "management" | "board" | "compliance" | "audit-synthesis";
 
 /** Créer ou versionner un modèle de rapport (sections ordonnées). */

@@ -5,6 +5,7 @@ import { Badge, useToast, type BadgeTone } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { StatutModification } from "@/types/administration-roles";
 import { useRoles } from "./contexte";
+import { useT } from "@/i18n/client";
 
 const STATUT: Record<StatutModification, { libelle: string; ton: BadgeTone }> = {
   approuve: { libelle: "Approuvé", ton: "success" },
@@ -15,6 +16,7 @@ const TH = "px-3 py-3 font-semibold";
 
 /** Journal des dernières modifications de droits, filtrable sur le rôle sélectionné. */
 export function JournalDroits() {
+  const t = useT();
   const toast = useToast();
   const { journal, roles, selection, selectionner } = useRoles();
   const [roleSeul, setRoleSeul] = useState(false);
@@ -22,20 +24,20 @@ export function JournalDroits() {
   const libelleRole = (id: string) => roles.find((r) => r.id === id)?.libelle ?? id;
 
   return (
-    <section aria-labelledby="titre-journal" className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
+    <section aria-labelledby="titre-journal" className="flex flex-col gap-space-md rounded-xl border border-line bg-surface-container-lowest p-space-xl shadow-hairline">
       <div className="flex flex-col justify-between gap-space-md md:flex-row md:items-center">
         <div>
           <h2 id="titre-journal" className="flex items-center gap-2 font-headline-sm text-headline-sm text-on-surface">
             <span className="material-symbols-outlined text-icon-xl text-primary-container">history</span>
-            Journal des modifications de droits
+            {t("Journal des modifications de droits")}
           </h2>
-          <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">Traçabilité WORM horodatée : chaque changement est soumis à double validation avant prise d&apos;effet.</p>
+          <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">{t("Traçabilité WORM horodatée : chaque changement est soumis à double validation avant prise d'effet.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-space-sm">
           <label className="flex cursor-pointer items-center gap-2 font-label-md text-label-sm text-on-surface">
             <input type="checkbox" checked={roleSeul} onChange={(e) => setRoleSeul(e.target.checked)} className="h-4 w-4 cursor-pointer rounded accent-primary-container" />
             <span>
-              Rôle sélectionné uniquement <span className="text-on-surface-variant">({selection.libelle})</span>
+              {t("Rôle sélectionné uniquement")} <span className="text-on-surface-variant">({t(selection.libelle)})</span>
             </span>
           </label>
           <button
@@ -44,7 +46,7 @@ export function JournalDroits() {
             className="flex h-control-sm items-center gap-1.5 rounded border border-outline-variant/70 bg-surface-container-lowest px-space-md font-label-md text-label-sm font-medium text-on-surface shadow-xs transition-colors hover:bg-surface-container-low"
           >
             <span className="material-symbols-outlined text-icon-md text-on-surface-variant">download</span>
-            Exporter
+            {t("Exporter")}
           </button>
         </div>
       </div>
@@ -55,22 +57,22 @@ export function JournalDroits() {
             <thead className="bg-surface-container-low font-caption text-caption tracking-wider text-on-surface-variant uppercase">
               <tr>
                 <th className={TH} scope="col">
-                  Date
+                  {t("Date")}
                 </th>
                 <th className={TH} scope="col">
-                  Auteur
+                  {t("Auteur")}
                 </th>
                 <th className={TH} scope="col">
-                  Action &amp; détail
+                  {t("Action & détail")}
                 </th>
                 <th className={TH} scope="col">
-                  Rôle
+                  {t("Rôle")}
                 </th>
                 <th className={TH} scope="col">
-                  Référence
+                  {t("Référence")}
                 </th>
                 <th className={TH} scope="col">
-                  Statut
+                  {t("Statut")}
                 </th>
               </tr>
             </thead>
@@ -105,7 +107,7 @@ export function JournalDroits() {
                   <td className="px-3 py-3 font-mono text-small whitespace-nowrap text-on-surface-variant">{m.ticket}</td>
                   <td className="px-3 py-3">
                     <div className="flex flex-col items-start gap-0.5">
-                      <Badge tone={STATUT[m.statut].ton}>{STATUT[m.statut].libelle}</Badge>
+                      <Badge tone={STATUT[m.statut].ton}>{t(STATUT[m.statut].libelle)}</Badge>
                       {m.validation && <span className="font-caption text-tiny text-on-surface-variant">par {m.validation}</span>}
                     </div>
                   </td>
@@ -114,7 +116,7 @@ export function JournalDroits() {
               {lignes.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-3 py-space-xl text-center text-on-surface-variant">
-                    Aucune modification récente pour ce rôle.
+                    {t("Aucune modification récente pour ce rôle.")}
                   </td>
                 </tr>
               )}

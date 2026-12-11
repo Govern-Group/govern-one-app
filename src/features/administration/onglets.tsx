@@ -1,49 +1,34 @@
-import Link from "next/link";
-import { BarreOnglets, classeOnglet, IconeOnglet, PastilleOnglet } from "@/components/layout/barre-onglets";
-
-type IdOnglet = "utilisateurs" | "roles" | "entites" | "securite" | "offre" | "export";
-type Onglet = { id: IdOnglet; libelle: string; href?: string; icone: string };
-
-/** Sous-navigation de l'administration ; les entrées sans écran sont désactivées (« Bientôt disponible »). */
-const ONGLETS: Onglet[] = [
-  { id: "utilisateurs", libelle: "Utilisateurs", href: "/administration/utilisateurs", icone: "group" },
-  { id: "roles", libelle: "Rôles & permissions", href: "/administration/roles", icone: "admin_panel_settings" },
-  { id: "entites", libelle: "Entités & filiales", href: "/administration/entites", icone: "account_balance" },
-  { id: "securite", libelle: "Sécurité & protocoles", href: "/administration/securite", icone: "security" },
-  { id: "offre", libelle: "Offre & factures", href: "/administration/offre", icone: "receipt_long" },
-  { id: "export", libelle: "Export & réversibilité", href: "/administration/export", icone: "cloud_sync" },
-];
+import type { ReactNode } from "react";
+import { getT } from "@/i18n/serveur";
+import { type IdOnglet, ONGLETS_ADMINISTRATION } from "./onglets-donnees";
 
 type Props = {
   actif: IdOnglet;
-  /** Pastille affichée à côté de l'onglet actif (ex. « 148 membres », « Conforme ISO/BCEAO »). */
+  /** Pastille à côté du titre de la rubrique (ex. « 148 membres », « Édition Essential »). */
   pastille?: string;
+  /** Actions propres à la rubrique (export, invitation…). */
+  actions?: ReactNode;
 };
 
-/** Onglets de l'administration, soulignés sur le fond de page, identiques sur tous les écrans du module. */
-export function OngletsAdministration({ actif, pastille }: Props) {
+/** En-tête de rubrique de l'administration : icône, titre, pastille, description et actions. */
+export async function OngletsAdministration({ actif, pastille, actions }: Props) {
+  const t = await getT();
+  const onglet = ONGLETS_ADMINISTRATION.find((o) => o.id === actif) ?? ONGLETS_ADMINISTRATION[0];
   return (
-    <BarreOnglets label="Administration">
-      {ONGLETS.map((o) => {
-        const estActif = o.id === actif;
-        const classes = classeOnglet(estActif, !o.href);
-        const contenu = (
-          <>
-            <IconeOnglet nom={o.icone} actif={estActif} />
-            <span>{o.libelle}</span>
-            {estActif && pastille && <PastilleOnglet actif>{pastille}</PastilleOnglet>}
-          </>
-        );
-        return o.href ? (
-          <Link key={o.id} href={o.href} aria-current={estActif ? "page" : undefined} className={classes}>
-            {contenu}
-          </Link>
-        ) : (
-          <span key={o.id} aria-disabled="true" title="Bientôt disponible" className={classes}>
-            {contenu}
-          </span>
-        );
-      })}
-    </BarreOnglets>
+    <div className="flex flex-col gap-space-md md:flex-row md:items-center md:justify-between">
+      <div className="flex min-w-0 items-center gap-space-md">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-forest-tint text-primary-container">
+          <span className="material-symbols-outlined text-icon-lg">{onglet.icone}</span>
+        </span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-space-sm gap-y-1">
+            <h2 className="text-headline-md tracking-tight text-primary">{t(onglet.libelle)}</h2>
+            {pastille && <span className="rounded-full border border-line bg-surface-container-lowest px-2.5 py-0.5 text-caption font-semibold text-on-surface-variant">{t(pastille)}</span>}
+          </div>
+          <p className="mt-0.5 text-body-sm text-on-surface-variant">{t(onglet.description)}</p>
+        </div>
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-space-sm">{actions}</div>}
+    </div>
   );
 }

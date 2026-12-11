@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import type { Obligation, PlanConformite, StatutObligation } from "@/types/plan-conformite";
 import { FicheObligation } from "./fiche-obligation";
 import { ORDRE_STATUTS, STATUTS } from "./statuts";
+import { useT } from "@/i18n/client";
 
 /* L'obligation ouverte est portée par l'ancre de l'URL (#OBL-BCEAO-GCI-14-1) : lien partageable. */
 const abonner = (rappel: () => void) => {
@@ -15,17 +16,14 @@ const abonner = (rappel: () => void) => {
 };
 const lireAncre = () => decodeURIComponent(window.location.hash.slice(1));
 
-const normaliser = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+const normaliser = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 const CHAMP = "w-full h-input pl-9 bg-surface-container-low border border-outline-variant/70 rounded-lg text-body-sm text-on-surface font-medium";
 const LIBELLE = "text-mini font-semibold tracking-wider text-on-surface-variant uppercase";
 
 /** En-tête, arborescence réglementaire et fiche de l'obligation sélectionnée. */
 export function PlanInteractif({ plan }: { plan: PlanConformite }) {
+  const tr = useT();
   const toast = useToast();
   const obligations = useMemo(() => plan.titres.flatMap((t) => t.chapitres.flatMap((c) => c.obligations)), [plan]);
   const [statuts, setStatuts] = useState<Record<string, StatutObligation>>(() => Object.fromEntries(obligations.map((o) => [o.id, o.statut])));
@@ -51,9 +49,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
   const couverture = Math.round((repartition.conforme / plan.totalObligations) * 100);
 
   const filtrage = filtreTexte.trim() !== "" || filtreStatut !== "tous";
-  const visible = (o: Obligation) =>
-    (filtreStatut === "tous" || statuts[o.id] === filtreStatut) &&
-    normaliser(`${o.article} ${o.intitule} ${o.domaine}`).includes(normaliser(filtreTexte.trim()));
+  const visible = (o: Obligation) => (filtreStatut === "tous" || statuts[o.id] === filtreStatut) && normaliser(`${o.article} ${o.intitule} ${o.domaine}`).includes(normaliser(filtreTexte.trim()));
 
   const basculer = (id: string) =>
     setOuverts((s) => {
@@ -66,7 +62,10 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
   const changerStatut = (s: StatutObligation) => {
     if (statuts[selection.id] === s) return;
     setStatuts((prev) => ({ ...prev, [selection.id]: s }));
-    toast({ title: `Statut mis à jour : ${STATUTS[s].libelle}`, description: `${selection.article} — l'évaluation est consignée dans la piste d'audit WORM.` });
+    toast({
+      title: tr("Statut mis à jour : {libelle}", { libelle: STATUTS[s].libelle }),
+      description: tr("{article} · l'évaluation est consignée dans la piste d'audit WORM.", { article: selection.article }),
+    });
   };
 
   const titresVisibles = plan.titres
@@ -77,13 +76,13 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
     <>
       <header className="flex flex-col space-y-space-md rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-space-sm">
-          <nav aria-label="Fil d'ariane" className="flex items-center gap-1.5 text-caption text-on-surface-variant">
+          <nav aria-label={tr("Fil d'ariane")} className="flex items-center gap-1.5 text-caption text-on-surface-variant">
             <Link href="/packs" className="hover:text-on-surface">
-              Réglementation
+              {tr("Réglementation")}
             </Link>
             <Icon name="chevron_right" size="xs" />
             <Link href="/plan-conformite" className="hover:text-on-surface">
-              Plan de conformité
+              {tr("Plan de conformité")}
             </Link>
             <Icon name="chevron_right" size="xs" />
             <span className="max-w-70 truncate font-semibold text-primary">{plan.packLibelle}</span>
@@ -91,41 +90,41 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
           <div className="flex items-center gap-space-sm text-caption text-on-surface-variant">
             <span className="inline-flex items-center gap-1 rounded border border-outline-variant/50 bg-surface-container-low px-2 py-0.5">
               <span className="h-2 w-2 rounded-full bg-secondary" />
-              <span>Pack actif</span>
+              <span>{tr("Pack actif")}</span>
             </span>
-            <span className="font-mono text-mini text-outline">ID: {plan.identifiant}</span>
+            <span className="font-mono text-mini text-outline">{tr("ID: {identifiant}", { identifiant: plan.identifiant })}</span>
           </div>
         </div>
         <div className="flex flex-col justify-between gap-space-lg lg:flex-row lg:items-end">
           <div className="space-y-1">
-            <h1 className="text-headline-md font-semibold tracking-tight text-primary">Plan de Conformité Réglementaire</h1>
-            <p className="text-body-sm text-on-surface-variant">Matrice d&apos;alignement opérationnel, rattachement des risques, contrôles et preuves auditables.</p>
+            <h1 className="text-headline-md font-semibold tracking-tight text-primary">{tr("Plan de Conformité Réglementaire")}</h1>
+            <p className="text-body-sm text-on-surface-variant">{tr("Matrice d'alignement opérationnel, rattachement des risques, contrôles et preuves auditables.")}</p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-space-sm">
             <ToastButton
-              toast="Export du rapport d'adéquation lancé"
-              toastDescription="Rapport PDF/XBRL du plan PC-BCEAO-2021-04 disponible dans Rapports d'ici quelques minutes."
+              toast={tr("Export du rapport d'adéquation lancé")}
+              toastDescription={tr("Rapport PDF/XBRL du plan PC-BCEAO-2021-04 disponible dans Rapports d'ici quelques minutes.")}
               className="flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest px-space-md text-label-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low"
             >
               <Icon name="file_download" className="text-on-surface-variant" />
-              <span>Exporter le rapport d&apos;adéquation (PDF/XBRL)</span>
+              <span>{tr("Exporter le rapport d'adéquation (PDF/XBRL)")}</span>
             </ToastButton>
             <ToastButton
-              toast="Version 2.1 du pack disponible"
-              toastDescription="La migration sera proposée après l'analyse d'impact des 12 obligations modifiées."
+              toast={tr("Version 2.1 du pack disponible")}
+              toastDescription={tr("La migration sera proposée après l'analyse d'impact des 12 obligations modifiées.")}
               toastTone="info"
               className="flex h-9 items-center gap-1.5 rounded-lg border border-secondary/30 bg-secondary-fixed/50 px-space-md text-label-sm font-semibold text-on-secondary-fixed-variant transition-colors hover:bg-secondary-fixed"
             >
               <span className="h-2 w-2 animate-pulse rounded-full bg-secondary" />
-              <span>Nouvelle version disponible (v2.1)</span>
+              <span>{tr("Nouvelle version disponible (v2.1)")}</span>
             </ToastButton>
           </div>
         </div>
         <div className="grid grid-cols-1 items-center gap-space-md border-t border-outline-variant/50 pt-space-md md:grid-cols-2 xl:grid-cols-12">
           {(
             [
-              ["referentiel", "Référentiel prudentiel", "menu_book", plan.referentiels, "xl:col-span-4"],
-              ["entite", "Entité couverte", "account_balance", plan.entites, "xl:col-span-3"],
+              ["referentiel", tr("Référentiel prudentiel"), "menu_book", plan.referentiels, "xl:col-span-4"],
+              ["entite", tr("Entité couverte"), "account_balance", plan.entites, "xl:col-span-3"],
             ] as const
           ).map(([id, libelle, icone, options, span]) => (
             <div key={id} className={cn("flex flex-col space-y-1", span)}>
@@ -137,9 +136,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
                 <select
                   id={`plan-${id}`}
                   defaultValue={options[0]}
-                  onChange={(e) =>
-                    toast({ title: `${libelle} : ${e.target.value}`, description: "Données de démonstration : le plan affiché reste celui du pack BCEAO Gouvernance.", tone: "info" })
-                  }
+                  onChange={(e) => toast({ title: `${libelle} : ${e.target.value}`, description: "Données de démonstration : le plan affiché reste celui du pack BCEAO Gouvernance.", tone: "info" })}
                   className={cn(CHAMP, "appearance-none pr-8 transition-colors focus:border-primary-container focus:ring-1 focus:ring-primary-container focus:outline-hidden")}
                 >
                   {options.map((o) => (
@@ -152,7 +149,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
           ))}
           <div className="flex flex-col space-y-1 xl:col-span-2">
             <label htmlFor="plan-date" className={LIBELLE}>
-              Applicable au
+              {tr("Applicable au")}
             </label>
             <div className="relative flex items-center">
               <Icon name="calendar_today" className="pointer-events-none absolute left-2.5 text-on-surface-variant" />
@@ -175,7 +172,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
               <span className="absolute text-small font-bold text-primary tabular">{couverture}%</span>
             </div>
             <div className="flex min-w-0 flex-col">
-              <span className="text-small leading-tight font-semibold text-on-surface">Couverture prudentielle</span>
+              <span className="text-small leading-tight font-semibold text-on-surface">{tr("Couverture prudentielle")}</span>
               <span className="truncate text-mini text-on-surface-variant tabular">
                 <strong>{repartition.conforme}</strong> / {plan.totalObligations} obligations conformes
               </span>
@@ -188,9 +185,9 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
         <aside className="flex flex-col overflow-hidden rounded-xl border border-outline-variant/60 bg-surface-container-lowest shadow-xs lg:col-span-4">
           <div className="space-y-space-sm border-b border-outline-variant/50 bg-surface-container-lowest p-space-md">
             <div className="flex items-center justify-between">
-              <span className="text-label-sm font-semibold text-on-surface">Arborescence réglementaire</span>
+              <span className="text-label-sm font-semibold text-on-surface">{tr("Arborescence réglementaire")}</span>
               <span className="rounded bg-surface-container px-2 py-0.5 font-mono text-mini font-medium text-on-surface-variant">
-                {plan.totalObligations} obligations • {plan.nombreChapitres} chapitres
+                {tr("{totalObligations} obligations • {nombreChapitres} chapitres", { totalObligations: plan.totalObligations, nombreChapitres: plan.nombreChapitres })}
               </span>
             </div>
             <div className="relative flex items-center">
@@ -199,8 +196,8 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
                 type="text"
                 value={filtreTexte}
                 onChange={(e) => setFiltreTexte(e.target.value)}
-                aria-label="Filtrer les obligations"
-                placeholder="Filtrer (ex: art. 14, comité, audit)..."
+                aria-label={tr("Filtrer les obligations")}
+                placeholder={tr("Filtrer (ex: art. 14, comité, audit)...")}
                 className="h-8 w-full rounded-md border border-outline-variant/60 bg-surface-container-low pr-3 pl-8 text-small text-on-surface placeholder:text-on-surface-variant focus:border-primary-container focus:outline-hidden"
               />
             </div>
@@ -228,7 +225,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
             </div>
           </div>
           <nav className="max-h-230 space-y-1 overflow-y-auto p-space-xs text-body-sm">
-            {titresVisibles.length === 0 && <p className="px-space-sm py-space-lg text-center text-small text-on-surface-variant">Aucune obligation ne correspond au filtre.</p>}
+            {titresVisibles.length === 0 && <p className="px-space-sm py-space-lg text-center text-small text-on-surface-variant">{tr("Aucune obligation ne correspond au filtre.")}</p>}
             {titresVisibles.map((t) => {
               const ouvert = filtrage || ouverts.has(t.id);
               return (
@@ -245,7 +242,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
                     <div className="flex min-w-0 items-center gap-1.5">
                       <Icon name={ouvert ? "expand_more" : "chevron_right"} size="sm" className="text-on-surface-variant" />
                       <Icon name={ouvert ? "folder_open" : "folder"} size="sm" className={ouvert ? "text-secondary" : "text-on-surface-variant"} />
-                      <span className="truncate">{t.titre}</span>
+                      <span className="truncate">{tr(t.titre)}</span>
                     </div>
                     <span className="shrink-0 font-mono text-mini text-outline">{t.total} obl.</span>
                   </button>
@@ -268,7 +265,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
                               <div className="flex min-w-0 items-center gap-1.5">
                                 <Icon name={chapOuvert ? "expand_more" : "chevron_right"} size="xs" />
                                 <Icon name={courant ? "folder_open" : "folder"} size="xs" className={courant ? "text-primary" : undefined} />
-                                <span className="truncate">{c.titre}</span>
+                                <span className="truncate">{tr(c.titre)}</span>
                               </div>
                               <span className="font-mono text-tiny text-outline">{c.total}</span>
                             </button>
@@ -283,13 +280,13 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
                                         aria-current="true"
                                         className="flex items-start gap-2 rounded-lg border-l-4 border-primary bg-secondary-container/40 px-2.5 py-2 text-primary shadow-xs"
                                       >
-                                        <span className={cn("mt-1 h-2.5 w-2.5 shrink-0 rounded-full", st.pastille)} title={st.libelle} />
+                                        <span className={cn("mt-1 h-2.5 w-2.5 shrink-0 rounded-full", st.pastille)} title={tr(st.libelle)} />
                                         <div className="min-w-0 flex-1">
                                           <div className="flex items-center justify-between gap-1">
                                             <span className="block text-small leading-tight font-bold text-primary">{o.article.replace("Art.", "Article")}</span>
                                             <Icon name={st.icone} size="xs" className="text-primary" />
                                           </div>
-                                          <span className="line-clamp-2 text-mini leading-snug font-semibold text-on-surface">{o.intitule}</span>
+                                          <span className="line-clamp-2 text-mini leading-snug font-semibold text-on-surface">{tr(o.intitule)}</span>
                                         </div>
                                       </div>
                                     );
@@ -303,15 +300,15 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
                                         c.compact ? "py-1" : "py-1.5",
                                       )}
                                     >
-                                      <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", st.pastille)} title={st.libelle} />
+                                      <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", st.pastille)} title={tr(st.libelle)} />
                                       {c.compact ? (
                                         <span className="line-clamp-1">
-                                          {o.article} : {o.intitule}
+                                          {o.article} : {tr(o.intitule)}
                                         </span>
                                       ) : (
                                         <div className="min-w-0">
                                           <span className="block leading-tight font-medium text-on-surface">{o.article}</span>
-                                          <span className="line-clamp-1 text-mini text-on-surface-variant">{o.intitule}</span>
+                                          <span className="line-clamp-1 text-mini text-on-surface-variant">{tr(o.intitule)}</span>
                                         </div>
                                       )}
                                     </button>
@@ -329,7 +326,7 @@ export function PlanInteractif({ plan }: { plan: PlanConformite }) {
             })}
           </nav>
           <div className="flex items-center justify-between border-t border-outline-variant/50 bg-surface-container-low p-space-md text-mini text-on-surface-variant">
-            <span>Dernière synchro circulaire</span>
+            <span>{tr("Dernière synchro circulaire")}</span>
             <span className="font-mono font-medium text-on-surface">{plan.derniereSynchro}</span>
           </div>
         </aside>

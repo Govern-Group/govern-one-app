@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import type { NiveauRisque } from "@/types/commun";
 import type { CategorieTiers, EtatDueDiligence, ProchaineRevue, RegistreTiers, StatutTiers, Tiers } from "@/types/tiers";
 import { DossierTiers } from "./dossier-tiers";
+import { useT } from "@/i18n/client";
 
 type Filtres = {
   recherche: string;
@@ -73,6 +74,7 @@ function filtrer(liste: Tiers[], f: Filtres) {
 
 /** Barre de filtres, tableau du registre et volet d'inspection du tiers sélectionné. */
 export function RegistreTiersInteractif({ registre, children }: { registre: RegistreTiers; children?: ReactNode }) {
+  const trad = useT();
   const toast = useToast();
   const [filtres, setFiltres] = useState<Filtres>(FILTRES_INITIAUX);
   // Les filtres de la maquette ne s'appliquent qu'à partir de la première modification.
@@ -93,10 +95,10 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
   const { kpis, filtresRapides: fr } = registre;
 
   const rapides: { cle: "psee" | "echues" | "horsUemoa" | "reservesLcbFt"; libelle: string }[] = [
-    { cle: "psee", libelle: "PSEE Uniquement" },
-    { cle: "echues", libelle: `Due Diligences Échues (${fr.echues})` },
-    { cle: "horsUemoa", libelle: `Tier-1 Hors UEMOA (${fr.horsUemoa})` },
-    { cle: "reservesLcbFt", libelle: `Réserves LCB-FT (${fr.reservesLcbFt})` },
+    { cle: "psee", libelle: trad("PSEE Uniquement") },
+    { cle: "echues", libelle: trad("Due Diligences Échues ({echues})", { echues: fr.echues }) },
+    { cle: "horsUemoa", libelle: trad("Tier-1 Hors UEMOA ({horsUemoa})", { horsUemoa: fr.horsUemoa }) },
+    { cle: "reservesLcbFt", libelle: trad("Réserves LCB-FT ({reservesLcbFt})", { reservesLcbFt: fr.reservesLcbFt }) },
   ];
 
   return (
@@ -108,8 +110,8 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
               <Icon name="search" size="md" className="absolute top-2.5 left-3 text-outline" />
               <input
                 className={cn(CHAMP, "w-full pr-4 pl-9 transition-all placeholder:text-outline focus:bg-surface-container-lowest")}
-                placeholder="Rechercher par nom, SIREN, contact, contrat..."
-                aria-label="Rechercher un tiers"
+                placeholder={trad("Rechercher par nom, SIREN, contact, contrat...")}
+                aria-label={trad("Rechercher un tiers")}
                 type="text"
                 value={filtres.recherche}
                 onChange={(e) => modifier({ recherche: e.target.value })}
@@ -118,26 +120,26 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
             <div className="flex items-center gap-space-xs">
               <select
                 className={cn(CHAMP, "cursor-pointer px-space-sm")}
-                aria-label="Type de tiers"
+                aria-label={trad("Type de tiers")}
                 value={filtres.categorie}
                 onChange={(e) => modifier({ categorie: e.target.value as Filtres["categorie"] })}
               >
                 {registre.categories.map((c) => (
                   <option key={c.valeur} value={c.valeur}>
-                    {c.libelle} ({c.nombre})
+                    {trad(c.libelle)} ({c.nombre})
                   </option>
                 ))}
               </select>
               <select
                 className={cn(CHAMP, "cursor-pointer px-space-sm")}
-                aria-label="Niveau de risque"
+                aria-label={trad("Niveau de risque")}
                 value={filtres.niveau}
                 onChange={(e) => modifier({ niveau: e.target.value as Filtres["niveau"] })}
               >
-                <option value="tous">Niveau de risque&nbsp;: Tous</option>
+                <option value="tous">{trad("Niveau de risque : Tous")}</option>
                 {NIVEAUX.map((n) => (
                   <option key={n.valeur} value={n.valeur}>
-                    {n.libelle}
+                    {trad(n.libelle)}
                   </option>
                 ))}
               </select>
@@ -145,7 +147,7 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
           </div>
           <div className="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
             <div className="flex items-center gap-space-xs">
-              <span className="mr-1 font-caption text-caption font-semibold text-outline uppercase">Filtres rapides&nbsp;:</span>
+              <span className="mr-1 font-caption text-caption font-semibold text-outline uppercase">{trad("Filtres rapides :")}</span>
               {rapides.map((r) =>
                 filtres[r.cle] ? (
                   <button
@@ -155,7 +157,7 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
                     onClick={() => modifier({ [r.cle]: false })}
                     className="flex items-center gap-1 rounded-full bg-primary-container px-2 py-1 font-caption text-caption font-semibold text-on-primary"
                   >
-                    <span>{r.libelle}</span>
+                    <span>{trad(r.libelle)}</span>
                     <Icon name="check" size="xs" />
                   </button>
                 ) : (
@@ -166,20 +168,19 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
                     onClick={() => modifier({ [r.cle]: true })}
                     className="rounded-full bg-surface-container px-2 py-1 font-caption text-caption text-on-surface transition-colors hover:bg-surface-container-high"
                   >
-                    {r.libelle}
+                    {trad(r.libelle)}
                   </button>
                 ),
               )}
             </div>
             <div className="flex items-center gap-2">
               <span className="font-caption text-caption text-outline">
-                Affichage&nbsp;: <strong className="tabular">{lignes.length}</strong> sur{" "}
-                {filtres.psee ? `${kpis.psee} PSEE` : `${kpis.actifs} tiers`}
+                {trad("Affichage :")} <strong className="tabular">{lignes.length}</strong> sur {filtres.psee ? `${kpis.psee} PSEE` : `${kpis.actifs} tiers`}
               </span>
               <button
                 className="rounded p-1 text-outline transition-colors hover:bg-surface-container hover:text-on-surface"
-                title="Actualiser la liste"
-                aria-label="Actualiser la liste"
+                title={trad("Actualiser la liste")}
+                aria-label={trad("Actualiser la liste")}
                 type="button"
                 onClick={reinitialiser}
               >
@@ -194,21 +195,21 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
             <table className="w-full border-collapse text-left font-body-sm text-body-sm">
               <thead>
                 <tr className="bg-surface-container-low font-caption text-caption tracking-wider text-outline uppercase select-none">
-                  <th className="px-space-md py-2.5 font-semibold">Tiers &amp; Service Critique</th>
-                  <th className={TH}>Type</th>
-                  <th className={TH}>Juridiction</th>
-                  <th className={cn(TH, "text-center")}>Niveau Risque</th>
-                  <th className={cn(TH, "text-center")}>Statut</th>
-                  <th className={TH}>Prochaine Revue</th>
-                  <th className={cn(TH, "text-center")}>ESG / Due Dil.</th>
-                  <th className={cn(TH, "text-right")}>Actions</th>
+                  <th className="px-space-md py-2.5 font-semibold">{trad("Tiers & Service Critique")}</th>
+                  <th className={TH}>{trad("Type")}</th>
+                  <th className={TH}>{trad("Juridiction")}</th>
+                  <th className={cn(TH, "text-center")}>{trad("Niveau Risque")}</th>
+                  <th className={cn(TH, "text-center")}>{trad("Statut")}</th>
+                  <th className={TH}>{trad("Prochaine Revue")}</th>
+                  <th className={cn(TH, "text-center")}>{trad("ESG / Due Dil.")}</th>
+                  <th className={cn(TH, "text-right")}>{trad("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-container">
                 {lignes.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-space-md py-space-xl text-center text-on-surface-variant">
-                      Aucun tiers ne correspond aux filtres sélectionnés.
+                      {trad("Aucun tiers ne correspond aux filtres sélectionnés.")}
                     </td>
                   </tr>
                 )}
@@ -222,20 +223,11 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
                       key={t.id}
                       onClick={() => setSelection(t.id)}
                       aria-selected={actif}
-                      className={cn(
-                        "cursor-pointer transition-colors",
-                        actif ? "relative bg-surface-container/70" : "hover:bg-surface-container-low",
-                        !actif && critique && "bg-error-container/10",
-                      )}
+                      className={cn("cursor-pointer transition-colors", actif ? "relative bg-surface-container/70" : "hover:bg-surface-container-low", !actif && critique && "bg-error-container/10")}
                     >
                       <td className="px-space-md py-3">
                         <div className="flex items-center gap-space-sm">
-                          <div
-                            className={cn(
-                              "h-10 w-1.5 shrink-0",
-                              actif ? "rounded-full bg-primary-container" : critique ? "rounded-full bg-error" : "bg-transparent",
-                            )}
-                          />
+                          <div className={cn("h-10 w-1.5 shrink-0", actif ? "rounded-full bg-primary-container" : critique ? "rounded-full bg-error" : "bg-transparent")} />
                           <div
                             className={cn(
                               "flex h-8 w-8 shrink-0 items-center justify-center rounded text-caption font-bold",
@@ -246,12 +238,8 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
                           </div>
                           <div className="flex min-w-0 flex-col">
                             <div className="flex items-center gap-1.5">
-                              <span className={cn("truncate font-label-md text-label-md", actif ? "font-bold text-primary" : "font-semibold text-on-surface")}>
-                                {t.nom}
-                              </span>
-                              {t.psee && (
-                                <span className="rounded bg-error-container px-1 font-caption text-tiny font-bold text-on-error-container">PSEE</span>
-                              )}
+                              <span className={cn("truncate font-label-md text-label-md", actif ? "font-bold text-primary" : "font-semibold text-on-surface")}>{t.nom}</span>
+                              {t.psee && <span className="rounded bg-error-container px-1 font-caption text-tiny font-bold text-on-error-container">PSEE</span>}
                             </div>
                             <span className="truncate font-caption text-caption text-outline">{t.service}</span>
                           </div>
@@ -265,20 +253,20 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
                           <span className="font-semibold text-on-surface">{t.juridiction}</span>
                           {t.juridictionNote && (
                             <span className="text-tiny text-outline" title={t.juridictionNote.info}>
-                              {t.juridictionNote.libelle}
+                              {trad(t.juridictionNote.libelle)}
                             </span>
                           )}
                         </div>
                       </td>
                       <td className="px-space-sm py-3 text-center">
                         <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 font-caption text-caption tabular", niveau.classes)}>
-                          {niveau.libelle} ({t.score}/100)
+                          {trad(niveau.libelle)} ({t.score}/100)
                         </span>
                       </td>
                       <td className="px-space-sm py-3 text-center">
                         <span className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-caption text-caption", statut.classes)}>
                           <span className={cn("h-1.5 w-1.5 rounded-full", statut.point)} />
-                          {statut.libelle}
+                          {trad(statut.libelle)}
                         </span>
                       </td>
                       <td className="px-space-sm py-3">
@@ -288,14 +276,14 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
                         </div>
                       </td>
                       <td className="px-space-sm py-3 text-center">
-                        <span className={cn("rounded px-1.5 py-0.5 font-caption text-caption tabular", DUE_DIL[t.dueDiligence.etat])}>{t.dueDiligence.libelle}</span>
+                        <span className={cn("rounded px-1.5 py-0.5 font-caption text-caption tabular", DUE_DIL[t.dueDiligence.etat])}>{trad(t.dueDiligence.libelle)}</span>
                       </td>
                       <td className="px-space-sm py-3 text-right">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             className={cn("rounded p-1 hover:bg-surface-container", actif ? "text-primary" : "text-outline hover:text-on-surface")}
-                            title="Inspecter le dossier"
-                            aria-label={`Inspecter le dossier ${t.nom}`}
+                            title={trad("Inspecter le dossier")}
+                            aria-label={trad("Inspecter le dossier {nom}", { nom: t.nom })}
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -306,8 +294,8 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
                           </button>
                           <button
                             className="rounded p-1 text-outline hover:bg-surface-container hover:text-on-surface"
-                            title="Menu contextuel"
-                            aria-label={`Actions sur ${t.nom}`}
+                            title={trad("Menu contextuel")}
+                            aria-label={trad("Actions sur {nom}", { nom: t.nom })}
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -327,23 +315,23 @@ export function RegistreTiersInteractif({ registre, children }: { registre: Regi
           <div className="flex items-center justify-between bg-surface-container-low px-space-md py-space-sm font-caption text-caption text-on-surface-variant">
             <div className="flex items-center gap-2">
               <span>
-                Lignes par page&nbsp;: <strong className="tabular">{registre.lignesParPage}</strong> sur {kpis.actifs} tiers enregistrés
+                {trad("Lignes par page :")} <strong className="tabular">{registre.lignesParPage}</strong> {trad("sur {actifs} tiers enregistrés", { actifs: kpis.actifs })}
               </span>
             </div>
             <div className="flex items-center gap-space-sm">
-              <span className="tabular">Page 1 de {registre.totalPages}</span>
+              <span className="tabular">{trad("Page 1 de {totalPages}", { totalPages: registre.totalPages })}</span>
               <div className="flex items-center gap-1">
                 <button
                   className="rounded bg-surface-container-lowest p-1 text-outline shadow-xs hover:text-on-surface disabled:opacity-40"
                   disabled
-                  aria-label="Page précédente"
+                  aria-label={trad("Page précédente")}
                   type="button"
                 >
                   <Icon name="chevron_left" size="sm" />
                 </button>
                 <button
                   className="rounded bg-surface-container-lowest p-1 text-on-surface shadow-xs hover:bg-surface-container"
-                  aria-label="Page suivante"
+                  aria-label={trad("Page suivante")}
                   type="button"
                   onClick={() => toast({ title: `Page 2 de ${registre.totalPages}`, description: "Chargement des tiers suivants du registre.", tone: "info" })}
                 >

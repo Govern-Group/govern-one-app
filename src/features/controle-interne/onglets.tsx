@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ToastButton } from "@/components/ui";
 import { BarreOnglets, classeOnglet, IconeOnglet, PastilleOnglet } from "@/components/layout/barre-onglets";
 import type { CompteursControleInterne } from "@/types/controle-interne";
+import { getT } from "@/i18n/serveur";
 
 type IdOnglet = "bibliotheque" | "tests" | "deficiences" | "csa" | "matrice";
 
@@ -22,10 +23,11 @@ function pastille(id: IdOnglet, compteurs: CompteursControleInterne, actif: bool
 }
 
 /** Onglets du module Contrôle interne, identiques sur le plan de tests et la matrice. */
-export function OngletsControleInterne({ actif, compteurs }: { actif: IdOnglet; compteurs: CompteursControleInterne }) {
+export async function OngletsControleInterne({ actif, compteurs }: { actif: IdOnglet; compteurs: CompteursControleInterne }) {
+  const t = await getT();
   const bientot = "Cette vue du module Contrôle interne sera disponible prochainement.";
   return (
-    <BarreOnglets label="Vues du contrôle interne">
+    <BarreOnglets label={t("Vues du contrôle interne")}>
       {VUES.map((o) => {
         const estActif = o.id === actif;
         const classes = classeOnglet(estActif);
@@ -33,7 +35,7 @@ export function OngletsControleInterne({ actif, compteurs }: { actif: IdOnglet; 
         const contenu = (
           <>
             <IconeOnglet nom={o.icone} actif={estActif} />
-            <span>{o.libelle}</span>
+            <span>{t(o.libelle)}</span>
             {valeur && <PastilleOnglet actif={estActif}>{valeur}</PastilleOnglet>}
           </>
         );
@@ -45,7 +47,7 @@ export function OngletsControleInterne({ actif, compteurs }: { actif: IdOnglet; 
           );
         }
         return (
-          <ToastButton key={o.id} toast={o.libelle} toastDescription={bientot} toastTone="info" className={classes}>
+          <ToastButton key={o.id} toast={t(o.libelle)} toastDescription={bientot} toastTone="info" className={classes}>
             {contenu}
           </ToastButton>
         );

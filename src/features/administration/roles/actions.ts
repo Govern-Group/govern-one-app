@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { api, ErreurApi, libelleErreur } from "@/lib/server/backend";
 
-export type ResultatRole = { ok: true; id: string } | { ok: false; erreur: string };
+export type ResultatRole = { ok: true; id: string; ajoutees?: string[] } | { ok: false; erreur: string };
 
 function message(e: unknown) {
   if (e instanceof ErreurApi && e.code === "NOT_IN_EDITION") return "Votre Édition ne permet pas les rôles personnalisés : utilisez les rôles par défaut.";
@@ -25,12 +25,17 @@ export async function creerRole(nom: string, description: string, permissions: s
   }
 }
 
-/** Remplace les permissions d'un rôle personnalisé (`PATCH /roles/{id}`). */
+/**
+ * Remplace les permissions d'un rôle personnalisé (`PATCH /roles/{id}`), puis relit le rôle (`GET /roles/{id}`)
+ * pour signaler les permissions requises que l'API a ajoutées d'office.
+ */
 export async function modifierRole(id: string, permissions: string[]): Promise<ResultatRole> {
   try {
     await api("PATCH /roles/{id}", { params: { id }, body: { permissions } });
     revalidatePath("/administration/roles");
-    return { ok: true, id };
+    const enregistre = await api("GET /roles/{id}", { params: { id } }).catch(() => null);
+    const demandees = new Set(permissions);
+    return { ok: true, id, ajoutees: enregistre ? enregistre.permissions.filter((x) => !demandees.has(x)) : undefined };
   } catch (e) {
     unstable_rethrow(e);
     return { ok: false, erreur: message(e) };

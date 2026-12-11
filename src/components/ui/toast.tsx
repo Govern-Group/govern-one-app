@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
+import { useT } from "@/i18n/client";
+import { Tr } from "@/i18n/client";
 
 type ToastTone = "success" | "info" | "warning" | "danger";
 type ToastMessage = { id: number; title: string; description?: string; tone: ToastTone };
@@ -19,15 +21,22 @@ const ToastContext = createContext<(t: Omit<ToastMessage, "id" | "tone"> & { ton
 
 /** Notification éphémère affichée en bas à droite. */
 export function Toast({ title, description, tone = "success", onClose }: Omit<ToastMessage, "id" | "tone"> & { tone?: ToastTone; onClose?: () => void }) {
+  const tr = useT();
   return (
     <div role="status" className={cn("flex w-80 items-start gap-space-sm rounded-xl border bg-surface-container-lowest p-space-md shadow-popover", TONS[tone])}>
       <Icon name={ICONES[tone]} size="lg" />
       <div className="min-w-0 flex-1">
-        <p className="text-label-md text-on-surface">{title}</p>
-        {description && <p className="text-body-sm text-on-surface-variant">{description}</p>}
+        <p className="text-label-md text-on-surface">
+          <Tr>{title}</Tr>
+        </p>
+        {description && (
+          <p className="text-body-sm text-on-surface-variant">
+            <Tr>{description}</Tr>
+          </p>
+        )}
       </div>
       {onClose && (
-        <button type="button" onClick={onClose} aria-label="Fermer" className="text-on-surface-variant hover:text-on-surface">
+        <button type="button" onClick={onClose} aria-label={tr("Fermer")} className="text-on-surface-variant hover:text-on-surface">
           <Icon name="close" size="sm" />
         </button>
       )}

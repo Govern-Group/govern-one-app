@@ -74,7 +74,7 @@ export type EntiteFiltre = { id: FilialeId | "groupe"; libelle: string };
 /* ------------------------------------------------------------------ */
 
 export type OngletRisques = {
-  id: "registre" | "cartographie" | "kri" | "incidents" | "plans" | "campagnes" | "methode";
+  id: "registre" | "cartographie" | "kri" | "incidents" | "plans" | "campagnes" | "methode" | "scenarios";
   libelle: string;
   icone: string;
   href?: string;
@@ -140,6 +140,10 @@ export type Cartographie = {
   axes?: { probabilite: string[]; impact: string[] };
   /** Mode API : risques non évalués, à migrer, brouillons. */
   compteurs?: { nonEvalues: number; aMigrer: number; brouillons: number };
+  /** Niveau de la méthode par case résiduelle, ligne 0 = probabilité 5 (mode API). */
+  niveauxResiduels?: ("faible" | "modere" | "eleve" | "critique")[][];
+  /** Méthode de la carte (API réelle) : désigne une case pour `/risks/heatmap/risks`. */
+  methodeCarte?: { cle: string; version: number };
 };
 
 /* ------------------------------------------------------------------ */

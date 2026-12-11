@@ -3,6 +3,7 @@
 import { useEffect, useId } from "react";
 import { Icon, useToast } from "@/components/ui";
 import type { DossierAlerte } from "@/types/externe";
+import { useT } from "@/i18n/client";
 
 type Props = {
   open: boolean;
@@ -17,6 +18,7 @@ type Props = {
  * Variante locale de `Modal` (fond flouté, en-tête sans séparateur, bloc sombre des identifiants).
  */
 export function RecepisseSignalement({ open, onClose, entite, dossier, onSuivi }: Props) {
+  const t = useT();
   const toast = useToast();
   const titreId = useId();
 
@@ -37,15 +39,15 @@ export function RecepisseSignalement({ open, onClose, entite, dossier, onSuivi }
   const copier = async (texte: string, libelle: string) => {
     try {
       await navigator.clipboard.writeText(texte);
-      toast({ title: `${libelle} copié dans le presse-papier`, description: texte });
+      toast({ title: t("{libelle} copié dans le presse-papier", { libelle }), description: texte });
     } catch {
-      toast({ title: "Copie impossible", description: "Sélectionnez puis copiez la valeur manuellement.", tone: "warning" });
+      toast({ title: t("Copie impossible"), description: t("Sélectionnez puis copiez la valeur manuellement."), tone: "warning" });
     }
   };
 
   const identifiants = [
-    { libelle: "Identifiant de dossier unique :", valeur: dossier.identifiant, couleur: "text-on-primary", titre: "Copier l'identifiant", nom: "Identifiant" },
-    { libelle: "Clé secrète de déchiffrement :", valeur: dossier.cleSecrete, couleur: "text-secondary-fixed", titre: "Copier la clé", nom: "Clé secrète" },
+    { libelle: t("Identifiant de dossier unique :"), valeur: dossier.identifiant, couleur: "text-on-primary", titre: t("Copier l'identifiant"), nom: "Identifiant" },
+    { libelle: t("Clé secrète de déchiffrement :"), valeur: dossier.cleSecrete, couleur: "text-secondary-fixed", titre: t("Copier la clé"), nom: "Clé secrète" },
   ];
 
   return (
@@ -65,42 +67,42 @@ export function RecepisseSignalement({ open, onClose, entite, dossier, onSuivi }
             <div className="flex flex-col">
               <span className="inline-flex items-center gap-1 text-label-sm font-semibold text-secondary uppercase">
                 <span className="h-2 w-2 rounded-full bg-secondary" />
-                Récépissé de dépôt d&apos;alerte certifié
+                {t("Récépissé de dépôt d'alerte certifié")}
               </span>
               <h3 id={titreId} className="text-headline-md text-primary">
-                Votre signalement a été chiffré avec succès
+                {t("Votre signalement a été chiffré avec succès")}
               </h3>
             </div>
           </div>
-          <button type="button" aria-label="Fermer" onClick={onClose} className="text-on-surface-variant hover:text-on-surface">
+          <button type="button" aria-label={t("Fermer")} onClick={onClose} className="text-on-surface-variant hover:text-on-surface">
             <Icon name="close" size="2xl" />
           </button>
         </div>
         <p className="text-body-sm text-on-surface-variant">
-          Le dossier a été séquestré sous le protocole <strong>AES-256-GCM</strong>. Il a été transmis de manière étanche au Déontologue en chef
-          de {entite}.
+          {t("Le dossier a été séquestré sous le protocole")} <strong>{t("AES-256-GCM")}</strong>
+          {t(". Il a été transmis de manière étanche au Déontologue en chef de {entite}.", { entite })}
         </p>
         <div className="relative flex flex-col gap-space-lg overflow-hidden rounded-xl bg-primary p-space-xl text-on-primary">
           <div className="flex items-center justify-between border-b border-primary-container pb-space-sm">
-            <span className="text-caption tracking-wider text-primary-fixed-dim uppercase">Identifiants exclusifs de déchiffrement</span>
+            <span className="text-caption tracking-wider text-primary-fixed-dim uppercase">{t("Identifiants exclusifs de déchiffrement")}</span>
             <span className="inline-flex items-center gap-1 text-caption text-secondary-fixed">
               <Icon name="shield" size="xs" />
-              Non stockés en clair
+              {t("Non stockés en clair")}
             </span>
           </div>
           {identifiants.map((i) => (
             <div key={i.nom} className="flex flex-col gap-1">
-              <span className="text-caption text-primary-fixed-dim">{i.libelle}</span>
+              <span className="text-caption text-primary-fixed-dim">{t(i.libelle)}</span>
               <div className="flex items-center justify-between rounded-lg bg-primary-container/80 px-space-md py-2.5">
                 <span className={`font-mono text-headline-sm font-bold tracking-wider ${i.couleur}`}>{i.valeur}</span>
                 <button
                   type="button"
-                  title={i.titre}
+                  title={t(i.titre)}
                   onClick={() => copier(i.valeur, i.nom)}
                   className="flex items-center gap-1 text-caption font-semibold text-primary-fixed hover:text-on-primary"
                 >
                   <Icon name="content_copy" />
-                  <span>Copier</span>
+                  <span>{t("Copier")}</span>
                 </button>
               </div>
             </div>
@@ -108,8 +110,9 @@ export function RecepisseSignalement({ open, onClose, entite, dossier, onSuivi }
           <div className="flex items-start gap-space-sm rounded-lg bg-tertiary-container/40 p-space-md text-on-primary">
             <Icon name="warning" size="lg" className="mt-0.5 shrink-0 text-tertiary-fixed" />
             <p className="text-caption leading-snug text-primary-fixed-dim">
-              <strong className="text-tertiary-fixed">ATTENTION :</strong> Notez précieusement ces identifiants ! Étant donné le chiffrement sans
-              connaissance (Zero-Knowledge), ils ne pourront <u>JAMAIS</u> être récupérés par nos services en cas d&apos;oubli ou de perte.
+              <strong className="text-tertiary-fixed">{t("ATTENTION :")}</strong>{" "}
+              {t("Notez précieusement ces identifiants ! Étant donné le chiffrement sans connaissance (Zero-Knowledge), ils ne pourront")} <u>JAMAIS</u>{" "}
+              {t("être récupérés par nos services en cas d'oubli ou de perte.")}
             </p>
           </div>
         </div>
@@ -125,14 +128,14 @@ export function RecepisseSignalement({ open, onClose, entite, dossier, onSuivi }
             className="flex w-full items-center justify-center gap-space-xs rounded-lg bg-surface-container-low px-space-lg py-2.5 text-label-md font-semibold text-on-surface shadow-xs hover:bg-surface-container sm:w-auto"
           >
             <Icon name="picture_as_pdf" />
-            <span>Télécharger mon récépissé scellé horodaté (PDF)</span>
+            <span>{t("Télécharger mon récépissé scellé horodaté (PDF)")}</span>
           </button>
           <button
             type="button"
             onClick={onSuivi}
             className="flex w-full items-center justify-center gap-space-xs rounded-lg bg-primary px-space-xl py-2.5 text-label-md font-semibold text-on-primary shadow-xs hover:bg-primary-container sm:w-auto"
           >
-            <span>Accéder à l&apos;espace de suivi</span>
+            <span>{t("Accéder à l'espace de suivi")}</span>
             <Icon name="arrow_forward" />
           </button>
         </div>

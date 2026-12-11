@@ -2,6 +2,7 @@ import { ProgressBar, ToastButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { CampagneReversibilite, TestReversibilite } from "@/types/administration-export";
 import { BOUTON, EnTeteSection, ETIQUETTE, formatNombre, SECTION, SOUS_CARTE, SURTITRE, TITRE_CARTE } from "./commun";
+import { getT } from "@/i18n/serveur";
 
 const RESULTAT: Record<TestReversibilite["resultat"], string> = {
   reussi: "bg-secondary-fixed text-on-secondary-fixed-variant",
@@ -10,7 +11,8 @@ const RESULTAT: Record<TestReversibilite["resultat"], string> = {
 };
 
 /** Test de réversibilité annuel : dernier résultat, écarts, préparation du prochain test et historique. */
-export function TestReversibiliteSection({ campagne }: { campagne: CampagneReversibilite }) {
+export async function TestReversibiliteSection({ campagne }: { campagne: CampagneReversibilite }) {
+  const trad = await getT();
   const { dernier, historique, prochain } = campagne;
   const faits = prochain.preparation.filter((p) => p.fait).length;
   const avancement = Math.round((faits / prochain.preparation.length) * 100);
@@ -19,18 +21,18 @@ export function TestReversibiliteSection({ campagne }: { campagne: CampagneRever
     <section className={SECTION}>
       <EnTeteSection
         icone="published_with_changes"
-        titre="Test de réversibilité annuel"
+        titre={trad("Test de réversibilité annuel")}
         badges={
           <span className={cn(ETIQUETTE, RESULTAT[dernier.resultat])}>
             <span className="material-symbols-outlined text-icon-xs">task_alt</span>
             {dernier.libelleResultat}
           </span>
         }
-        description="Restauration complète d'un export sur un environnement tiers, sous le contrôle de témoins indépendants, comme l'exige la stratégie de sortie DORA."
+        description={trad("Restauration complète d'un export sur un environnement tiers, sous le contrôle de témoins indépendants, comme l'exige la stratégie de sortie DORA.")}
       >
-        <ToastButton toast="Procès-verbal du test 2024" toastDescription="PV signé du 18/11/2024 et annexes de vérification d'intégrité (PDF)." className={cn(BOUTON, "shrink-0")}>
+        <ToastButton toast={trad("Procès-verbal du test 2024")} toastDescription={trad("PV signé du 18/11/2024 et annexes de vérification d'intégrité (PDF).")} className={cn(BOUTON, "shrink-0")}>
           <span className="material-symbols-outlined text-icon-md text-on-surface-variant">description</span>
-          Procès-verbal (PDF)
+          {trad("Procès-verbal (PDF)")}
         </ToastButton>
       </EnTeteSection>
 
@@ -38,26 +40,26 @@ export function TestReversibiliteSection({ campagne }: { campagne: CampagneRever
         <div className="flex min-w-0 flex-col gap-space-md xl:col-span-2">
           <div className="flex flex-wrap items-baseline gap-x-space-sm">
             <span className={TITRE_CARTE}>
-              Dernier test : <span className="tabular">{dernier.date}</span>
+              {trad("Dernier test :")} <span className="tabular">{dernier.date}</span>
             </span>
             <span className="font-caption text-caption text-on-surface-variant">{dernier.environnement}</span>
           </div>
           <div className="grid grid-cols-2 gap-space-sm lg:grid-cols-4">
             {[
-              { libelle: "Restauration", valeur: dernier.dureeRestauration, detail: `Objectif : ${dernier.objectifRestauration}` },
-              { libelle: "Objets vérifiés", valeur: formatNombre(dernier.objetsVerifies), detail: "Risques, preuves, journaux…" },
-              { libelle: "Intégrité", valeur: "100 %", detail: dernier.integrite },
-              { libelle: "Écarts", valeur: String(dernier.ecarts.length), detail: "Mineurs, tous corrigés" },
+              { libelle: trad("Restauration"), valeur: dernier.dureeRestauration, detail: trad("Objectif : {objectifRestauration}", { objectifRestauration: dernier.objectifRestauration }) },
+              { libelle: trad("Objets vérifiés"), valeur: formatNombre(dernier.objetsVerifies), detail: trad("Risques, preuves, journaux…") },
+              { libelle: trad("Intégrité"), valeur: "100 %", detail: dernier.integrite },
+              { libelle: trad("Écarts"), valeur: String(dernier.ecarts.length), detail: trad("Mineurs, tous corrigés") },
             ].map((k) => (
               <div key={k.libelle} className={cn(SOUS_CARTE, "flex flex-col gap-0.5")}>
-                <span className={SURTITRE}>{k.libelle}</span>
+                <span className={SURTITRE}>{trad(k.libelle)}</span>
                 <span className="font-headline-sm text-headline-sm text-on-surface tabular">{k.valeur}</span>
                 <span className="font-caption text-caption text-on-surface-variant">{k.detail}</span>
               </div>
             ))}
           </div>
           <div className="flex flex-col gap-space-xs">
-            <span className={SURTITRE}>Écarts relevés</span>
+            <span className={SURTITRE}>{trad("Écarts relevés")}</span>
             <ul className="flex flex-col gap-space-xs">
               {dernier.ecarts.map((e) => (
                 <li
@@ -66,7 +68,7 @@ export function TestReversibiliteSection({ campagne }: { campagne: CampagneRever
                 >
                   <span className="flex items-start gap-1.5 text-on-surface">
                     <span className="material-symbols-outlined mt-0.5 text-icon-sm text-warning">report</span>
-                    {e.libelle}
+                    {trad(e.libelle)}
                   </span>
                   <span className="flex shrink-0 items-center gap-1 font-caption text-caption font-semibold text-secondary">
                     <span className="material-symbols-outlined text-icon-xs">check_circle</span>
@@ -77,7 +79,7 @@ export function TestReversibiliteSection({ campagne }: { campagne: CampagneRever
             </ul>
             <p className="flex items-center gap-1.5 font-caption text-caption text-on-surface-variant">
               <span className="material-symbols-outlined text-icon-sm text-primary-container">groups</span>
-              Témoins : {dernier.temoins}.
+              {trad("Témoins : {temoins}.", { temoins: dernier.temoins })}
             </p>
           </div>
         </div>
@@ -86,32 +88,32 @@ export function TestReversibiliteSection({ campagne }: { campagne: CampagneRever
           <div className={cn(SOUS_CARTE, "flex flex-col gap-space-sm")}>
             <div className="flex items-center justify-between gap-space-sm">
               <span className={TITRE_CARTE}>
-                Prochain test : <span className="tabular">{prochain.date}</span>
+                {trad("Prochain test :")} <span className="tabular">{prochain.date}</span>
               </span>
               <span className="font-caption text-caption font-semibold text-primary-container tabular">
                 {faits}/{prochain.preparation.length}
               </span>
             </div>
-            <ProgressBar value={avancement} size="sm" label="Préparation du prochain test" />
+            <ProgressBar value={avancement} size="sm" label={trad("Préparation du prochain test")} />
             <ul className="flex flex-col gap-1.5">
               {prochain.preparation.map((p) => (
                 <li key={p.libelle} className="flex items-start gap-1.5 font-caption text-caption">
                   <span className={cn("material-symbols-outlined text-icon-sm", p.fait ? "text-secondary" : "text-on-surface-variant")}>{p.fait ? "check_circle" : "radio_button_unchecked"}</span>
-                  <span className={p.fait ? "text-on-surface" : "text-on-surface-variant"}>{p.libelle}</span>
+                  <span className={p.fait ? "text-on-surface" : "text-on-surface-variant"}>{trad(p.libelle)}</span>
                 </li>
               ))}
             </ul>
             <ToastButton
-              toast="Répétition planifiée"
-              toastDescription={`Invitation envoyée aux témoins pour le test du ${prochain.date}.`}
+              toast={trad("Répétition planifiée")}
+              toastDescription={trad("Invitation envoyée aux témoins pour le test du {date}.", { date: prochain.date })}
               className={cn(BOUTON, "justify-center bg-surface-container-lowest")}
             >
               <span className="material-symbols-outlined text-icon-md text-primary-container">event</span>
-              Convoquer les témoins
+              {trad("Convoquer les témoins")}
             </ToastButton>
           </div>
           <div className="flex flex-col gap-space-xs">
-            <span className={SURTITRE}>Historique des tests</span>
+            <span className={SURTITRE}>{trad("Historique des tests")}</span>
             <table className="w-full text-left font-body-sm text-body-sm">
               <tbody className="divide-y divide-outline-variant/40">
                 {historique.map((t) => (

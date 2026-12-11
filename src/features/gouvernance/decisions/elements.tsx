@@ -1,6 +1,7 @@
 import { cn } from "@/lib/cn";
 import type { Decision, StatutExecution, TypeDecision } from "@/types/gouvernance-decisions";
 import { ICONES_TYPE, STYLES_STATUT } from "./outils";
+import { useT } from "@/i18n/client";
 
 /** Décision enrichie de son statut effectif et de sa séance d'origine. */
 export type LigneDecision = Decision & {
@@ -41,8 +42,9 @@ export function BarreAvancement({ valeur, statut, className }: { valeur: number;
 
 /** Mention d'échéance relative (« J-16 », « Retard 15 j », « Exécutée »). */
 export function MentionEcheance({ ligne, horizon = 30 }: { ligne: LigneDecision; horizon?: number }) {
-  if (ligne.statutEffectif === "executee") return <span className="text-on-surface-variant">Exécutée</span>;
-  if (ligne.joursRestants < 0) return <span className="font-semibold text-error">Retard {-ligne.joursRestants} j</span>;
-  if (ligne.joursRestants === 0) return <span className="font-semibold text-risk-eleve-fg">Aujourd&apos;hui</span>;
+  const t = useT();
+  if (ligne.statutEffectif === "executee") return <span className="text-on-surface-variant">{t("Exécutée")}</span>;
+  if (ligne.joursRestants < 0) return <span className="font-semibold text-error">{t("Retard {v1} j", { v1: -ligne.joursRestants })}</span>;
+  if (ligne.joursRestants === 0) return <span className="font-semibold text-risk-eleve-fg">{t("Aujourd'hui")}</span>;
   return <span className={cn(ligne.joursRestants <= horizon ? "font-semibold text-risk-eleve-fg" : "text-on-surface-variant")}>J-{ligne.joursRestants}</span>;
 }

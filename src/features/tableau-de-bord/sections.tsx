@@ -3,11 +3,13 @@ import { Badge, Heatmap, Icon, KpiCard, ProgressBar, ToastButton, type HeatmapCe
 import { cn } from "@/lib/cn";
 import type { Action, StatutAction } from "@/types/actions";
 import type { AlerteReglementaire, ConformitePack, KpisCockpit, MatriceResiduelle, SupervisionFiliale, TonCellule } from "@/types/tableau-de-bord";
+import { getT } from "@/i18n/serveur";
 
 const PASTILLE = "rounded px-2 py-0.5 text-tiny font-bold tracking-wider uppercase";
 
 /** Quatre indicateurs clés du cockpit. */
-export function KpisCockpitSection({ kpis }: { kpis: KpisCockpit }) {
+export async function KpisCockpitSection({ kpis }: { kpis: KpisCockpit }) {
+  const trad = await getT();
   const { tauxConformite: t, risquesCritiques: r, actionsEnRetard: a, controlesEfficaces: c } = kpis;
   const pied = (gauche: string, pastille: string, ton: string) => (
     <div className="flex items-center justify-between text-body-sm">
@@ -18,7 +20,7 @@ export function KpisCockpitSection({ kpis }: { kpis: KpisCockpit }) {
   return (
     <section className="grid grid-cols-1 gap-space-xl md:grid-cols-2 lg:grid-cols-4">
       <KpiCard
-        label="Taux de conformité globale"
+        label={trad("Taux de conformité globale")}
         icon="verified_user"
         value={`${t.valeur}%`}
         suffix={
@@ -28,41 +30,41 @@ export function KpisCockpitSection({ kpis }: { kpis: KpisCockpit }) {
         }
       >
         <ProgressBar value={t.valeur} className="mb-space-sm" />
-        {pied(`vs ${t.precedent}% au T4 2024`, "En progression conforme", "bg-secondary-fixed text-on-secondary-fixed-variant")}
+        {pied(trad("vs {precedent}% au T4 2024", { precedent: t.precedent }), trad("En progression conforme"), "bg-secondary-fixed text-on-secondary-fixed-variant")}
       </KpiCard>
       <KpiCard
-        label="Risques critiques résiduels"
+        label={trad("Risques critiques résiduels")}
         icon="crisis_alert"
         iconClassName="text-error"
         value={r.valeur}
         valueClassName="text-error"
-        suffix={<span className="text-body-sm font-medium text-on-surface-variant">sur {r.total} cartographiés</span>}
+        suffix={<span className="text-body-sm font-medium text-on-surface-variant">{trad("sur {total} cartographiés", { total: r.total })}</span>}
       >
         <div className="mb-space-sm flex items-center gap-1.5">
           <ProgressBar value={75} barClassName="bg-error" className="flex-1" />
-          <span className="font-mono text-mini font-medium text-on-surface-variant">Seuil max : {r.seuilMax}</span>
+          <span className="font-mono text-mini font-medium text-on-surface-variant">{trad("Seuil max : {seuilMax}", { seuilMax: r.seuilMax })}</span>
         </div>
-        {pied(`Tendance : ${r.tendance}`, "Dépassement de seuil", "bg-error-container text-on-error-container")}
+        {pied(trad("Tendance : {tendance}", { tendance: r.tendance }), trad("Dépassement de seuil"), "bg-error-container text-on-error-container")}
       </KpiCard>
       <KpiCard
-        label="Actions en retard"
+        label={trad("Actions en retard")}
         icon="pending_actions"
         iconClassName="text-tertiary-container"
         value={a.valeur}
         valueClassName="text-on-surface"
-        suffix={<span className="text-body-sm font-medium text-error">dont {a.directesBceao} directes BCEAO</span>}
+        suffix={<span className="text-body-sm font-medium text-error">{trad("dont {directesBceao} directes BCEAO", { directesBceao: a.directesBceao })}</span>}
       >
         <div className="mb-space-sm flex items-center justify-between rounded-lg bg-error-container/40 px-2 py-1.5">
           <span className="flex items-center gap-1 text-mini font-semibold text-error">
             <Icon name="warning" size="xs" />
-            Délai moyen remédiation
+            {trad("Délai moyen remédiation")}
           </span>
           <span className="font-mono text-body-sm font-bold text-on-error-container tabular">{a.delaiMoyenJours} jours</span>
         </div>
-        {pied(`Total encours : ${a.encours}`, "Plan d'alerte activé", "bg-tertiary-fixed text-on-tertiary-fixed")}
+        {pied(trad("Total encours : {encours}", { encours: a.encours }), trad("Plan d'alerte activé"), "bg-tertiary-fixed text-on-tertiary-fixed")}
       </KpiCard>
       <KpiCard
-        label="Contrôles efficaces"
+        label={trad("Contrôles efficaces")}
         icon="fact_check"
         value={`${c.valeur}%`}
         valueClassName="text-primary-container"
@@ -73,7 +75,7 @@ export function KpisCockpitSection({ kpis }: { kpis: KpisCockpit }) {
         }
       >
         <ProgressBar value={c.valeur} barClassName="bg-secondary" className="mb-space-sm" />
-        {pied("Échantillon COSO audit Q1", "COSO / Bâle Conforme", "bg-secondary-fixed text-on-secondary-fixed-variant")}
+        {pied(trad("Échantillon COSO audit Q1"), trad("COSO / Bâle Conforme"), "bg-secondary-fixed text-on-secondary-fixed-variant")}
       </KpiCard>
     </section>
   );
@@ -99,16 +101,17 @@ const NOTES: Record<ConformitePack["noteTon"], string> = {
 };
 
 /** Conformité par pack réglementaire & directives. */
-export function ConformitePacks({ packs, total }: { packs: ConformitePack[]; total: number }) {
+export async function ConformitePacks({ packs, total }: { packs: ConformitePack[]; total: number }) {
+  const trad = await getT();
   return (
     <section className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="mb-space-md flex items-center justify-between pb-space-md">
         <div className="flex items-center gap-space-sm">
           <Icon name="policy" size="xl" className="text-primary-container" />
-          <h2 className="text-headline-sm text-primary">Conformité par pack réglementaire &amp; directives</h2>
+          <h2 className="text-headline-sm text-primary">{trad("Conformité par pack réglementaire & directives")}</h2>
         </div>
         <Link href="/packs" className="flex items-center gap-1 text-body-sm font-semibold text-secondary transition-colors hover:text-primary">
-          <span>Tous les {total} packs</span>
+          <span>{trad("Tous les {total} packs", { total })}</span>
           <Icon name="chevron_right" size="sm" />
         </Link>
       </div>
@@ -118,7 +121,7 @@ export function ConformitePacks({ packs, total }: { packs: ConformitePack[]; tot
             <div className="mb-2 flex flex-col justify-between gap-1 sm:flex-row sm:items-center">
               <div className="flex items-center gap-2">
                 <span className={cn("rounded px-1.5 py-0.5 font-mono text-mini font-bold", CODE_TONS[p.codeTon])}>{p.code}</span>
-                <span className="text-body-md font-semibold text-on-surface">{p.titre}</span>
+                <span className="text-body-md font-semibold text-on-surface">{trad(p.titre)}</span>
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-mono text-body-sm font-medium text-on-surface-variant tabular">
@@ -169,7 +172,8 @@ const GRAISSES = { normal: "font-normal", medium: "font-medium", bold: "font-bol
 /** Mode API : axes de la méthode en vigueur, sous-titre et appétit au risque réels (sans export de démonstration). */
 export type ContexteMatrice = { axes?: { probabilite: string[]; impact: string[] }; sousTitre: string; appetence: string };
 
-export function MatriceThermique({ matrice, contexte }: { matrice: MatriceResiduelle; contexte?: ContexteMatrice }) {
+export async function MatriceThermique({ matrice, contexte }: { matrice: MatriceResiduelle; contexte?: ContexteMatrice }) {
+  const trad = await getT();
   const probabilites = contexte?.axes ? contexte.axes.probabilite.map((l, k) => `${k + 1}. ${l}`).reverse() : ["5. Quotidien", "4. Fréquent", "3. Possible", "2. Rare", "1. Improbable"];
   const impacts = contexte?.axes ? contexte.axes.impact.map((l, k) => `${k + 1} - ${l}`) : ["1 - Négligeable", "2 - Faible", "3 - Modéré", "4 - Majeur", "5 - Critique"];
   const cellules: HeatmapCell[][] = matrice.lignes.map((ligne, i) =>
@@ -177,16 +181,16 @@ export function MatriceThermique({ matrice, contexte }: { matrice: MatriceResidu
       count: c.nombre,
       niveau: "faible",
       marker: c.marqueur === "point" ? "dot" : c.marqueur === "alerte" ? "ping" : undefined,
-      title: `P${5 - i} x I${j + 1} : ${c.nombre} risque${c.nombre > 1 ? "s" : ""}`,
+      title: trad("P{v1} x I{v2} : {nombre} risque{v4}", { v1: 5 - i, v2: j + 1, nombre: c.nombre, v4: c.nombre > 1 ? "s" : "" }),
       className: cn(TONS_CELLULE[c.ton], GRAISSES[c.graisse ?? "medium"], c.marqueur === "alerte" && "shadow-xs ring-2 ring-error"),
     })),
   );
   const { repartition: r, seuilAppetence: s } = matrice;
   const legende = [
-    { libelle: "Négligeable", valeur: r.negligeable, carre: "bg-surface-container-high", texte: "text-on-surface-variant", ligne: "font-medium" },
-    { libelle: "Modéré", valeur: r.modere, carre: "bg-secondary-fixed", texte: "text-primary", ligne: "font-medium" },
-    { libelle: "Élevé", valeur: r.eleve, carre: "bg-tertiary-fixed-dim", texte: "text-tertiary", ligne: "font-medium" },
-    { libelle: "Critique", valeur: r.critique, carre: "bg-error", texte: "text-error", ligne: "font-bold text-error" },
+    { libelle: trad("Négligeable"), valeur: r.negligeable, carre: "bg-surface-container-high", texte: "text-on-surface-variant", ligne: "font-medium" },
+    { libelle: trad("Modéré"), valeur: r.modere, carre: "bg-secondary-fixed", texte: "text-primary", ligne: "font-medium" },
+    { libelle: trad("Élevé"), valeur: r.eleve, carre: "bg-tertiary-fixed-dim", texte: "text-tertiary", ligne: "font-medium" },
+    { libelle: trad("Critique"), valeur: r.critique, carre: "bg-error", texte: "text-error", ligne: "font-bold text-error" },
   ];
   return (
     <section className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
@@ -194,41 +198,43 @@ export function MatriceThermique({ matrice, contexte }: { matrice: MatriceResidu
         <div>
           <div className="flex items-center gap-space-sm">
             <Icon name="grid_view" size="xl" className="text-primary-container" />
-            <h2 className="text-headline-sm text-primary">Matrice Thermique des Risques Résiduels (5 × 5)</h2>
+            <h2 className="text-headline-sm text-primary">{trad("Matrice Thermique des Risques Résiduels (5 × 5)")}</h2>
           </div>
-          <p className="mt-0.5 text-caption text-on-surface-variant">{contexte?.sousTitre ?? `${matrice.totalRisques} risques résiduels positionnés après déduction des contrôles effectifs`}</p>
+          <p className="mt-0.5 text-caption text-on-surface-variant">
+            {contexte?.sousTitre ?? trad("{totalRisques} risques résiduels positionnés après déduction des contrôles effectifs", { totalRisques: matrice.totalRisques })}
+          </p>
         </div>
         <Link
           href="/risques"
           className="flex items-center gap-1.5 rounded-lg bg-surface-container-high px-space-md py-1 text-body-sm font-medium text-on-surface transition-colors hover:bg-surface-dim"
         >
           <Icon name="filter_alt" size="sm" />
-          <span>Filtrer le registre</span>
+          <span>{trad("Filtrer le registre")}</span>
         </Link>
       </div>
       <div className="flex flex-col items-stretch gap-space-xl lg:flex-row">
         <Heatmap
           className="flex-1"
           cells={cellules}
-          rowAxisLabel="Probabilité"
+          rowAxisLabel={trad("Probabilité")}
           rowLabels={probabilites}
           colLabels={impacts}
           colAxisLabel={
             <span className="flex items-center gap-1">
-              <span>Impact Financier &amp; Réglementaire (1 à 5)</span>
+              <span>{trad("Impact Financier & Réglementaire (1 à 5)")}</span>
               <Icon name="arrow_forward" size="xs" />
             </span>
           }
         />
         <div className="flex w-full shrink-0 flex-col justify-between rounded-xl bg-surface-container-low p-space-md lg:w-56">
           <div>
-            <span className="mb-space-sm block text-caption font-bold tracking-wider text-on-surface-variant uppercase">Niveaux de Criticité</span>
+            <span className="mb-space-sm block text-caption font-bold tracking-wider text-on-surface-variant uppercase">{trad("Niveaux de Criticité")}</span>
             <div className="space-y-2 text-body-sm">
               {legende.map((l) => (
                 <div key={l.libelle} className="flex items-center justify-between">
                   <span className={cn("flex items-center gap-1.5", l.ligne)}>
                     <span className={cn("h-3 w-3 rounded", l.carre)} />
-                    {l.libelle}
+                    {trad(l.libelle)}
                   </span>
                   <span className={cn("font-mono font-bold tabular", l.texte)}>{l.valeur}</span>
                 </div>
@@ -238,7 +244,7 @@ export function MatriceThermique({ matrice, contexte }: { matrice: MatriceResidu
               <div className="mt-space-lg rounded-lg bg-surface-container-lowest p-2.5">
                 <div className="mb-1 flex items-center gap-1.5 text-on-tertiary-fixed-variant">
                   <Icon name="show_chart" size="sm" />
-                  <span className="text-mini font-bold tracking-tight uppercase">Appétit au risque</span>
+                  <span className="text-mini font-bold tracking-tight uppercase">{trad("Appétit au risque")}</span>
                 </div>
                 <p className="text-mini leading-tight text-on-surface-variant">{contexte.appetence}</p>
               </div>
@@ -246,14 +252,15 @@ export function MatriceThermique({ matrice, contexte }: { matrice: MatriceResidu
               <div className="mt-space-lg rounded-lg bg-surface-container-lowest p-2.5">
                 <div className="mb-1 flex items-center gap-1.5 text-on-tertiary-fixed-variant">
                   <Icon name="show_chart" size="sm" />
-                  <span className="text-mini font-bold tracking-tight uppercase">Seuil d&apos;Appétence CA</span>
+                  <span className="text-mini font-bold tracking-tight uppercase">{trad("Seuil d'Appétence CA")}</span>
                 </div>
                 <p className="text-mini leading-tight text-on-surface-variant">
-                  Limite tolérée : <strong className="text-on-surface">Score ≤ {s.scoreMax}</strong> (zone rouge plafonnée à {s.zoneRougeMax} risques max).
+                  {trad("Limite tolérée :")} <strong className="text-on-surface">{trad("Score ≤ {scoreMax}", { scoreMax: s.scoreMax })}</strong>{" "}
+                  {trad("(zone rouge plafonnée à {zoneRougeMax} risques max).", { zoneRougeMax: s.zoneRougeMax })}
                 </p>
                 <div className="mt-2 flex items-center gap-1 font-mono text-tiny font-bold text-error">
                   <span className="h-1.5 w-1.5 rounded-full bg-error" />
-                  Écart constaté : +{s.ecart} risques
+                  {trad("Écart constaté : +{ecart} risques", { ecart: s.ecart })}
                 </div>
               </div>
             )}
@@ -263,15 +270,15 @@ export function MatriceThermique({ matrice, contexte }: { matrice: MatriceResidu
               href="/risques/cartographie"
               className="mt-space-md w-full rounded bg-surface-container-highest px-space-sm py-1.5 text-center text-caption font-semibold tracking-wider text-on-surface uppercase transition-colors hover:bg-surface-dim"
             >
-              Ouvrir la cartographie
+              {trad("Ouvrir la cartographie")}
             </Link>
           ) : (
             <ToastButton
-              toast="Matrice exportée"
-              toastDescription="Export PDF/XBRL horodaté de la matrice résiduelle."
+              toast={trad("Matrice exportée")}
+              toastDescription={trad("Export PDF/XBRL horodaté de la matrice résiduelle.")}
               className="mt-space-md w-full rounded bg-surface-container-highest px-space-sm py-1.5 text-center text-caption font-semibold tracking-wider text-on-surface uppercase transition-colors hover:bg-surface-dim"
             >
-              Exporter la matrice (PDF/XBRL)
+              {trad("Exporter la matrice (PDF/XBRL)")}
             </ToastButton>
           )}
         </div>
@@ -281,16 +288,17 @@ export function MatriceThermique({ matrice, contexte }: { matrice: MatriceResidu
 }
 
 /** Veille & alertes des régulateurs. */
-export function VeilleReglementaire({ alertes }: { alertes: AlerteReglementaire[] }) {
+export async function VeilleReglementaire({ alertes }: { alertes: AlerteReglementaire[] }) {
+  const trad = await getT();
   return (
     <section className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="mb-space-md flex items-center justify-between pb-space-md">
         <div className="flex items-center gap-space-sm">
           <Icon name="feed" size="xl" className="text-primary-container" />
-          <h2 className="text-headline-sm text-primary">Veille &amp; Alertes Régulateurs</h2>
+          <h2 className="text-headline-sm text-primary">{trad("Veille & Alertes Régulateurs")}</h2>
         </div>
         <Badge tone="secondary" size="xs" mono className="font-bold">
-          LIVE UMOA
+          {trad("LIVE UMOA")}
         </Badge>
       </div>
       <div className="space-y-space-md">
@@ -303,21 +311,21 @@ export function VeilleReglementaire({ alertes }: { alertes: AlerteReglementaire[
                   a.etiquetteTon === "primary" ? "bg-primary-container px-2 text-on-primary" : "bg-surface-container-highest px-1.5 text-on-surface",
                 )}
               >
-                {a.etiquette}
+                {trad(a.etiquette)}
               </span>
               <span className="font-mono text-mini text-on-surface-variant">{a.date}</span>
             </div>
-            <h3 className="mb-1 text-body-md font-bold text-on-surface">{a.titre}</h3>
+            <h3 className="mb-1 text-body-md font-bold text-on-surface">{trad(a.titre)}</h3>
             <p className={cn("text-body-sm text-on-surface-variant", a.dateEffet && "mb-2")}>{a.resume}</p>
             {a.dateEffet && (
               <>
                 <div className="mb-space-md space-y-1 rounded-lg bg-surface-container-lowest p-space-sm">
                   <div className="flex items-center justify-between text-mini">
-                    <span className="text-on-surface-variant">Date d&apos;effet impérative :</span>
+                    <span className="text-on-surface-variant">{trad("Date d'effet impérative :")}</span>
                     <span className="font-mono font-bold text-on-surface">{a.dateEffet}</span>
                   </div>
                   <div className="flex items-center justify-between text-mini">
-                    <span className="text-on-surface-variant">Impact direct groupe :</span>
+                    <span className="text-on-surface-variant">{trad("Impact direct groupe :")}</span>
                     <span className="font-semibold text-error">{a.impact}</span>
                   </div>
                 </div>
@@ -326,7 +334,7 @@ export function VeilleReglementaire({ alertes }: { alertes: AlerteReglementaire[
                   className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-primary-container text-body-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary"
                 >
                   <Icon name="rule" size="sm" />
-                  <span>Analyser l&apos;impact réglementaire</span>
+                  <span>{trad("Analyser l'impact réglementaire")}</span>
                 </Link>
               </>
             )}
@@ -334,7 +342,7 @@ export function VeilleReglementaire({ alertes }: { alertes: AlerteReglementaire[
               <div className="mt-2 flex items-center justify-between">
                 <span className="text-mini font-semibold text-secondary">{a.alignement}</span>
                 <Link href="/packs" className="flex items-center text-body-sm font-semibold text-primary hover:underline">
-                  <span>Détails</span>
+                  <span>{trad("Détails")}</span>
                   <Icon name="open_in_new" size="xs" className="ml-0.5" />
                 </Link>
               </div>
@@ -347,7 +355,8 @@ export function VeilleReglementaire({ alertes }: { alertes: AlerteReglementaire[
 }
 
 /** Contact du correspondant régulateur. */
-export function CorrespondantRegulateur() {
+export async function CorrespondantRegulateur() {
+  const trad = await getT();
   return (
     <section className="flex items-center justify-between rounded-xl bg-surface-container-low p-space-md text-body-sm">
       <div className="flex items-center gap-2.5">
@@ -355,15 +364,15 @@ export function CorrespondantRegulateur() {
           <Icon name="support_agent" />
         </div>
         <div>
-          <div className="font-semibold text-on-surface">Correspondant BCEAO dédié</div>
-          <div className="text-caption text-on-surface-variant">Direction du Contrôle Bancaire (Dakar)</div>
+          <div className="font-semibold text-on-surface">{trad("Correspondant BCEAO dédié")}</div>
+          <div className="text-caption text-on-surface-variant">{trad("Direction du Contrôle Bancaire (Dakar)")}</div>
         </div>
       </div>
       <ToastButton
-        toast="Messagerie sécurisée ouverte"
+        toast={trad("Messagerie sécurisée ouverte")}
         toastTone="info"
-        title="Messagerie sécurisée régulateur"
-        aria-label="Messagerie sécurisée régulateur"
+        title={trad("Messagerie sécurisée régulateur")}
+        aria-label={trad("Messagerie sécurisée régulateur")}
         className="rounded-lg bg-surface-container-highest p-1.5 text-on-surface transition-colors hover:bg-surface-dim"
       >
         <Icon name="lock" />
@@ -382,16 +391,17 @@ const STATUTS: Record<StatutAction, { pastille: string; icone: string }> = {
 };
 
 /** Mes actions prioritaires sous gouvernance. */
-export function ActionsPrioritaires({ actions, total }: { actions: Action[]; total: number }) {
+export async function ActionsPrioritaires({ actions, total }: { actions: Action[]; total: number }) {
+  const trad = await getT();
   return (
     <section className="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-xl shadow-xs lg:col-span-6">
       <div>
         <div className="mb-space-md flex items-center justify-between pb-space-md">
           <div className="flex items-center gap-space-sm">
             <Icon name="assignment_turned_in" size="xl" className="text-primary-container" />
-            <h2 className="text-headline-sm text-primary">Mes actions prioritaires sous gouvernance</h2>
+            <h2 className="text-headline-sm text-primary">{trad("Mes actions prioritaires sous gouvernance")}</h2>
           </div>
-          <span className="font-mono text-caption text-on-surface-variant">{actions.length} en instance</span>
+          <span className="font-mono text-caption text-on-surface-variant">{trad("{length} en instance", { length: actions.length })}</span>
         </div>
         <div className="space-y-space-sm">
           {actions.map((a) => (
@@ -401,21 +411,21 @@ export function ActionsPrioritaires({ actions, total }: { actions: Action[]; tot
                 <div className="min-w-0">
                   <h3 className="truncate text-body-sm font-semibold text-on-surface">
                     <Link href="/actions" className="hover:underline">
-                      {a.titre}
+                      {trad(a.titre)}
                     </Link>
                   </h3>
                   <div className="mt-0.5 flex items-center gap-2 text-mini text-on-surface-variant">
                     <span>
-                      Assigné : <strong className="text-on-surface">{a.assigne}</strong>
+                      {trad("Assigné :")} <strong className="text-on-surface">{a.assigne}</strong>
                     </span>
                     <span>•</span>
-                    <span>Échéance : {a.echeance}</span>
+                    <span>{trad("Échéance : {echeance}", { echeance: a.echeance })}</span>
                   </div>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className={cn("rounded px-2 py-0.5 text-mini", STATUTS[a.statut].pastille)}>{a.statutLibelle}</span>
-                <button type="button" aria-label="Plus d'actions" className="rounded p-1 text-on-surface-variant hover:text-on-surface">
+                <span className={cn("rounded px-2 py-0.5 text-mini", STATUTS[a.statut].pastille)}>{trad(a.statutLibelle)}</span>
+                <button type="button" aria-label={trad("Plus d'actions")} className="rounded p-1 text-on-surface-variant hover:text-on-surface">
                   <Icon name="more_vert" />
                 </button>
               </div>
@@ -425,14 +435,14 @@ export function ActionsPrioritaires({ actions, total }: { actions: Action[]; tot
       </div>
       <div className="mt-space-sm flex items-center justify-between pt-space-md">
         <Link href="/actions" className="flex items-center gap-1 text-body-sm font-semibold text-primary hover:underline">
-          <span>Consulter les {total} actions du plan</span>
+          <span>{trad("Consulter les {total} actions du plan", { total })}</span>
           <Icon name="arrow_forward" size="sm" />
         </Link>
         <Link
           href="/actions"
           className="flex h-8 items-center rounded-lg bg-surface-container-high px-3 text-caption font-semibold tracking-wider text-on-surface uppercase transition-colors hover:bg-surface-dim"
         >
-          + Nouvelle action
+          {trad("+ Nouvelle action")}
         </Link>
       </div>
     </section>
@@ -440,27 +450,28 @@ export function ActionsPrioritaires({ actions, total }: { actions: Action[]; tot
 }
 
 /** Supervision prudentielle multi-filiales. */
-export function SupervisionFiliales({ filiales }: { filiales: SupervisionFiliale[] }) {
+export async function SupervisionFiliales({ filiales }: { filiales: SupervisionFiliale[] }) {
+  const trad = await getT();
   return (
     <section className="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-xl shadow-xs lg:col-span-6">
       <div>
         <div className="mb-space-md flex items-center justify-between pb-space-md">
           <div className="flex items-center gap-space-sm">
             <Icon name="corporate_fare" size="xl" className="text-primary-container" />
-            <h2 className="text-headline-sm text-primary">Supervision prudentielle multi-filiales</h2>
+            <h2 className="text-headline-sm text-primary">{trad("Supervision prudentielle multi-filiales")}</h2>
           </div>
-          <span className="rounded bg-surface-container-high px-2 py-0.5 text-mini font-bold text-on-surface">Périmètre Groupe ({filiales.length} Entités)</span>
+          <span className="rounded bg-surface-container-high px-2 py-0.5 text-mini font-bold text-on-surface">{trad("Périmètre Groupe ({length} Entités)", { length: filiales.length })}</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-body-sm">
             <thead>
               <tr className="bg-surface-container-low text-mini tracking-wider text-on-surface-variant uppercase">
-                <th className="rounded-l-lg px-space-md py-2.5 font-semibold">Filiale / Entité</th>
-                <th className="px-space-sm py-2.5 font-semibold">Juridiction</th>
-                <th className="px-space-sm py-2.5 text-right font-semibold">Conformité</th>
-                <th className="px-space-sm py-2.5 text-right font-semibold">R. Critiques</th>
-                <th className="px-space-sm py-2.5 text-right font-semibold">Retards</th>
-                <th className="rounded-r-lg px-space-md py-2.5 text-right font-semibold">Statut</th>
+                <th className="rounded-l-lg px-space-md py-2.5 font-semibold">{trad("Filiale / Entité")}</th>
+                <th className="px-space-sm py-2.5 font-semibold">{trad("Juridiction")}</th>
+                <th className="px-space-sm py-2.5 text-right font-semibold">{trad("Conformité")}</th>
+                <th className="px-space-sm py-2.5 text-right font-semibold">{trad("R. Critiques")}</th>
+                <th className="px-space-sm py-2.5 text-right font-semibold">{trad("Retards")}</th>
+                <th className="rounded-r-lg px-space-md py-2.5 text-right font-semibold">{trad("Statut")}</th>
               </tr>
             </thead>
             <tbody>
@@ -470,8 +481,8 @@ export function SupervisionFiliales({ filiales }: { filiales: SupervisionFiliale
                   <tr key={f.filialeId} className={cn("transition-colors hover:bg-surface-container-low/70", surveillance && "bg-error-container/20")}>
                     <td className="px-space-md py-3 font-semibold text-on-surface">
                       <div className="flex flex-col">
-                        <span className="leading-tight">{f.libelle}</span>
-                        <span className={cn("text-mini font-normal", f.sousTitreAlerte ? "text-error" : "text-on-surface-variant")}>{f.sousTitre}</span>
+                        <span className="leading-tight">{trad(f.libelle)}</span>
+                        <span className={cn("text-mini font-normal", f.sousTitreAlerte ? "text-error" : "text-on-surface-variant")}>{trad(f.sousTitre)}</span>
                       </div>
                     </td>
                     <td className="px-space-sm py-3 font-mono text-body-sm text-on-surface-variant">{f.juridiction}</td>
@@ -498,14 +509,14 @@ export function SupervisionFiliales({ filiales }: { filiales: SupervisionFiliale
         </div>
       </div>
       <div className="mt-space-sm flex items-center justify-between pt-space-md">
-        <span className="text-mini text-on-surface-variant">Pondération consolidée selon méthode Bâle III / Ratio CET1</span>
+        <span className="text-mini text-on-surface-variant">{trad("Pondération consolidée selon méthode Bâle III / Ratio CET1")}</span>
         <ToastButton
-          toast="Vue consolidée activée"
+          toast={trad("Vue consolidée activée")}
           toastTone="info"
           className="flex h-8 items-center gap-1 rounded-lg bg-surface-container-high px-3 text-caption font-semibold tracking-wider text-on-surface uppercase transition-colors hover:bg-surface-dim"
         >
           <Icon name="sync_alt" size="sm" />
-          <span>Basculer vue consolidée</span>
+          <span>{trad("Basculer vue consolidée")}</span>
         </ToastButton>
       </div>
     </section>

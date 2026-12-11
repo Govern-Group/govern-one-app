@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BarreOnglets, classeOnglet, IconeOnglet, PastilleOnglet } from "@/components/layout/barre-onglets";
 import { cn } from "@/lib/cn";
 import type { OngletRisques } from "@/types/risques";
+import { Tr } from "@/i18n/client";
 
 /** Fil d'Ariane des écrans Risques. */
 export function FilAriane({ courant, iconeClassName = "text-icon-xs", liens = [] }: { courant: string; iconeClassName?: string; liens?: { libelle: string; href: string }[] }) {
@@ -12,7 +13,7 @@ export function FilAriane({ courant, iconeClassName = "text-icon-xs", liens = []
       {base.map((l) => (
         <span key={l.libelle} className="contents">
           <Link href={l.href} className="transition-colors hover:text-primary">
-            {l.libelle}
+            <Tr>{l.libelle}</Tr>
           </Link>
           <span className={cn("material-symbols-outlined", iconeClassName)}>chevron_right</span>
         </span>
@@ -41,7 +42,9 @@ export function OngletsRegistre({ onglets, actif }: { onglets: OngletRisques[]; 
         const contenu = (
           <>
             <IconeOnglet nom={o.icone} actif={estActif} />
-            <span>{o.libelle}</span>
+            <span>
+              <Tr>{o.libelle}</Tr>
+            </span>
             {o.compteur !== undefined && <PastilleOnglet actif={estActif}>{o.compteur}</PastilleOnglet>}
           </>
         );

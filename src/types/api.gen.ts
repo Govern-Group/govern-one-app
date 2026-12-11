@@ -1,4 +1,4 @@
-// Fichier généré par scripts/generate-api-types.mjs — ne pas modifier à la main.
+// Fichier généré par scripts/generate-api-types.mjs : ne pas modifier à la main.
 // Source : https://govern-v2-api.govern-one.com/docs-json (Govern One API 0.1.0)
 
 export type HealthView = {

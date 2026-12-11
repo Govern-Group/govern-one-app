@@ -5,6 +5,7 @@ import { ToastButton, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { PointOrdreDuJour, Seance, TonAvatar, TonBadgeGouvernance } from "@/types/gouvernance";
 import { Anneau, formatPct } from "./anneau";
+import { useT } from "@/i18n/client";
 
 const AVATARS: Record<TonAvatar, string> = {
   primaire: "bg-primary-container text-on-primary",
@@ -21,34 +22,28 @@ const BADGES: Record<TonBadgeGouvernance, string> = {
   neutre: "bg-surface-container text-on-surface-variant",
 };
 
-const BOUTON_SECONDAIRE =
-  "flex h-8 items-center gap-1 rounded bg-surface-container-low px-space-sm text-caption font-medium text-on-surface transition-colors hover:bg-surface-container";
+const BOUTON_SECONDAIRE = "flex h-8 items-center gap-1 rounded bg-surface-container-low px-space-sm text-caption font-medium text-on-surface transition-colors hover:bg-surface-container";
 
 function Point({ point }: { point: PointOrdreDuJour }) {
+  const t = useT();
   const toast = useToast();
   const avecRapporteur = Boolean(point.rapporteur);
   return (
     <div className={cn("flex flex-col rounded-lg bg-surface-container-low p-space-md", avecRapporteur ? "gap-space-md" : "gap-space-sm")}>
       <div className="flex items-start justify-between gap-space-sm">
         <div className={cn("flex gap-space-sm", avecRapporteur ? "items-start" : "items-center")}>
-          <span
-            className={cn(
-              "tabular flex h-6 w-6 shrink-0 items-center justify-center rounded bg-primary-container text-caption font-semibold text-on-primary",
-              avecRapporteur && "mt-0.5",
-            )}
-          >
+          <span className={cn("tabular flex h-6 w-6 shrink-0 items-center justify-center rounded bg-primary-container text-caption font-semibold text-on-primary", avecRapporteur && "mt-0.5")}>
             {point.numero}
           </span>
           {point.rapporteur ? (
             <div className="flex flex-col">
-              <h4 className="font-headline-sm text-body-lg leading-tight font-semibold text-on-surface">{point.titre}</h4>
+              <h4 className="font-headline-sm text-body-lg leading-tight font-semibold text-on-surface">{t(point.titre)}</h4>
               <span className="mt-0.5 text-caption text-on-surface-variant">
-                Rapporteur :{" "}
-                <strong className="font-semibold text-on-surface">{point.rapporteur.nom}</strong> • {point.rapporteur.complement}
+                {t("Rapporteur :")} <strong className="font-semibold text-on-surface">{point.rapporteur.nom}</strong> • {point.rapporteur.complement}
               </span>
             </div>
           ) : (
-            <h4 className="font-headline-sm text-body-lg font-semibold text-on-surface">{point.titre}</h4>
+            <h4 className="font-headline-sm text-body-lg font-semibold text-on-surface">{t(point.titre)}</h4>
           )}
         </div>
         <span className={cn("shrink-0 rounded px-2 py-0.5 text-mini font-semibold", BADGES[point.statutTon])}>{point.statut}</span>
@@ -99,26 +94,26 @@ function Point({ point }: { point: PointOrdreDuJour }) {
         <div className="ml-8 flex flex-col gap-space-sm rounded-lg bg-surface-container-lowest p-space-md shadow-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-space-xs">
-              <span className="rounded bg-primary px-1.5 py-0.5 text-tiny font-bold text-on-primary uppercase">Décision {point.decision.reference}</span>
-              <span className="text-label-sm font-semibold text-primary">{point.decision.titre}</span>
+              <span className="rounded bg-primary px-1.5 py-0.5 text-tiny font-bold text-on-primary uppercase">{t("Décision {reference}", { reference: point.decision.reference })}</span>
+              <span className="text-label-sm font-semibold text-primary">{t(point.decision.titre)}</span>
             </div>
             <span className="flex items-center gap-1 text-caption font-semibold text-secondary">
               <span className="material-symbols-outlined text-icon-sm">{point.decision.voteIcone}</span>
               {point.decision.vote}
             </span>
           </div>
-          <p className="text-body-sm leading-normal text-on-surface">{point.decision.texte}</p>
+          <p className="text-body-sm leading-normal text-on-surface">{t(point.decision.texte)}</p>
           <div className="grid grid-cols-1 gap-2 rounded bg-surface-container-low/50 p-2 pt-2 text-caption md:grid-cols-3">
             <div>
-              <span className="text-on-surface-variant">Porteur d&apos;action :</span>
+              <span className="text-on-surface-variant">{t("Porteur d'action :")}</span>
               <span className="ml-1 font-semibold text-on-surface">{point.decision.porteur}</span>
             </div>
             <div>
-              <span className="text-on-surface-variant">Échéance d&apos;exécution :</span>
+              <span className="text-on-surface-variant">{t("Échéance d'exécution :")}</span>
               <span className={cn("ml-1 font-semibold", point.decision.echeanceAlerte ? "text-error" : "text-on-surface")}>{point.decision.echeance}</span>
             </div>
             <div>
-              <span className="text-on-surface-variant">Statut d&apos;application :</span>
+              <span className="text-on-surface-variant">{t("Statut d'application :")}</span>
               <span className="ml-1 font-semibold text-secondary">{point.decision.statutApplication}</span>
             </div>
           </div>
@@ -130,6 +125,7 @@ function Point({ point }: { point: PointOrdreDuJour }) {
 
 /** Séance ouverte : en-tête, quorum, feuille de présence et ordre du jour. */
 export function DetailSeance({ seance }: { seance: Seance }) {
+  const t = useT();
   const [deroule, setDeroule] = useState(false);
   const quorum = seance.quorum.total ? (seance.quorum.presents / seance.quorum.total) * 100 : 0;
   const quorumAtteint = quorum >= seance.quorum.seuil;
@@ -143,34 +139,34 @@ export function DetailSeance({ seance }: { seance: Seance }) {
         <div className="flex flex-wrap items-center justify-between gap-space-sm">
           <div className="flex items-center gap-space-xs">
             <span className="rounded bg-secondary-fixed px-2 py-0.5 text-caption font-semibold text-on-secondary-fixed-variant">{seance.nature}</span>
-            <span className="tabular rounded bg-surface-container px-2 py-0.5 text-caption font-medium text-on-surface-variant">Réf : {seance.reference}</span>
+            <span className="tabular rounded bg-surface-container px-2 py-0.5 text-caption font-medium text-on-surface-variant">{t("Réf : {reference}", { reference: seance.reference })}</span>
           </div>
           <div className="flex flex-wrap items-center gap-space-xs">
-            <ToastButton toast="Téléchargement du dossier préparatoire" toastDescription={seance.dossier} toastTone="info" className={BOUTON_SECONDAIRE}>
+            <ToastButton toast={t("Téléchargement du dossier préparatoire")} toastDescription={seance.dossier} toastTone="info" className={BOUTON_SECONDAIRE}>
               <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">file_download</span>
               <span>{seance.dossier}</span>
             </ToastButton>
-            <ToastButton toast="Procès-verbal généré" toastDescription={`Projet de PV ${seance.reference} prêt pour relecture.`} className={BOUTON_SECONDAIRE}>
+            <ToastButton toast={t("Procès-verbal généré")} toastDescription={t("Projet de PV {reference} prêt pour relecture.", { reference: seance.reference })} className={BOUTON_SECONDAIRE}>
               <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">history_edu</span>
-              <span>Générer le PV</span>
+              <span>{t("Générer le PV")}</span>
             </ToastButton>
             <ToastButton
-              toast="PV figé et scellé"
-              toastDescription="Signature électronique qualifiée eIDAS et horodatage appliqués."
+              toast={t("PV figé et scellé")}
+              toastDescription={t("Signature électronique qualifiée eIDAS et horodatage appliqués.")}
               className="flex h-8 items-center gap-1.5 rounded bg-primary-container px-space-md text-caption font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary"
             >
               <span className="material-symbols-outlined text-icon-sm">lock</span>
-              <span>Figer &amp; sceller le PV (eIDAS)</span>
+              <span>{t("Figer & sceller le PV (eIDAS)")}</span>
             </ToastButton>
           </div>
         </div>
-        <h2 className="font-headline-md text-headline-md tracking-tight text-primary">{seance.titre}</h2>
+        <h2 className="font-headline-md text-headline-md tracking-tight text-primary">{t(seance.titre)}</h2>
         <div className="grid grid-cols-2 gap-space-sm rounded-lg bg-surface-container-low p-space-md md:grid-cols-4">
           {[
-            ["Date & Plage horaire", seance.plageHoraire, false],
-            ["Lieu & Dispositif", seance.lieu, true],
-            ["Président de Séance", seance.president, false],
-            ["Secrétaire de Séance", seance.secretaire, false],
+            [t("Date & Plage horaire"), seance.plageHoraire, false],
+            [t("Lieu & Dispositif"), seance.lieu, true],
+            [t("Président de Séance"), seance.president, false],
+            [t("Secrétaire de Séance"), seance.secretaire, false],
           ].map(([libelle, valeur, tronque]) => (
             <div key={String(libelle)} className="flex flex-col">
               <span className="font-caption text-caption text-on-surface-variant">{libelle}</span>
@@ -184,7 +180,7 @@ export function DetailSeance({ seance }: { seance: Seance }) {
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
                 <span className="font-headline-sm text-body-lg font-semibold text-on-surface">
-                  {quorumAtteint ? `Quorum Statutaire Atteint : ${formatPct(quorum)} %` : `Quorum Statutaire : ${formatPct(quorum)} %`}
+                  {quorumAtteint ? t("Quorum Statutaire Atteint : {v1} %", { v1: formatPct(quorum) }) : t("Quorum Statutaire : {v1} %", { v1: formatPct(quorum) })}
                 </span>
                 <span
                   className={cn(
@@ -193,11 +189,15 @@ export function DetailSeance({ seance }: { seance: Seance }) {
                   )}
                 >
                   <span className="material-symbols-outlined text-icon-xs">{quorumAtteint ? "verified" : "schedule"}</span>
-                  {quorumAtteint ? "Valide" : "En attente"}
+                  {quorumAtteint ? t("Valide") : t("En attente")}
                 </span>
               </div>
               <span className="font-caption text-caption text-on-surface-variant">
-                {seance.quorum.presents} administrateurs sur {seance.quorum.total} présents ou valablement représentés (Seuil statutaire requis : {seance.quorum.seuil} %)
+                {t("{presents} administrateurs sur {total} présents ou valablement représentés (Seuil statutaire requis : {seuil} %)", {
+                  presents: seance.quorum.presents,
+                  total: seance.quorum.total,
+                  seuil: seance.quorum.seuil,
+                })}
               </span>
             </div>
           </div>
@@ -213,9 +213,9 @@ export function DetailSeance({ seance }: { seance: Seance }) {
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-1.5 font-label-md text-label-md font-semibold tracking-wider text-primary uppercase">
               <span className="material-symbols-outlined text-icon-md">how_to_reg</span>
-              <span>Feuille de présence &amp; Émargement électronique ({seance.participants.length} inscrits)</span>
+              <span>{t("Feuille de présence & Émargement électronique ({length} inscrits)", { length: seance.participants.length })}</span>
             </h3>
-            <span className="font-caption text-caption text-on-surface-variant">Horodatage eIDAS qualifié</span>
+            <span className="font-caption text-caption text-on-surface-variant">{t("Horodatage eIDAS qualifié")}</span>
           </div>
           <div className="grid grid-cols-1 gap-space-sm md:grid-cols-2 lg:grid-cols-3">
             {seance.participants.map((p) => (
@@ -226,7 +226,7 @@ export function DetailSeance({ seance }: { seance: Seance }) {
                   <span className="truncate text-caption text-on-surface-variant">{p.role}</span>
                   <div className={cn("mt-1 flex items-center gap-1 text-mini font-medium", p.emargement.ton === "secondaire" ? "text-secondary" : "text-on-surface-variant")}>
                     <span className={cn("material-symbols-outlined text-icon-xs", p.emargement.iconePrimaire && "text-primary")}>{p.emargement.icone}</span>
-                    <span>{p.emargement.texte}</span>
+                    <span>{t(p.emargement.texte)}</span>
                   </div>
                 </div>
               </div>
@@ -239,15 +239,15 @@ export function DetailSeance({ seance }: { seance: Seance }) {
         <div className="flex items-center justify-between">
           <h3 className="flex items-center gap-1.5 font-label-md text-label-md font-semibold tracking-wider text-primary uppercase">
             <span className="material-symbols-outlined text-icon-md">format_list_numbered</span>
-            <span>Ordre du jour, Délibérations &amp; Décisions actées ({seance.points.length} points)</span>
+            <span>{t("Ordre du jour, Délibérations & Décisions actées ({length} points)", { length: seance.points.length })}</span>
           </h3>
           <ToastButton
-            toast="Point incident ajouté"
-            toastDescription="Le point sera soumis au vote d'inscription en séance."
+            toast={t("Point incident ajouté")}
+            toastDescription={t("Le point sera soumis au vote d'inscription en séance.")}
             className="flex items-center gap-1 text-label-sm font-medium text-secondary hover:text-primary"
           >
             <span className="material-symbols-outlined text-icon-sm">add</span>
-            <span>Ajouter un point incident</span>
+            <span>{t("Ajouter un point incident")}</span>
           </ToastButton>
         </div>
         <div className="flex flex-col gap-space-md">
@@ -257,12 +257,10 @@ export function DetailSeance({ seance }: { seance: Seance }) {
           {deroule && suivants.map((p) => <Point key={p.numero} point={p} />)}
           {suivants.length > 0 && (
             <div className="flex items-center justify-between py-2 pl-8 text-body-sm text-on-surface-variant">
-              <span className="text-caption font-medium italic">
-                {deroule ? "" : `${suivants.length} autres points inscrits : ${suivants.map((p) => p.titre).join(", ")}.`}
-              </span>
+              <span className="text-caption font-medium italic">{deroule ? "" : `${suivants.length} autres points inscrits : ${suivants.map((p) => p.titre).join(", ")}.`}</span>
               <button type="button" aria-expanded={deroule} onClick={() => setDeroule((d) => !d)} className="flex items-center gap-0.5 text-caption font-semibold text-primary hover:underline">
                 <span>
-                  {deroule ? "Replier" : "Dérouler"} les points {debut} à {seance.points.length}
+                  {deroule ? t("Replier") : t("Dérouler")} {t("les points {debut} à {length}", { debut, length: seance.points.length })}
                 </span>
                 <span className="material-symbols-outlined text-icon-sm">{deroule ? "expand_less" : "expand_more"}</span>
               </button>

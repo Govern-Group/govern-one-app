@@ -33,6 +33,8 @@ export type PortefeuillePlans = {
   /** Données de l’API : prochaines échéances triées par date, pas de budget. */
   reel?: boolean;
   plans: PlanTraitement[];
+  /** Risques élevés ou critiques évalués qui n’ont aucun plan en cours (mode API). */
+  sansPlan?: { id: string; reference: string }[];
   synthese: { total: number; urgences: number; retards: number; aDefinir: number; avancementMoyen: number; budget: number; actions: number };
 };
 

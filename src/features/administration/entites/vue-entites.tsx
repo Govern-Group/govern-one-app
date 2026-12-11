@@ -23,11 +23,10 @@ export function VueEntites({ groupe }: { groupe: EntitesGroupe }) {
     <>
       <Organigramme entites={groupe.entites} selection={selection} onSelection={selectionner} />
       {entite && (
-        <div id="detail-entite" className="grid scroll-mt-20 grid-cols-1 items-start gap-space-xl xl:grid-cols-12">
-          <div className="min-w-0 xl:col-span-4">
-            <FicheEntite entite={entite} />
-          </div>
-          <div className="min-w-0 xl:col-span-8">{entite.api ? <ParametresEntiteApi key={entite.id} entite={entite} api={entite.api} /> : <ParametresEntite key={entite.id} entite={entite} />}</div>
+        <div id="detail-entite" className="scroll-mt-20">
+          <FicheEntite entite={entite}>
+            {entite.api ? <ParametresEntiteApi key={entite.id} entite={entite} api={entite.api} integre /> : <ParametresEntite key={entite.id} entite={entite} integre />}
+          </FicheEntite>
         </div>
       )}
       <SyntheseEntites groupe={groupe} selection={selection} onSelection={setSelection} />

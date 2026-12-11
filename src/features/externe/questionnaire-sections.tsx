@@ -1,15 +1,17 @@
 import { Icon, ToastButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { QuestionnaireTiers } from "@/types/externe";
+import { getT } from "@/i18n/serveur";
 
 /** Bandeau de session sécurisée en tête du questionnaire. */
-export function BandeauSessionTiers({ q }: { q: QuestionnaireTiers }) {
+export async function BandeauSessionTiers({ q }: { q: QuestionnaireTiers }) {
+  const t = await getT();
   return (
     <div className="w-full rounded-lg bg-surface-container-low px-space-xl py-space-sm">
       <div className="flex flex-col justify-between gap-space-sm sm:flex-row sm:items-center">
         <div className="flex items-center gap-space-sm">
           <Icon name="verified_user" className="text-secondary" />
-          <span className="text-caption font-semibold tracking-wide text-on-surface uppercase">{q.bandeau.titre}</span>
+          <span className="text-caption font-semibold tracking-wide text-on-surface uppercase">{t(q.bandeau.titre)}</span>
         </div>
         <div className="flex items-center gap-space-md">
           <span className="inline-flex items-center gap-1 font-mono text-caption text-on-surface-variant">
@@ -25,7 +27,8 @@ export function BandeauSessionTiers({ q }: { q: QuestionnaireTiers }) {
 }
 
 /** Carte d'identification du dossier d'évaluation (donneur d'ordre, prestataire, exposition). */
-export function EnTeteDossierTiers({ q }: { q: QuestionnaireTiers }) {
+export async function EnTeteDossierTiers({ q }: { q: QuestionnaireTiers }) {
+  const t = await getT();
   const { dossier, prestataire, referent, exposition } = q;
   return (
     <div className="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
@@ -33,14 +36,12 @@ export function EnTeteDossierTiers({ q }: { q: QuestionnaireTiers }) {
       <div className="mb-space-xl flex flex-col justify-between gap-space-lg md:flex-row md:items-start">
         <div>
           <div className="mb-space-xs flex items-center gap-space-sm">
-            <span className="rounded bg-surface-container-high px-space-xs py-0.5 text-caption font-semibold text-on-surface-variant uppercase">
-              Dossier Réglementaire
-            </span>
+            <span className="rounded bg-surface-container-high px-space-xs py-0.5 text-caption font-semibold text-on-surface-variant uppercase">{t("Dossier Réglementaire")}</span>
             <span className="font-mono text-caption text-outline">{dossier.reference}</span>
           </div>
-          <h1 className="mb-space-xs text-headline-lg tracking-tight text-on-surface">{dossier.titre}</h1>
+          <h1 className="mb-space-xs text-headline-lg tracking-tight text-on-surface">{t(dossier.titre)}</h1>
           <p className="text-body-md text-on-surface-variant">
-            Donneur d&apos;ordre : <strong className="font-semibold text-on-surface">{dossier.donneurOrdre}</strong> {dossier.direction}
+            {t("Donneur d'ordre :")} <strong className="font-semibold text-on-surface">{dossier.donneurOrdre}</strong> {dossier.direction}
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-start md:items-end">
@@ -53,24 +54,24 @@ export function EnTeteDossierTiers({ q }: { q: QuestionnaireTiers }) {
       </div>
       <div className="grid grid-cols-1 gap-space-md rounded bg-surface-container-low p-space-md sm:grid-cols-3">
         <div>
-          <span className="block text-caption text-on-surface-variant">Prestataire évalué</span>
+          <span className="block text-caption text-on-surface-variant">{t("Prestataire évalué")}</span>
           <span className="text-label-md font-semibold text-on-surface">{prestataire.nom}</span>
           <span className="block font-mono text-caption text-outline">{prestataire.identifiant}</span>
         </div>
         <div>
-          <span className="block text-caption text-on-surface-variant">Référent Risques Tiers</span>
+          <span className="block text-caption text-on-surface-variant">{t("Référent Risques Tiers")}</span>
           <span className="text-label-md font-semibold text-on-surface">{referent.nom}</span>
           <a href={`mailto:${referent.email}`} className="block text-caption text-secondary hover:underline">
             {referent.email}
           </a>
         </div>
         <div>
-          <span className="block text-caption text-on-surface-variant">Niveau d&apos;exposition</span>
+          <span className="block text-caption text-on-surface-variant">{t("Niveau d'exposition")}</span>
           <span className="mt-0.5 inline-flex items-center gap-1 text-label-md font-semibold text-error">
             <span className="h-2 w-2 rounded-full bg-error" />
             {exposition.niveau}
           </span>
-          <span className="block text-caption text-on-surface-variant">{exposition.note}</span>
+          <span className="block text-caption text-on-surface-variant">{t(exposition.note)}</span>
         </div>
       </div>
     </div>
@@ -85,13 +86,14 @@ function tonDomaine(pct: number) {
 }
 
 /** Colonne droite : indice de conformité estimé, engagements de confidentialité et assistance. */
-export function ColonneTiers({ q }: { q: QuestionnaireTiers }) {
+export async function ColonneTiers({ q }: { q: QuestionnaireTiers }) {
+  const t = await getT();
   const { indice, engagements, assistance, referent } = q;
   return (
     <div className="flex flex-col gap-space-xl lg:col-span-4">
       <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex items-center justify-between">
-          <span className="text-caption font-semibold text-on-surface-variant uppercase">Indice de Conformité Estimé</span>
+          <span className="text-caption font-semibold text-on-surface-variant uppercase">{t("Indice de Conformité Estimé")}</span>
           <Icon name="shield_with_heart" size="lg" className="text-secondary" />
         </div>
         <div className="flex items-baseline gap-space-sm">
@@ -107,7 +109,7 @@ export function ColonneTiers({ q }: { q: QuestionnaireTiers }) {
             return (
               <div key={d.libelle} className="flex flex-col gap-space-sm">
                 <div className={cn("flex items-center justify-between text-caption", i > 0 && "pt-1")}>
-                  <span className="text-on-surface">{d.libelle}</span>
+                  <span className="text-on-surface">{t(d.libelle)}</span>
                   <span className={cn("tabular font-semibold", ton.texte)}>{d.pourcentage}%</span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container">
@@ -117,18 +119,18 @@ export function ColonneTiers({ q }: { q: QuestionnaireTiers }) {
             );
           })}
         </div>
-        <div className="text-caption leading-relaxed text-on-surface-variant">{indice.note}</div>
+        <div className="text-caption leading-relaxed text-on-surface-variant">{t(indice.note)}</div>
       </div>
       <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-low p-space-xl">
         <div className="flex items-center gap-space-sm text-primary">
           <Icon name="gavel" size="lg" />
-          <span className="text-label-md font-semibold text-on-surface">Engagements &amp; Confidentialité</span>
+          <span className="text-label-md font-semibold text-on-surface">{t("Engagements & Confidentialité")}</span>
         </div>
-        <p className="text-body-sm leading-relaxed text-on-surface-variant">{engagements.texte}</p>
+        <p className="text-body-sm leading-relaxed text-on-surface-variant">{t(engagements.texte)}</p>
         <div className="flex items-center gap-space-sm pt-space-xs font-mono text-caption text-outline">
           <span>{engagements.empreinte}</span>
           <span>•</span>
-          <span>WORM Compliant</span>
+          <span>{t("WORM Compliant")}</span>
         </div>
       </div>
       <div id="assistance-tiers" className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
@@ -137,42 +139,39 @@ export function ColonneTiers({ q }: { q: QuestionnaireTiers }) {
             <Icon name="support_agent" />
           </div>
           <div>
-            <h4 className="text-label-md font-semibold text-on-surface">Assistance Acheteur &amp; DPO</h4>
+            <h4 className="text-label-md font-semibold text-on-surface">{t("Assistance Acheteur & DPO")}</h4>
             <span className="text-caption text-secondary">{assistance.delai}</span>
           </div>
         </div>
-        <p className="text-body-sm text-on-surface-variant">{assistance.texte}</p>
+        <p className="text-body-sm text-on-surface-variant">{t(assistance.texte)}</p>
         <div className="flex flex-col gap-space-xs">
-          <a
-            href={`mailto:${referent.email}`}
-            className="flex items-center justify-between rounded bg-surface-container-low p-space-sm text-on-surface transition-colors hover:bg-surface-container"
-          >
+          <a href={`mailto:${referent.email}`} className="flex items-center justify-between rounded bg-surface-container-low p-space-sm text-on-surface transition-colors hover:bg-surface-container">
             <div className="flex items-center gap-space-sm">
               <Icon name="mail" size="sm" className="text-secondary" />
-              <span className="text-label-sm font-medium">Contacter {referent.nom}</span>
+              <span className="text-label-sm font-medium">{t("Contacter {nom}", { nom: referent.nom })}</span>
             </div>
             <Icon name="chevron_right" size="sm" className="text-outline" />
           </a>
           <ToastButton
-            toast="Invitation de co-rédacteur envoyée"
-            toastDescription="Votre collègue recevra un lien d'accès nominatif et sécurisé au questionnaire."
+            toast={t("Invitation de co-rédacteur envoyée")}
+            toastDescription={t("Votre collègue recevra un lien d'accès nominatif et sécurisé au questionnaire.")}
             className="flex items-center justify-between rounded bg-surface-container-low p-space-sm text-on-surface transition-colors hover:bg-surface-container"
           >
             <div className="flex items-center gap-space-sm">
               <Icon name="group_add" size="sm" className="text-secondary" />
-              <span className="text-label-sm font-medium">Inviter un co-rédacteur interne</span>
+              <span className="text-label-sm font-medium">{t("Inviter un co-rédacteur interne")}</span>
             </div>
             <Icon name="chevron_right" size="sm" className="text-outline" />
           </ToastButton>
         </div>
         <div className="flex flex-col gap-space-xs pt-space-sm">
-          <span className="text-caption font-semibold text-outline uppercase">Questions fréquentes</span>
+          <span className="text-caption font-semibold text-outline uppercase">{t("Questions fréquentes")}</span>
           {assistance.faq.map((f) => (
             <ToastButton
               key={f}
               toast={f}
               toastTone="info"
-              toastDescription="La fiche d'aide s'ouvrira dans le centre de support Govern One."
+              toastDescription={t("La fiche d'aide s'ouvrira dans le centre de support Govern One.")}
               className="flex items-center justify-between py-1 text-left text-caption text-on-surface transition-colors hover:text-secondary"
             >
               <span>{f}</span>

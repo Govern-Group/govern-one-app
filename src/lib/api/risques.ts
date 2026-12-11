@@ -119,7 +119,7 @@ async function getFicheRisqueMock(id: string): Promise<FicheRisque | null> {
       argumentaire: `Plan de traitement : ${r.plan.libelle}.`,
     },
     kris: [],
-    plan: { objectif: r.plan.libelle, avancement: avancementPlan(r.plan.libelle), dateCible: r.prochaineRevue, budget: "—", actions: [] },
+    plan: { objectif: r.plan.libelle, avancement: avancementPlan(r.plan.libelle), dateCible: r.prochaineRevue, budget: "–", actions: [] },
     controlesDescription: "Contrôles clés atténuant la probabilité ou l'impact du risque.",
     controlesLies: [],
     exigences: [],

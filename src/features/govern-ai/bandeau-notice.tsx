@@ -1,52 +1,69 @@
 import { Icon } from "@/components/ui";
 import type { EspaceGovernAI } from "@/types/govern-ai";
+import { getT } from "@/i18n/serveur";
 
-const PASTILLE = "flex items-center gap-1.5 rounded-lg bg-surface-container-lowest px-space-sm py-1.5 text-caption text-on-surface-variant shadow-xs";
+const GARANTIE = "inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1.5 text-caption text-on-surface-variant";
 
-/** Bandeau de notice juridique, consommation du quota et garanties d'hébergement. */
-export function BandeauNotice({ notice, usage }: Pick<EspaceGovernAI, "notice" | "usage">) {
-  const pct = (usage.utilisees / usage.quota) * 100;
+/** En-tête Govern AI : identité, garanties d’hébergement et de confidentialité, consommation du quota. */
+export async function BandeauNotice({ notice, usage }: Pick<EspaceGovernAI, "notice" | "usage">) {
+  const t = await getT();
+  const pct = Math.min(100, (usage.utilisees / usage.quota) * 100);
   return (
-    <section className="w-full rounded-xl bg-surface-container-low px-space-xl py-space-md shadow-xs">
-      <div className="flex flex-col justify-between gap-space-md lg:flex-row lg:items-center">
-        <div className="flex min-w-0 items-center gap-space-sm">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-container text-secondary">
-            <Icon name="gavel" size="lg" />
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <span className="flex items-center gap-1.5 text-label-sm font-semibold whitespace-nowrap text-on-surface">
-              {notice.titre}
-              <span className="rounded bg-surface-container px-1.5 py-0.5 text-caption font-bold tracking-wider text-secondary uppercase">{notice.zone}</span>
-            </span>
-            <p className="truncate text-body-sm text-on-surface-variant">{notice.texte}</p>
-          </div>
+    <header className="flex w-full flex-wrap items-center gap-x-space-xl gap-y-space-md rounded-xl border border-line bg-surface-container-lowest px-space-xl py-space-md shadow-hairline">
+      <div className="flex min-w-0 flex-1 basis-80 items-center gap-space-sm">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-forest-darker text-secondary-fixed">
+          <Icon name="auto_awesome" size="lg" />
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-space-sm">
-          <div className="flex items-center gap-space-sm rounded-lg bg-surface-container-lowest px-space-md py-1.5 shadow-xs">
-            <Icon name="bar_chart" size="sm" className="text-secondary" />
-            <div className="flex flex-col">
-              <span className="text-caption leading-none font-semibold text-on-surface tabular">
-                {usage.utilisees} / {usage.quota} requêtes
-              </span>
-              <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-surface-container">
-                <div className="h-full rounded-full bg-secondary" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-headline-sm font-bold text-on-surface">{t("Govern AI")}</h1>
+            <span className="rounded-full bg-forest-tint px-2 py-0.5 text-caption font-semibold text-primary-container">{t("Assistant réglementaire")}</span>
           </div>
-          <div className={PASTILLE}>
-            <Icon name="verified" size="sm" className="text-primary" />
-            <span className="font-semibold text-primary">{usage.modele}</span>
-            <span className="text-outline">·</span>
-            <span>{usage.securite}</span>
-          </div>
-          <div className={PASTILLE}>
-            <Icon name="lock" size="sm" className="text-secondary" />
-            <span>{usage.hebergement}</span>
-            <span className="text-outline">·</span>
-            <span className="font-semibold">{usage.chiffrement}</span>
-          </div>
+          <p className="mt-0.5 text-caption text-on-surface-variant">{t("Réponses sourcées sur le corpus {zone} · toujours relues par une personne", { zone: notice.zone })}</p>
         </div>
       </div>
-    </section>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={GARANTIE}>
+          <Icon name="location_on" size="sm" className="text-primary-container" />
+          {t("Hébergé en {hebergement}", { hebergement: usage.hebergement })}
+        </span>
+        <span className={GARANTIE}>
+          <Icon name="block" size="sm" className="text-primary-container" />
+          {t("Aucun entraînement sur vos données")}
+        </span>
+        <span className={GARANTIE}>
+          <Icon name="lock" size="sm" className="text-primary-container" />
+          {usage.chiffrement}
+        </span>
+        <div className="ml-1 flex items-center gap-space-sm border-l border-line pl-space-sm">
+          <div className="w-32">
+            <div className="flex justify-between text-caption text-on-surface-variant">
+              <span>{t("Requêtes du mois")}</span>
+              <span className="font-semibold text-on-surface tabular">
+                {usage.utilisees} / {usage.quota}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label={t("Requêtes du mois")}
+              aria-valuenow={usage.utilisees}
+              aria-valuemin={0}
+              aria-valuemax={usage.quota}
+              className="mt-1 h-1.5 overflow-hidden rounded-full bg-forest-tint"
+            >
+              <div className="h-full rounded-full bg-primary-container" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+          <span
+            title={`${t(notice.titre)} · ${t(notice.texte)}`}
+            aria-label={`${t(notice.titre)} · ${t(notice.texte)}`}
+            role="img"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-on-surface-variant"
+          >
+            <Icon name="info" size="md" />
+          </span>
+        </div>
+      </div>
+    </header>
   );
 }

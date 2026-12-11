@@ -5,6 +5,7 @@ import { ToastButton, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { ExportPlanifie, FormatExport, PerimetreExport } from "@/types/administration-export";
 import { Bascule, BOUTON, BOUTON_ICONE, EnTeteSection, ETIQUETTE, SECTION, TITRE_CARTE } from "./commun";
+import { useT } from "@/i18n/client";
 
 type Props = {
   planifies: ExportPlanifie[];
@@ -15,6 +16,7 @@ type Props = {
 
 /** Exports planifiés vers des destinations SFTP chiffrées, activables individuellement. */
 export function ExportsPlanifies({ planifies, formats, perimetres, nombreEntites }: Props) {
+  const t = useT();
   const toast = useToast();
   const [actifs, setActifs] = useState<Record<string, boolean>>(() => Object.fromEntries(planifies.map((p) => [p.id, p.actif])));
   const nombreActifs = planifies.filter((p) => actifs[p.id]).length;
@@ -22,11 +24,15 @@ export function ExportsPlanifies({ planifies, formats, perimetres, nombreEntites
   const basculer = (p: ExportPlanifie, valeur: boolean) => {
     setActifs((a) => ({ ...a, [p.id]: valeur }));
     if (!valeur) {
-      toast({ title: `${p.id} suspendu`, description: `« ${p.libelle} » ne sera plus exécuté jusqu'à sa réactivation.`, tone: "warning" });
+      toast({ title: `${p.id} suspendu`, description: t("« {libelle} » ne sera plus exécuté jusqu'à sa réactivation.", { libelle: p.libelle }), tone: "warning" });
     } else if (p.note) {
-      toast({ title: `${p.id} réactivé`, description: `Prochaine exécution le ${p.prochaineExecution}. La clé OpenPGP du coffre doit être renouvelée avant cette date.`, tone: "warning" });
+      toast({
+        title: t("{id} réactivé", { id: p.id }),
+        description: t("Prochaine exécution le {prochaineExecution}. La clé OpenPGP du coffre doit être renouvelée avant cette date.", { prochaineExecution: p.prochaineExecution }),
+        tone: "warning",
+      });
     } else {
-      toast({ title: `${p.id} réactivé`, description: `Prochaine exécution le ${p.prochaineExecution}.` });
+      toast({ title: t("{id} réactivé", { id: p.id }), description: t("Prochaine exécution le {prochaineExecution}.", { prochaineExecution: p.prochaineExecution }) });
     }
   };
 
@@ -34,13 +40,13 @@ export function ExportsPlanifies({ planifies, formats, perimetres, nombreEntites
     <section className={SECTION}>
       <EnTeteSection
         icone="event_repeat"
-        titre="Exports planifiés"
+        titre={t("Exports planifiés")}
         badges={
           <span className={cn(ETIQUETTE, "bg-secondary-fixed text-on-secondary-fixed-variant tabular")}>
             {nombreActifs}/{planifies.length} actifs
           </span>
         }
-        description="Dépôts automatiques sur SFTP (clé SSH Ed25519), fichiers chiffrés OpenPGP pour le destinataire."
+        description={t("Dépôts automatiques sur SFTP (clé SSH Ed25519), fichiers chiffrés OpenPGP pour le destinataire.")}
       />
       <ul className="flex flex-col gap-space-sm">
         {planifies.map((p) => {
@@ -55,14 +61,14 @@ export function ExportsPlanifies({ planifies, formats, perimetres, nombreEntites
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <div className="flex flex-wrap items-center gap-x-space-sm gap-y-0.5">
                     <span className="font-mono text-caption font-semibold text-primary-container">{p.id}</span>
-                    <span className={cn(TITRE_CARTE, !actif && "text-on-surface-variant")}>{p.libelle}</span>
+                    <span className={cn(TITRE_CARTE, !actif && "text-on-surface-variant")}>{t(p.libelle)}</span>
                   </div>
                   <span className="font-caption text-caption text-on-surface-variant">
-                    {p.frequence} · {perimetre} · {formats.find((f) => f.id === p.format)?.libelle} ·{" "}
-                    {p.entites.length === nombreEntites ? "toutes entités" : `${p.entites.length} entité${p.entites.length > 1 ? "s" : ""}`}
+                    {p.frequence} · {perimetre} · {t(formats.find((f) => f.id === p.format)?.libelle)} ·{" "}
+                    {p.entites.length === nombreEntites ? t("toutes entités") : t("{length} entité{v2}", { length: p.entites.length, v2: p.entites.length > 1 ? "s" : "" })}
                   </span>
                 </div>
-                <Bascule id={`planif-${p.id}`} label={`Activer ${p.libelle}`} checked={actif} onChange={(v) => basculer(p, v)} />
+                <Bascule id={`planif-${p.id}`} label={t("Activer {libelle}", { libelle: p.libelle })} checked={actif} onChange={(v) => basculer(p, v)} />
               </div>
               <div className="flex min-w-0 items-center gap-1.5 rounded border border-outline-variant/40 bg-surface-container-low/60 px-space-sm py-1">
                 <span className="material-symbols-outlined text-icon-sm text-primary-container">lock</span>
@@ -80,14 +86,14 @@ export function ExportsPlanifies({ planifies, formats, perimetres, nombreEntites
                     <span className="material-symbols-outlined text-icon-xs">{p.derniereExecution.resultat === "echec" ? "error" : "check_circle"}</span>
                     <span className="tabular">{p.derniereExecution.date}</span>
                   </span>
-                  <span className="tabular">{actif ? `Prochaine : ${p.prochaineExecution}` : "Suspendu"}</span>
+                  <span className="tabular">{actif ? t("Prochaine : {prochaineExecution}", { prochaineExecution: p.prochaineExecution }) : t("Suspendu")}</span>
                   <ToastButton
-                    toast={`Exécution immédiate de ${p.id}`}
-                    toastDescription={`Dépôt vers ${p.destination.replace(/^sftp:\/\//, "").split("/")[0]} dans quelques minutes.`}
+                    toast={t("Exécution immédiate de {id}", { id: p.id })}
+                    toastDescription={t("Dépôt vers {v1} dans quelques minutes.", { v1: p.destination.replace(/^sftp:\/\//, "").split("/")[0] })}
                     toastTone="info"
                     disabled={!actif}
-                    aria-label={`Exécuter ${p.id} maintenant`}
-                    title="Exécuter maintenant"
+                    aria-label={t("Exécuter {id} maintenant", { id: p.id })}
+                    title={t("Exécuter maintenant")}
                     className={cn(BOUTON_ICONE, "h-7 w-7 disabled:cursor-not-allowed disabled:opacity-40")}
                   >
                     <span className="material-symbols-outlined text-icon-sm">play_arrow</span>
@@ -97,7 +103,7 @@ export function ExportsPlanifies({ planifies, formats, perimetres, nombreEntites
               {p.note && !actif && (
                 <p className="flex items-start gap-1 font-caption text-caption font-medium text-tertiary">
                   <span className="material-symbols-outlined text-icon-xs">info</span>
-                  {p.note}
+                  {t(p.note)}
                 </p>
               )}
             </li>
@@ -105,13 +111,13 @@ export function ExportsPlanifies({ planifies, formats, perimetres, nombreEntites
         })}
       </ul>
       <ToastButton
-        toast="Nouvelle planification"
-        toastDescription="Choisissez périmètres, fréquence et destination SFTP ; la clé publique du destinataire sera vérifiée avant activation."
+        toast={t("Nouvelle planification")}
+        toastDescription={t("Choisissez périmètres, fréquence et destination SFTP ; la clé publique du destinataire sera vérifiée avant activation.")}
         toastTone="info"
         className={cn(BOUTON, "self-start")}
       >
         <span className="material-symbols-outlined text-icon-md text-primary-container">add</span>
-        Planifier un export
+        {t("Planifier un export")}
       </ToastButton>
     </section>
   );

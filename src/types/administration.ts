@@ -72,6 +72,9 @@ export type CompteUtilisateur = Omit<CompteAdministration, "identite" | "utilisa
     /** Toutes les affectations (filtres de l’annuaire) ; `null` = toute l’organisation. */
     roleIds: string[];
     entityIds: (string | null)[];
+    /** Responsable hiérarchique (destinataire des escalades). */
+    managerId: string;
+    actif: boolean;
   };
 };
 
@@ -79,6 +82,8 @@ export type CompteUtilisateur = Omit<CompteAdministration, "identite" | "utilisa
 export type ReferentielsAdministration = {
   roles: { id: string; libelle: string; description: string; systeme: boolean }[];
   entites: { id: string; libelle: string; racine: boolean }[];
+  /** Utilisateurs actifs (choix du responsable hiérarchique). */
+  utilisateurs?: { id: string; libelle: string }[];
 };
 
 export type OnboardingTenant = {

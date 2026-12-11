@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { AvancementCampagne, TestControle, TonStatutTest, Trimestre } from "@/types/controle-interne";
+import { useT } from "@/i18n/client";
 
 type Testeur = { nom: string; initiales: string };
 
@@ -36,17 +37,8 @@ const SEGMENT_CLASSES: Record<AvancementCampagne["segments"][number]["ton"], str
 };
 
 /** Colonne gauche du plan de tests : filtre par trimestre, recherche, avancement et liste des tests. */
-export function ListeTests({
-  tests,
-  testActif,
-  avancement,
-  testeurs,
-}: {
-  tests: TestControle[];
-  testActif: string;
-  avancement: AvancementCampagne;
-  testeurs: Record<string, Testeur>;
-}) {
+export function ListeTests({ tests, testActif, avancement, testeurs }: { tests: TestControle[]; testActif: string; avancement: AvancementCampagne; testeurs: Record<string, Testeur> }) {
+  const tr = useT();
   const toast = useToast();
   const [periode, setPeriode] = useState<Trimestre | "tous">("T1");
   const [recherche, setRecherche] = useState("");
@@ -64,7 +56,7 @@ export function ListeTests({
   return (
     <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-center justify-between pb-space-sm">
-        <div className="flex w-full items-center gap-1 rounded-lg bg-surface-container p-1" role="tablist" aria-label="Période de la campagne">
+        <div className="flex w-full items-center gap-1 rounded-lg bg-surface-container p-1" role="tablist" aria-label={tr("Période de la campagne")}>
           {PERIODES.map((p) => {
             const actif = p.valeur === periode;
             return (
@@ -79,7 +71,7 @@ export function ListeTests({
                   actif ? "bg-surface-container-lowest font-bold text-primary shadow-xs" : "font-medium text-on-surface-variant transition-colors hover:text-on-surface",
                 )}
               >
-                {p.libelle}
+                {tr(p.libelle)}
               </button>
             );
           })}
@@ -89,37 +81,35 @@ export function ListeTests({
         <span className="material-symbols-outlined absolute top-2.5 left-2.5 text-icon-md text-on-surface-variant">search</span>
         <input
           className="h-9 w-full rounded-lg bg-surface pr-3 pl-9 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:bg-surface-bright focus:outline-hidden"
-          placeholder="Filtrer code, testeur, libellé..."
+          placeholder={tr("Filtrer code, testeur, libellé...")}
           type="text"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          aria-label="Filtrer les tests"
+          aria-label={tr("Filtrer les tests")}
         />
       </div>
       <div className="flex flex-col gap-space-xs rounded-lg bg-surface-container-low p-space-md">
         <div className="flex items-center justify-between font-caption text-caption text-on-surface-variant">
-          <span className="font-semibold text-primary">{avancement.libelle}</span>
-          <span className="font-bold text-primary tabular">{avancement.pourcentage}% complété</span>
+          <span className="font-semibold text-primary">{tr(avancement.libelle)}</span>
+          <span className="font-bold text-primary tabular">{tr("{pourcentage}% complété", { pourcentage: avancement.pourcentage })}</span>
         </div>
         <div className="flex h-2 w-full overflow-hidden rounded-full bg-surface-container-highest">
           {avancement.segments.map((s) => (
-            <div key={s.libelle} className={cn("h-full", SEGMENT_CLASSES[s.ton])} style={{ width: `${s.pourcentage}%` }} title={s.libelle} />
+            <div key={s.libelle} className={cn("h-full", SEGMENT_CLASSES[s.ton])} style={{ width: `${s.pourcentage}%` }} title={tr(s.libelle)} />
           ))}
         </div>
         <div className="flex flex-wrap items-center justify-between pt-1 font-caption text-mini text-on-surface-variant">
           {avancement.segments.map((s) => (
             <span key={s.libelle} className={cn("flex items-center gap-1", s.ton === "error" && "font-semibold text-error")}>
               <span className={cn("h-2 w-2 rounded-full", SEGMENT_CLASSES[s.ton])} />
-              {s.legende}
+              {tr(s.legende)}
             </span>
           ))}
         </div>
       </div>
       <div className="mt-1 flex flex-col gap-space-sm">
         {visibles.length === 0 && (
-          <p className="rounded-xl bg-surface-container-low p-space-md text-center font-caption text-caption text-on-surface-variant">
-            Aucun test ne correspond à ces critères.
-          </p>
+          <p className="rounded-xl bg-surface-container-low p-space-md text-center font-caption text-caption text-on-surface-variant">{tr("Aucun test ne correspond à ces critères.")}</p>
         )}
         {visibles.map((t) => {
           const testeur = testeurs[t.testeurId];
@@ -131,16 +121,14 @@ export function ListeTests({
                   <div className="flex min-w-0 flex-col">
                     <div className="flex items-center gap-2">
                       <span className="font-label-sm text-mini font-bold tracking-wider text-primary-container tabular">{t.code}</span>
-                      <span className={cn("rounded px-1.5 py-0.5 text-tiny font-bold", STATUT_CLASSES[t.statut.ton])}>{t.statut.libelle}</span>
+                      <span className={cn("rounded px-1.5 py-0.5 text-tiny font-bold", STATUT_CLASSES[t.statut.ton])}>{tr(t.statut.libelle)}</span>
                     </div>
-                    <h2 className="mt-1 line-clamp-2 font-label-md text-label-md font-bold text-on-surface">{t.titre}</h2>
+                    <h2 className="mt-1 line-clamp-2 font-label-md text-label-md font-bold text-on-surface">{tr(t.titre)}</h2>
                   </div>
                 </div>
                 <div className="mt-space-md flex items-center justify-between rounded-lg bg-surface-container-low/60 p-2 pt-space-sm pl-1">
                   <div className="flex items-center gap-2">
-                    <div className={cn("flex h-6 w-6 items-center justify-center rounded-full font-caption text-tiny font-bold", AVATAR_CLASSES[t.avatarTon])}>
-                      {testeur?.initiales}
-                    </div>
+                    <div className={cn("flex h-6 w-6 items-center justify-center rounded-full font-caption text-tiny font-bold", AVATAR_CLASSES[t.avatarTon])}>{testeur?.initiales}</div>
                     <div className="flex flex-col">
                       <span className="font-caption text-mini font-medium text-on-surface">{testeur?.nom}</span>
                       <span className="font-caption text-tiny text-on-surface-variant">{t.echeance}</span>
@@ -166,9 +154,9 @@ export function ListeTests({
                 <div className="flex min-w-0 flex-col">
                   <div className="flex items-center gap-2">
                     <span className="font-label-sm text-mini font-bold text-on-surface-variant tabular">{t.code}</span>
-                    <span className={cn("rounded px-1.5 py-0.5 text-tiny font-bold", STATUT_CLASSES[t.statut.ton])}>{t.statut.libelle}</span>
+                    <span className={cn("rounded px-1.5 py-0.5 text-tiny font-bold", STATUT_CLASSES[t.statut.ton])}>{tr(t.statut.libelle)}</span>
                   </div>
-                  <h3 className="mt-1 line-clamp-2 font-label-md text-body-md font-semibold text-on-surface">{t.titre}</h3>
+                  <h3 className="mt-1 line-clamp-2 font-label-md text-body-md font-semibold text-on-surface">{tr(t.titre)}</h3>
                 </div>
               </div>
               <div className="mt-space-sm flex items-center justify-between font-caption text-mini text-on-surface-variant">

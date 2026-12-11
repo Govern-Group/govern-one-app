@@ -13,7 +13,7 @@ import { getIdentiteConnectee } from "./session";
 type Brut = Record<string, unknown>;
 
 /** Modules de la plateforme, dans l’ordre de la navigation. */
-const MODULES: { cle: string; libelle: string; icone: string }[] = [
+export const MODULES: { cle: string; libelle: string; icone: string }[] = [
   { cle: "administration", libelle: "Administration", icone: "settings" },
   { cle: "entities", libelle: "Entités & filiales", icone: "account_tree" },
   { cle: "risks", libelle: "Risques", icone: "crisis_alert" },
@@ -32,11 +32,7 @@ const MODULES: { cle: string; libelle: string; icone: string }[] = [
   { cle: "consolidation", libelle: "Consolidation groupe", icone: "hub" },
 ];
 
-export type OffreReelle = {
-  edition: string;
-  modules: { libelle: string; icone: string; inclus: boolean }[];
-  consommation: { libelle: string; valeur: string; detail: string; icone: string }[];
-};
+export type OffreReelle = { edition: string; modules: { libelle: string; icone: string; inclus: boolean }[]; consommation: { libelle: string; valeur: string; detail: string; icone: string }[] };
 
 export async function getOffreReelle(): Promise<OffreReelle> {
   await connection();
@@ -54,7 +50,7 @@ export async function getOffreReelle(): Promise<OffreReelle> {
   // Modules connus, plus ceux de l’Édition qui n’y figureraient pas encore.
   const connus = new Set(MODULES.map((m) => m.cle));
   return {
-    edition: moi.edition ?? "—",
+    edition: moi.edition ?? "–",
     modules: [
       ...MODULES.map((m) => ({ libelle: m.libelle, icone: m.icone, inclus: moi.modules.includes(m.cle) })),
       ...moi.modules.filter((m) => !connus.has(m)).map((m) => ({ libelle: m, icone: "extension", inclus: true })),

@@ -53,8 +53,8 @@ export async function getEspaceInstances(): Promise<EspaceInstances> {
 
   const texte = (code: string): TexteReference => {
     const p = politiques.politiques.find((x) => x.code === code);
-    const statut = p ? (politiques.statuts.find((s) => s.id === p.statut)?.libelle ?? p.statut) : "—";
-    return { code, titre: p?.titre ?? code, version: p?.version ?? "—", statut, href: "/gouvernance/politiques" };
+    const statut = p ? (politiques.statuts.find((s) => s.id === p.statut)?.libelle ?? p.statut) : "–";
+    return { code, titre: p?.titre ?? code, version: p?.version ?? "–", statut, href: "/gouvernance/politiques" };
   };
 
   const vues: InstanceVue[] = instances.map((instance) => {

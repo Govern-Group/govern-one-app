@@ -5,6 +5,7 @@ import { ToastButton, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { MethodeAutorisee, PolitiqueSecurite } from "@/types/administration";
 import { Interrupteur } from "./interrupteur";
+import { useT } from "@/i18n/client";
 
 const SECTION = "flex flex-col gap-space-lg rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-space-xl shadow-xs";
 const PASTILLE_ICONE = "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary-container";
@@ -55,6 +56,7 @@ function CommandeGlobale({ id, titre, etat, actif }: { id: string; titre: string
 
 /** Formulaire de politique de sécurité du tenant ; « Annuler » rétablit les valeurs enregistrées. */
 export function PolitiqueSecuriteFormulaire({ politique }: { politique: PolitiqueSecurite }) {
+  const trad = useT();
   const toast = useToast();
   const [version, setVersion] = useState(0);
   const [delai, setDelai] = useState(politique.session.delaiParDefaut);
@@ -63,7 +65,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
   const annuler = () => {
     setVersion((v) => v + 1);
     setDelai(session.delaiParDefaut);
-    toast({ title: "Modifications annulées", description: "La dernière politique homologuée a été rétablie.", tone: "info" });
+    toast({ title: trad("Modifications annulées"), description: trad("La dernière politique homologuée a été rétablie."), tone: "info" });
   };
 
   return (
@@ -72,14 +74,14 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
       <section className={SECTION}>
         <EnTeteSection
           icone="vpn_key"
-          titre="Authentification multifacteur obligatoire (MFA) & Politiques d'accès"
-          description="Obligation de conformité Circulaire BCEAO n°04-2021 et ACPR. Tout utilisateur sans méthode forte enregistrée sera bloqué lors de sa prochaine connexion."
+          titre={trad("Authentification multifacteur obligatoire (MFA) & Politiques d'accès")}
+          description={trad("Obligation de conformité Circulaire BCEAO n°04-2021 et ACPR. Tout utilisateur sans méthode forte enregistrée sera bloqué lors de sa prochaine connexion.")}
         >
-          <CommandeGlobale id="toggle-mfa-global" titre="MFA Global Obligatoire" etat={mfa.effectivite} actif={mfa.globalActif} />
+          <CommandeGlobale id="toggle-mfa-global" titre={trad("MFA Global Obligatoire")} etat={mfa.effectivite} actif={mfa.globalActif} />
         </EnTeteSection>
         <div className="grid grid-cols-1 gap-space-lg pt-1 lg:grid-cols-3">
           <div className="flex flex-col gap-space-md lg:col-span-2">
-            <span className="font-label-md text-mini font-semibold tracking-wider text-on-surface uppercase">Méthodes d&apos;authentification forte autorisées</span>
+            <span className="font-label-md text-mini font-semibold tracking-wider text-on-surface uppercase">{trad("Méthodes d'authentification forte autorisées")}</span>
             <div className="flex flex-col gap-2.5">
               {mfa.methodes.map((m) => (
                 <label
@@ -99,10 +101,10 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
                   />
                   <div className="flex flex-1 flex-col">
                     <div className="flex items-center gap-space-sm">
-                      <span className={cn("font-label-md text-label-sm font-semibold", m.interdite ? "text-error line-through" : "text-on-surface")}>{m.libelle}</span>
+                      <span className={cn("font-label-md text-label-sm font-semibold", m.interdite ? "text-error line-through" : "text-on-surface")}>{trad(m.libelle)}</span>
                       <span className={cn("rounded py-0.5 text-tiny", BADGE_METHODE[m.badgeTon])}>{m.badge}</span>
                     </div>
-                    <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">{m.description}</p>
+                    <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">{trad(m.description)}</p>
                   </div>
                 </label>
               ))}
@@ -110,11 +112,11 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
           </div>
           <div className="flex flex-col justify-between rounded-lg border border-outline-variant/50 bg-surface-container-low/70 p-space-lg">
             <div className="flex flex-col gap-space-sm">
-              <span className={TITRE_CARTE}>Périodicité de ré-authentification forte</span>
-              <p className="font-body-sm text-body-sm text-on-surface-variant">Délai d&apos;invalidation du token fort sur les terminaux de confiance reconnus.</p>
+              <span className={TITRE_CARTE}>{trad("Périodicité de ré-authentification forte")}</span>
+              <p className="font-body-sm text-body-sm text-on-surface-variant">{trad("Délai d'invalidation du token fort sur les terminaux de confiance reconnus.")}</p>
               <div className="mt-space-sm">
                 <label htmlFor="frequence-reauth" className="mb-1 block font-caption text-caption text-on-surface-variant uppercase">
-                  Fréquence imposée
+                  {trad("Fréquence imposée")}
                 </label>
                 <select
                   id="frequence-reauth"
@@ -123,7 +125,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
                 >
                   {mfa.frequences.map((f) => (
                     <option key={f.valeur} value={f.valeur}>
-                      {f.libelle}
+                      {trad(f.libelle)}
                     </option>
                   ))}
                 </select>
@@ -131,7 +133,7 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             </div>
             <div className="mt-space-md flex items-start gap-2 rounded border border-outline-variant/40 bg-surface-container-lowest p-space-sm">
               <span className="material-symbols-outlined mt-0.5 text-icon-sm text-primary-container">lock_clock</span>
-              <span className="font-caption text-caption leading-tight text-on-surface-variant">Auditée automatiquement lors de la revue d&apos;accréditation semestrielle BCEAO.</span>
+              <span className="font-caption text-caption leading-tight text-on-surface-variant">{trad("Auditée automatiquement lors de la revue d'accréditation semestrielle BCEAO.")}</span>
             </div>
           </div>
         </div>
@@ -141,19 +143,19 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
       <section className={SECTION}>
         <EnTeteSection
           icone="hub"
-          titre="Fédération d'Identité SSO Entreprise (Azure AD / Okta / PingFederate)"
+          titre={trad("Fédération d'Identité SSO Entreprise (Azure AD / Okta / PingFederate)")}
           badges={
             <span className="flex items-center gap-1 rounded bg-secondary-fixed px-2 py-0.5 text-mini font-semibold text-on-secondary-fixed-variant">
               <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
               {sso.statut}
             </span>
           }
-          description="Délégation d'authentification centrale via protocole SAML 2.0 et gestion du cycle de vie des comptes par SCIM 2.0."
+          description={trad("Délégation d'authentification centrale via protocole SAML 2.0 et gestion du cycle de vie des comptes par SCIM 2.0.")}
         />
         <div className="grid grid-cols-1 gap-space-md md:grid-cols-2 lg:grid-cols-4">
           {sso.tuiles.map((t) => (
             <div key={t.libelle} className="flex flex-col rounded-lg border border-outline-variant/40 bg-surface-container-low/50 p-space-md">
-              <span className="font-caption text-caption tracking-wider text-on-surface-variant uppercase">{t.libelle}</span>
+              <span className="font-caption text-caption tracking-wider text-on-surface-variant uppercase">{trad(t.libelle)}</span>
               <span className={cn("mt-1 font-label-md text-label-sm font-semibold text-on-surface", t.tronquee && "truncate")} title={t.tronquee ? t.valeur : undefined}>
                 {t.valeur}
               </span>
@@ -171,29 +173,39 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className={TITRE_CARTE}>Procédure de Secours d&apos;Urgence (Break-Glass)</span>
-                <span className="rounded bg-surface-container-high px-1.5 py-0.5 text-tiny font-semibold text-on-surface-variant">Règle CISO stricte</span>
+                <span className={TITRE_CARTE}>{trad("Procédure de Secours d'Urgence (Break-Glass)")}</span>
+                <span className="rounded bg-surface-container-high px-1.5 py-0.5 text-tiny font-semibold text-on-surface-variant">{trad("Règle CISO stricte")}</span>
               </div>
               <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-                Autoriser la connexion locale par mot de passe + clé matérielle FIDO2 uniquement en cas de panne totale constatée de l&apos;IdP pour les deux comptes d&apos;urgence nominatifs
-                désignés.
+                {trad(
+                  "Autoriser la connexion locale par mot de passe + clé matérielle FIDO2 uniquement en cas de panne totale constatée de l'IdP pour les deux comptes d'urgence nominatifs désignés.",
+                )}
               </p>
             </div>
           </div>
-          <Interrupteur id="toggle-break-glass" label="Procédure de secours d'urgence" defaultChecked={sso.breakGlassActif} className="shrink-0" />
+          <Interrupteur id="toggle-break-glass" label={trad("Procédure de secours d'urgence")} defaultChecked={sso.breakGlassActif} className="shrink-0" />
         </div>
         <div className="flex flex-wrap items-center gap-space-sm pt-space-xs">
-          <ToastButton toast="Liaison SSO opérationnelle" toastDescription="Assertion SAML reçue et signature vérifiée en 412 ms." className={cn(BOUTON, "gap-space-xs font-medium")}>
+          <ToastButton toast={trad("Liaison SSO opérationnelle")} toastDescription={trad("Assertion SAML reçue et signature vérifiée en 412 ms.")} className={cn(BOUTON, "gap-space-xs font-medium")}>
             <span className="material-symbols-outlined text-icon-md text-primary-container">network_ping</span>
-            <span>Tester la liaison SSO</span>
+            <span>{trad("Tester la liaison SSO")}</span>
           </ToastButton>
-          <ToastButton toast="Mapping SCIM" toastDescription="Les attributs department, employeeId et entité sont synchronisés." toastTone="info" className={cn(BOUTON, "gap-space-xs font-medium")}>
+          <ToastButton
+            toast={trad("Mapping SCIM")}
+            toastDescription={trad("Les attributs department, employeeId et entité sont synchronisés.")}
+            toastTone="info"
+            className={cn(BOUTON, "gap-space-xs font-medium")}
+          >
             <span className="material-symbols-outlined text-icon-md text-on-surface-variant">schema</span>
-            <span>Configurer les attributs de mapping SCIM</span>
+            <span>{trad("Configurer les attributs de mapping SCIM")}</span>
           </ToastButton>
-          <ToastButton toast="Demande de renouvellement envoyée" toastDescription="Le nouveau certificat SAML sera à importer dans Azure AD." className={cn(BOUTON, "gap-space-xs font-medium")}>
+          <ToastButton
+            toast={trad("Demande de renouvellement envoyée")}
+            toastDescription={trad("Le nouveau certificat SAML sera à importer dans Azure AD.")}
+            className={cn(BOUTON, "gap-space-xs font-medium")}
+          >
             <span className="material-symbols-outlined text-icon-md text-on-surface-variant">key</span>
-            <span>Renouveler le certificat</span>
+            <span>{trad("Renouveler le certificat")}</span>
           </ToastButton>
         </div>
       </section>
@@ -202,19 +214,19 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
       <section className={SECTION}>
         <EnTeteSection
           icone="timer"
-          titre="Délai d'expiration de session & Protection contre l'inactivité"
-          description="Gestion du cycle de vie des sessions web ouvertes pour prévenir l'usurpation sur poste de travail non surveillé."
+          titre={trad("Délai d'expiration de session & Protection contre l'inactivité")}
+          description={trad("Gestion du cycle de vie des sessions web ouvertes pour prévenir l'usurpation sur poste de travail non surveillé.")}
         />
         <div className="grid grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-3">
           <div className="flex flex-col justify-between rounded-lg border border-outline-variant/50 bg-surface-container-low/40 p-space-md">
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <span className={TITRE_CARTE}>Déconnexion automatique</span>
-                <span className="rounded bg-secondary-fixed px-1.5 py-0.5 text-tiny font-semibold text-on-secondary-fixed-variant">Norme bancaire</span>
+                <span className={TITRE_CARTE}>{trad("Déconnexion automatique")}</span>
+                <span className="rounded bg-secondary-fixed px-1.5 py-0.5 text-tiny font-semibold text-on-secondary-fixed-variant">{trad("Norme bancaire")}</span>
               </div>
-              <p className="mb-space-md font-body-sm text-body-sm text-on-surface-variant">Délai d&apos;inactivité avant invalidation du jeton de session JWT.</p>
+              <p className="mb-space-md font-body-sm text-body-sm text-on-surface-variant">{trad("Délai d'inactivité avant invalidation du jeton de session JWT.")}</p>
             </div>
-            <div role="radiogroup" aria-label="Délai d'inactivité" className="grid grid-cols-4 gap-2">
+            <div role="radiogroup" aria-label={trad("Délai d'inactivité")} className="grid grid-cols-4 gap-2">
               {session.delais.map((minutes) => (
                 <button
                   key={minutes}
@@ -237,33 +249,33 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
           {[
             {
               id: "toggle-lock-screen",
-              titre: "Verrouillage d'écran à l'arrière-plan",
-              texte: "Verrouillage immédiat d'écran lors du changement d'onglet ou minimisation de la fenêtre du navigateur.",
+              titre: trad("Verrouillage d'écran à l'arrière-plan"),
+              texte: trad("Verrouillage immédiat d'écran lors du changement d'onglet ou minimisation de la fenêtre du navigateur."),
               icone: "shield",
-              note: "Protection visuelle active",
+              note: trad("Protection visuelle active"),
               ton: "text-secondary",
               actif: session.verrouillageArrierePlan,
             },
             {
               id: "toggle-concurrent-sessions",
-              titre: "Sessions concurrentes uniques",
-              texte: "Révocation immédiate des sessions existantes si une nouvelle connexion s'établit avec les mêmes identifiants.",
+              titre: trad("Sessions concurrentes uniques"),
+              texte: trad("Révocation immédiate des sessions existantes si une nouvelle connexion s'établit avec les mêmes identifiants."),
               icone: "verified_user",
-              note: "Évite le partage de compte",
+              note: trad("Évite le partage de compte"),
               ton: "text-primary-container",
               actif: session.sessionsUniques,
             },
           ].map((o) => (
             <div key={o.id} className="flex items-start justify-between gap-space-md rounded-lg border border-outline-variant/50 bg-surface-container-low/40 p-space-md">
               <div className="flex flex-col">
-                <span className={TITRE_CARTE}>{o.titre}</span>
-                <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant">{o.texte}</p>
+                <span className={TITRE_CARTE}>{trad(o.titre)}</span>
+                <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant">{trad(o.texte)}</p>
                 <span className={cn("mt-2 flex items-center gap-1 font-caption text-caption font-medium", o.ton)}>
                   <span className="material-symbols-outlined text-icon-xs">{o.icone}</span>
-                  {o.note}
+                  {trad(o.note)}
                 </span>
               </div>
-              <Interrupteur id={o.id} label={o.titre} defaultChecked={o.actif} className="mt-1 shrink-0" />
+              <Interrupteur id={o.id} label={trad(o.titre)} defaultChecked={o.actif} className="mt-1 shrink-0" />
             </div>
           ))}
         </div>
@@ -273,22 +285,22 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
       <section className={SECTION}>
         <EnTeteSection
           icone="lan"
-          titre="Restrictions de périmètre réseau & Filtrage par adresses IP"
-          description="Confinement de l'accès aux consoles d'administration et aux données bancaires critiques aux réseaux d'entreprise autorisés."
+          titre={trad("Restrictions de périmètre réseau & Filtrage par adresses IP")}
+          description={trad("Confinement de l'accès aux consoles d'administration et aux données bancaires critiques aux réseaux d'entreprise autorisés.")}
         >
-          <CommandeGlobale id="toggle-ip-filter" titre="Filtrage IP (Allowlist)" etat={`Actif (${reseau.plages.length} plages autorisées)`} actif={reseau.filtrageActif} />
+          <CommandeGlobale id="toggle-ip-filter" titre={trad("Filtrage IP (Allowlist)")} etat={`Actif (${reseau.plages.length} plages autorisées)`} actif={reseau.filtrageActif} />
         </EnTeteSection>
         <div className="overflow-hidden rounded-lg border border-outline-variant/60 bg-surface-container-lowest">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="h-10 border-b border-outline-variant/60 bg-surface-container-low font-caption text-caption tracking-wider text-on-surface-variant uppercase">
-                  <th className="px-space-md py-2 font-semibold">Plage CIDR / Adresse IP</th>
-                  <th className="px-space-md py-2 font-semibold">Désignation &amp; Localisation</th>
-                  <th className="px-space-md py-2 font-semibold">Délivré par / Date</th>
-                  <th className="px-space-md py-2 font-semibold">Validité</th>
-                  <th className="px-space-md py-2 font-semibold">Statut</th>
-                  <th className="px-space-md py-2 text-right font-semibold">Action</th>
+                  <th className="px-space-md py-2 font-semibold">{trad("Plage CIDR / Adresse IP")}</th>
+                  <th className="px-space-md py-2 font-semibold">{trad("Désignation & Localisation")}</th>
+                  <th className="px-space-md py-2 font-semibold">{trad("Délivré par / Date")}</th>
+                  <th className="px-space-md py-2 font-semibold">{trad("Validité")}</th>
+                  <th className="px-space-md py-2 font-semibold">{trad("Statut")}</th>
+                  <th className="px-space-md py-2 text-right font-semibold">{trad("Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/50 font-body-sm text-body-sm text-on-surface">
@@ -310,15 +322,15 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
                           p.temporaire ? "bg-tertiary-fixed text-on-tertiary-fixed-variant" : "bg-secondary-fixed text-on-secondary-fixed-variant",
                         )}
                       >
-                        {p.temporaire ? "Temporaire" : "Actif"}
+                        {p.temporaire ? trad("Temporaire") : trad("Actif")}
                       </span>
                     </td>
                     <td className="px-space-md py-2 text-right">
                       <ToastButton
-                        toast={`Plage ${p.cidr}`}
-                        toastDescription="Modification de la plage soumise à double validation CISO."
+                        toast={trad("Plage {cidr}", { cidr: p.cidr })}
+                        toastDescription={trad("Modification de la plage soumise à double validation CISO.")}
                         toastTone="info"
-                        aria-label={`Actions sur la plage ${p.cidr}`}
+                        aria-label={trad("Actions sur la plage {cidr}", { cidr: p.cidr })}
                         className="inline-flex h-8 w-8 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
                       >
                         <span className="material-symbols-outlined text-icon-md">more_vert</span>
@@ -330,15 +342,17 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             </table>
           </div>
           <div className="flex items-center justify-between border-t border-outline-variant/50 bg-surface-container-low/50 p-space-md">
-            <span className="font-caption text-caption text-on-surface-variant">Toute tentative de connexion en dehors de ces plages sera consignée dans le SIEM central avec alerte de niveau 2.</span>
+            <span className="font-caption text-caption text-on-surface-variant">
+              {trad("Toute tentative de connexion en dehors de ces plages sera consignée dans le SIEM central avec alerte de niveau 2.")}
+            </span>
             <ToastButton
-              toast="Nouvelle plage IP"
-              toastDescription="Saisie ouverte : la plage sera active après validation du CISO Groupe."
+              toast={trad("Nouvelle plage IP")}
+              toastDescription={trad("Saisie ouverte : la plage sera active après validation du CISO Groupe.")}
               toastTone="info"
               className="flex h-control-sm items-center gap-1.5 rounded border border-outline-variant/70 bg-surface-container-lowest px-space-md font-label-md text-label-sm font-semibold text-on-surface shadow-xs transition-colors hover:bg-surface-container"
             >
               <span className="material-symbols-outlined text-icon-md text-primary-container">add</span>
-              <span>Ajouter une plage IP ou un sous-réseau VPN</span>
+              <span>{trad("Ajouter une plage IP ou un sous-réseau VPN")}</span>
             </ToastButton>
           </div>
         </div>
@@ -348,28 +362,28 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
       <section className={SECTION}>
         <EnTeteSection
           icone="cognition"
-          titre="Gouvernance de l'IA Souveraine & Usage des données confidentielles"
+          titre={trad("Gouvernance de l'IA Souveraine & Usage des données confidentielles")}
           badges={
             <>
               <span className="flex items-center gap-1 rounded bg-secondary-fixed px-2 py-0.5 text-tiny font-semibold text-on-secondary-fixed-variant">
                 <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
-                Modèle LLM On-Premise / Zone UEMOA &amp; Europe
+                {trad("Modèle LLM On-Premise / Zone UEMOA & Europe")}
               </span>
-              <span className="rounded bg-primary-fixed px-2 py-0.5 text-tiny font-semibold text-on-primary-fixed-variant">Garantie Zéro Fuite</span>
+              <span className="rounded bg-primary-fixed px-2 py-0.5 text-tiny font-semibold text-on-primary-fixed-variant">{trad("Garantie Zéro Fuite")}</span>
             </>
           }
-          description="Encadrement éthique et conformité des modèles d'assistance algorithmique aux standards de secret bancaire et de protection des données personnelles."
+          description={trad("Encadrement éthique et conformité des modèles d'assistance algorithmique aux standards de secret bancaire et de protection des données personnelles.")}
         >
-          <CommandeGlobale id="toggle-govern-ai" titre="Govern AI Tenant" etat="Opérationnel & Souverain" actif={ia.actif} />
+          <CommandeGlobale id="toggle-govern-ai" titre={trad("Govern AI Tenant")} etat="Opérationnel & Souverain" actif={ia.actif} />
         </EnTeteSection>
         <div className="grid grid-cols-1 gap-space-lg md:grid-cols-2">
           {ia.engagements.map((e) => (
             <div key={e.titre} className="flex flex-col gap-1.5 rounded-lg border border-outline-variant/50 bg-surface-container-low/30 p-space-md">
               <div className="flex items-center gap-2 text-primary-container">
                 <span className="material-symbols-outlined text-icon-md">{e.icone}</span>
-                <span className={TITRE_CARTE}>{e.titre}</span>
+                <span className={TITRE_CARTE}>{trad(e.titre)}</span>
               </div>
-              <p className="font-body-sm text-body-sm leading-relaxed text-on-surface-variant">{e.texte}</p>
+              <p className="font-body-sm text-body-sm leading-relaxed text-on-surface-variant">{trad(e.texte)}</p>
               <div className="mt-2 flex items-center gap-1.5 border-t border-outline-variant/30 pt-2 font-caption text-caption font-medium text-secondary">
                 <span className="material-symbols-outlined text-icon-sm">{e.iconeGarantie}</span>
                 {e.garantie}
@@ -384,24 +398,25 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="font-label-md text-label-sm font-semibold text-primary">Human-in-the-Loop Obligatoire (Supervision RCCI)</span>
-                <span className="rounded bg-primary-container px-2 py-0.5 text-tiny font-semibold text-on-primary">Verrouillé BCEAO</span>
+                <span className="font-label-md text-label-sm font-semibold text-primary">{trad("Human-in-the-Loop Obligatoire (Supervision RCCI)")}</span>
+                <span className="rounded bg-primary-container px-2 py-0.5 text-tiny font-semibold text-on-primary">{trad("Verrouillé BCEAO")}</span>
               </div>
               <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-                Exiger obligatoirement la relecture, modification et signature humaine qualifiée d&apos;un Responsable Conformité (RCCI) avant toute adoption d&apos;une recommandation ou remédiation
-                formulée par l&apos;IA.
+                {trad(
+                  "Exiger obligatoirement la relecture, modification et signature humaine qualifiée d'un Responsable Conformité (RCCI) avant toute adoption d'une recommandation ou remédiation formulée par l'IA.",
+                )}
               </p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="material-symbols-outlined text-icon-lg text-on-surface-variant" title="Paramètre verrouillé par la politique réglementaire du Groupe">
+            <span className="material-symbols-outlined text-icon-lg text-on-surface-variant" title={trad("Paramètre verrouillé par la politique réglementaire du Groupe")}>
               lock
             </span>
             <div
               role="switch"
               aria-checked="true"
               aria-disabled="true"
-              aria-label="Human-in-the-Loop obligatoire"
+              aria-label={trad("Human-in-the-Loop obligatoire")}
               className="relative h-6 w-11 cursor-not-allowed rounded-full bg-primary-container opacity-90"
             >
               <div className="absolute top-0.5 right-0.5 h-5 w-5 rounded-full bg-surface-container-lowest shadow-xs" />
@@ -411,11 +426,11 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
         <div className="flex flex-col justify-between gap-space-md pt-space-xs sm:flex-row sm:items-center">
           <div className="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
             <span className="material-symbols-outlined text-icon-md text-primary-container">history_toggle_off</span>
-            <span>Journal d&apos;audit IA WORM : Toutes les requêtes, citations juridiques et décisions sont immuables et scellées par horodatage RFC 3161.</span>
+            <span>{trad("Journal d'audit IA WORM : Toutes les requêtes, citations juridiques et décisions sont immuables et scellées par horodatage RFC 3161.")}</span>
           </div>
-          <ToastButton toast="Rapport de conformité IA" toastDescription="Le rapport PDF signé est en cours de génération." className={cn(BOUTON, "shrink-0 gap-1.5 font-semibold")}>
+          <ToastButton toast={trad("Rapport de conformité IA")} toastDescription={trad("Le rapport PDF signé est en cours de génération.")} className={cn(BOUTON, "shrink-0 gap-1.5 font-semibold")}>
             <span className="material-symbols-outlined text-icon-md text-primary-container">verified</span>
-            <span>Consulter le rapport de conformité éthique &amp; IA souveraine (PDF)</span>
+            <span>{trad("Consulter le rapport de conformité éthique & IA souveraine (PDF)")}</span>
           </ToastButton>
         </div>
       </section>
@@ -427,9 +442,11 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             <span className="material-symbols-outlined text-icon-md">verified</span>
           </div>
           <div className="flex flex-col">
-            <span className={TITRE_CARTE}>Politique de sécurité à jour et conforme</span>
+            <span className={TITRE_CARTE}>{trad("Politique de sécurité à jour et conforme")}</span>
             <span className="font-caption text-caption text-on-surface-variant">
-              Dernière révision homologuée par le CISO Groupe (<span className="font-mono">{politique.revision.email}</span>) le <span className="tabular-nums">{politique.revision.horodatage}</span>
+              {trad("Dernière révision homologuée par le CISO Groupe (")}
+              <span className="font-mono">{politique.revision.email}</span>
+              {trad(") le")} <span className="tabular-nums">{politique.revision.horodatage}</span>
             </span>
           </div>
         </div>
@@ -439,16 +456,16 @@ export function PolitiqueSecuriteFormulaire({ politique }: { politique: Politiqu
             onClick={annuler}
             className="h-input rounded-lg border border-outline-variant/70 bg-surface-container-low px-space-md font-label-md text-label-sm font-medium text-on-surface transition-colors hover:bg-surface-container"
           >
-            Annuler modifications
+            {trad("Annuler modifications")}
           </button>
           <ToastButton
             id="save-policy-btn"
-            toast="Politique enregistrée avec succès"
-            toastDescription="Nouvelle version signée et propagée aux agents de filtrage."
+            toast={trad("Politique enregistrée avec succès")}
+            toastDescription={trad("Nouvelle version signée et propagée aux agents de filtrage.")}
             className="flex h-input items-center gap-2 rounded-lg bg-primary-container px-space-xl font-label-md text-label-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary"
           >
             <span className="material-symbols-outlined text-icon-md">save</span>
-            <span>Enregistrer la politique de sécurité</span>
+            <span>{trad("Enregistrer la politique de sécurité")}</span>
           </ToastButton>
         </div>
       </div>

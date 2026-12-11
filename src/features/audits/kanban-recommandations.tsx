@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Drawer, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { ColonneKanban, PrioriteRecommandation, Recommandation, StatutRecommandation } from "@/types/audits";
+import { useT } from "@/i18n/client";
 
 const PRIORITE: Record<PrioriteRecommandation, { libelle: string; classe: string; rang: number }> = {
   critique: { libelle: "Critique", classe: "bg-error text-on-primary", rang: 0 },
@@ -35,22 +36,22 @@ const CARTE = "bg-surface-container-lowest p-space-md rounded shadow-xs hover:sh
 const CIBLE = "scroll-mt-24 target:ring-2 target:ring-primary-container cursor-pointer text-left";
 
 function Badge({ r }: { r: Recommandation }) {
-  return <span className={cn(BADGE, PRIORITE[r.priorite].classe)}>{PRIORITE[r.priorite].libelle}</span>;
+  const tr = useT();
+  return <span className={cn(BADGE, PRIORITE[r.priorite].classe)}>{tr(PRIORITE[r.priorite].libelle)}</span>;
 }
 
 /** Contenu d'une carte selon sa colonne et son état. */
 function Carte({ r, onOuvrir, onValider }: { r: Recommandation; onOuvrir: () => void; onValider: () => void }) {
+  const tr = useT();
   const ouvrir = { id: r.id, role: "button", tabIndex: 0, onClick: onOuvrir, onKeyDown: (e: React.KeyboardEvent) => e.key === "Enter" && onOuvrir() };
-  const titre = (gras = false, extra?: string) => (
-    <h4 className={cn("font-label-sm text-label-sm text-on-surface leading-snug", gras ? "font-bold" : "font-semibold", extra)}>{r.titre}</h4>
-  );
+  const titre = (gras = false, extra?: string) => <h4 className={cn("font-label-sm text-label-sm text-on-surface leading-snug", gras ? "font-bold" : "font-semibold", extra)}>{tr(r.titre)}</h4>;
 
   if (r.retard?.critique) {
     return (
       <div {...ouvrir} className={cn("bg-danger-tint p-space-md rounded shadow-xs flex flex-col space-y-space-xs", CIBLE)}>
         <div className="flex items-center justify-between">
           <span className="font-caption text-caption font-bold px-1.5 py-0.5 rounded bg-surface-container-lowest text-error tabular">{r.id}</span>
-          <span className={cn(BADGE, "bg-danger text-on-primary uppercase tracking-wider animate-pulse")}>Retard critique (J+{r.retard.jours})</span>
+          <span className={cn(BADGE, "bg-danger text-on-primary uppercase tracking-wider animate-pulse")}>{tr("Retard critique (J+{jours})", { jours: r.retard.jours })}</span>
         </div>
         <div className="font-caption text-mini text-error font-bold uppercase tracking-tight flex items-center gap-1">
           <span className="material-symbols-outlined text-icon-xs">account_balance</span>
@@ -59,8 +60,8 @@ function Carte({ r, onOuvrir, onValider }: { r: Recommandation; onOuvrir: () => 
         {titre(true)}
         <div className="space-y-1">
           <div className="flex items-center justify-between font-caption text-mini text-error font-semibold">
-            <span>Éch. {r.echeance}</span>
-            <span>Avancement&nbsp;: {r.avancement}&nbsp;%</span>
+            <span>{tr("Éch. {echeance}", { echeance: r.echeance })}</span>
+            <span>{tr("Avancement : {avancement} %", { avancement: r.avancement })}</span>
           </div>
           <div className="w-full bg-danger-line rounded-full h-1.5 overflow-hidden">
             <div className="bg-error h-1.5 rounded-full" style={{ width: `${r.avancement}%` }} />
@@ -68,12 +69,12 @@ function Carte({ r, onOuvrir, onValider }: { r: Recommandation; onOuvrir: () => 
         </div>
         {r.alerte && (
           <div className="p-1.5 rounded bg-surface-container-lowest text-error font-caption text-mini leading-tight">
-            <strong>Alerte&nbsp;:</strong> {r.alerte}
+            <strong>{tr("Alerte :")}</strong> {r.alerte}
           </div>
         )}
         <div className={cn(PIED, "pt-1")}>
           <span className="font-medium text-on-surface">{r.porteur}</span>
-          <span className={cn("px-1.5 py-0.5 rounded font-caption text-tiny font-bold", PRIORITE[r.priorite].classe)}>{PRIORITE[r.priorite].libelle}</span>
+          <span className={cn("px-1.5 py-0.5 rounded font-caption text-tiny font-bold", PRIORITE[r.priorite].classe)}>{tr(PRIORITE[r.priorite].libelle)}</span>
         </div>
       </div>
     );
@@ -84,14 +85,14 @@ function Carte({ r, onOuvrir, onValider }: { r: Recommandation; onOuvrir: () => 
       <div {...ouvrir} className={cn("bg-danger-tint p-space-md rounded shadow-xs flex flex-col space-y-space-xs", CIBLE)}>
         <div className="flex items-center justify-between">
           <span className="font-caption text-caption font-semibold px-1.5 py-0.5 rounded bg-surface-container-lowest text-error tabular">{r.id}</span>
-          <span className={cn(BADGE, "bg-error text-on-primary")}>En retard (J+{r.retard.jours})</span>
+          <span className={cn(BADGE, "bg-error text-on-primary")}>{tr("En retard (J+{jours})", { jours: r.retard.jours })}</span>
         </div>
         <div className="font-caption text-mini text-primary font-medium">{r.source}</div>
         {titre()}
         <Avancement r={r} barre="bg-error" valeur="font-bold text-on-surface" />
         <div className={cn(PIED, "pt-1")}>
           <span>{r.porteur}</span>
-          <span className={cn("px-1.5 py-0.5 rounded font-caption text-tiny font-bold", PRIORITE[r.priorite].classe)}>{PRIORITE[r.priorite].libelle}</span>
+          <span className={cn("px-1.5 py-0.5 rounded font-caption text-tiny font-bold", PRIORITE[r.priorite].classe)}>{tr(PRIORITE[r.priorite].libelle)}</span>
         </div>
       </div>
     );
@@ -102,16 +103,14 @@ function Carte({ r, onOuvrir, onValider }: { r: Recommandation; onOuvrir: () => 
     <div {...ouvrir} className={cn(CARTE, cloturee && "opacity-95", CIBLE)}>
       <div className="flex items-center justify-between">
         <span className={CODE}>{r.id}</span>
-        {cloturee ? <span className={cn(BADGE, "bg-risk-faible text-risk-faible-fg")}>Conforme</span> : <Badge r={r} />}
+        {cloturee ? <span className={cn(BADGE, "bg-risk-faible text-risk-faible-fg")}>{tr("Conforme")}</span> : <Badge r={r} />}
       </div>
-      <div className={cn("font-caption text-mini font-medium", cloturee ? "text-on-surface-variant" : "text-primary", r.statut === "a-lancer" && "tracking-tight")}>
-        {r.source}
-      </div>
-      {titre(false, cloturee ? "line-through text-on-surface-variant/80" : undefined)}
+      <div className={cn("font-caption text-mini font-medium", cloturee ? "text-on-surface-variant" : "text-primary", r.statut === "a-lancer" && "tracking-tight")}>{r.source}</div>
+      {titre(false, cloturee ? tr("line-through text-on-surface-variant/80") : undefined)}
 
       {r.statut === "a-lancer" && r.preuveAttendue && (
         <div className="text-caption text-on-surface-variant bg-surface-container-low p-1.5 rounded">
-          <span className="font-semibold text-on-surface">Preuve attendue&nbsp;:</span> {r.preuveAttendue}
+          <span className="font-semibold text-on-surface">{tr("Preuve attendue :")}</span> {r.preuveAttendue}
         </div>
       )}
       {r.statut === "en-cours" && <Avancement r={r} barre="bg-primary" valeur="font-semibold text-primary" />}
@@ -120,11 +119,9 @@ function Carte({ r, onOuvrir, onValider }: { r: Recommandation; onOuvrir: () => 
           <div className="p-2 rounded bg-surface-container-low space-y-1">
             <div className="flex items-center gap-1 text-primary font-label-sm text-small font-semibold">
               <span className="material-symbols-outlined text-icon-sm">attach_file</span>
-              <span>
-                {r.preuvesDeposees.nombre} Preuves déposées ({r.preuvesDeposees.date})
-              </span>
+              <span>{tr("{nombre} Preuves déposées ({date})", { nombre: r.preuvesDeposees.nombre, date: r.preuvesDeposees.date })}</span>
             </div>
-            <p className="font-caption text-mini text-on-surface-variant leading-tight">{r.preuvesDeposees.description}</p>
+            <p className="font-caption text-mini text-on-surface-variant leading-tight">{tr(r.preuvesDeposees.description)}</p>
           </div>
           <button
             type="button"
@@ -135,7 +132,7 @@ function Carte({ r, onOuvrir, onValider }: { r: Recommandation; onOuvrir: () => 
             className="w-full h-8 mt-1 rounded bg-secondary text-on-secondary hover:bg-secondary/90 transition-colors font-label-sm text-small font-medium flex items-center justify-center gap-1.5 shadow-xs"
           >
             <span className="material-symbols-outlined text-icon-sm">verified</span>
-            <span>Examiner la preuve &amp; Valider</span>
+            <span>{tr("Examiner la preuve & Valider")}</span>
           </button>
         </>
       )}
@@ -160,7 +157,7 @@ function Carte({ r, onOuvrir, onValider }: { r: Recommandation; onOuvrir: () => 
       ) : r.statut === "en-cours" ? (
         <div className={cn(PIED, "pt-1")}>
           <span>{r.porteur}</span>
-          <span className="text-secondary font-medium">En délai</span>
+          <span className="text-secondary font-medium">{tr("En délai")}</span>
         </div>
       ) : (
         <div className={cn(PIED, r.preuveAttendue ? "pt-1" : "pt-2")}>
@@ -176,10 +173,11 @@ function Carte({ r, onOuvrir, onValider }: { r: Recommandation; onOuvrir: () => 
 }
 
 function Avancement({ r, barre, valeur }: { r: Recommandation; barre: string; valeur: string }) {
+  const tr = useT();
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between font-caption text-mini text-on-surface-variant">
-        <span>Éch. {r.echeance}</span>
+        <span>{tr("Éch. {echeance}", { echeance: r.echeance })}</span>
         <span className={cn(valeur, "tabular")}>{r.avancement}&nbsp;%</span>
       </div>
       <div className="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
@@ -190,17 +188,8 @@ function Avancement({ r, barre, valeur }: { r: Recommandation; barre: string; va
 }
 
 /** Liste déroulante compacte de la barre de filtres. */
-function Filtre<T extends string>({
-  libelle,
-  valeur,
-  options,
-  onChange,
-}: {
-  libelle: string;
-  valeur: T;
-  options: { id: T; libelle: string }[];
-  onChange: (v: T) => void;
-}) {
+function Filtre<T extends string>({ libelle, valeur, options, onChange }: { libelle: string; valeur: T; options: { id: T; libelle: string }[]; onChange: (v: T) => void }) {
+  const tr = useT();
   const [ouvert, setOuvert] = useState(false);
   const courant = options.find((o) => o.id === valeur)?.libelle;
   return (
@@ -218,7 +207,7 @@ function Filtre<T extends string>({
       </button>
       {ouvert && (
         <>
-          <button type="button" aria-label="Fermer la liste" className="fixed inset-0 z-10 cursor-default" onClick={() => setOuvert(false)} />
+          <button type="button" aria-label={tr("Fermer la liste")} className="fixed inset-0 z-10 cursor-default" onClick={() => setOuvert(false)} />
           <ul role="listbox" className="absolute left-0 top-8 z-20 min-w-full w-max max-w-72 rounded-lg border border-line bg-surface-container-lowest py-1 shadow-popover">
             {options.map((o) => (
               <li key={o.id}>
@@ -230,12 +219,9 @@ function Filtre<T extends string>({
                     onChange(o.id);
                     setOuvert(false);
                   }}
-                  className={cn(
-                    "w-full px-3 py-1.5 text-left font-body-sm text-body-sm hover:bg-surface-container-low",
-                    o.id === valeur ? "font-semibold text-primary" : "text-on-surface",
-                  )}
+                  className={cn("w-full px-3 py-1.5 text-left font-body-sm text-body-sm hover:bg-surface-container-low", o.id === valeur ? "font-semibold text-primary" : "text-on-surface")}
                 >
-                  {o.libelle}
+                  {tr(o.libelle)}
                 </button>
               </li>
             ))}
@@ -249,15 +235,8 @@ function Filtre<T extends string>({
 const rang = (r: Recommandation) => (r.retard ? (r.retard.critique ? -2 : -1) : PRIORITE[r.priorite].rang);
 
 /** Tableau Kanban de suivi des recommandations : filtres, recherche, validation des preuves et fiche détaillée. */
-export function KanbanRecommandations({
-  colonnes,
-  recommandations,
-  missionsActives,
-}: {
-  colonnes: ColonneKanban[];
-  recommandations: Recommandation[];
-  missionsActives: number;
-}) {
+export function KanbanRecommandations({ colonnes, recommandations, missionsActives }: { colonnes: ColonneKanban[]; recommandations: Recommandation[]; missionsActives: number }) {
+  const tr = useT();
   const toast = useToast();
   const [liste, setListe] = useState(recommandations);
   const [recherche, setRecherche] = useState("");
@@ -279,12 +258,8 @@ export function KanbanRecommandations({
   const deplacees = liste.filter((r, i) => r.statut !== recommandations[i].statut);
 
   const valider = (r: Recommandation) => {
-    setListe((l) =>
-      l.map((x) =>
-        x.id === r.id ? { ...x, statut: "cloturee", preuvesDeposees: undefined, pied: { gauche: "Clôturé : aujourd'hui", droite: "Vérifié Audit", ton: "secondary" } } : x,
-      ),
-    );
-    toast({ title: `${r.id} validée et clôturée`, description: "Preuves scellées et archivées dans le registre WORM." });
+    setListe((l) => l.map((x) => (x.id === r.id ? { ...x, statut: "cloturee", preuvesDeposees: undefined, pied: { gauche: "Clôturé : aujourd'hui", droite: "Vérifié Audit", ton: "secondary" } } : x)));
+    toast({ title: tr("{id} validée et clôturée", { id: r.id }), description: tr("Preuves scellées et archivées dans le registre WORM.") });
   };
 
   return (
@@ -296,28 +271,28 @@ export function KanbanRecommandations({
             <input
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
-              aria-label="Filtrer les recommandations"
+              aria-label={tr("Filtrer les recommandations")}
               className="h-8 pl-8 pr-3 text-body-sm rounded bg-surface-container-low text-on-surface placeholder:text-outline focus:outline-hidden focus:bg-surface-container-lowest w-52"
-              placeholder="Filtrer code, libellé, porteur..."
+              placeholder={tr("Filtrer code, libellé, porteur...")}
               type="text"
             />
           </div>
           <Filtre
-            libelle="Mission"
+            libelle={tr("Mission")}
             valeur={mission}
             onChange={setMission}
-            options={[{ id: "toutes", libelle: `Toutes (${missionsActives})` }, ...sources.map((s) => ({ id: s, libelle: s }))]}
+            options={[{ id: "toutes", libelle: tr("Toutes ({missionsActives})", { missionsActives }) }, ...sources.map((s) => ({ id: s, libelle: s }))]}
           />
           <Filtre
-            libelle="Priorité"
+            libelle={tr("Priorité")}
             valeur={priorite}
             onChange={setPriorite}
-            options={[{ id: "tous" as const, libelle: "Tous niveaux" }, ...(["critique", "elevee", "moderee"] as const).map((p) => ({ id: p, libelle: PRIORITE[p].libelle }))]}
+            options={[{ id: "tous" as const, libelle: tr("Tous niveaux") }, ...(["critique", "elevee", "moderee"] as const).map((p) => ({ id: p, libelle: PRIORITE[p].libelle }))]}
           />
-          <Filtre libelle="Entité" valeur={entite} onChange={setEntite} options={ENTITES.map((e) => ({ id: e.id, libelle: e.libelle }))} />
+          <Filtre libelle={tr("Entité")} valeur={entite} onChange={setEntite} options={ENTITES.map((e) => ({ id: e.id, libelle: e.libelle }))} />
         </div>
         <div className="flex items-center gap-1 text-on-surface-variant font-caption text-caption ml-auto">
-          <span>Vue ordonnée par criticité</span>
+          <span>{tr("Vue ordonnée par criticité")}</span>
           <span className="material-symbols-outlined text-icon-sm text-primary">sort</span>
         </div>
       </div>
@@ -329,36 +304,31 @@ export function KanbanRecommandations({
           const total = filtreActif ? cartes.length : col.total + liste.filter((r) => r.statut === col.statut).length - recommandations.filter((r) => r.statut === col.statut).length;
           const retards = cartes.filter((r) => r.retard).length;
           return (
-            <section key={col.statut} aria-label={col.libelle} className="flex flex-col space-y-space-sm bg-surface-container-low/60 p-space-sm rounded">
+            <section key={col.statut} aria-label={tr(col.libelle)} className="flex flex-col space-y-space-sm bg-surface-container-low/60 p-space-sm rounded">
               <div className="flex items-center justify-between pb-1 px-1">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="font-label-sm text-label-sm font-bold text-on-surface uppercase tracking-wide">{col.libelle}</h3>
+                  <h3 className="font-label-sm text-label-sm font-bold text-on-surface uppercase tracking-wide">{tr(col.libelle)}</h3>
                   <span className={cn("px-2 py-0.5 rounded-full font-caption text-mini font-bold tabular", COMPTEUR_COLONNE[col.statut])}>{total}</span>
                 </div>
                 {col.statut === "en-cours" ? (
                   <span className="font-caption text-mini font-bold text-error flex items-center gap-0.5">
                     <span className="material-symbols-outlined text-icon-xs">warning</span>
-                    {retards} {col.note}
+                    {retards} {tr(col.note)}
                   </span>
                 ) : (
-                  <span className={cn("font-caption text-caption", col.statut === "cloturee" ? "text-secondary font-semibold" : "text-on-surface-variant")}>{col.note}</span>
+                  <span className={cn("font-caption text-caption", col.statut === "cloturee" ? "text-secondary font-semibold" : "text-on-surface-variant")}>{tr(col.note)}</span>
                 )}
               </div>
               {affichees.map((r) => (
                 <Carte key={r.id} r={r} onOuvrir={() => setSelection(r)} onValider={() => valider(r)} />
               ))}
-              {affichees.length === 0 && <p className="px-1 py-space-sm font-caption text-caption text-on-surface-variant">Aucune recommandation.</p>}
+              {affichees.length === 0 && <p className="px-1 py-space-sm font-caption text-caption text-on-surface-variant">{tr("Aucune recommandation.")}</p>}
             </section>
           );
         })}
       </div>
 
-      <Drawer
-        open={selection !== null}
-        onClose={() => setSelection(null)}
-        title={selection ? `${selection.id} — ${selection.titre}` : ""}
-        description={selection?.source}
-      >
+      <Drawer open={selection !== null} onClose={() => setSelection(null)} title={selection ? `${selection.id} · ${selection.titre}` : ""} description={selection?.source}>
         {selection && <FicheRecommandation r={selection} />}
       </Drawer>
     </div>
@@ -366,28 +336,29 @@ export function KanbanRecommandations({
 }
 
 function FicheRecommandation({ r }: { r: Recommandation }) {
+  const tr = useT();
   const ligne = "flex items-start justify-between gap-space-md py-2 border-b border-line font-body-sm text-body-sm";
   return (
     <div className="space-y-space-lg">
       {r.libelleComplet && (
         <div className="bg-surface-container rounded-lg p-space-md">
-          <span className="font-caption text-caption uppercase tracking-wider font-semibold text-outline block">Recommandation prescrite</span>
+          <span className="font-caption text-caption uppercase tracking-wider font-semibold text-outline block">{tr("Recommandation prescrite")}</span>
           <p className="font-body-sm text-body-sm font-semibold text-primary pt-1">{r.libelleComplet}</p>
         </div>
       )}
       <dl>
         <div className={ligne}>
-          <dt className="text-on-surface-variant">Priorité</dt>
+          <dt className="text-on-surface-variant">{tr("Priorité")}</dt>
           <dd>
             <Badge r={r} />
           </dd>
         </div>
         <div className={ligne}>
-          <dt className="text-on-surface-variant">Porteur</dt>
+          <dt className="text-on-surface-variant">{tr("Porteur")}</dt>
           <dd className="font-semibold text-on-surface">{r.porteur}</dd>
         </div>
         <div className={ligne}>
-          <dt className="text-on-surface-variant">Échéance</dt>
+          <dt className="text-on-surface-variant">{tr("Échéance")}</dt>
           <dd className="font-semibold text-on-surface tabular">
             {r.echeance}
             {r.retard && <span className="text-error"> (J+{r.retard.jours})</span>}
@@ -395,13 +366,13 @@ function FicheRecommandation({ r }: { r: Recommandation }) {
         </div>
         {r.avancement !== undefined && (
           <div className={ligne}>
-            <dt className="text-on-surface-variant">Avancement</dt>
+            <dt className="text-on-surface-variant">{tr("Avancement")}</dt>
             <dd className="font-semibold text-on-surface tabular">{r.avancement}&nbsp;%</dd>
           </div>
         )}
         {r.constatId && (
           <div className={ligne}>
-            <dt className="text-on-surface-variant">Constat d&apos;origine</dt>
+            <dt className="text-on-surface-variant">{tr("Constat d'origine")}</dt>
             <dd>
               <Link href={`/audits/missions#${r.constatId}`} className="font-semibold text-primary hover:underline">
                 {r.constatId} ({r.missionId})
@@ -410,7 +381,7 @@ function FicheRecommandation({ r }: { r: Recommandation }) {
           </div>
         )}
         <div className={ligne}>
-          <dt className="text-on-surface-variant">Risques liés</dt>
+          <dt className="text-on-surface-variant">{tr("Risques liés")}</dt>
           <dd className="flex flex-wrap justify-end gap-1.5">
             {r.risqueIds.map((id) => (
               <Link key={id} href={`/risques/${id}`} className="px-1.5 py-0.5 rounded bg-surface-container font-caption text-caption font-semibold text-primary hover:bg-surface-container-high">

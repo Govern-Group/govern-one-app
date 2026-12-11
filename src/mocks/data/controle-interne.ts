@@ -10,7 +10,7 @@ export const compteurs: CompteursControleInterne = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Plan de tests — campagne 2025                                       */
+/* Plan de tests, campagne 2025                                       */
 /* ------------------------------------------------------------------ */
 
 /** Échantillon complet du test CTRL-TEST-2025-042 (25 écritures, 2 exceptions). */
@@ -68,7 +68,7 @@ const echantillonComplet: ElementEchantillon[] = [
   // Pages 2 à 5 : écritures conformes de l'échantillon stratifié.
   ...(
     [
-      ["ECR-2025-8702", "03/02/2025", "18 750 000", "Virement RTGS émis — Trésor Public", "Lettrage automatique J+0, visa N1 présent", "RTGS_0302.pdf"],
+      ["ECR-2025-8702", "03/02/2025", "18 750 000", "Virement RTGS émis · Trésor Public", "Lettrage automatique J+0, visa N1 présent", "RTGS_0302.pdf"],
       ["ECR-2025-8733", "05/02/2025", "52 300 000", "Compte de liaison inter-agences Thiès", "Apurement J+1 justifié par bordereau agence", "Liaison_Thies.pdf"],
       ["ECR-2025-8760", "06/02/2025", "11 400 000", "Règlement carte GIM-UEMOA", "Compensation monétique rapprochée J+0", "GIM_0602.pdf"],
       ["ECR-2025-8789", "07/02/2025", "27 900 000", "Compte miroir BCEAO SICA", "Solde miroir concordant avec relevé BCEAO", "SICA_0702.pdf"],
@@ -87,7 +87,7 @@ const echantillonComplet: ElementEchantillon[] = [
       ["ECR-2025-9121", "25/02/2025", "29 600 000", "Règlement carte GIM-UEMOA", "Compensation monétique rapprochée J+0", "GIM_2502.pdf"],
       ["ECR-2025-9176", "26/02/2025", "58 100 000", "Transfert international Swift MT103", "Filtrage sanctions validé, lettrage J+1", "MT103_2602.pdf"],
       ["ECR-2025-9189", "26/02/2025", "14 800 000", "Compte d'attente change manuel", "Écart de cours justifié et visé par la DFC", "Change_2602.pdf"],
-      ["ECR-2025-9230", "28/02/2025", "41 700 000", "Virement RTGS reçu — Trésor Public", "Lettrage automatique J+0, visa N1 présent", "RTGS_2802.pdf"],
+      ["ECR-2025-9230", "28/02/2025", "41 700 000", "Virement RTGS reçu · Trésor Public", "Lettrage automatique J+0, visa N1 présent", "RTGS_2802.pdf"],
     ] as const
   ).map(
     ([reference, dateValeur, montant, libelle, observation, preuve]): ElementEchantillon => ({
@@ -119,7 +119,7 @@ export const planTests: PlanTests = {
     },
     {
       code: "CTRL-TEST-038",
-      statut: { libelle: "Conclu — Efficace", ton: "success" },
+      statut: { libelle: "Conclu · Efficace", ton: "success" },
       titre: "Revue d'habilitation des profils administrateurs Swift & Core Banking",
       testeurId: "u-okonkwo",
       avatarTon: "secondary",

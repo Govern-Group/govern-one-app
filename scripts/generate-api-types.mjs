@@ -56,7 +56,7 @@ function type(s, indent = "") {
   }
 }
 
-let sortie = `// Fichier généré par scripts/generate-api-types.mjs — ne pas modifier à la main.
+let sortie = `// Fichier généré par scripts/generate-api-types.mjs : ne pas modifier à la main.
 // Source : ${source} (${spec.info?.title} ${spec.info?.version})
 
 `;

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { PageBand } from "@/components/layout/page";
 import { cn } from "@/lib/cn";
 import { FilAriane } from "./commun";
+import { Tr } from "@/i18n/client";
 
 /** Bouton secondaire des en-têtes du module Risques. */
 export const BOUTON_SECONDAIRE =
@@ -20,12 +21,12 @@ export const TITRE_CARTE = "font-headline-sm text-headline-sm font-semibold text
 /** Bandeau d'en-tête commun aux vues du module (fil d'Ariane, titre, description, actions). */
 export function EnTeteVue({ courant, titre, description, actions }: { courant: string; titre: string; description: string; actions: ReactNode }) {
   return (
-    <PageBand className="border-b border-outline-variant/40 bg-surface-container-lowest py-space-xl">
+    <PageBand className="border-b border-line bg-surface-container-lowest py-space-xl lg:px-space-3xl">
       <div className="flex flex-col gap-space-lg lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-4xl space-y-space-xs">
           <FilAriane courant={courant} />
-          <h1 className="font-headline-lg text-headline-lg font-bold tracking-tight text-primary">{titre}</h1>
-          <p className="font-body-md text-body-md leading-relaxed text-on-surface-variant">{description}</p>
+          <h1 className="text-headline-lg font-bold tracking-tight text-forest-darker">{titre}</h1>
+          <p className="text-body-md text-on-surface-variant">{description}</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-space-sm">{actions}</div>
       </div>
@@ -63,11 +64,15 @@ export function PiedTracabilite({ gauche, droite }: { gauche: ReactNode; droite:
     <div className="flex flex-col items-center justify-between gap-space-sm rounded-lg border border-outline-variant/30 bg-surface-container-low p-space-md font-caption text-caption text-outline sm:flex-row">
       <div className="flex items-center gap-space-sm">
         <span className="material-symbols-outlined text-icon-sm text-secondary">verified</span>
-        <span>{gauche}</span>
+        <span>
+          <Tr>{gauche}</Tr>
+        </span>
       </div>
       <div className="flex items-center gap-space-sm text-primary">
         <span className="inline-block h-2 w-2 rounded-full bg-secondary" />
-        <span className="font-medium">{droite}</span>
+        <span className="font-medium">
+          <Tr>{droite}</Tr>
+        </span>
       </div>
     </div>
   );

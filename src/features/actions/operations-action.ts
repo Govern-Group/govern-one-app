@@ -166,3 +166,29 @@ export async function creerAction(etat: EtatOperation, form: FormData): Promise<
     return echec(e, etat.envoi);
   }
 }
+
+/** Réaffecter l’action à un autre responsable (créateur ou valideur, motif de 20 caractères). */
+export async function reaffecterAction(etat: EtatOperation, form: FormData): Promise<EtatOperation> {
+  const id = champ(form, "actionId");
+  const ownerId = champ(form, "ownerId");
+  const reason = champ(form, "reason");
+  if (!ownerId) return refus(etat, "Choisissez le nouveau responsable.");
+  if (reason.length < 20) return refus(etat, "Motif de réaffectation : 20 caractères au moins.");
+  try {
+    await api("POST /actions/{id}/reassign", { params: { id }, body: { ownerId, reason } });
+    return reussite(etat, "Action réaffectée : le nouveau responsable doit l’accepter.");
+  } catch (e) {
+    return echec(e, etat.envoi);
+  }
+}
+
+/** Utilisateurs actifs, pour le choix d’un nouveau responsable. */
+export async function lireResponsablesActifs(): Promise<{ value: string; label: string }[]> {
+  try {
+    const utilisateurs = (await api("GET /users")) as { _id: string; name: string; status?: string }[];
+    return utilisateurs.filter((u) => u.status === "active").map((u) => ({ value: u._id, label: u.name }));
+  } catch (e) {
+    unstable_rethrow(e);
+    return [];
+  }
+}

@@ -86,7 +86,7 @@ export type Cohorte = {
   startups: StartupCohorte[];
 };
 
-/* ——— Commissions ——— */
+/* ,,, Commissions ,,, */
 
 export type StatutCommission = "calculee" | "validee" | "versee";
 

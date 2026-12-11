@@ -35,6 +35,9 @@ export type CampagneReelle = {
   statut: string;
   debut: string;
   fin: string;
+  /** Dates brutes (AAAA-MM-JJ) pour la modification. */
+  debutIso: string;
+  finIso: string;
   entites: string[];
   categories: string[];
   /** Taux de complétion (0-100), si connu. */
@@ -73,6 +76,8 @@ function versCampagne(
     statut: texte(c.status) || "draft",
     debut: dateFr(c.startDate),
     fin: dateFr(c.endDate),
+    debutIso: texte(c.startDate).slice(0, 10),
+    finIso: texte(c.endDate).slice(0, 10),
     entites: (Array.isArray(c.entityIds) ? (c.entityIds as string[]) : []).map(nomEntite),
     categories: (Array.isArray(c.categoryCodes) ? (c.categoryCodes as string[]) : []).map(nomCategorie),
     completion: taux !== null ? Math.round(taux <= 1 && taux > 0 && !Number.isInteger(taux) ? taux * 100 : taux) : total ? Math.round(((revus ?? 0) / total) * 100) : null,
@@ -107,10 +112,10 @@ export const getCampagnesReelles = cache(async (): Promise<CampagnesReelles> => 
     Promise.all(campagnes.map((c) => (api("GET /risk-campaigns/{id}", { params: { id: texte(c._id ?? c.id) } }) as Promise<unknown>).catch(() => c))),
     Promise.all(campagnes.map((c) => (api("GET /risk-campaigns/{id}/items", { params: { id: texte(c._id ?? c.id) } }) as Promise<unknown>).then(liste).catch(() => [] as Brut[]))),
   ]);
-  const nom = (id: string) => utilisateurs.find((u) => u._id === id)?.name ?? "—";
+  const nom = (id: string) => utilisateurs.find((u) => u._id === id)?.name ?? "–";
   const nomRisque = (id: string) => {
     const r = risques.find((x) => x.id === id);
-    return r ? `${r.reference ?? r.id} — ${r.libelle}` : id;
+    return r ? `${r.reference ?? r.id} · ${r.libelle}` : id;
   };
   const nomEntite = (id: string) => options.entites.find((e) => e.id === id)?.libelle ?? id;
   const nomCategorie = (id: string) => options.categories.find((c) => c.id === id)?.libelle ?? id;

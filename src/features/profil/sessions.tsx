@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Badge, Icon, useToast } from "@/components/ui";
 import type { SessionAppareil } from "@/types/administration";
+import { useT } from "@/i18n/client";
 
 /** Sessions ouvertes sur les appareils de l'utilisateur, révocables (sauf la session en cours). */
 export function SessionsActives({ sessions }: { sessions: SessionAppareil[] }) {
+  const t = useT();
   const toast = useToast();
   const [liste, setListe] = useState(sessions);
   return (
@@ -19,7 +21,7 @@ export function SessionsActives({ sessions }: { sessions: SessionAppareil[] }) {
           </div>
           {s.enCours ? (
             <Badge tone="success" size="xs">
-              Session en cours
+              {t("Session en cours")}
             </Badge>
           ) : (
             <button
@@ -30,7 +32,7 @@ export function SessionsActives({ sessions }: { sessions: SessionAppareil[] }) {
               }}
               className="shrink-0 text-body-sm font-semibold text-danger hover:underline"
             >
-              Révoquer
+              {t("Révoquer")}
             </button>
           )}
         </li>

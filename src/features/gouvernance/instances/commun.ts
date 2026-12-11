@@ -51,5 +51,4 @@ export const BOUTON_SECONDAIRE =
 export const BOUTON_PRIMAIRE =
   "flex h-9 items-center gap-space-xs rounded-lg bg-primary-container px-space-md font-label-md text-label-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary disabled:pointer-events-none disabled:opacity-50";
 
-export const BOUTON_PETIT =
-  "flex h-8 items-center gap-1 rounded bg-surface-container-low px-space-sm text-caption font-medium text-on-surface transition-colors hover:bg-surface-container";
+export const BOUTON_PETIT = "flex h-8 items-center gap-1 rounded bg-surface-container-low px-space-sm text-caption font-medium text-on-surface transition-colors hover:bg-surface-container";

@@ -79,7 +79,7 @@ export type CoffrePreuves = {
   aujourdHui: string;
 };
 
-const taille = (o: number) => (!o ? "—" : o < 1024 * 1024 ? `${Math.max(1, Math.round(o / 1024))} Ko` : `${(o / (1024 * 1024)).toFixed(1)} Mo`);
+const taille = (o: number) => (!o ? "–" : o < 1024 * 1024 ? `${Math.max(1, Math.round(o / 1024))} Ko` : `${(o / (1024 * 1024)).toFixed(1)} Mo`);
 
 function typeFichier(nom: string, contentType: string) {
   const ext = nom.split(".").pop()?.toUpperCase() ?? "";
@@ -103,16 +103,16 @@ export const getCoffrePreuves = cache(async (): Promise<CoffrePreuves> => {
   const preuvesBrutes = liste(brut);
   const details = await Promise.all(preuvesBrutes.map((p) => (api("GET /evidence/{id}", { params: { id: texte(p.id ?? p._id) } }) as Promise<unknown>).then((d) => d as Brut).catch(() => p)));
 
-  const nom = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "—");
-  const nomEntite = (id: string) => options.entites.find((e) => e.id === id)?.libelle ?? "—";
+  const nom = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "–");
+  const nomEntite = (id: string) => options.entites.find((e) => e.id === id)?.libelle ?? "–";
   const libelleLien = (type: TypeLien, id: string): LienPreuve => {
     if (type === "risk") {
       const r = risques.find((x) => x.id === id);
-      return { type, id, libelle: r ? `${r.reference ?? "Risque"} — ${r.libelle}` : "Risque", href: `/risques/${id}` };
+      return { type, id, libelle: r ? `${r.reference ?? "Risque"} · ${r.libelle}` : "Risque", href: `/risques/${id}` };
     }
     if (type === "action") {
       const a = actions.find((x) => texte(x.id ?? x._id) === id);
-      return { type, id, libelle: a ? `${texte(a.reference)} — ${texte(a.title)}` : "Action", href: "/actions" };
+      return { type, id, libelle: a ? `${texte(a.reference)} · ${texte(a.title)}` : "Action", href: "/actions" };
     }
     return { type, id, libelle: `${LIBELLES_LIEN[type] ?? type} · ${id.slice(-6)}`, href: null };
   };
@@ -124,6 +124,19 @@ export const getCoffrePreuves = cache(async (): Promise<CoffrePreuves> => {
       .flatMap((g) => liste(g.objects))
       .map((o) => `${texte(o.type)}:${texte(o.id)}`),
   );
+
+  // Registre des gels illisible (permission) : vérification preuve par preuve, propagation comprise.
+  const verifies = gelsBrut.lisible
+    ? null
+    : new Map(
+        await Promise.all(
+          details.map(async (p) => {
+            const id = texte(p.id ?? p._id);
+            const r = (await (api("GET /legal-holds/check", { query: { type: "evidence", id } }) as Promise<unknown>).catch(() => null)) as Brut | null;
+            return [id, r?.held === true] as const;
+          }),
+        ),
+      );
 
   const maintenant = new Date();
   const aujourdHui = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate()).getTime();
@@ -160,7 +173,7 @@ export const getCoffrePreuves = cache(async (): Promise<CoffrePreuves> => {
       validite: { etat, fin: dateFr(finIso), finIso },
       liens,
       doublonDe: texte(p.duplicateOf) || null,
-      gelee: geles.has(`evidence:${id}`) || liens.some((l) => geles.has(`${l.type}:${l.id}`)),
+      gelee: verifies ? verifies.get(id) === true : geles.has(`evidence:${id}`) || liens.some((l) => geles.has(`${l.type}:${l.id}`)),
     };
   });
   preuves.sort((a, b) => b.reference.localeCompare(a.reference));
@@ -182,7 +195,7 @@ export const getCoffrePreuves = cache(async (): Promise<CoffrePreuves> => {
         libelle: "Gels de conservation",
         icone: "lock_clock",
         ton: "secondary",
-        valeur: gelsBrut.lisible ? String(gelsActifs.length) : "—",
+        valeur: gelsBrut.lisible ? String(gelsActifs.length) : "–",
         unite: "actifs",
         note: sansLien ? `${sansLien} preuve(s) sans objet lié` : "Toutes les preuves sont liées",
       },
@@ -204,8 +217,8 @@ export const getCoffrePreuves = cache(async (): Promise<CoffrePreuves> => {
       cibles: [
         ...actions
           .filter((a) => !["closed", "cancelled"].includes(texte(a.status)))
-          .map((a) => ({ type: "action" as TypeLien, id: texte(a.id ?? a._id), libelle: `${texte(a.reference)} — ${texte(a.title)}` })),
-        ...risques.map((r) => ({ type: "risk" as TypeLien, id: r.id, libelle: `${r.reference ?? "Risque"} — ${r.libelle}` })),
+          .map((a) => ({ type: "action" as TypeLien, id: texte(a.id ?? a._id), libelle: `${texte(a.reference)} · ${texte(a.title)}` })),
+        ...risques.map((r) => ({ type: "risk" as TypeLien, id: r.id, libelle: `${r.reference ?? "Risque"} · ${r.libelle}` })),
       ],
     },
     aujourdHui: `${maintenant.getFullYear()}-${p2(maintenant.getMonth() + 1)}-${p2(maintenant.getDate())}`,

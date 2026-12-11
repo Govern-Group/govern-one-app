@@ -4,6 +4,8 @@ import { api } from "@/lib/server/backend";
 import type { EntityView, RoleView, UserView } from "@/types/api.gen";
 import type { Devise, Entite, EntitesGroupe, PackEntite } from "@/types/administration-entites";
 import type { FilialeId } from "@/types/commun";
+import { getLangueRequete, getTRequete } from "@/i18n/serveur";
+import { LOCALES } from "@/i18n/langues";
 
 /*
  * Entités de l'organisation lues dans l'API (`/entities`).
@@ -19,7 +21,7 @@ function zone(iso: string | null): { juridiction: Entite["juridiction"]; regulat
   if (UEMOA.includes(code)) return { juridiction: "UEMOA", regulateur: `Commission Bancaire de l’UMOA (${code})` };
   if (CEMAC.includes(code)) return { juridiction: "CEMAC", regulateur: `COBAC (${code})` };
   // Autre pays : couche gestion seule (contenu universel). Le code ISO est affiché tel quel.
-  return { juridiction: (code || "—") as Entite["juridiction"], regulateur: "—" };
+  return { juridiction: (code || "–") as Entite["juridiction"], regulateur: "–" };
 }
 
 export type JuridictionApi = { code: string; libelle: string; devise: string; fuseau: string };
@@ -43,6 +45,8 @@ export async function getJuridictions(): Promise<JuridictionApi[]> {
 
 /** Lecture unique par requête (bouton d'ajout et contenu de la page). */
 export const getEntitesReelles = cache(async (): Promise<EntitesGroupe> => {
+  const tr = await getTRequete();
+  const locale = LOCALES[await getLangueRequete()];
   const [entites, utilisateurs, roles, packsBruts, juridictions] = await Promise.all([
     api("GET /entities"),
     api("GET /users").catch(() => [] as UserView[]),
@@ -57,7 +61,7 @@ export const getEntitesReelles = cache(async (): Promise<EntitesGroupe> => {
     const d = new Date(texte(v));
     return Number.isNaN(d.getTime()) ? "" : `${d.toLocaleDateString("fr-FR")} à ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
   };
-  const nomUtilisateur = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "—");
+  const nomUtilisateur = (id: string) => (id ? (utilisateurs.find((u) => u._id === id)?.name ?? "Utilisateur") : "–");
 
   // Packs activés, par entité (`activeFor` du catalogue réglementaire).
   const packs = tableau(packsBruts).map((p) => ({
@@ -76,7 +80,7 @@ export const getEntitesReelles = cache(async (): Promise<EntitesGroupe> => {
       }),
     ),
   );
-  const nomEntite = (id: unknown) => entites.find((x) => x._id === id)?.name ?? "—";
+  const nomEntite = (id: unknown) => entites.find((x) => x._id === id)?.name ?? "–";
   const racine = actives.find((e) => e.parentId === null);
   const adminIds = new Set(roles.filter((r) => r.key === "org-admin").map((r) => r._id));
 
@@ -96,22 +100,22 @@ export const getEntitesReelles = cache(async (): Promise<EntitesGroupe> => {
       site: e.jurisdiction ?? "",
       juridiction,
       regulateur,
-      type: estRacine ? "Organisation (racine)" : e.ancestors.length > 1 ? `Entité de ${parent?.name ?? "niveau 2"}` : "Filiale / direction",
+      type: estRacine ? tr("Organisation (racine)") : e.ancestors.length > 1 ? tr("Entité de {p}", { p: parent?.name ?? tr("niveau 2") }) : tr("Filiale / direction"),
       ville: "",
-      agrement: "—",
-      formeJuridique: "—",
+      agrement: "–",
+      formeJuridique: "–",
       utilisateurs: membres.length,
       administrateurs: membres.filter((u) => u.assignments.some((a) => adminIds.has(a.roleId))).length,
       packs: packs.filter((p) => p.entites.includes(e._id)).map(({ id, titre, autorite, etat }) => ({ id, titre, autorite, etat })),
-      responsable: { prenom: "", nom: "Non désigné", initiales: "—", fonction: "", email: "" },
+      responsable: { prenom: "", nom: "Non désigné", initiales: "–", fonction: "", email: "" },
       consolidation: estRacine
-        ? { statut: "consolidante", libelle: "Entité racine", detail: "Organisation cliente", detention: "—" }
-        : { statut: "rattache", libelle: "Rattachée", detail: `Sous ${parent?.name ?? racine?.name ?? "la racine"}`, detention: "—" },
-      derniereRevue: new Date(e.updatedAt).toLocaleDateString("fr-FR"),
+        ? { statut: "consolidante", libelle: "Entité racine", detail: "Organisation cliente", detention: "–" }
+        : { statut: "rattache", libelle: "Rattachée", detail: tr("Sous {p}", { p: parent?.name ?? racine?.name ?? tr("la racine") }), detention: "–" },
+      derniereRevue: new Date(e.updatedAt).toLocaleDateString(locale),
       archivable: !estRacine,
       api: {
         pays: e.jurisdiction ?? "",
-        libellePays: juridictions.find((j) => j.code === e.jurisdiction)?.libelle ?? e.jurisdiction ?? "—",
+        libellePays: juridictions.find((j) => j.code === e.jurisdiction)?.libelle ?? e.jurisdiction ?? "–",
         gestionSeule: !!e.jurisdiction && !juridictions.some((j) => j.code === e.jurisdiction),
         devise: e.currency ?? "",
         fuseau: e.timezone ?? parent?.timezone ?? racine?.timezone ?? "",
@@ -122,7 +126,7 @@ export const getEntitesReelles = cache(async (): Promise<EntitesGroupe> => {
           const vers = h.toParentId ?? h.to ?? (h.after as Brut | undefined)?.parentId;
           return {
             date: horodatage(h.at ?? h.date),
-            libelle: depuis || vers ? `Déplacée de « ${nomEntite(depuis)} » vers « ${nomEntite(vers)} »` : texte(h.action ?? h.type) || "Modification",
+            libelle: depuis || vers ? tr("Déplacée de « {de} » vers « {vers} »", { de: nomEntite(depuis), vers: nomEntite(vers) }) : texte(h.action ?? h.type) || tr("Modification"),
             auteur: nomUtilisateur(texte(h.by ?? h.userId)),
             motif: texte(h.reason),
           };
@@ -133,8 +137,8 @@ export const getEntitesReelles = cache(async (): Promise<EntitesGroupe> => {
         fuseau: e.timezone ?? "Hérité du parent",
         devise: (e.currency ?? "XOF") as Devise,
         seuils: [],
-        sso: { mode: "herite", fournisseur: "—", domaine: "—", scim: false, derniereSynchro: "—" },
-        isolation: { cloisonnementStrict: false, remonteeConsolidation: true, cleDediee: false, residence: "—" },
+        sso: { mode: "herite", fournisseur: "–", domaine: "–", scim: false, derniereSynchro: "–" },
+        isolation: { cloisonnementStrict: false, remonteeConsolidation: true, cleDediee: false, residence: "–" },
       },
     };
   };

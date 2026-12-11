@@ -4,10 +4,12 @@ import { connection } from "next/server";
 import { api } from "@/lib/server/backend";
 import type { Notification } from "@/types/notifications";
 import { getIdentiteConnectee } from "./session";
+import { getLangueRequete, getTRequete } from "@/i18n/serveur";
+import { LOCALES } from "@/i18n/langues";
 
 /*
  * L’API n’a pas (encore) de centre de notifications : elles sont déduites de ce qui attend l’utilisateur
- * — actions à accepter, en retard ou à viser, rapports à valider, double authentification à activer.
+ *, actions à accepter, en retard ou à viser, rapports à valider, double authentification à activer.
  * Les identifiants sont stables : l’état « lu » est mémorisé par le navigateur.
  */
 
@@ -26,6 +28,8 @@ function relative(v: unknown, maintenant: number) {
 }
 
 export async function getNotificationsReelles(): Promise<Notification[]> {
+  const tr = await getTRequete();
+  const locale = LOCALES[await getLangueRequete()];
   await connection(); // dates relatives : rendu à la requête
   const moi = await getIdentiteConnectee();
   if (!moi.reelle || !moi.email) return [];
@@ -40,7 +44,7 @@ export async function getNotificationsReelles(): Promise<Notification[]> {
     const maintenant = Date.now();
     const moiId = texte(utilisateur?.id);
     const notifications: Notification[] = [];
-    const action = (a: Brut) => `${texte(a.reference)} — ${texte(a.title)}`;
+    const action = (a: Brut) => `${texte(a.reference)} · ${texte(a.title)}`;
 
     if (mfa && mfa.enabled === false) {
       const limite = new Date(texte(mfa.enrollBefore));
@@ -48,7 +52,7 @@ export async function getNotificationsReelles(): Promise<Notification[]> {
       notifications.push({
         id: "mfa-a-activer",
         titre: depasse ? "Double authentification : délai dépassé" : "Activez la double authentification",
-        description: Number.isNaN(limite.getTime()) ? "Obligatoire pour votre organisation." : `Obligatoire pour votre organisation, avant le ${limite.toLocaleDateString("fr-FR")}.`,
+        description: Number.isNaN(limite.getTime()) ? "Obligatoire pour votre organisation." : tr("Obligatoire pour votre organisation, avant le {d}.", { d: limite.toLocaleDateString(locale) }),
         date: relative(mfa.enrollBefore, maintenant),
         icone: "gpp_maybe",
         ton: depasse ? "critique" : "alerte",
@@ -100,7 +104,7 @@ export async function getNotificationsReelles(): Promise<Notification[]> {
       notifications.push({
         id: `rapport-valider-${texte(r.id ?? r._id)}`,
         titre: "Rapport à valider",
-        description: `${texte(r.reference)} — ${texte(r.title)}`,
+        description: `${texte(r.reference)} · ${texte(r.title)}`,
         date: relative(r.updatedAt, maintenant),
         icone: "summarize",
         ton: "alerte",

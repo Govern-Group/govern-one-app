@@ -25,6 +25,8 @@ export type VersionMethode = {
   approbations: number;
   /** Rédigée par le système (gabarit) : pas de conflit de séparation des tâches pour l'approbateur. */
   gabarit: boolean;
+  /** Valeurs brutes du jeu (base d’une nouvelle version : les clés inconnues sont conservées). */
+  brut?: Record<string, unknown>;
 };
 
 export type MethodeEntite = {
@@ -39,12 +41,18 @@ export type MethodeEntite = {
   aMigrer: number;
   active: VersionMethode | null;
   brouillon: VersionMethode | null;
+  /** Clé du jeu `risk-method.<entité>` (mode API). */
+  cle?: string;
+  /** Méthode en vigueur héritée d’une entité parente (`GET /risks/methods/effective`). */
+  heritee?: VersionMethode | null;
 };
 
 export type MethodesEvaluation = {
   entites: MethodeEntite[];
   /** L'utilisateur peut approuver (`risks.method.approve`). */
   peutApprouver: boolean;
+  /** Gabarit 5×5 de départ (`GET /risks/methods/template`), pour une entité sans méthode. */
+  gabarit?: VersionMethode | null;
 };
 
 /** Formulaire de cotation d'un risque (`GET /risks/{id}/assessments/form`). */

@@ -10,7 +10,7 @@ export const ongletsAudit: OngletAudit[] = [
   { id: "auditeurs", libelle: "Auditeurs externes", icone: "group", compteur: "3 actifs" },
 ];
 
-/** Mission AUD-2025-03 — Audit général LCB-FT de la filiale Sénégal. */
+/** Mission AUD-2025-03, Audit général LCB-FT de la filiale Sénégal. */
 export const missionAud202503: MissionAudit = {
   id: "AUD-2025-03",
   libelleCourt: "Audit Général LCB-FT",

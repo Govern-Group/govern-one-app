@@ -342,7 +342,7 @@ export const passeportStartup: PasseportStartup = {
       { libelle: "Synthèse de maturité et radar des scores (Niveau 2)", coche: true },
       { libelle: "Preuves juridiques et pacte d'associés fondateurs", coche: true },
       { libelle: "Architecture technique Cloud & PSSI simplifiée", coche: true },
-      { libelle: "Données financières confidentielles (Cap table & MRR) — Masqué", coche: false, masque: true },
+      { libelle: "Données financières confidentielles (Cap table & MRR) · Masqué", coche: false, masque: true },
     ],
   },
   acces: [

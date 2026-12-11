@@ -130,7 +130,7 @@ function libelleEvenement(e: Brut): { libelle: string; detail: string } {
   const objet = OBJETS[texte(cible.type)] ?? (texte(cible.type) || action.split(".")[0]);
   const acte = VERBES[verbe] ?? verbe.replace(/[-_]/g, " ");
   return {
-    libelle: `${objet.charAt(0).toUpperCase()}${objet.slice(1)} — ${acte}`,
+    libelle: `${objet.charAt(0).toUpperCase()}${objet.slice(1)} · ${acte}`,
     detail: [texte(cible.reference), texte(e.reason)].filter(Boolean).join(" · "),
   };
 }

@@ -2,13 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { EspaceGovernAI, Message, SessionHistorique } from "@/types/govern-ai";
-import { BulleUtilisateur, EnteteConversation, RedactionEnCours, ReponseAssistant, ZoneSaisie } from "./fil-conversation";
+import { AccueilAnalyse, BulleUtilisateur, EnteteConversation, RedactionEnCours, ReponseAssistant, ZoneSaisie } from "./fil-conversation";
 import { Historique } from "./historique";
 import { PanneauSource } from "./panneau-source";
+import { useT } from "@/i18n/client";
 
 const DELAI_REPONSE_MS = 1200;
 
-const heureCourante = () => new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const heureCourante = () =>
+  new Date().toLocaleTimeString("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
 
 /** Choisit la réponse simulée dont un mot-clé apparaît dans la question. */
 function reponsePour(question: string, espace: EspaceGovernAI) {
@@ -16,10 +22,26 @@ function reponsePour(question: string, espace: EspaceGovernAI) {
   return espace.reponses.find((r) => r.motsCles.some((m) => q.includes(m)))?.reponse ?? espace.reponseParDefaut;
 }
 
+/** Questions proposées sur l’accueil, une par capacité : celles des sessions passées correspondantes. */
+const SUGGESTIONS_ACCUEIL: Record<string, string> = {
+  recherche: "Quels sont les seuils de déclaration à la CENTIF applicables à la Filiale Sénégal ?",
+  synthese: "Que doit contenir la politique de gestion des conflits d'intérêts présentée au CODIR ?",
+  mapping: "Comment rapprocher notre matrice risques-contrôles (RCM) des exigences de la Circulaire 04-2021 ?",
+  gap: "Quels écarts entre le règlement DORA et nos exigences de PCA Banque Centrale pour le Bureau Paris ?",
+};
+
+/** Libellé court d’une source : « Circulaire BCEAO n°04-2021/CB/C · Article 42 ». */
+const libelleSource = (s: { titre: string; article: string }) => `${s.titre} · ${s.article.split(/ \(| · /)[0]}`;
+
 /** Espace conversationnel Govern AI : historique, fil de discussion et source officielle citée. */
-export function EspaceGovernAIVue({ espace, auteur, initiales }: { espace: EspaceGovernAI; auteur: string; initiales: string }) {
+export function EspaceGovernAIVue({ espace, auteur, initiales, prenom }: { espace: EspaceGovernAI; auteur: string; initiales: string; prenom: string }) {
+  const t = useT();
   const [messages, setMessages] = useState<Message[]>(espace.conversation.messages);
-  const [entete, setEntete] = useState({ titre: espace.conversation.titre, date: espace.conversation.date, corpus: espace.conversation.corpus });
+  const [entete, setEntete] = useState({
+    titre: espace.conversation.titre,
+    date: espace.conversation.date,
+    corpus: espace.conversation.corpus,
+  });
   const [sessionActive, setSessionActive] = useState<string | null>(espace.sessions[0]?.id ?? null);
   const [texte, setTexte] = useState("");
   const [enCours, setEnCours] = useState(false);
@@ -40,6 +62,10 @@ export function EspaceGovernAIVue({ espace, auteur, initiales }: { espace: Espac
   }, [messages, enCours]);
 
   const source = espace.sources.find((s) => s.citation === citation) ?? espace.sources[0];
+  const libelleCitation = (n: number) => {
+    const s = espace.sources.find((x) => x.citation === n);
+    return s ? libelleSource(s) : "";
+  };
 
   const proposer = (question: string) => {
     setTexte(question);
@@ -50,13 +76,31 @@ export function EspaceGovernAIVue({ espace, auteur, initiales }: { espace: Espac
     const question = texte.trim();
     if (!question || enCours) return;
     const id = ++compteur.current;
-    setMessages((l) => [...l, { id: `U-${id}`, role: "utilisateur", auteur, initiales, heure: heureCourante(), texte: question }]);
+    setMessages((l) => [
+      ...l,
+      {
+        id: `U-${id}`,
+        role: "utilisateur",
+        auteur,
+        initiales,
+        heure: heureCourante(),
+        texte: question,
+      },
+    ]);
     setTexte("");
     setEnCours(true);
     minuterie.current = setTimeout(() => {
       const reponse = reponsePour(question, espace);
       const tokens = 180 + question.length * 3;
-      setMessages((l) => [...l, { id: `A-${id}`, role: "assistant", meta: `${heureCourante()} UTC · Latence 1.2s · ${tokens} tokens`, ...reponse }]);
+      setMessages((l) => [
+        ...l,
+        {
+          id: `A-${id}`,
+          role: "assistant",
+          meta: `${heureCourante()} UTC · Latence 1.2s · ${tokens} tokens`,
+          ...reponse,
+        },
+      ]);
       setEnCours(false);
     }, DELAI_REPONSE_MS);
   };
@@ -66,7 +110,11 @@ export function EspaceGovernAIVue({ espace, auteur, initiales }: { espace: Espac
     setEnCours(false);
     setMessages([]);
     setSessionActive(null);
-    setEntete({ titre: "Nouvelle requête d'analyse", date: "Session en cours", corpus: espace.conversation.corpus });
+    setEntete({
+      titre: t("Nouvelle requête d'analyse"),
+      date: "Session en cours",
+      corpus: espace.conversation.corpus,
+    });
     setTexte("");
     champRef.current?.focus();
   };
@@ -76,8 +124,9 @@ export function EspaceGovernAIVue({ espace, auteur, initiales }: { espace: Espac
     if (s.id !== espace.sessions[0]?.id) proposer(s.question);
   };
 
+  const vide = messages.length === 0 && !enCours;
   return (
-    <div className="grid w-full grid-cols-1 items-start gap-space-xl xl:grid-cols-12">
+    <div className="flex w-full flex-col items-start gap-space-xl xl:flex-row">
       <Historique
         sessions={espace.sessions}
         totalSessions={espace.totalSessions}
@@ -87,22 +136,26 @@ export function EspaceGovernAIVue({ espace, auteur, initiales }: { espace: Espac
         onChoisir={choisirSession}
         onNouvelle={nouvelle}
       />
-      <div className="flex flex-col gap-space-xl xl:col-span-5">
-        <EnteteConversation titre={entete.titre} date={entete.date} corpus={entete.corpus} />
-        <div className="flex flex-col gap-space-xl" aria-live="polite">
-          {messages.map((m) =>
-            m.role === "utilisateur" ? (
-              <BulleUtilisateur key={m.id} message={m} />
-            ) : (
-              <ReponseAssistant key={m.id} message={m} citationActive={citation} onCitation={setCitation} onSuggestion={proposer} />
-            ),
+      <section className="flex w-full min-w-0 flex-1 flex-col self-stretch rounded-xl border border-line bg-surface-container-lowest shadow-hairline">
+        {!vide && <EnteteConversation titre={t(entete.titre)} date={entete.date} corpus={entete.corpus} modele={`${espace.usage.modele} · ${espace.usage.securite}`} />}
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-space-xl px-space-xl pt-space-xl pb-space-sm" aria-live="polite">
+          {vide ? (
+            <AccueilAnalyse prenom={prenom} capacites={espace.capacites} suggestions={SUGGESTIONS_ACCUEIL} onSuggestion={proposer} />
+          ) : (
+            messages.map((m) =>
+              m.role === "utilisateur" ? (
+                <BulleUtilisateur key={m.id} message={m} />
+              ) : (
+                <ReponseAssistant key={m.id} message={m} citationActive={citation} onCitation={setCitation} libelleCitation={libelleCitation} onSuggestion={proposer} />
+              ),
+            )
           )}
           {enCours && <RedactionEnCours />}
           <div ref={finRef} />
         </div>
         <ZoneSaisie texte={texte} onTexte={setTexte} onEnvoyer={envoyer} perimetres={espace.perimetres} enCours={enCours} champRef={champRef} />
-      </div>
-      <PanneauSource source={source} couverture={espace.couverture} />
+      </section>
+      {!vide && <PanneauSource source={source} couverture={espace.couverture} />}
     </div>
   );
 }

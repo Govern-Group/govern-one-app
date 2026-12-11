@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import type { FilialeId, NiveauRisque } from "@/types/commun";
 import type { CategorieRcm, CelluleRcm, ControleRcm, InspectionRcm, RisqueRcm } from "@/types/controle-interne";
 import { MenuFiltre } from "./menu-filtre";
+import { useT } from "@/i18n/client";
 
 const NIVEAU: Record<NiveauRisque, { libelle: string; classes: string }> = {
   critique: { libelle: "Critique", classes: "bg-error text-on-error" },
@@ -63,6 +64,7 @@ type Props = {
 };
 
 function Cellule({ cellule }: { cellule: CelluleRcm }) {
+  const t = useT();
   switch (cellule.type) {
     case "efficace":
       return (
@@ -80,21 +82,21 @@ function Cellule({ cellule }: { cellule: CelluleRcm }) {
       );
     case "deficient":
       return (
-        <div className="inline-flex items-center gap-1 rounded bg-error px-2 py-1 font-caption text-caption font-semibold text-on-error shadow-xs" title={cellule.titre}>
+        <div className="inline-flex items-center gap-1 rounded bg-error px-2 py-1 font-caption text-caption font-semibold text-on-error shadow-xs" title={t(cellule.titre)}>
           <span className="material-symbols-outlined text-icon-2xs">error</span>
           <span className="tabular">{cellule.taux} %</span>
         </div>
       );
     case "absent":
       return (
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded bg-error/10 text-error" title={cellule.titre}>
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded bg-error/10 text-error" title={t(cellule.titre)}>
           <span className="material-symbols-outlined text-icon-sm">{cellule.icone}</span>
         </span>
       );
     case "non-applicable":
-      return <span className="text-body-lg font-bold text-outline-variant">—</span>;
+      return <span className="text-body-lg font-bold text-outline-variant">–</span>;
     case "tiret":
-      return <>—</>;
+      return <>–</>;
     default:
       return <>•</>;
   }
@@ -102,6 +104,7 @@ function Cellule({ cellule }: { cellule: CelluleRcm }) {
 
 /** Barre de filtres, matrice croisée (ou tableau linéaire) et panneau d'inspection Govern AI de la RCM. */
 export function MatriceInteractive({ controles, risques, inspections, totalRisques, totalPages, perimetres }: Props) {
+  const t = useT();
   const toast = useToast();
   const [recherche, setRecherche] = useState("");
   const [categorie, setCategorie] = useState<CategorieRcm | "toutes">("toutes");
@@ -147,22 +150,22 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
             <span className="material-symbols-outlined absolute top-2.5 left-3 text-icon-md text-outline">search</span>
             <input
               className="h-10 w-full rounded bg-surface pr-4 pl-9 font-body-sm text-body-sm text-on-surface transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary-container focus:outline-hidden"
-              placeholder="Rechercher un risque, un code contrôle, un responsable..."
+              placeholder={t("Rechercher un risque, un code contrôle, un responsable...")}
               type="text"
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
-              aria-label="Rechercher dans la matrice"
+              aria-label={t("Rechercher dans la matrice")}
             />
           </div>
           <div className="flex flex-wrap items-center gap-space-sm">
-            <MenuFiltre libelle="Catégorie" valeur={categorie} options={CATEGORIES} onChange={setCategorie} />
-            <MenuFiltre libelle="Périmètre" valeur={perimetre} options={perimetres} onChange={setPerimetre} />
-            <MenuFiltre libelle="Efficacité" valeur={efficacite} options={EFFICACITES} onChange={setEfficacite} />
-            <div className="flex items-center rounded bg-surface-container p-0.5" role="tablist" aria-label="Mode d'affichage">
+            <MenuFiltre libelle={t("Catégorie")} valeur={categorie} options={CATEGORIES} onChange={setCategorie} />
+            <MenuFiltre libelle={t("Périmètre")} valeur={perimetre} options={perimetres} onChange={setPerimetre} />
+            <MenuFiltre libelle={t("Efficacité")} valeur={efficacite} options={EFFICACITES} onChange={setEfficacite} />
+            <div className="flex items-center rounded bg-surface-container p-0.5" role="tablist" aria-label={t("Mode d'affichage")}>
               {(
                 [
-                  { valeur: "matrice", libelle: "Matrice croisée", icone: "grid_on" },
-                  { valeur: "lineaire", libelle: "Tableau linéaire", icone: "table_rows" },
+                  { valeur: "matrice", libelle: t("Matrice croisée"), icone: "grid_on" },
+                  { valeur: "lineaire", libelle: t("Tableau linéaire"), icone: "table_rows" },
                 ] as const
               ).map((v) => (
                 <button
@@ -177,7 +180,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                   )}
                 >
                   <span className="material-symbols-outlined text-icon-sm">{v.icone}</span>
-                  <span>{v.libelle}</span>
+                  <span>{t(v.libelle)}</span>
                 </button>
               ))}
             </div>
@@ -185,28 +188,28 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
         </div>
         <div className="flex flex-wrap items-center justify-between gap-space-md rounded-lg bg-surface-container-low px-space-lg py-2.5 font-caption text-caption text-on-surface-variant">
           <div className="flex items-center gap-2">
-            <span className="font-semibold tracking-wider text-primary uppercase">Légende d&apos;évaluation:</span>
+            <span className="font-semibold tracking-wider text-primary uppercase">{t("Légende d'évaluation:")}</span>
           </div>
           <div className="flex flex-wrap items-center gap-space-xl">
             <div className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded bg-primary-container" />
-              <span className="font-medium text-on-surface">Contrôle Efficace (Atténuation optimale)</span>
+              <span className="font-medium text-on-surface">{t("Contrôle Efficace (Atténuation optimale)")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded bg-risk-modere" />
-              <span className="font-medium text-on-surface">Partiellement Efficace (Réserve mineure)</span>
+              <span className="font-medium text-on-surface">{t("Partiellement Efficace (Réserve mineure)")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded bg-error" />
-              <span className="font-medium text-on-surface">Inefficace / Déficient (Remédiation)</span>
+              <span className="font-medium text-on-surface">{t("Inefficace / Déficient (Remédiation)")}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded bg-surface-container-highest" />
-              <span className="text-outline">Non applicable / Pas de relation</span>
+              <span className="text-outline">{t("Non applicable / Pas de relation")}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="rounded bg-error px-1.5 py-0.5 text-tiny font-bold text-on-error uppercase">Orphelin</span>
-              <span className="font-semibold text-error">Risque sans contrôle associé</span>
+              <span className="rounded bg-error px-1.5 py-0.5 text-tiny font-bold text-on-error uppercase">{t("Orphelin")}</span>
+              <span className="font-semibold text-error">{t("Risque sans contrôle associé")}</span>
             </div>
           </div>
         </div>
@@ -219,25 +222,25 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
               <thead>
                 <tr className="bg-surface-container font-label-sm text-label-sm tracking-wider text-on-surface-variant uppercase">
                   <th className="sticky left-0 z-20 w-28 bg-surface-container px-4 py-3 font-bold text-on-surface" scope="col">
-                    Réf. Risque
+                    {t("Réf. Risque")}
                   </th>
                   <th className="sticky left-28 z-20 min-w-85 bg-surface-container px-4 py-3 font-bold text-on-surface" scope="col">
-                    Intitulé du Risque &amp; Macro-processus
+                    {t("Intitulé du Risque & Macro-processus")}
                   </th>
                   <th className="w-28 px-3 py-3 text-center" scope="col">
-                    Score Inhérent
+                    {t("Score Inhérent")}
                   </th>
                   <th className="w-28 px-3 py-3 text-center" scope="col">
-                    Score Résiduel
+                    {t("Score Résiduel")}
                   </th>
                   <th className="min-w-40 px-4 py-3" scope="col">
-                    Statut Couverture
+                    {t("Statut Couverture")}
                   </th>
                   {controles.map((c) => (
                     <th key={c.id} className="w-40 bg-surface-container-high/60 px-3 py-3 text-center" scope="col">
                       <div className="flex flex-col items-center">
                         <span className="font-caption text-caption font-bold text-primary">{c.id}</span>
-                        <span className="max-w-35 truncate text-mini text-on-surface-variant normal-case">{c.libelle}</span>
+                        <span className="max-w-35 truncate text-mini text-on-surface-variant normal-case">{t(c.libelle)}</span>
                         <span className="text-tiny font-semibold text-secondary">{c.nature}</span>
                       </div>
                     </th>
@@ -248,7 +251,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                 {visibles.length === 0 && (
                   <tr>
                     <td colSpan={5 + controles.length} className="px-4 py-space-3xl text-center text-on-surface-variant">
-                      Aucun risque ne correspond aux filtres sélectionnés.
+                      {t("Aucun risque ne correspond aux filtres sélectionnés.")}
                     </td>
                   </tr>
                 )}
@@ -279,28 +282,24 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                           <Link href={`/risques/${r.id}`} onClick={(e) => e.stopPropagation()} className="tabular hover:underline">
                             {r.id}
                           </Link>
-                          {r.urgent && <span className="rounded bg-error px-1 font-caption text-micro font-bold text-on-error uppercase">Urgent</span>}
+                          {r.urgent && <span className="rounded bg-error px-1 font-caption text-micro font-bold text-on-error uppercase">{t("Urgent")}</span>}
                         </div>
                       </td>
                       <td className={cn("sticky left-28 z-10 px-4", py, fondSticky)}>
                         <div className="flex flex-col">
-                          <span className={cn("font-label-md text-label-md text-on-surface", r.urgent ? "leading-snug font-bold" : "font-semibold")}>{r.libelle}</span>
-                          <span className="mt-0.5 font-caption text-caption text-on-surface-variant">Macro-processus: {r.macroProcessus}</span>
+                          <span className={cn("font-label-md text-label-md text-on-surface", r.urgent ? "leading-snug font-bold" : "font-semibold")}>{t(r.libelle)}</span>
+                          <span className="mt-0.5 font-caption text-caption text-on-surface-variant">{t("Macro-processus: {macroProcessus}", { macroProcessus: r.macroProcessus })}</span>
                         </div>
                       </td>
                       <td className={cn("px-3 text-center", py)}>
                         <div className="inline-flex flex-col items-center">
-                          <span className={cn("rounded px-2 py-0.5 font-caption text-caption leading-tight font-bold", NIVEAU[r.inherent.niveau].classes)}>
-                            {NIVEAU[r.inherent.niveau].libelle}
-                          </span>
+                          <span className={cn("rounded px-2 py-0.5 font-caption text-caption leading-tight font-bold", NIVEAU[r.inherent.niveau].classes)}>{t(NIVEAU[r.inherent.niveau].libelle)}</span>
                           <span className="mt-0.5 font-mono text-mini text-on-surface-variant">{r.inherent.score}</span>
                         </div>
                       </td>
                       <td className={cn("px-3 text-center", py)}>
                         <div className="inline-flex flex-col items-center">
-                          <span className={cn("rounded px-2 py-0.5 font-caption text-caption leading-tight font-bold", NIVEAU[r.residuel.niveau].classes)}>
-                            {NIVEAU[r.residuel.niveau].libelle}
-                          </span>
+                          <span className={cn("rounded px-2 py-0.5 font-caption text-caption leading-tight font-bold", NIVEAU[r.residuel.niveau].classes)}>{t(NIVEAU[r.residuel.niveau].libelle)}</span>
                           <span className={cn("mt-0.5 font-mono text-mini", SCORE_RESIDUEL[r.residuel.ton])}>{r.residuel.score}</span>
                         </div>
                       </td>
@@ -309,7 +308,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                           <div className="flex flex-col gap-1">
                             <span className="inline-flex items-center gap-1 rounded bg-error px-2 py-1 font-label-sm text-mini font-bold text-on-error">
                               <span className="material-symbols-outlined text-icon-xs">report</span>
-                              {r.couverture.libelle}
+                              {t(r.couverture.libelle)}
                             </span>
                             <button
                               type="button"
@@ -320,7 +319,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                               className="mt-1 flex items-center gap-1 text-left font-caption text-caption font-bold text-error underline hover:text-on-error-container"
                             >
                               <span className="material-symbols-outlined text-icon-2xs">add_circle</span>
-                              Associer immédiatement
+                              {t("Associer immédiatement")}
                             </button>
                           </div>
                         ) : (
@@ -331,7 +330,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                             )}
                           >
                             <span className="material-symbols-outlined text-icon-xs">{r.couverture.icone}</span>
-                            {r.couverture.libelle}
+                            {t(r.couverture.libelle)}
                           </span>
                         )}
                       </td>
@@ -353,11 +352,21 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="bg-surface-container font-label-sm text-label-sm tracking-wider text-on-surface-variant uppercase">
-                  <th className="px-4 py-3 font-bold text-on-surface" scope="col">Réf. Risque</th>
-                  <th className="px-4 py-3 font-bold text-on-surface" scope="col">Intitulé du Risque</th>
-                  <th className="px-4 py-3" scope="col">Contrôle</th>
-                  <th className="px-4 py-3" scope="col">Nature</th>
-                  <th className="px-4 py-3 text-center" scope="col">Efficacité</th>
+                  <th className="px-4 py-3 font-bold text-on-surface" scope="col">
+                    {t("Réf. Risque")}
+                  </th>
+                  <th className="px-4 py-3 font-bold text-on-surface" scope="col">
+                    {t("Intitulé du Risque")}
+                  </th>
+                  <th className="px-4 py-3" scope="col">
+                    {t("Contrôle")}
+                  </th>
+                  <th className="px-4 py-3" scope="col">
+                    {t("Nature")}
+                  </th>
+                  <th className="px-4 py-3 text-center" scope="col">
+                    {t("Efficacité")}
+                  </th>
                 </tr>
               </thead>
               <tbody className="font-body-sm text-body-sm text-on-surface">
@@ -371,7 +380,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                         </Link>
                       </td>
                       <td className={cn("max-w-md px-4", py)}>
-                        <span className="line-clamp-2 font-semibold">{r.libelle}</span>
+                        <span className="line-clamp-2 font-semibold">{t(r.libelle)}</span>
                       </td>
                     </>
                   );
@@ -380,7 +389,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                       <tr key={r.id} onClick={() => selectionner(r.id)} className="cursor-pointer bg-error-container/40 transition-colors hover:bg-error-container/60">
                         {ligneRisque}
                         <td colSpan={3} className={cn("px-4 font-bold text-error", py)}>
-                          Aucun contrôle associé — risque orphelin
+                          {t("Aucun contrôle associé · risque orphelin")}
                         </td>
                       </tr>,
                     ];
@@ -388,14 +397,18 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                   return liens.map((c) => {
                     const cellule = r.cellules[c.id];
                     return (
-                      <tr key={`${r.id}-${c.id}`} onClick={() => selectionner(r.id)} className="cursor-pointer transition-colors odd:bg-surface-container-lowest even:bg-surface-container-low/40 hover:bg-surface-container-low">
+                      <tr
+                        key={`${r.id}-${c.id}`}
+                        onClick={() => selectionner(r.id)}
+                        className="cursor-pointer transition-colors odd:bg-surface-container-lowest even:bg-surface-container-low/40 hover:bg-surface-container-low"
+                      >
                         {ligneRisque}
                         <td className={cn("px-4", py)}>
                           <span className="font-caption text-caption font-bold text-primary">{c.id}</span>
-                          <span className="block text-mini text-on-surface-variant">{c.libelle}</span>
+                          <span className="block text-mini text-on-surface-variant">{t(c.libelle)}</span>
                         </td>
                         <td className={cn("px-4 text-mini font-semibold text-secondary", py)}>{c.nature}</td>
-                        <td className={cn("px-4 text-center", py)} title={EFFICACITE_LIGNE[cellule.type as keyof typeof EFFICACITE_LIGNE]}>
+                        <td className={cn("px-4 text-center", py)} title={t(EFFICACITE_LIGNE[cellule.type as keyof typeof EFFICACITE_LIGNE])}>
                           <Cellule cellule={cellule} />
                         </td>
                       </tr>
@@ -409,26 +422,26 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
         <div className="flex flex-col items-center justify-between gap-space-md bg-surface-container-low p-space-md font-body-sm text-body-sm text-on-surface-variant sm:flex-row">
           <div className="flex items-center gap-space-md">
             <span>
-              Affichage de <strong>{visibles.length}</strong> risques prioritaires sur <strong>{totalRisques}</strong>
+              {t("Affichage de")} <strong>{visibles.length}</strong> {t("risques prioritaires sur")} <strong>{totalRisques}</strong>
             </span>
             <div className="h-4 w-px bg-outline-variant" />
             <div className="flex items-center gap-1 font-caption text-caption">
-              <span>Densité:</span>
+              <span>{t("Densité:")}</span>
               <button
                 type="button"
                 onClick={() => setCompact((c) => !c)}
-                title="Changer la densité des lignes"
+                title={t("Changer la densité des lignes")}
                 className="rounded bg-surface-container-highest px-2 py-0.5 font-bold text-primary"
               >
-                {compact ? "Compacte (36px)" : "Standard (48px)"}
+                {compact ? t("Compacte (36px)") : t("Standard (48px)")}
               </button>
             </div>
           </div>
-          <nav className="flex items-center gap-space-sm" aria-label="Pagination de la matrice">
+          <nav className="flex items-center gap-space-sm" aria-label={t("Pagination de la matrice")}>
             <button
               type="button"
               disabled
-              aria-label="Page précédente"
+              aria-label={t("Page précédente")}
               className="flex h-8 w-8 items-center justify-center rounded bg-surface-container-lowest transition-colors hover:bg-surface-container disabled:opacity-40"
             >
               <span className="material-symbols-outlined text-icon-md">chevron_left</span>
@@ -445,7 +458,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                 <button
                   key="suivant"
                   type="button"
-                  aria-label="Page suivante"
+                  aria-label={t("Page suivante")}
                   onClick={() => toast({ title: "Page 2 de la matrice", description: "Les risques suivants seront chargés depuis l'API.", tone: "info" })}
                   className="flex h-8 w-8 items-center justify-center rounded bg-surface-container-lowest transition-colors hover:bg-surface-container"
                 >
@@ -470,11 +483,8 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
         <section
           id="inspectorPanel"
           aria-live="polite"
-          aria-label={`Inspection du risque ${inspection.risqueId}`}
-          className={cn(
-            "rounded-xl bg-surface-container-lowest p-space-xl shadow-md transition-all duration-300",
-            eclair && "ring-2 ring-primary-container",
-          )}
+          aria-label={t("Inspection du risque {risqueId}", { risqueId: inspection.risqueId })}
+          className={cn("rounded-xl bg-surface-container-lowest p-space-xl shadow-md transition-all duration-300", eclair && "ring-2 ring-primary-container")}
         >
           <div className="flex flex-col items-start justify-between gap-space-xl lg:flex-row lg:items-center">
             <div className="flex flex-1 items-start gap-space-lg">
@@ -483,22 +493,20 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
               </div>
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={cn("rounded px-2 py-0.5 font-caption text-caption font-bold tracking-wider uppercase", BADGE_INSPECTION[inspection.badgeTon])}>
-                    {inspection.badge}
-                  </span>
-                  <span className="font-label-md text-label-md font-bold text-primary">{inspection.titre}</span>
+                  <span className={cn("rounded px-2 py-0.5 font-caption text-caption font-bold tracking-wider uppercase", BADGE_INSPECTION[inspection.badgeTon])}>{inspection.badge}</span>
+                  <span className="font-label-md text-label-md font-bold text-primary">{t(inspection.titre)}</span>
                   <span className="font-mono font-caption text-caption text-on-surface-variant">{inspection.confiance}</span>
                 </div>
                 <p className="max-w-4xl font-body-md text-body-md leading-relaxed text-on-surface">
                   {inspection.segments.map((s, i) =>
                     s.style === "gras" ? (
-                      <strong key={i}>{s.texte}</strong>
+                      <strong key={i}>{t(s.texte)}</strong>
                     ) : s.style === "attenue" ? (
                       <span key={i} className="text-on-surface-variant">
-                        {s.texte}
+                        {t(s.texte)}
                       </span>
                     ) : (
-                      <span key={i}>{s.texte}</span>
+                      <span key={i}>{t(s.texte)}</span>
                     ),
                   )}
                 </p>
@@ -511,7 +519,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                 className="flex h-10 items-center gap-1.5 rounded bg-surface-container px-space-md font-label-sm text-label-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
               >
                 <span className="material-symbols-outlined text-icon-md">notification_important</span>
-                <span>Notifier RCCI &amp; CISO</span>
+                <span>{t("Notifier RCCI & CISO")}</span>
               </button>
               <button
                 type="button"
@@ -519,7 +527,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                 className="flex h-10 items-center gap-1.5 rounded bg-surface-container px-space-md font-label-sm text-label-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high"
               >
                 <span className="material-symbols-outlined text-icon-md">add_box</span>
-                <span>Créer un contrôle ad-hoc</span>
+                <span>{t("Créer un contrôle ad-hoc")}</span>
               </button>
               <button
                 type="button"
@@ -527,7 +535,7 @@ export function MatriceInteractive({ controles, risques, inspections, totalRisqu
                 className="flex h-10 items-center gap-1.5 rounded bg-primary-container px-space-lg font-label-sm text-label-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary"
               >
                 <span className="material-symbols-outlined text-icon-md text-secondary-fixed">check_circle</span>
-                <span>Appliquer la recommandation IA</span>
+                <span>{t("Appliquer la recommandation IA")}</span>
               </button>
             </div>
           </div>

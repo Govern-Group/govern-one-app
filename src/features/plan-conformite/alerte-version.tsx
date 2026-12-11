@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon, ToastButton } from "@/components/ui";
 import type { PlanConformite } from "@/types/plan-conformite";
+import { useT } from "@/i18n/client";
 
 /** Bandeau « Nouvelle version réglementaire détectée » (masquable). */
 export function AlerteVersion({ alerte }: { alerte: PlanConformite["alerte"] }) {
+  const t = useT();
   const [visible, setVisible] = useState(true);
   if (!visible) return null;
   return (
@@ -16,36 +18,28 @@ export function AlerteVersion({ alerte }: { alerte: PlanConformite["alerte"] }) 
           <Icon name="notification_important" size="lg" />
         </div>
         <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5">
-          <span className="text-label-sm font-bold tracking-wider whitespace-nowrap text-warning uppercase">Nouvelle version réglementaire détectée</span>
+          <span className="text-label-sm font-bold tracking-wider whitespace-nowrap text-warning uppercase">{t("Nouvelle version réglementaire détectée")}</span>
           <span className="hidden text-warning sm:inline">•</span>
           <span className="truncate text-body-sm text-warning">
-            {alerte.version} — prise d&apos;effet le <strong>{alerte.dateEffet}</strong> — <strong>{alerte.modifications}</strong> {alerte.texte}
+            {t("{version} · prise d'effet le", { version: alerte.version })} <strong>{alerte.dateEffet}</strong> · <strong>{alerte.modifications}</strong> {t(alerte.texte)}
           </span>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-space-sm self-end sm:self-center">
-        <Link
-          href="/govern-ai"
-          className="flex items-center gap-1.5 rounded-lg bg-primary-container px-space-md py-1.5 text-label-sm text-on-primary shadow-xs transition-colors hover:bg-forest-dark"
-        >
+        <Link href="/govern-ai" className="flex items-center gap-1.5 rounded-lg bg-primary-container px-space-md py-1.5 text-label-sm text-on-primary shadow-xs transition-colors hover:bg-forest-dark">
           <Icon name="auto_awesome" size="sm" />
-          <span>Analyser l&apos;impact des écarts (Govern AI)</span>
+          <span>{t("Analyser l'impact des écarts (Govern AI)")}</span>
         </Link>
         <ToastButton
-          toast="Changelog officiel ouvert"
-          toastDescription="Circulaire BCEAO n°04-2021 révisée — 12 obligations modifiées, 3 ajoutées."
+          toast={t("Changelog officiel ouvert")}
+          toastDescription={t("Circulaire BCEAO n°04-2021 révisée · 12 obligations modifiées, 3 ajoutées.")}
           toastTone="info"
           className="flex items-center gap-1 rounded-lg bg-warning-line/40 px-space-md py-1.5 text-label-sm text-warning transition-colors hover:bg-warning-line"
         >
-          <span>Consulter le changelog officiel</span>
+          <span>{t("Consulter le changelog officiel")}</span>
           <Icon name="open_in_new" size="xs" />
         </ToastButton>
-        <button
-          type="button"
-          aria-label="Fermer l'alerte"
-          onClick={() => setVisible(false)}
-          className="ml-1 rounded p-1 text-warning transition-colors hover:bg-warning-line"
-        >
+        <button type="button" aria-label={t("Fermer l'alerte")} onClick={() => setVisible(false)} className="ml-1 rounded p-1 text-warning transition-colors hover:bg-warning-line">
           <Icon name="close" />
         </button>
       </div>

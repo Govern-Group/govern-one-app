@@ -8,6 +8,7 @@ import type { ActeurDelegation, Delegation } from "@/types/gouvernance-delegatio
 import { useDelegations } from "./contexte";
 import { acteurParId, controleSubdelegation, dateFr, expireBientot, joursEntre, xof } from "./outils";
 import { BadgeStatut } from "./registre";
+import { useT } from "@/i18n/client";
 
 function Partie({ role, acteur }: { role: string; acteur?: ActeurDelegation }) {
   return (
@@ -50,6 +51,7 @@ const BOUTON = "flex h-8 items-center gap-1 rounded-lg px-space-sm text-caption 
 
 /** Fiche détaillée de la délégation sélectionnée (colonne droite). */
 export function DetailDelegation() {
+  const t = useT();
   const { registre, delegations, selectionId, selectionner, ouvrir } = useDelegations();
   const toast = useToast();
   const d: Delegation | undefined = delegations.find((x) => x.id === selectionId) ?? delegations[0];
@@ -67,7 +69,7 @@ export function DetailDelegation() {
   const progression = d.statut === "active" ? Math.min(100, Math.max(0, Math.round((joursEntre(d.debut, ref) / duree) * 100))) : d.statut === "planifiee" ? 0 : 100;
 
   return (
-    <article id="detail-delegation" className="flex scroll-mt-24 flex-col gap-space-xl rounded-xl bg-surface-container-lowest p-space-xl shadow-xs" aria-label={`Délégation ${d.id}`}>
+    <article id="detail-delegation" className="flex scroll-mt-24 flex-col gap-space-xl rounded-xl bg-surface-container-lowest p-space-xl shadow-xs" aria-label={t("Délégation {id}", { id: d.id })}>
       <header className="flex flex-col gap-space-md">
         <div className="flex flex-wrap items-start justify-between gap-space-sm">
           <div className="flex min-w-0 flex-col gap-1">
@@ -76,21 +78,21 @@ export function DetailDelegation() {
               <BadgeStatut statut={d.statut} />
               <span className="inline-flex items-center gap-1 rounded bg-surface-container px-2 py-0.5 text-mini font-semibold text-on-surface-variant">
                 <span className="material-symbols-outlined text-icon-xs">{nature?.icone}</span>
-                {nature?.libelle}
+                {t(nature?.libelle)}
               </span>
             </div>
-            <h2 className="font-headline-sm text-headline-sm text-primary">{d.intitule}</h2>
+            <h2 className="font-headline-sm text-headline-sm text-primary">{t(d.intitule)}</h2>
           </div>
           <div className="flex flex-wrap items-center gap-space-xs">
             {modifiable && (
               <>
                 <button type="button" onClick={() => ouvrir({ type: "prolonger", id: d.id })} className={cn(BOUTON, "bg-surface-container-low text-on-surface hover:bg-surface-container")}>
                   <span className="material-symbols-outlined text-icon-sm">update</span>
-                  Prolonger
+                  {t("Prolonger")}
                 </button>
                 <button type="button" onClick={() => ouvrir({ type: "revoquer", id: d.id })} className={cn(BOUTON, "bg-error-container text-on-error-container hover:bg-danger-tint")}>
                   <span className="material-symbols-outlined text-icon-sm">block</span>
-                  Révoquer
+                  {t("Révoquer")}
                 </button>
               </>
             )}
@@ -110,10 +112,10 @@ export function DetailDelegation() {
               <span className="material-symbols-outlined text-icon-lg text-danger">safety_divider</span>
               <div className="flex flex-col gap-0.5 text-body-sm">
                 <span className="font-semibold text-on-surface">
-                  Conflit de séparation des tâches — <span className="tabular">{d.conflitSod.code}</span>
+                  {t("Conflit de séparation des tâches ·")} <span className="tabular">{d.conflitSod.code}</span>
                 </span>
-                <span className="text-on-surface-variant">{d.conflitSod.description}</span>
-                <span className="text-caption text-on-surface-variant">Référence : {d.conflitSod.reference}</span>
+                <span className="text-on-surface-variant">{t(d.conflitSod.description)}</span>
+                <span className="text-caption text-on-surface-variant">{t("Référence : {reference}", { reference: d.conflitSod.reference })}</span>
               </div>
             </div>
           )}
@@ -121,21 +123,21 @@ export function DetailDelegation() {
             <div className="flex items-start gap-space-sm rounded-lg border border-warning-line bg-warning-tint p-space-md">
               <span className="material-symbols-outlined text-icon-lg text-warning">hourglass_bottom</span>
               <p className="text-body-sm text-on-surface">
-                Échéance dans <strong className="tabular">{restant} jours</strong> ({dateFr(d.fin)}) : prolonger la délégation ou organiser la reprise des pouvoirs.
+                {t("Échéance dans")} <strong className="tabular">{restant} jours</strong> {t("({dateFr}) : prolonger la délégation ou organiser la reprise des pouvoirs.", { dateFr: dateFr(d.fin) })}
               </p>
             </div>
           )}
           {ctrl && !ctrl.conforme && modifiable && (
             <div className="flex items-start gap-space-sm rounded-lg border border-danger-line bg-danger-tint p-space-md">
               <span className="material-symbols-outlined text-icon-lg text-danger">account_tree</span>
-              <p className="text-body-sm text-on-surface">Subdélégation non conforme : {ctrl.motif}.</p>
+              <p className="text-body-sm text-on-surface">{t("Subdélégation non conforme : {motif}.", { motif: ctrl.motif })}</p>
             </div>
           )}
           {d.revocation && (
             <div className="flex items-start gap-space-sm rounded-lg border border-danger-line bg-danger-tint p-space-md">
               <span className="material-symbols-outlined text-icon-lg text-danger">block</span>
               <p className="text-body-sm text-on-surface">
-                Révoquée le <span className="tabular font-semibold">{dateFr(d.revocation.date)}</span> — {d.revocation.motif}.
+                {t("Révoquée le")} <span className="tabular font-semibold">{dateFr(d.revocation.date)}</span> · {d.revocation.motif}.
               </p>
             </div>
           )}
@@ -143,38 +145,38 @@ export function DetailDelegation() {
       ) : null}
 
       <div className="grid grid-cols-1 gap-space-sm sm:grid-cols-2">
-        <Fait libelle="Plafond" icone="payments">
+        <Fait libelle={t("Plafond")} icone="payments">
           {d.plafond !== null ? (
             <>
               <span className="tabular font-semibold">{xof(d.plafond)}</span>
               {d.plafondMention && <span className="block text-caption text-on-surface-variant">{d.plafondMention}</span>}
             </>
           ) : (
-            <span className="text-on-surface-variant">Sans plafond financier (pouvoir de validation)</span>
+            <span className="text-on-surface-variant">{t("Sans plafond financier (pouvoir de validation)")}</span>
           )}
         </Fait>
-        <Fait libelle="Entité" icone="domain">
-          <span className="font-semibold">{entite?.libelle}</span>
+        <Fait libelle={t("Entité")} icone="domain">
+          <span className="font-semibold">{t(entite?.libelle)}</span>
         </Fait>
-        <Fait libelle="Période de validité" icone="date_range">
+        <Fait libelle={t("Période de validité")} icone="date_range">
           <span className="tabular font-semibold">
             {dateFr(d.debut)} → {dateFr(d.fin)}
           </span>
           <span className="tabular block text-caption text-on-surface-variant">
             {duree} jours
-            {d.statut === "active" && ` • ${restant} jours restants`}
-            {d.statut === "planifiee" && ` • prise d'effet dans ${joursEntre(ref, d.debut)} jours`}
+            {d.statut === "active" && t(" • {restant} jours restants", { restant })}
+            {d.statut === "planifiee" && t(" • prise d'effet dans {v1} jours", { v1: joursEntre(ref, d.debut) })}
           </span>
-          <ProgressBar value={progression} size="sm" className="mt-1.5" barClassName={expire ? "bg-warning" : "bg-secondary"} label="Période écoulée" />
+          <ProgressBar value={progression} size="sm" className="mt-1.5" barClassName={expire ? "bg-warning" : "bg-secondary"} label={t("Période écoulée")} />
         </Fait>
-        <Fait libelle="Subdélégation" icone="account_tree">
-          <span className={cn("font-semibold", d.subdelegation.autorisee ? "text-secondary" : "text-on-surface")}>{d.subdelegation.autorisee ? "Autorisée" : "Non autorisée"}</span>
+        <Fait libelle={t("Subdélégation")} icone="account_tree">
+          <span className={cn("font-semibold", d.subdelegation.autorisee ? "text-secondary" : "text-on-surface")}>{d.subdelegation.autorisee ? t("Autorisée") : t("Non autorisée")}</span>
           <span className="block text-caption text-on-surface-variant">{d.subdelegation.conditions}</span>
         </Fait>
       </div>
 
       <div className="grid grid-cols-1 gap-space-xl lg:grid-cols-2">
-        <Section titre="Périmètre précis" icone="checklist">
+        <Section titre={t("Périmètre précis")} icone="checklist">
           <ul className="flex flex-col gap-1.5">
             {d.perimetre.map((p) => (
               <li key={p} className="flex items-start gap-space-xs text-body-sm text-on-surface">
@@ -184,7 +186,7 @@ export function DetailDelegation() {
             ))}
           </ul>
         </Section>
-        <Section titre="Conditions d'exercice" icone="rule">
+        <Section titre={t("Conditions d'exercice")} icone="rule">
           <ul className="flex flex-col gap-1.5">
             {d.conditions.map((c) => (
               <li key={c} className="flex items-start gap-space-xs text-body-sm text-on-surface">
@@ -196,7 +198,7 @@ export function DetailDelegation() {
         </Section>
       </div>
 
-      <Section titre="Base juridique" icone="gavel">
+      <Section titre={t("Base juridique")} icone="gavel">
         <div className="flex flex-wrap gap-space-sm">
           {d.bases.map((b) => {
             const parent = delegations.find((x) => x.id === b.reference);
@@ -205,20 +207,20 @@ export function DetailDelegation() {
               return (
                 <button key={b.reference} type="button" onClick={() => selectionner(parent.id)} className={cn(classes, "hover:bg-surface-container")}>
                   <span className="material-symbols-outlined text-icon-sm text-primary">account_tree</span>
-                  {b.libelle}
+                  {t(b.libelle)}
                 </button>
               );
             if (b.href)
               return (
                 <Link key={b.reference} href={b.href} className={cn(classes, "hover:bg-surface-container")}>
                   <span className="material-symbols-outlined text-icon-sm text-primary">how_to_vote</span>
-                  {b.libelle}
+                  {t(b.libelle)}
                 </Link>
               );
             return (
               <span key={b.reference} className={classes}>
                 <span className="material-symbols-outlined text-icon-sm text-primary">menu_book</span>
-                {b.libelle}
+                {t(b.libelle)}
               </span>
             );
           })}
@@ -228,12 +230,12 @@ export function DetailDelegation() {
             {ctrl && (
               <span className="flex items-center gap-1">
                 <span className={cn("material-symbols-outlined text-icon-sm", ctrl.conforme ? "text-secondary" : "text-danger")}>{ctrl.conforme ? "task_alt" : "error"}</span>
-                Subdélégation : {ctrl.motif}
+                {t("Subdélégation : {motif}", { motif: ctrl.motif })}
               </span>
             )}
             {filles.length > 0 && (
               <span className="flex flex-wrap items-center gap-1">
-                Subdéléguée vers :
+                {t("Subdéléguée vers :")}
                 {filles.map((f) => (
                   <button key={f.id} type="button" onClick={() => selectionner(f.id)} className="tabular font-semibold text-primary hover:underline">
                     {f.id}
@@ -245,7 +247,7 @@ export function DetailDelegation() {
         )}
       </Section>
 
-      <Section titre="Acte de délégation" icone="draw">
+      <Section titre={t("Acte de délégation")} icone="draw">
         {d.acte ? (
           <div className="flex flex-col gap-space-sm rounded-lg bg-surface-container-low p-space-md 2xl:flex-row 2xl:items-center 2xl:justify-between">
             <div className="flex min-w-0 items-start gap-space-sm">
@@ -258,11 +260,11 @@ export function DetailDelegation() {
                 <span className="flex flex-wrap items-center gap-x-space-sm gap-y-0.5 text-caption text-on-surface-variant">
                   <span className="flex items-center gap-1 font-semibold text-secondary">
                     <span className="material-symbols-outlined text-icon-xs">verified</span>
-                    QES eIDAS
+                    {t("QES eIDAS")}
                   </span>
-                  <span className="tabular">Horodaté le {d.acte.horodatage}</span>
+                  <span className="tabular">{t("Horodaté le {horodatage}", { horodatage: d.acte.horodatage })}</span>
                   <span className="tabular font-mono text-mini" title={d.acte.empreinte}>
-                    SHA-256 {d.acte.empreinte.slice(0, 12)}…
+                    {t("SHA-256 {v1}…", { v1: d.acte.empreinte.slice(0, 12) })}
                   </span>
                 </span>
               </div>
@@ -274,11 +276,11 @@ export function DetailDelegation() {
                 className={cn(BOUTON, "bg-surface-container-lowest text-on-surface shadow-xs hover:bg-surface-container")}
               >
                 <span className="material-symbols-outlined text-icon-sm">download</span>
-                Télécharger
+                {t("Télécharger")}
               </button>
               <Link href="/preuves" className={cn(BOUTON, "bg-primary-container text-on-primary hover:bg-primary")}>
                 <span className="material-symbols-outlined text-icon-sm">folder_managed</span>
-                <span className="tabular">Coffre de preuves • {d.acte.reference}</span>
+                <span className="tabular">{t("Coffre de preuves • {reference}", { reference: d.acte.reference })}</span>
               </Link>
             </div>
           </div>
@@ -286,7 +288,7 @@ export function DetailDelegation() {
           <div className="flex flex-col gap-space-sm rounded-lg border border-dashed border-outline-variant p-space-md md:flex-row md:items-center md:justify-between">
             <span className="flex items-center gap-space-xs text-body-sm text-on-surface-variant">
               <span className="material-symbols-outlined text-icon-md text-warning">pending</span>
-              Acte en attente de signature électronique qualifiée (QES eIDAS).
+              {t("Acte en attente de signature électronique qualifiée (QES eIDAS).")}
             </span>
             <button
               type="button"
@@ -294,13 +296,13 @@ export function DetailDelegation() {
               className={cn(BOUTON, "shrink-0 bg-primary-container text-on-primary hover:bg-primary")}
             >
               <span className="material-symbols-outlined text-icon-sm">signature</span>
-              Envoyer en signature
+              {t("Envoyer en signature")}
             </button>
           </div>
         )}
       </Section>
 
-      <Section titre="Historique" icone="history">
+      <Section titre={t("Historique")} icone="history">
         <ol className="flex flex-col">
           {[...d.historique].reverse().map((h, i, l) => (
             <li key={`${h.date}-${h.libelle}`} className="relative flex gap-space-sm pb-space-md last:pb-0">
@@ -309,7 +311,7 @@ export function DetailDelegation() {
                 <span className="material-symbols-outlined text-icon-sm">{h.icone}</span>
               </span>
               <div className="flex min-w-0 flex-col pt-0.5">
-                <span className="text-body-sm text-on-surface">{h.libelle}</span>
+                <span className="text-body-sm text-on-surface">{t(h.libelle)}</span>
                 <span className="text-caption text-on-surface-variant">
                   <span className="tabular">{h.date}</span> • {h.auteur}
                 </span>

@@ -6,8 +6,9 @@ import { Badge, type BadgeTone, Button, CardHeader, EmptyState, Icon, useToast }
 import type { ExportReel, ExportsReels } from "@/lib/api/export-reel";
 import { cn } from "@/lib/cn";
 import { demanderExport, obtenirLiens, type EtatExport } from "./actions-export";
+import { useT } from "@/i18n/client";
 
-const CARTE = "rounded-xl bg-surface-container-lowest p-space-xl shadow-xs";
+const CARTE = "rounded-xl border border-line bg-surface-container-lowest p-space-xl shadow-hairline";
 
 const STATUTS: Record<string, { libelle: string; ton: BadgeTone }> = {
   pending: { libelle: "En attente", ton: "muted" },
@@ -32,16 +33,17 @@ const CONTENU = [
 
 /** Demande d’export complet : contenu de l’archive et conditions (admin, MFA récente). */
 export function DemandeExport({ donnees }: { donnees: ExportsReels }) {
+  const t = useT();
   const toast = useToast();
   const [etat, agir, enCours] = useActionState<EtatExport, FormData>(async (precedent) => {
     const suivant = await demanderExport(precedent);
-    if (suivant.ok) toast({ title: "Export complet", description: suivant.ok, tone: "success" });
+    if (suivant.ok) toast({ title: t("Export complet"), description: suivant.ok, tone: "success" });
     return suivant;
   }, {});
   const enCoursServeur = donnees.exports.some((e) => ["pending", "queued", "running", "in-progress"].includes(e.statut));
   return (
     <section id="assistant-export" className={cn(CARTE, "scroll-mt-20")}>
-      <CardHeader icon="downloading" title="Export complet des données" subtitle="Réversibilité : récupérez l’intégralité des données de votre organisation." />
+      <CardHeader icon="downloading" title={t("Export complet des données")} subtitle={t("Réversibilité : récupérez l’intégralité des données de votre organisation.")} />
       <div className="flex flex-col gap-space-lg">
         <ul className="grid grid-cols-1 gap-space-sm md:grid-cols-2">
           {CONTENU.map(([icone, texte]) => (
@@ -52,16 +54,16 @@ export function DemandeExport({ donnees }: { donnees: ExportsReels }) {
           ))}
         </ul>
         {!donnees.peutExporter ? (
-          <p className="text-body-sm text-on-surface-variant">L’export complet est réservé aux administrateurs de l’organisation.</p>
+          <p className="text-body-sm text-on-surface-variant">{t("L’export complet est réservé aux administrateurs de l’organisation.")}</p>
         ) : (
           <div className="flex flex-col gap-space-sm">
             {!donnees.mfaActive && (
               <p className="flex items-start gap-space-xs rounded-lg bg-warning-tint p-space-sm text-body-sm text-on-surface">
                 <Icon name="gpp_maybe" size="sm" className="mt-0.5 text-warning" />
                 <span>
-                  L’export exige une double authentification récente. Activez-la d’abord dans{" "}
+                  {t("L’export exige une double authentification récente. Activez-la d’abord dans")}{" "}
                   <Link href="/profil#securite" className="font-semibold text-secondary underline">
-                    Mon profil
+                    {t("Mon profil")}
                   </Link>
                   .
                 </span>
@@ -75,7 +77,7 @@ export function DemandeExport({ donnees }: { donnees: ExportsReels }) {
               }}
             >
               <Button type="submit" icon="downloading" disabled={enCours || enCoursServeur}>
-                {enCours ? "Demande…" : enCoursServeur ? "Export en cours de génération" : "Demander un export complet"}
+                {enCours ? t("Demande…") : enCoursServeur ? t("Export en cours de génération") : t("Demander un export complet")}
               </Button>
             </form>
             {etat.erreur && (
@@ -92,11 +94,12 @@ export function DemandeExport({ donnees }: { donnees: ExportsReels }) {
 
 /** Historique des exports : avancement, volumes attendus / exportés, lots et liens signés. */
 export function HistoriqueExports({ exports }: { exports: ExportReel[] }) {
+  const t = useT();
   return (
     <section className={CARTE}>
-      <CardHeader icon="history" title="Exports demandés" subtitle="Liens de téléchargement signés 15 minutes, régénérables pendant 7 jours." />
+      <CardHeader icon="history" title={t("Exports demandés")} subtitle={t("Liens de téléchargement signés 15 minutes, régénérables pendant 7 jours.")} />
       {exports.length === 0 ? (
-        <EmptyState icon="inventory_2" title="Aucun export" description="Aucun export complet n’a encore été demandé." />
+        <EmptyState icon="inventory_2" title={t("Aucun export")} description={t("Aucun export complet n’a encore été demandé.")} />
       ) : (
         <ul className="flex flex-col gap-space-md">
           {exports.map((e) => (
@@ -109,6 +112,7 @@ export function HistoriqueExports({ exports }: { exports: ExportReel[] }) {
 }
 
 function LigneExport({ e }: { e: ExportReel }) {
+  const t = useT();
   const [etat, agir, enCours] = useActionState<EtatExport, FormData>(obtenirLiens, {});
   const s = STATUTS[e.statut] ?? { libelle: e.statut, ton: "neutral" as BadgeTone };
   const pret = ["ready", "completed"].includes(e.statut);
@@ -121,12 +125,10 @@ function LigneExport({ e }: { e: ExportReel }) {
               {e.reference}
             </Badge>
           )}
-          <span className="text-body-sm text-on-surface">
-            Demandé le {e.demandeLe} par {e.demandePar}
-          </span>
+          <span className="text-body-sm text-on-surface">{t("Demandé le {demandeLe} par {demandePar}", { demandeLe: e.demandeLe, demandePar: e.demandePar })}</span>
         </div>
         <Badge tone={s.ton} size="xs">
-          {s.libelle}
+          {t(s.libelle)}
         </Badge>
       </div>
       {e.motif && <p className="text-caption text-error">{e.motif}</p>}
@@ -145,8 +147,8 @@ function LigneExport({ e }: { e: ExportReel }) {
       <p className="text-caption text-on-surface-variant">
         {e.lots.length > 0 && `${e.lots.length} lot${e.lots.length > 1 ? "s" : ""}`}
         {e.tailleTotale && ` · ${e.tailleTotale}`}
-        {e.termineLe && ` · prêt le ${e.termineLe}`}
-        {e.expireLe && ` · liens disponibles jusqu’au ${e.expireLe}`}
+        {e.termineLe && t(" · prêt le {termineLe}", { termineLe: e.termineLe })}
+        {e.expireLe && t(" · liens disponibles jusqu’au {expireLe}", { expireLe: e.expireLe })}
       </p>
       {pret && (
         <form
@@ -158,7 +160,7 @@ function LigneExport({ e }: { e: ExportReel }) {
         >
           <input type="hidden" name="id" value={e.id} />
           <Button type="submit" size="sm" variant="secondary" icon="link" disabled={enCours}>
-            {enCours ? "Génération des liens…" : "Obtenir les liens de téléchargement"}
+            {enCours ? t("Génération des liens…") : t("Obtenir les liens de téléchargement")}
           </Button>
         </form>
       )}
@@ -167,9 +169,9 @@ function LigneExport({ e }: { e: ExportReel }) {
           {etat.liens.map((l) => (
             <li key={l.url} className="text-body-sm">
               <a href={l.url} className="font-semibold text-secondary underline" rel="noreferrer">
-                {l.libelle}
+                {t(l.libelle)}
               </a>
-              {l.expire && <span className="ml-2 text-caption text-on-surface-variant">valable jusqu’à {l.expire}</span>}
+              {l.expire && <span className="ml-2 text-caption text-on-surface-variant">{t("valable jusqu’à {expire}", { expire: l.expire })}</span>}
             </li>
           ))}
         </ul>
@@ -185,14 +187,15 @@ function LigneExport({ e }: { e: ExportReel }) {
 
 /** Espace de stockage de l’organisation : volume, objets par dossier, taille maximale d’un dépôt. */
 export function StockageOrganisation({ stockage }: { stockage: NonNullable<ExportsReels["stockage"]> }) {
+  const t = useT();
   return (
     <section className={CARTE}>
-      <CardHeader icon="cloud" title="Stockage de l’organisation" subtitle="Espace dédié et cloisonné : vos fichiers ne sont jamais mêlés à ceux d’un autre client." />
+      <CardHeader icon="cloud" title={t("Stockage de l’organisation")} subtitle={t("Espace dédié et cloisonné : vos fichiers ne sont jamais mêlés à ceux d’un autre client.")} />
       <dl className="grid grid-cols-3 gap-space-md">
         {[
-          ["Fichiers", String(stockage.objets)],
-          ["Volume utilisé", stockage.volume],
-          ["Taille max. d’un dépôt", stockage.maxDepot],
+          [t("Fichiers"), String(stockage.objets)],
+          [t("Volume utilisé"), stockage.volume],
+          [t("Taille max. d’un dépôt"), stockage.maxDepot],
         ].map(([k, v]) => (
           <div key={k} className="rounded-lg bg-surface-container-low px-space-md py-space-sm">
             <dt className="text-mini text-on-surface-variant">{k}</dt>
@@ -206,7 +209,7 @@ export function StockageOrganisation({ stockage }: { stockage: NonNullable<Expor
             <li key={d.prefixe} className="flex justify-between gap-space-md py-space-xs">
               <span className="flex items-center gap-space-xs text-on-surface">
                 <Icon name="folder" size="sm" className="text-on-surface-variant" />
-                {d.prefixe === "preuves" ? "Preuves" : d.prefixe}
+                {d.prefixe === "preuves" ? t("Preuves") : d.prefixe}
               </span>
               <span className="text-on-surface-variant tabular">
                 {d.objets} fichier{d.objets > 1 ? "s" : ""} · {d.volume}

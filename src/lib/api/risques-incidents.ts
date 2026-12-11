@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { modeApi } from "@/lib/server/backend";
-import { getRegistreIncidentsReel } from "./risques-incidents-reels";
+import { getActionsIncident, getRegistreIncidentsReel } from "./risques-incidents-reels";
 import { entitesFiltre, proprietairesRisques, risques } from "@/mocks/data/risques";
 import { appetencePertesAnnuelle, categoriesBale, incidents } from "@/mocks/data/risques-incidents";
 import type { IncidentDetaille, RegistreIncidents } from "@/types/risques-incidents";
@@ -53,4 +53,13 @@ async function getRegistreIncidentsMock(): Promise<RegistreIncidents> {
       delaiDetectionMoyen: arrondi(liste.reduce((t, i) => t + jours(i.detection) - jours(i.survenance), 0) / liste.length),
     },
   };
+}
+
+/** Page d’un incident : l’incident (par référence ou identifiant), les listes de son suivi et ses actions rattachées. */
+export async function getDetailIncident(id: string) {
+  const registre = await getRegistreIncidents();
+  const incident = registre.incidents.find((i) => i.id === id || i.api?.id === id);
+  if (!incident) return null;
+  const actions = incident.api ? await getActionsIncident(incident.api.actions) : [];
+  return { incident, suivi: registre.suivi ?? null, actions };
 }

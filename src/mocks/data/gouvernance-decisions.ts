@@ -44,9 +44,9 @@ const SEANCES: SeanceOrigine[] = [
   { reference: "CA-2025-S1", instance: "ca", titre: titreSeance("CA-2025-S1", ""), date: "2025-03-15" },
   { reference: "CAC-2025-02", instance: "audit", titre: titreSeance("CAC-2025-02", ""), date: "2025-02-28" },
   { reference: "CR-2025-01", instance: "risques", titre: titreSeance("CR-2025-01", ""), date: "2025-01-10" },
-  { reference: "CA-2024-S4", instance: "ca", titre: "Conseil d'Administration — Session Ordinaire T4 2024", date: "2024-12-15" },
-  { reference: "CAC-2024-04", instance: "audit", titre: "Comité d'Audit et de Conformité — Séance T4 2024", date: "2024-11-28" },
-  { reference: "CR-2024-03", instance: "risques", titre: "Comité des Risques — Séance T3 2024", date: "2024-09-26" },
+  { reference: "CA-2024-S4", instance: "ca", titre: "Conseil d'Administration · Session Ordinaire T4 2024", date: "2024-12-15" },
+  { reference: "CAC-2024-04", instance: "audit", titre: "Comité d'Audit et de Conformité · Séance T4 2024", date: "2024-11-28" },
+  { reference: "CR-2024-03", instance: "risques", titre: "Comité des Risques · Séance T3 2024", date: "2024-09-26" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -98,14 +98,14 @@ type Base = {
 const decision = (d: Base): Decision => d;
 
 /* ------------------------------------------------------------------ */
-/* Registre — 18 décisions et mandats (6 séances, sept. 2024 → mars 2025) */
+/* Registre, 18 décisions et mandats (6 séances, sept. 2024 → mars 2025) */
 /* ------------------------------------------------------------------ */
 
 const D01 = decisionSeance("CA-2025-S1", "D-2025-01");
 const D02 = decisionSeance("CA-2025-S1", "D-2025-02");
 
 const DECISIONS: Decision[] = [
-  /* --- CA-2025-S1 — 15/03/2025 --- */
+  /* --- CA-2025-S1, 15/03/2025 --- */
   decision({
     reference: D01.reference,
     intitule: D01.titre,
@@ -193,7 +193,7 @@ const DECISIONS: Decision[] = [
     liens: liens([], [], ["POL-GOV-01"]),
   }),
 
-  /* --- CAC-2025-02 — 28/02/2025 --- */
+  /* --- CAC-2025-02, 28/02/2025 --- */
   decision({
     reference: "DCAC-2025-01",
     intitule: "Renforcement des effectifs de l'audit interne à la suite du bilan 2024",
@@ -277,7 +277,7 @@ const DECISIONS: Decision[] = [
     liens: liens(["ACT-LCB-014"], ["R-087"], ["POL-ETH-01", "POL-ETH-05"]),
   }),
 
-  /* --- CR-2025-01 — 10/01/2025 --- */
+  /* --- CR-2025-01, 10/01/2025 --- */
   decision({
     reference: "DCR-2025-01",
     intitule: "Validation de la cartographie des risques résiduels T4 2024",
@@ -298,7 +298,7 @@ const DECISIONS: Decision[] = [
   }),
   decision({
     reference: "DCR-2025-02",
-    intitule: "Plan de retour sous le seuil d'appétence — cyber-résilience du core banking",
+    intitule: "Plan de retour sous le seuil d'appétence · cyber-résilience du core banking",
     type: "mandat",
     seance: "CR-2025-01",
     porteur: "Sécurité des SI (CISO)",
@@ -341,7 +341,7 @@ const DECISIONS: Decision[] = [
     liens: liens(["ACT-RSK-022"], ["R-119"], ["POL-RISK-03", "POL-RISK-01"]),
   }),
 
-  /* --- CA-2024-S4 — 15/12/2024 --- */
+  /* --- CA-2024-S4, 15/12/2024 --- */
   decision({
     reference: "D-2024-14",
     intitule: "Approbation du budget 2025 et du plan stratégique 2025-2027",
@@ -398,7 +398,7 @@ const DECISIONS: Decision[] = [
   }),
   decision({
     reference: "D-2024-17",
-    intitule: "Renouvellement du mandat du commissaire aux comptes — recommandation à l'AGO",
+    intitule: "Renouvellement du mandat du commissaire aux comptes · recommandation à l'AGO",
     type: "recommandation",
     seance: "CA-2024-S4",
     porteur: "Secrétariat Général du Conseil",
@@ -415,7 +415,7 @@ const DECISIONS: Decision[] = [
     liens: liens([], [], ["POL-GOV-02"]),
   }),
 
-  /* --- CAC-2024-04 — 28/11/2024 --- */
+  /* --- CAC-2024-04, 28/11/2024 --- */
   decision({
     reference: "DCAC-2024-07",
     intitule: "Approbation de la Charte de l'Audit Interne v2.4",
@@ -457,7 +457,7 @@ const DECISIONS: Decision[] = [
     liens: liens(["ACT-SEC-037"], ["R-134"], ["POL-SEC-02"]),
   }),
 
-  /* --- CR-2024-03 — 26/09/2024 --- */
+  /* --- CR-2024-03, 26/09/2024 --- */
   decision({
     reference: "DCR-2024-05",
     intitule: "Approbation de la Politique de Gestion du Risque de Liquidité v2.3",

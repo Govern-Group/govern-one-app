@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import type { Devise, Entite } from "@/types/administration-entites";
 import { Interrupteur } from "../interrupteur";
 import { CARTE, DEVISES, FUSEAUX, RESIDENCES, SURTITRE, formatNombre } from "./constantes";
+import { useT } from "@/i18n/client";
 
 const BLOC = "flex min-w-0 flex-col gap-space-md rounded-lg border border-outline-variant/50 p-space-lg";
 
@@ -45,7 +46,8 @@ function ChampUnite({ id, unite, children }: { id: string; unite: string; childr
 }
 
 /** Paramètres propres à l'entité : localisation, seuils, SSO et isolation des données. « Annuler » rétablit les valeurs enregistrées. */
-export function ParametresEntite({ entite }: { entite: Entite }) {
+export function ParametresEntite({ entite, integre }: { entite: Entite; integre?: boolean }) {
+  const t = useT();
   const toast = useToast();
   const p = entite.parametres;
   const [version, setVersion] = useState(0);
@@ -59,7 +61,7 @@ export function ParametresEntite({ entite }: { entite: Entite }) {
     setDevise(p.devise);
     setModeSso(p.sso.mode);
     setErreurs([]);
-    toast({ title: "Modifications annulées", description: `Paramètres enregistrés de ${entite.nom} rétablis.`, tone: "info" });
+    toast({ title: t("Modifications annulées"), description: t("Paramètres enregistrés de {nom} rétablis.", { nom: entite.nom }), tone: "info" });
   };
 
   const enregistrer = (e: FormEvent<HTMLFormElement>) => {
@@ -71,47 +73,44 @@ export function ParametresEntite({ entite }: { entite: Entite }) {
     });
     setErreurs(invalides.map((s) => s.id));
     if (invalides.length > 0) {
-      toast({ title: "Seuils invalides", description: "Saisissez un montant entier strictement positif.", tone: "warning" });
+      toast({ title: t("Seuils invalides"), description: t("Saisissez un montant entier strictement positif."), tone: "warning" });
       return;
     }
-    toast({
-      title: "Paramètres de l'entité enregistrés",
-      description: `${entite.nom} — modification journalisée et soumise à la double validation du RCCI Groupe.`,
-    });
+    toast({ title: t("Paramètres de l'entité enregistrés"), description: t("{nom} · modification journalisée et soumise à la double validation du RCCI Groupe.", { nom: entite.nom }) });
   };
 
   return (
-    <form key={prefixe} onSubmit={enregistrer} aria-label={`Paramètres — ${entite.nom}`} className={cn(CARTE, "flex flex-col gap-space-lg")}>
+    <form key={prefixe} onSubmit={enregistrer} aria-label={t("Paramètres · {nom}", { nom: entite.nom })} className={cn(!integre && CARTE, "flex flex-col gap-space-lg")}>
       <div className="flex flex-col justify-between gap-space-sm md:flex-row md:items-start">
         <div className="flex flex-col gap-space-xs">
-          <span className={SURTITRE}>Paramètres de l&apos;entité</span>
-          <h2 className="font-headline-sm text-headline-sm text-on-surface">{entite.nomCourt}</h2>
+          <span className={SURTITRE}>{t("Paramètres de l'entité")}</span>
+          {!integre && <h2 className="font-headline-sm text-headline-sm text-on-surface">{entite.nomCourt}</h2>}
         </div>
         <Badge tone="outline" size="xs" icon="history" className="self-start">
-          Revue le {entite.derniereRevue}
+          {t("Revue le {derniereRevue}", { derniereRevue: entite.derniereRevue })}
         </Badge>
       </div>
 
       <div className="grid grid-cols-1 gap-space-lg lg:grid-cols-2">
         <fieldset className={BLOC}>
-          <TitreBloc icone="schedule" titre="Localisation & devise" aide="Horodatage des preuves, échéances et devise de reporting prudentiel." />
-          <Field label="Fuseau horaire" htmlFor={`${prefixe}-fuseau`}>
+          <TitreBloc icone="schedule" titre={t("Localisation & devise")} aide={t("Horodatage des preuves, échéances et devise de reporting prudentiel.")} />
+          <Field label={t("Fuseau horaire")} htmlFor={`${prefixe}-fuseau`}>
             <Select id={`${prefixe}-fuseau`} name="fuseau" defaultValue={p.fuseau} options={FUSEAUX} />
           </Field>
-          <Field label="Devise de l'entité" htmlFor={`${prefixe}-devise`} hint={entite.parent ? "Conversion en XOF pour la consolidation Groupe." : "Devise de consolidation du Groupe."}>
+          <Field label={t("Devise de l'entité")} htmlFor={`${prefixe}-devise`} hint={entite.parent ? t("Conversion en XOF pour la consolidation Groupe.") : t("Devise de consolidation du Groupe.")}>
             <Select id={`${prefixe}-devise`} name="devise" value={devise} onChange={(e) => setDevise(e.target.value as Devise)} options={DEVISES} />
           </Field>
         </fieldset>
 
         <fieldset className={BLOC}>
-          <TitreBloc icone="tune" titre="Seuils d'alerte" aide="Déclenchent les escalades et déclarations réglementaires de l'entité." />
+          <TitreBloc icone="tune" titre={t("Seuils d'alerte")} aide={t("Déclenchent les escalades et déclarations réglementaires de l'entité.")} />
           {p.seuils.map((s) => {
             const id = `${prefixe}-seuil-${s.id}`;
             const invalide = erreurs.includes(s.id);
             return (
-              <Field key={s.id} label={s.libelle} htmlFor={id} error={invalide ? "Montant entier strictement positif attendu." : undefined}>
+              <Field key={s.id} label={t(s.libelle)} htmlFor={id} error={invalide ? t("Montant entier strictement positif attendu.") : undefined}>
                 <ChampUnite id={id} unite={s.unite.startsWith("/") ? s.unite : devise}>
-                  <Input id={id} name={`seuil-${s.id}`} inputMode="numeric" defaultValue={formatNombre(s.valeur)} invalid={invalide} title={s.aide} className="pr-14 text-right font-mono tabular" />
+                  <Input id={id} name={`seuil-${s.id}`} inputMode="numeric" defaultValue={formatNombre(s.valeur)} invalid={invalide} title={t(s.aide)} className="pr-14 text-right font-mono tabular" />
                 </ChampUnite>
               </Field>
             );
@@ -119,12 +118,12 @@ export function ParametresEntite({ entite }: { entite: Entite }) {
         </fieldset>
 
         <fieldset className={BLOC}>
-          <TitreBloc icone="hub" titre="SSO de l'entité" aide="Fédération d'identité et provisionnement des comptes de l'entité." />
-          <div role="radiogroup" aria-label="Mode d'authentification" className="grid grid-cols-2 gap-1 rounded-lg bg-surface-container-low p-1">
+          <TitreBloc icone="hub" titre={t("SSO de l'entité")} aide={t("Fédération d'identité et provisionnement des comptes de l'entité.")} />
+          <div role="radiogroup" aria-label={t("Mode d'authentification")} className="grid grid-cols-2 gap-1 rounded-lg bg-surface-container-low p-1">
             {(
               [
-                { valeur: "herite", libelle: "Hérité du Groupe" },
-                { valeur: "dedie", libelle: "IdP dédié" },
+                { valeur: "herite", libelle: t("Hérité du Groupe") },
+                { valeur: "dedie", libelle: t("IdP dédié") },
               ] as const
             ).map((m) => (
               <button
@@ -138,57 +137,57 @@ export function ParametresEntite({ entite }: { entite: Entite }) {
                   modeSso === m.valeur ? "bg-surface-container-lowest text-primary shadow-xs" : "text-on-surface-variant hover:text-on-surface",
                 )}
               >
-                {m.libelle}
+                {t(m.libelle)}
               </button>
             ))}
           </div>
-          <Field label="Fournisseur d'identité" htmlFor={`${prefixe}-idp`}>
+          <Field label={t("Fournisseur d'identité")} htmlFor={`${prefixe}-idp`}>
             <Input
               key={modeSso}
               id={`${prefixe}-idp`}
               name="idp"
               defaultValue={modeSso === p.sso.mode ? p.sso.fournisseur : modeSso === "herite" ? "Azure AD Groupe (SAML 2.0)" : ""}
-              placeholder="Ex. Okta Filiale (SAML 2.0)"
+              placeholder={t("Ex. Okta Filiale (SAML 2.0)")}
               disabled={modeSso === "herite"}
             />
           </Field>
-          <Field label="Domaine de messagerie autorisé" htmlFor={`${prefixe}-domaine`}>
+          <Field label={t("Domaine de messagerie autorisé")} htmlFor={`${prefixe}-domaine`}>
             <Input id={`${prefixe}-domaine`} name="domaine" icon="alternate_email" defaultValue={p.sso.domaine} />
           </Field>
-          <LigneBascule id={`${prefixe}-scim`} titre="Provisionnement SCIM 2.0" detail={`Dernière synchronisation :${p.sso.derniereSynchro}`} defaultChecked={p.sso.scim} />
+          <LigneBascule
+            id={`${prefixe}-scim`}
+            titre={t("Provisionnement SCIM 2.0")}
+            detail={t("Dernière synchronisation :{derniereSynchro}", { derniereSynchro: p.sso.derniereSynchro })}
+            defaultChecked={p.sso.scim}
+          />
           <Button
             type="button"
             variant="secondary"
             size="sm"
             icon="network_ping"
             className="self-start"
-            onClick={() =>
-              toast({
-                title: "Liaison SSO opérationnelle",
-                description: `${modeSso === "herite" ? "Azure AD Groupe" : p.sso.fournisseur} — assertion reçue pour @${p.sso.domaine}.`,
-              })
-            }
+            onClick={() => toast({ title: "Liaison SSO opérationnelle", description: `${modeSso === "herite" ? "Azure AD Groupe" : p.sso.fournisseur} · assertion reçue pour @${p.sso.domaine}.` })}
           >
-            Tester la liaison
+            {t("Tester la liaison")}
           </Button>
         </fieldset>
 
         <fieldset className={BLOC}>
-          <TitreBloc icone="shield_lock" titre="Isolation des données" aide="Cloisonnement entre entités et secret bancaire (périmètre de visibilité)." />
+          <TitreBloc icone="shield_lock" titre={t("Isolation des données")} aide={t("Cloisonnement entre entités et secret bancaire (périmètre de visibilité).")} />
           <LigneBascule
             id={`${prefixe}-cloisonnement`}
-            titre="Cloisonnement strict"
-            detail="Les utilisateurs des autres entités ne voient aucune donnée nominative."
+            titre={t("Cloisonnement strict")}
+            detail={t("Les utilisateurs des autres entités ne voient aucune donnée nominative.")}
             defaultChecked={p.isolation.cloisonnementStrict}
           />
           <LigneBascule
             id={`${prefixe}-consolidation`}
-            titre="Remontée vers la consolidation"
-            detail="Indicateurs agrégés transmis au cockpit Groupe."
+            titre={t("Remontée vers la consolidation")}
+            detail={t("Indicateurs agrégés transmis au cockpit Groupe.")}
             defaultChecked={p.isolation.remonteeConsolidation}
           />
-          <LigneBascule id={`${prefixe}-cle`} titre="Clé de chiffrement dédiée (BYOK)" detail="Clé maîtresse propre à l'entité, stockée en HSM." defaultChecked={p.isolation.cleDediee} />
-          <Field label="Résidence des données" htmlFor={`${prefixe}-residence`}>
+          <LigneBascule id={`${prefixe}-cle`} titre={t("Clé de chiffrement dédiée (BYOK)")} detail={t("Clé maîtresse propre à l'entité, stockée en HSM.")} defaultChecked={p.isolation.cleDediee} />
+          <Field label={t("Résidence des données")} htmlFor={`${prefixe}-residence`}>
             <Select id={`${prefixe}-residence`} name="residence" defaultValue={p.isolation.residence} options={RESIDENCES} />
           </Field>
         </fieldset>
@@ -197,14 +196,14 @@ export function ParametresEntite({ entite }: { entite: Entite }) {
       <div className="flex flex-col-reverse items-stretch justify-between gap-space-sm border-t border-outline-variant/40 pt-space-md sm:flex-row sm:items-center">
         <p className="flex items-center gap-1 font-caption text-caption text-on-surface-variant">
           <span className="material-symbols-outlined text-icon-sm text-primary-container">gavel</span>
-          Toute modification est journalisée (piste d&apos;audit BCEAO) et exige une double validation.
+          {t("Toute modification est journalisée (piste d'audit BCEAO) et exige une double validation.")}
         </p>
         <div className="flex shrink-0 items-center justify-end gap-space-sm">
           <Button type="button" variant="ghost" onClick={annuler}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button type="submit" icon="save">
-            Enregistrer
+            {t("Enregistrer")}
           </Button>
         </div>
       </div>

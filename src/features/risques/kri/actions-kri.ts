@@ -209,3 +209,20 @@ export async function supprimerKri(etat: EtatKri, form: FormData): Promise<EtatK
     return echec(e, etat.envoi);
   }
 }
+
+/** Refuse la version de seuils en attente (`kri-thresholds.<id>`), avec un motif de 10 à 500 caractères. */
+export async function refuserSeuilsKri(etat: EtatKri, form: FormData): Promise<EtatKri> {
+  const key = `kri-thresholds.${champ(form, "kriId")}`;
+  const reason = champ(form, "motif");
+  if (reason.length < 10) return { erreur: "Indiquez le motif du refus (10 caractères au moins).", envoi: etat.envoi };
+  try {
+    const versions = await api("GET /parameter-sets/{key}/versions", { params: { key } });
+    const attente = versions.find((v) => v.status === "draft" || v.status === "awaiting-approval");
+    if (!attente) return { erreur: "Aucune version de seuils n’attend d’approbation.", envoi: etat.envoi };
+    await api("POST /parameter-sets/{key}/versions/{version}/reject", { params: { key, version: attente.version }, body: { reason } });
+    rafraichir();
+    return { ok: "Seuils refusés : leur auteur peut proposer une nouvelle version.", envoi: (etat.envoi ?? 0) + 1 };
+  } catch (e) {
+    return echec(e, etat.envoi);
+  }
+}

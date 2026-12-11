@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { memoriserLangue } from "./langue";
 
 /**
  * Session côté serveur : le jeton de l'API n'est jamais exposé au navigateur
@@ -58,6 +59,15 @@ export async function ouvrirSession(session: Session) {
   const jar = await cookies();
   jar.set(COOKIE_SESSION, encoder(session), options(restant));
   jar.delete(COOKIE_ETAPE);
+  // Langue du compte (choisie, ou héritée de l’organisation) : les pages sont ensuite servies dans cette langue.
+  try {
+    const { api } = await import("./backend");
+    const r = (await api("GET /preferences/language", { authentifie: false, headers: { Authorization: `Bearer ${session.token}`, "X-TENANT-ID": session.tenantId } })) as unknown;
+    const o = (r ?? {}) as Record<string, unknown>;
+    await memoriserLangue(o.language ?? o.effective ?? o.lang);
+  } catch {
+    /* langue du navigateur à défaut */
+  }
 }
 
 export async function fermerSession() {

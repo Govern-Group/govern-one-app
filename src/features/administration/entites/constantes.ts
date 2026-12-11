@@ -3,7 +3,7 @@ import type { Devise, EtatPackEntite, StatutConsolidation } from "@/types/admini
 import type { FilialeId } from "@/types/commun";
 
 /** Carte de premier niveau des écrans d'administration. */
-export const CARTE = "rounded-xl bg-surface-container-lowest p-space-xl shadow-xs";
+export const CARTE = "rounded-xl border border-line bg-surface-container-lowest p-space-xl shadow-hairline";
 export const SURTITRE = "font-label-md text-mini font-semibold tracking-wider text-on-surface-variant uppercase";
 
 export const CONSOLIDATION: Record<StatutConsolidation, { ton: BadgeTone; icone: string; point: string }> = {
@@ -20,9 +20,9 @@ export const ETAT_PACK: Record<EtatPackEntite, { libelle: string; ton: BadgeTone
 };
 
 export const DEVISES: { value: Devise; label: string }[] = [
-  { value: "XOF", label: "XOF — Franc CFA (BCEAO)" },
-  { value: "XAF", label: "XAF — Franc CFA (BEAC)" },
-  { value: "EUR", label: "EUR — Euro" },
+  { value: "XOF", label: "XOF · Franc CFA (BCEAO)" },
+  { value: "XAF", label: "XAF · Franc CFA (BEAC)" },
+  { value: "EUR", label: "EUR · Euro" },
 ];
 
 export const FUSEAUX = [
@@ -32,16 +32,10 @@ export const FUSEAUX = [
   { value: "Europe/Paris", label: "Europe/Paris (UTC+1 / UTC+2)" },
 ];
 
-export const RESIDENCES = ["Dakar — souverain (UEMOA)", "Abidjan — souverain (UEMOA)", "Douala — souverain (CEMAC)", "Paris — SecNumCloud (UE)"];
+export const RESIDENCES = ["Dakar · souverain (UEMOA)", "Abidjan · souverain (UEMOA)", "Douala · souverain (CEMAC)", "Paris · SecNumCloud (UE)"];
 
 /** Libellé court d'une entité (colonnes de matrice, barres). */
-export const CODE_ENTITE: Record<FilialeId, string> = {
-  groupe: "Holding",
-  senegal: "Sénégal",
-  "cote-ivoire": "Côte d'Ivoire",
-  cameroun: "Cameroun",
-  paris: "Paris",
-};
+export const CODE_ENTITE: Record<FilialeId, string> = { groupe: "Holding", senegal: "Sénégal", "cote-ivoire": "Côte d'Ivoire", cameroun: "Cameroun", paris: "Paris" };
 
 /** Couleur de série d'une entité (répartition des utilisateurs). */
 export const COULEUR_ENTITE: Record<FilialeId, string> = {

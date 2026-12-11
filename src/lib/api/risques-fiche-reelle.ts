@@ -43,6 +43,10 @@ export type ComplementsFiche = {
     obligations: { value: string; label: string }[];
   };
   enAttente: CotationEnAttente | null;
+  /** Cotations proposées par une migration de méthode, à confirmer. */
+  proposees: { id: string; inherent: string; residuel: string; le: string; critique: boolean }[];
+  /** Cotation officielle portant un montant (reconvertible). */
+  montantOfficiel: { id: string; montant: string; reconversion: string } | null;
   signaux: SignalRisque[];
   liens: LienRisque[];
   appetence: { libelle: string; statut: string; seuil: string; depassement: boolean };
@@ -62,18 +66,25 @@ export async function getComplementsFiche(id: string): Promise<ComplementsFiche>
     api("GET /users").catch(() => [] as UserView[]),
     (api("GET /regulatory/obligations") as Promise<unknown>).catch(() => null) as Promise<Brut | null>,
   ]);
-  const nom = (uid: unknown) => utilisateurs.find((u) => u._id === texte(uid))?.name ?? "—";
+  const nom = (uid: unknown) => utilisateurs.find((u) => u._id === texte(uid))?.name ?? "–";
   const moiId = utilisateurs.find((u) => u.email === moi.email)?._id ?? "";
   const listeObligations = (Array.isArray(obligations?.obligations) ? obligations.obligations : []) as Brut[];
   const titreObligation = (cle: string) => {
     const o = listeObligations.find((x) => texte(x.key) === cle);
-    return o ? `${texte(o.article)} — ${texte(o.title)}` : cle;
+    return o ? `${texte(o.article)} · ${texte(o.title)}` : cle;
   };
   const couple = (c: unknown) => {
     const x = (c ?? {}) as Brut;
     return `${x.likelihood}×${x.impact} ${NIVEAU[texte(x.level)] ?? ""}`.trim();
   };
   const attente = cotations.find((c) => c.status === "pending");
+  const officielle = cotations.find((c) => c.official === true && c.amount !== null && c.amount !== undefined);
+  const montant = (v: unknown) => {
+    const a = (v ?? null) as Brut | number | null;
+    if (typeof a === "number") return a.toLocaleString("fr-FR");
+    if (a && typeof a.value === "number") return `${a.value.toLocaleString("fr-FR")} ${texte(a.currency)}`.trim();
+    return "";
+  };
   const seuil = (appetence?.threshold ?? null) as Brut | number | null;
 
   return {
@@ -98,7 +109,7 @@ export async function getComplementsFiche(id: string): Promise<ComplementsFiche>
       proprietaires: utilisateurs.filter((u) => u.status === "active").map((u) => ({ value: u._id, label: u.name })),
       obligations: listeObligations
         .filter((o) => !liens.some((l) => texte(l.targetId) === texte(o.key)))
-        .map((o) => ({ value: texte(o.key), label: `${texte(o.article)} — ${texte(o.title)} (${texte((o.pack as Brut | undefined)?.key)})` })),
+        .map((o) => ({ value: texte(o.key), label: `${texte(o.article)} · ${texte(o.title)} (${texte((o.pack as Brut | undefined)?.key)})` })),
     },
     enAttente: attente
       ? {
@@ -112,6 +123,16 @@ export async function getComplementsFiche(id: string): Promise<ComplementsFiche>
           moi: texte(attente.createdBy) === moiId,
         }
       : null,
+    proposees: cotations
+      .filter((c) => texte(c.migrationId) && c.official !== true && !["validated", "refused", "withdrawn", "superseded"].includes(texte(c.status)))
+      .map((c) => ({
+        id: texte(c.id ?? c._id),
+        inherent: couple(c.inherent),
+        residuel: couple(c.residual),
+        le: dateHeure(c.createdAt),
+        critique: texte((c.inherent as Brut | undefined)?.level) === "critical" || texte((c.residual as Brut | undefined)?.level) === "critical",
+      })),
+    montantOfficiel: officielle ? { id: texte(officielle.id ?? officielle._id), montant: montant(officielle.amount), reconversion: texte(officielle.restateReason) } : null,
     signaux: signaux
       .filter((s) => s.status === "open")
       .map((s) => {

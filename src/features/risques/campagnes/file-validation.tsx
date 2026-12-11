@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import type { ProprietaireRisque, TendanceRisque } from "@/types/risques";
 import type { RevueRisque } from "@/types/risques-campagnes";
 import { BoutonReinitialiser, ChampRecherche, ENTETE_TABLEAU, Initiales, ListeDeroulante } from "../filtres-vue";
+import { useT } from "@/i18n/client";
 
 type Decision = "validee" | "renvoyee";
 type Vue = "a-valider" | "toutes";
@@ -21,6 +22,7 @@ const PAS = 20;
 
 /** File de validation de 2nde ligne et liste complète des revues de la campagne. */
 export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[]; proprietaires: ProprietaireRisque[] }) {
+  const trad = useT();
   const toast = useToast();
   const [vue, setVue] = useState<Vue>("a-valider");
   const [recherche, setRecherche] = useState("");
@@ -44,13 +46,13 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
     setDecisions((x) => ({ ...x, [r.risqueId]: d }));
     toast(
       d === "validee"
-        ? { title: `Revue de ${r.risqueId} validée`, description: `Cotation ${r.score}/25 figée pour la campagne T1 2025.` }
-        : { title: `Revue de ${r.risqueId} renvoyée`, description: `${r.proprietaire.nom} est invité à compléter son argumentaire.`, tone: "warning" },
+        ? { title: trad("Revue de {risqueId} validée", { risqueId: r.risqueId }), description: trad("Cotation {score}/25 figée pour la campagne T1 2025.", { score: r.score }) }
+        : { title: trad("Revue de {risqueId} renvoyée", { risqueId: r.risqueId }), description: trad("{nom} est invité à compléter son argumentaire.", { nom: r.proprietaire.nom }), tone: "warning" },
     );
   };
   const toutValider = () => {
     setDecisions((x) => ({ ...x, ...Object.fromEntries(enAttente.map((r) => [r.risqueId, "validee" as const])) }));
-    toast({ title: `${enAttente.length} revues validées`, description: "La campagne est prête pour la présentation au Comité des Risques du 27/03/2025." });
+    toast({ title: trad("{length} revues validées", { length: enAttente.length }), description: trad("La campagne est prête pour la présentation au Comité des Risques du 27/03/2025.") });
   };
 
   const onglet = (id: Vue, libelle: string, nombre: number) => (
@@ -76,21 +78,21 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
       <div className="space-y-space-md border-b border-outline-variant/40 p-space-xl">
         <div className="flex flex-wrap items-center justify-between gap-space-md">
           <div>
-            <h2 className="font-headline-sm text-headline-sm font-semibold text-primary">Revues des propriétaires</h2>
-            <p className="mt-0.5 font-caption text-caption text-on-surface-variant">Challenge de la cotation résiduelle proposée et validation par la Direction des Risques (2nde ligne).</p>
+            <h2 className="font-headline-sm text-headline-sm font-semibold text-primary">{trad("Revues des propriétaires")}</h2>
+            <p className="mt-0.5 font-caption text-caption text-on-surface-variant">{trad("Challenge de la cotation résiduelle proposée et validation par la Direction des Risques (2nde ligne).")}</p>
           </div>
           <div className="flex items-center gap-space-xs rounded-lg border border-outline-variant/40 p-1">
-            {onglet("a-valider", "À valider", enAttente.length)}
-            {onglet("toutes", "Toutes les revues", revues.length)}
+            {onglet("a-valider", trad("À valider"), enAttente.length)}
+            {onglet("toutes", trad("Toutes les revues"), revues.length)}
           </div>
         </div>
         <div className="grid grid-cols-1 items-center gap-space-sm md:grid-cols-12">
           <div className="md:col-span-6">
-            <ChampRecherche label="Rechercher une revue" placeholder="Rechercher par risque, libellé, propriétaire..." value={recherche} onChange={setRecherche} />
+            <ChampRecherche label={trad("Rechercher une revue")} placeholder={trad("Rechercher par risque, libellé, propriétaire...")} value={recherche} onChange={setRecherche} />
           </div>
           <div className="md:col-span-3">
-            <ListeDeroulante label="Propriétaire" value={proprietaire} onChange={setProprietaire}>
-              <option value="">Tous propriétaires</option>
+            <ListeDeroulante label={trad("Propriétaire")} value={proprietaire} onChange={setProprietaire}>
+              <option value="">{trad("Tous propriétaires")}</option>
               {proprietaires.map((p) => (
                 <option key={p.utilisateurId} value={p.utilisateurId}>
                   {p.libelleFiltre}
@@ -108,7 +110,7 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
             {enAttente.length > 0 && (
               <button type="button" onClick={toutValider} className="flex items-center gap-1 font-semibold text-primary hover:underline">
                 <span className="material-symbols-outlined text-icon-xs">done_all</span>
-                Tout valider
+                {trad("Tout valider")}
               </button>
             )}
           </div>
@@ -119,22 +121,22 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
           <thead>
             <tr className={ENTETE_TABLEAU}>
               <th className="w-20 px-4" scope="col">
-                Risque
+                {trad("Risque")}
               </th>
               <th className="min-w-72 px-3" scope="col">
-                Libellé &amp; commentaire du propriétaire
+                {trad("Libellé & commentaire du propriétaire")}
               </th>
               <th className="min-w-40 px-3" scope="col">
-                Propriétaire
+                {trad("Propriétaire")}
               </th>
               <th className="min-w-36 px-3" scope="col">
-                Cotation proposée
+                {trad("Cotation proposée")}
               </th>
               <th className="min-w-24 px-3" scope="col">
-                Soumise le
+                {trad("Soumise le")}
               </th>
               <th className="min-w-48 px-3 text-right" scope="col">
-                Décision
+                {trad("Décision")}
               </th>
             </tr>
           </thead>
@@ -142,7 +144,7 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
             {visibles.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-4 py-space-xl text-center font-caption text-caption text-outline">
-                  {vue === "a-valider" && !recherche && !proprietaire ? "Toutes les revues de la campagne sont validées." : "Aucune revue ne correspond aux filtres sélectionnés."}
+                  {vue === "a-valider" && !recherche && !proprietaire ? trad("Toutes les revues de la campagne sont validées.") : trad("Aucune revue ne correspond aux filtres sélectionnés.")}
                 </td>
               </tr>
             )}
@@ -158,7 +160,7 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
                   </td>
                   <td className="px-3 py-3">
                     <Link href={`/risques/${r.risqueId}`} className="font-label-md text-label-md font-semibold text-on-surface hover:text-primary">
-                      {r.libelle}
+                      {trad(r.libelle)}
                     </Link>
                     <div className="mt-0.5 line-clamp-1 font-caption text-caption text-outline">{r.commentaire}</div>
                   </td>
@@ -175,18 +177,18 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
                     <RiskChip niveau={r.niveau} score={r.score} size="sm" />
                     <div className={cn("mt-1 flex items-center gap-0.5 font-caption text-caption", t.classe)}>
                       <span className="material-symbols-outlined text-icon-xs">{t.icone}</span>
-                      {t.libelle}
+                      {trad(t.libelle)}
                     </div>
                   </td>
                   <td className="px-3 font-caption text-caption text-on-surface-variant tabular">{r.dateRevue}</td>
                   <td className="px-3 text-right">
                     {decision === "renvoyee" ? (
                       <Badge tone="warning" icon="undo" size="sm">
-                        Renvoyée au propriétaire
+                        {trad("Renvoyée au propriétaire")}
                       </Badge>
                     ) : r.statut === "validee" || decision === "validee" ? (
                       <Badge tone="success" icon="verified" size="sm">
-                        Validée
+                        {trad("Validée")}
                       </Badge>
                     ) : (
                       <div className="flex justify-end gap-space-xs">
@@ -196,7 +198,7 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
                           className="flex h-8 items-center gap-1 rounded-md border border-outline-variant/70 px-space-sm font-label-sm text-label-sm text-on-surface-variant transition-colors hover:bg-surface-container"
                         >
                           <span className="material-symbols-outlined text-icon-sm">undo</span>
-                          Renvoyer
+                          {trad("Renvoyer")}
                         </button>
                         <button
                           type="button"
@@ -204,7 +206,7 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
                           className="flex h-8 items-center gap-1 rounded-md bg-primary-container px-space-sm font-label-sm text-label-sm font-semibold text-on-primary transition-colors hover:bg-primary"
                         >
                           <span className="material-symbols-outlined text-icon-sm">check</span>
-                          Valider
+                          {trad("Valider")}
                         </button>
                       </div>
                     )}
@@ -217,18 +219,16 @@ export function FileValidation({ revues, proprietaires }: { revues: RevueRisque[
       </div>
       {filtres.length > PAS && (
         <div className="flex items-center justify-between border-t border-outline-variant/30 px-space-xl py-space-md font-caption text-caption text-outline">
-          <span className="tabular">
-            {visibles.length} revues affichées sur {filtres.length}
-          </span>
+          <span className="tabular">{trad("{length} revues affichées sur {length_}", { length: visibles.length, length_: filtres.length })}</span>
           {visibles.length < filtres.length ? (
             <button type="button" onClick={() => setLimite((l) => l + PAS)} className="flex items-center gap-1 font-semibold text-secondary hover:underline">
               <span className="material-symbols-outlined text-icon-xs">expand_more</span>
-              Afficher {Math.min(PAS, filtres.length - visibles.length)} revues de plus
+              {trad("Afficher {v1} revues de plus", { v1: Math.min(PAS, filtres.length - visibles.length) })}
             </button>
           ) : (
             <button type="button" onClick={() => setLimite(PAS)} className="flex items-center gap-1 font-semibold text-secondary hover:underline">
               <span className="material-symbols-outlined text-icon-xs">expand_less</span>
-              Réduire la liste
+              {trad("Réduire la liste")}
             </button>
           )}
         </div>

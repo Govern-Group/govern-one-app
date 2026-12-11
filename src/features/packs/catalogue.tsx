@@ -6,6 +6,7 @@ import { EmptyState, Icon, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { DomainePack, JuridictionPack, MaturitePack, PackReglementaire, TypeActionPack, TypeStatutPack } from "@/types/packs";
 import { FichePack } from "./fiche-pack";
+import { useT } from "@/i18n/client";
 
 type Filtres = { juridiction: "all" | JuridictionPack; domaine: "all" | DomainePack; maturite: "all" | MaturitePack; statut: "all" | "active" | "available" | "premium" };
 
@@ -132,6 +133,7 @@ const BOUTON_ICONE = "h-9 rounded bg-surface-container-lowest px-3 text-label-sm
 
 /** Recherche, filtres, bascule grille / liste et tiroir de détail des packs. */
 export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
+  const trad = useT();
   const toast = useToast();
   const [vue, setVue] = useState<"grille" | "liste">("grille");
   const [recherche, setRecherche] = useState("");
@@ -162,7 +164,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
     const contenu = (
       <>
         <Icon name={pied.icone} size="sm" />
-        <span>{pied.libelle}</span>
+        <span>{trad(pied.libelle)}</span>
       </>
     );
     if (pack.action === "plan")
@@ -201,17 +203,17 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
                   e.currentTarget.blur();
                 }
               }}
-              aria-label="Rechercher un pack"
-              placeholder="Rechercher un pack, un texte officiel, un régulateur (ex: Circulaire 04-2021, DORA, Bâle III, CEMAC)..."
+              aria-label={trad("Rechercher un pack")}
+              placeholder={trad("Rechercher un pack, un texte officiel, un régulateur (ex: Circulaire 04-2021, DORA, Bâle III, CEMAC)...")}
               className="h-10 w-full rounded bg-surface-container-low pr-24 pl-10 text-body-md text-on-surface shadow-outline transition-all placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:outline-hidden"
             />
-            <span className="absolute top-1/2 right-3 -translate-y-1/2 rounded bg-surface-container px-1.5 py-0.5 text-caption text-on-surface-variant">Esc pour effacer</span>
+            <span className="absolute top-1/2 right-3 -translate-y-1/2 rounded bg-surface-container px-1.5 py-0.5 text-caption text-on-surface-variant">{trad("Esc pour effacer")}</span>
           </div>
           <div className="flex items-center gap-1 self-end rounded bg-surface-container-low p-1 shadow-outline lg:self-center">
             {(
               [
-                ["grille", "grid_view", "Grille", "Vue grille"],
-                ["liste", "table_rows", "Liste", "Vue tabulaire"],
+                ["grille", "grid_view", trad("Grille"), trad("Vue grille")],
+                ["liste", "table_rows", trad("Liste"), trad("Vue tabulaire")],
               ] as const
             ).map(([id, icone, libelle, titre]) => (
               <button
@@ -235,7 +237,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
           {OPTIONS.map((o) => (
             <div key={o.id} className="space-y-1">
               <label htmlFor={`filtre-${o.id}`} className="block text-caption font-medium tracking-wider text-on-surface-variant uppercase">
-                {o.libelle}
+                {trad(o.libelle)}
               </label>
               <div className="relative">
                 <select
@@ -264,8 +266,8 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
         <section className="rounded bg-surface-container-lowest shadow-outline">
           <EmptyState
             icon="search_off"
-            title="Aucun pack ne correspond à votre recherche"
-            description="Modifiez les filtres ou effacez la recherche pour afficher l'ensemble du catalogue."
+            title={trad("Aucun pack ne correspond à votre recherche")}
+            description={trad("Modifiez les filtres ou effacez la recherche pour afficher l'ensemble du catalogue.")}
             action={
               <button
                 type="button"
@@ -276,7 +278,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
                 }}
                 className="mt-space-xs text-label-sm font-semibold text-primary-container hover:underline"
               >
-                Afficher les 9 packs
+                {trad("Afficher les 9 packs")}
               </button>
             }
           />
@@ -294,18 +296,18 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
                       {pack.statut === "regulee" && <Icon name="lock" size="xs" />}
                       {pack.statutLibelle}
                     </span>
-                    <span className="flex h-6 items-center rounded bg-surface-container px-2 text-caption font-semibold text-on-surface-variant">{pack.etiquette}</span>
+                    <span className="flex h-6 items-center rounded bg-surface-container px-2 text-caption font-semibold text-on-surface-variant">{trad(pack.etiquette)}</span>
                   </div>
                   {"badge" in pack.marque ? (
                     <span className="rounded bg-primary-fixed px-2 py-0.5 text-tiny font-semibold tracking-wider text-on-primary-fixed uppercase">{pack.marque.badge}</span>
                   ) : (
-                    <Icon name={pack.marque.icone} size="lg" title={pack.marque.titre} className={MARQUE[pack.marque.ton]} />
+                    <Icon name={pack.marque.icone} size="lg" title={trad(pack.marque.titre)} className={MARQUE[pack.marque.ton]} />
                   )}
                 </div>
                 <div>
                   <h2 className="text-headline-sm leading-snug font-semibold text-on-surface">
                     <button type="button" onClick={() => ouvrir(pack.id)} className="cursor-pointer text-left transition-colors hover:text-primary-container">
-                      {pack.titre}
+                      {trad(pack.titre)}
                     </button>
                   </h2>
                   <p className="mt-1 flex items-center gap-1 text-body-sm text-on-surface-variant">
@@ -321,12 +323,12 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
                   {pack.indicateurs.map((ind) => (
                     <div key={ind.libelle} className="rounded bg-surface-container-low/50 p-2">
                       <div className={cn("text-label-md font-semibold tabular-nums", ind.accent ? "text-secondary" : "text-on-surface")}>{ind.valeur}</div>
-                      <div className="truncate text-caption text-on-surface-variant">{ind.libelle}</div>
+                      <div className="truncate text-caption text-on-surface-variant">{trad(ind.libelle)}</div>
                     </div>
                   ))}
                 </div>
                 <div className="space-y-1">
-                  <div className="text-caption font-medium tracking-wider text-on-surface-variant uppercase">Périmètre couvert</div>
+                  <div className="text-caption font-medium tracking-wider text-on-surface-variant uppercase">{trad("Périmètre couvert")}</div>
                   <p className="line-clamp-2 text-body-sm text-on-surface-variant">{pack.perimetre}</p>
                 </div>
               </div>
@@ -336,8 +338,8 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
                   <button
                     type="button"
                     onClick={() => ouvrir(pack.id)}
-                    title={pack.action === "plan" ? "Détails & Sources" : "Consulter le détail"}
-                    aria-label={pack.action === "plan" ? "Détails & Sources" : "Consulter le détail"}
+                    title={pack.action === "plan" ? trad("Détails & Sources") : trad("Consulter le détail")}
+                    aria-label={pack.action === "plan" ? trad("Détails & Sources") : trad("Consulter le détail")}
                     className={BOUTON_ICONE}
                   >
                     <Icon name={pack.action === "plan" ? "info" : "visibility"} />
@@ -353,14 +355,14 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="h-10 bg-surface-container-low text-caption tracking-wider text-on-surface-variant uppercase shadow-divider-inset">
-                  <th className="px-space-md font-semibold">Référentiel Réglementaire</th>
-                  <th className="px-space-md font-semibold">Autorité / Régulateur</th>
-                  <th className="px-space-md font-semibold">Zone</th>
-                  <th className="px-space-md text-right font-semibold">Obligations</th>
-                  <th className="px-space-md text-right font-semibold">Contrôles</th>
-                  <th className="px-space-md font-semibold">Maturité</th>
-                  <th className="px-space-md font-semibold">Statut Groupe</th>
-                  <th className="px-space-md text-right font-semibold">Action</th>
+                  <th className="px-space-md font-semibold">{trad("Référentiel Réglementaire")}</th>
+                  <th className="px-space-md font-semibold">{trad("Autorité / Régulateur")}</th>
+                  <th className="px-space-md font-semibold">{trad("Zone")}</th>
+                  <th className="px-space-md text-right font-semibold">{trad("Obligations")}</th>
+                  <th className="px-space-md text-right font-semibold">{trad("Contrôles")}</th>
+                  <th className="px-space-md font-semibold">{trad("Maturité")}</th>
+                  <th className="px-space-md font-semibold">{trad("Statut Groupe")}</th>
+                  <th className="px-space-md text-right font-semibold">{trad("Action")}</th>
                 </tr>
               </thead>
               <tbody className="text-body-sm text-on-surface">
@@ -379,7 +381,7 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
                       <td className="px-space-md text-right font-semibold tabular-nums">{pack.obligations}</td>
                       <td className="px-space-md text-right tabular-nums">{pack.controles}</td>
                       <td className="px-space-md">
-                        <span className={cn("rounded px-2 py-0.5 text-mini font-semibold", MATURITE[pack.maturite].classe)}>{MATURITE[pack.maturite].libelle}</span>
+                        <span className={cn("rounded px-2 py-0.5 text-mini font-semibold", MATURITE[pack.maturite].classe)}>{trad(MATURITE[pack.maturite].libelle)}</span>
                       </td>
                       <td className="px-space-md">
                         <span className={cn("rounded px-2 py-0.5 text-mini font-semibold", STATUTS_TABLE[pack.statut])}>{pack.statutTable ?? pack.statutLibelle}</span>
@@ -387,11 +389,11 @@ export function CatalogueInteractif({ packs }: { packs: PackReglementaire[] }) {
                       <td className="px-space-md text-right">
                         {pack.action === "plan" || pack.action === "livrables" ? (
                           <Link href="/plan-conformite" className={classeAction}>
-                            {action.libelle}
+                            {trad(action.libelle)}
                           </Link>
                         ) : (
                           <button type="button" onClick={() => agir(pack)} className={classeAction}>
-                            {action.libelle}
+                            {trad(action.libelle)}
                           </button>
                         )}
                       </td>

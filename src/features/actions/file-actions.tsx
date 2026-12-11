@@ -9,6 +9,7 @@ import type { ActionOperationnelle, MesActions, NatureObjet, OngletFile, Priorit
 import { DetailAction } from "./detail-action";
 import { MenuFiltre } from "./menu-filtre";
 import { ECHEANCES, OBJETS, PRIORITES, PRIORITE_CRITIQUE } from "./styles";
+import { useT } from "@/i18n/client";
 
 const PAR_PAGE = 6;
 
@@ -63,6 +64,7 @@ function dansFenetre(action: ActionOperationnelle, filtre: FiltreEcheance, refer
 
 /** Onglets, filtres, file d'actions sélectionnable et panneau de détail. */
 export function FileActions({ donnees }: { donnees: MesActions }) {
+  const tr = useT();
   const toast = useToast();
   /** Données de l’API réelle : pagination effective et aucune fenêtre d’échéance par défaut. */
   const reel = donnees.actions.some((a) => a.api);
@@ -109,7 +111,7 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
       <div className="flex flex-col gap-space-md">
         <div className="flex flex-wrap items-end justify-between gap-space-md">
           <div className="min-w-0 flex-1">
-            <BarreOnglets label="Files d'actions" role="tablist">
+            <BarreOnglets label={tr("Files d'actions")} role="tablist">
               {ONGLETS.map((o) => {
                 const actif = o.id === onglet;
                 const retard = o.id === "en-retard";
@@ -126,7 +128,7 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
                     className={cn(classeOnglet(actif), retard && !actif && "text-error")}
                   >
                     <IconeOnglet nom={o.icone} actif={actif} />
-                    <span className={cn(retard && !actif && "font-semibold")}>{o.libelle}</span>
+                    <span className={cn(retard && !actif && "font-semibold")}>{tr(o.libelle)}</span>
                     {retard ? (
                       <span className="rounded bg-error px-1.5 py-0.5 text-tiny leading-none font-bold text-on-error tabular">{donnees.compteurs[o.id]}</span>
                     ) : (
@@ -139,7 +141,7 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
           </div>
           <div className="flex shrink-0 items-center gap-2 pb-2.5 font-caption text-caption text-on-surface-variant">
             <span className="material-symbols-outlined text-icon-sm">sync</span>
-            <span>Dernière synchro GRC : {donnees.derniereSynchro}</span>
+            <span>{tr("Dernière synchro GRC : {derniereSynchro}", { derniereSynchro: donnees.derniereSynchro })}</span>
           </div>
         </div>
         <div className="px-space-xl py-space-md rounded-xl bg-surface-container-lowest shadow-xs flex flex-wrap items-center justify-between gap-space-md">
@@ -148,20 +150,20 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
             <input
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
-              aria-label="Rechercher une action"
+              aria-label={tr("Rechercher une action")}
               className="w-full h-9 pl-9 pr-4 rounded-lg bg-surface text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-hidden focus:ring-1 focus:ring-primary-container"
-              placeholder="Rechercher une action, un code objet..."
+              placeholder={tr("Rechercher une action, un code objet...")}
               type="text"
             />
           </div>
           <div className="flex items-center gap-space-sm flex-wrap">
-            <MenuFiltre libelle="Objet" valeur={objet} options={OPTIONS_OBJET} onChange={setObjet} />
-            <MenuFiltre libelle="Priorité" valeur={priorite} options={OPTIONS_PRIORITE} onChange={setPriorite} />
-            <MenuFiltre libelle="Échéance" icone="calendar_today" valeur={echeance} options={OPTIONS_ECHEANCE} onChange={setEcheance} />
+            <MenuFiltre libelle={tr("Objet")} valeur={objet} options={OPTIONS_OBJET} onChange={setObjet} />
+            <MenuFiltre libelle={tr("Priorité")} valeur={priorite} options={OPTIONS_PRIORITE} onChange={setPriorite} />
+            <MenuFiltre libelle={tr("Échéance")} icone="calendar_today" valeur={echeance} options={OPTIONS_ECHEANCE} onChange={setEcheance} />
             <button
               className="h-9 px-3 rounded-lg bg-surface hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-colors"
-              title="Réinitialiser filtres"
-              aria-label="Réinitialiser filtres"
+              title={tr("Réinitialiser filtres")}
+              aria-label={tr("Réinitialiser filtres")}
               type="button"
               onClick={reinitialiser}
             >
@@ -174,16 +176,16 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
         <div className="lg:col-span-7 flex flex-col rounded-xl bg-surface-container-lowest shadow-xs overflow-hidden">
           <div className="px-space-lg py-3 bg-surface-container-low flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-label-md text-label-md font-semibold text-primary">Actions Prioritaires Assignées</span>
-              <span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-caption text-caption">{page.length} affichées</span>
+              <span className="font-label-md text-label-md font-semibold text-primary">{tr("Actions Prioritaires Assignées")}</span>
+              <span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-caption text-caption">{tr("{length} affichées", { length: page.length })}</span>
             </div>
             <div className="flex items-center gap-3 font-caption text-caption text-on-surface-variant">
-              <span>Tri par criticité temporelle</span>
+              <span>{tr("Tri par criticité temporelle")}</span>
               <span className="material-symbols-outlined text-icon-xs">swap_vert</span>
             </div>
           </div>
           {page.length === 0 ? (
-            <EmptyState icon="filter_alt_off" title="Aucune action ne correspond" description="Modifiez la recherche ou réinitialisez les filtres." />
+            <EmptyState icon="filter_alt_off" title={tr("Aucune action ne correspond")} description={tr("Modifiez la recherche ou réinitialisez les filtres.")} />
           ) : (
             <div className="flex flex-col" id="action-queue">
               {page.map((a) => (
@@ -192,14 +194,14 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
             </div>
           )}
           <div className="px-space-lg py-3 bg-surface-container-low flex items-center justify-between text-on-surface-variant font-caption text-caption">
-            <span className="tabular">{page.length ? `Affichage de ${debut} à ${debut + page.length - 1} sur ${total} actions` : "Aucune action affichée"}</span>
+            <span className="tabular">{page.length ? tr("Affichage de {debut} à {v2} sur {total} actions", { debut, v2: debut + page.length - 1, total }) : tr("Aucune action affichée")}</span>
             <div className="flex items-center gap-1">
               <button
                 className="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-40"
                 disabled={courante === 0}
                 onClick={() => setNumero(courante - 1)}
                 type="button"
-                aria-label="Page précédente"
+                aria-label={tr("Page précédente")}
               >
                 <span className="material-symbols-outlined text-icon-sm">chevron_left</span>
               </button>
@@ -207,7 +209,7 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
               <button
                 className="w-7 h-7 rounded flex items-center justify-center hover:bg-surface-container transition-colors disabled:opacity-40"
                 type="button"
-                aria-label="Page suivante"
+                aria-label={tr("Page suivante")}
                 disabled={reel ? courante >= pages - 1 : total <= page.length}
                 onClick={() => (reel ? setNumero(courante + 1) : toast({ title: "Page suivante", description: "Données de démonstration : seule la première page est disponible.", tone: "info" }))}
               >
@@ -224,6 +226,7 @@ export function FileActions({ donnees }: { donnees: MesActions }) {
 
 /** Ligne de la file : cliquer la sélectionne et affiche son détail à droite. */
 function LigneAction({ action: a, selectionnee, onSelect }: { action: ActionOperationnelle; selectionnee: boolean; onSelect: () => void }) {
+  const tr = useT();
   const ech = ECHEANCES[a.tonEcheance];
   const Titre = selectionnee ? "h2" : "h3";
   return (
@@ -256,11 +259,13 @@ function LigneAction({ action: a, selectionnee, onSelect }: { action: ActionOper
               className={cn("inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-caption text-caption font-medium hover:underline", OBJETS[a.objet.nature].classes)}
             >
               <span aria-hidden>{a.objet.pictogramme}</span>
-              <span>{a.objet.libelle}</span>
+              <span>{tr(a.objet.libelle)}</span>
               {a.objet.precision && <span className="text-on-surface-variant text-tiny">{a.objet.precision}</span>}
             </Link>
           </div>
-          <span className={cn("px-2.5 py-0.5 rounded-full font-caption text-caption shrink-0", a.critique ? PRIORITE_CRITIQUE : PRIORITES[a.priorite].classes)}>{PRIORITES[a.priorite].libelle}</span>
+          <span className={cn("px-2.5 py-0.5 rounded-full font-caption text-caption shrink-0", a.critique ? PRIORITE_CRITIQUE : PRIORITES[a.priorite].classes)}>
+            {tr(PRIORITES[a.priorite].libelle)}
+          </span>
         </div>
         <Titre
           className={cn(
@@ -270,7 +275,7 @@ function LigneAction({ action: a, selectionnee, onSelect }: { action: ActionOper
           )}
         >
           <button type="button" onClick={onSelect} aria-pressed={selectionnee} className="text-left">
-            {a.titre}
+            {tr(a.titre)}
           </button>
         </Titre>
         <div className="flex items-center justify-between flex-wrap gap-space-sm pt-1">
@@ -279,7 +284,7 @@ function LigneAction({ action: a, selectionnee, onSelect }: { action: ActionOper
               <span className="material-symbols-outlined text-icon-xs">{ech.icone}</span>
               <span>{a.echeanceLibelle}</span>
             </span>
-            <span className="font-body-sm text-body-sm text-on-surface-variant">Resp: {a.responsable}</span>
+            <span className="font-body-sm text-body-sm text-on-surface-variant">{tr("Resp: {responsable}", { responsable: a.responsable })}</span>
           </div>
           <Suivi action={a} />
         </div>
@@ -289,11 +294,12 @@ function LigneAction({ action: a, selectionnee, onSelect }: { action: ActionOper
 }
 
 function Suivi({ action: { suivi } }: { action: ActionOperationnelle }) {
+  const tr = useT();
   switch (suivi.type) {
     case "progression":
       return (
         <div className="flex items-center gap-2">
-          <span className={cn("font-caption text-caption font-medium tabular", suivi.ton === "secondary" ? "text-secondary" : "text-on-surface-variant")}>{suivi.libelle}</span>
+          <span className={cn("font-caption text-caption font-medium tabular", suivi.ton === "secondary" ? "text-secondary" : "text-on-surface-variant")}>{tr(suivi.libelle)}</span>
           <div className="w-16 bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
             <div className={cn("h-1.5 rounded-full", suivi.ton === "secondary" ? "bg-secondary" : "bg-primary-container")} style={{ width: `${suivi.valeur}%` }} />
           </div>
@@ -303,12 +309,12 @@ function Suivi({ action: { suivi } }: { action: ActionOperationnelle }) {
       return (
         <div className="flex items-center gap-1.5 text-on-surface-variant font-caption text-caption">
           <span className="material-symbols-outlined text-icon-xs text-secondary">inventory_2</span>
-          <span>{suivi.libelle}</span>
+          <span>{tr(suivi.libelle)}</span>
         </div>
       );
     case "statut":
-      return <span className="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption">{suivi.libelle}</span>;
+      return <span className="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-caption text-caption">{tr(suivi.libelle)}</span>;
     case "escalade":
-      return <span className="px-2.5 py-0.5 rounded bg-error-container text-on-error-container font-caption text-caption font-bold uppercase">{suivi.libelle}</span>;
+      return <span className="px-2.5 py-0.5 rounded bg-error-container text-on-error-container font-caption text-caption font-bold uppercase">{tr(suivi.libelle)}</span>;
   }
 }

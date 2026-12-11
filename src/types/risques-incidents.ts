@@ -48,6 +48,8 @@ export type ExtraIncidentApi = {
   declarations: { id: string; autorite: string; statut: string; echeance: string; reference: string }[];
   /** Actions correctives rattachées. */
   actions: string[];
+  /** Pièces jointes (JPEG, PNG ou PDF, 5 au plus). */
+  pieces: { id: string; nom: string; type: string; taille: number; ajouteLe: string }[];
 };
 
 export type IncidentDetaille = Incident & {

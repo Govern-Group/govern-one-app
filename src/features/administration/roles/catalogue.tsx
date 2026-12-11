@@ -5,6 +5,7 @@ import { Badge, type BadgeTone } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { NiveauRisque } from "@/types/commun";
 import { useRoles } from "./contexte";
+import { useT } from "@/i18n/client";
 
 export const CRITICITE: Record<NiveauRisque, { libelle: string; ton: BadgeTone }> = {
   critique: { libelle: "Critique", ton: "critique" },
@@ -18,6 +19,7 @@ const TH = "px-3 py-3 font-semibold";
 
 /** Catalogue des rôles RBAC : recherche, filtres et sélection du rôle à éditer. */
 export function CatalogueRoles() {
+  const t = useT();
   const { roles, selection, selectionner, conflits, donnees, modifications } = useRoles();
   const [recherche, setRecherche] = useState("");
   const [criticite, setCriticite] = useState("");
@@ -31,7 +33,7 @@ export function CatalogueRoles() {
   const affectes = roles.reduce((s, r) => s + r.membres, 0);
 
   return (
-    <section aria-labelledby="titre-catalogue" className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
+    <section aria-labelledby="titre-catalogue" className="flex flex-col gap-space-md rounded-xl border border-line bg-surface-container-lowest p-space-xl shadow-hairline">
       <div className="flex flex-col justify-between gap-space-md lg:flex-row lg:items-center">
         <div className="flex items-start gap-space-md">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-outline-variant/60 bg-surface-container-low text-primary-container">
@@ -39,10 +41,10 @@ export function CatalogueRoles() {
           </div>
           <div>
             <h2 id="titre-catalogue" className="font-headline-sm text-headline-sm text-on-surface">
-              Catalogue des rôles RBAC
+              {t("Catalogue des rôles RBAC")}
             </h2>
             <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-              Profils d&apos;habilitation du tenant, effectifs, périmètre et criticité. Sélectionnez un rôle pour éditer sa matrice.
+              {t("Profils d'habilitation du tenant, effectifs, périmètre et criticité. Sélectionnez un rôle pour éditer sa matrice.")}
             </p>
           </div>
         </div>
@@ -51,25 +53,25 @@ export function CatalogueRoles() {
             <span className="material-symbols-outlined absolute top-2.5 left-space-md text-icon-md text-on-surface-variant">search</span>
             <input
               type="search"
-              aria-label="Rechercher un rôle"
+              aria-label={t("Rechercher un rôle")}
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
-              placeholder="Rechercher un rôle, un code..."
+              placeholder={t("Rechercher un rôle, un code...")}
               className={cn(CHAMP, "w-full pr-3 pl-9 placeholder:text-on-surface-variant focus:bg-surface-container-lowest")}
             />
           </div>
-          <select aria-label="Criticité" value={criticite} onChange={(e) => setCriticite(e.target.value)} className={cn(CHAMP, "cursor-pointer px-3 font-label-md")}>
-            <option value="">Toutes criticités</option>
+          <select aria-label={t("Criticité")} value={criticite} onChange={(e) => setCriticite(e.target.value)} className={cn(CHAMP, "cursor-pointer px-3 font-label-md")}>
+            <option value="">{t("Toutes criticités")}</option>
             {(Object.keys(CRITICITE) as NiveauRisque[]).map((n) => (
               <option key={n} value={n}>
-                {CRITICITE[n].libelle}
+                {t(CRITICITE[n].libelle)}
               </option>
             ))}
           </select>
-          <select aria-label="Type de rôle" value={type} onChange={(e) => setType(e.target.value)} className={cn(CHAMP, "cursor-pointer px-3 font-label-md")}>
-            <option value="">Tous les types</option>
-            <option value="systeme">Rôles système</option>
-            <option value="personnalise">Rôles personnalisés</option>
+          <select aria-label={t("Type de rôle")} value={type} onChange={(e) => setType(e.target.value)} className={cn(CHAMP, "cursor-pointer px-3 font-label-md")}>
+            <option value="">{t("Tous les types")}</option>
+            <option value="systeme">{t("Rôles système")}</option>
+            <option value="personnalise">{t("Rôles personnalisés")}</option>
           </select>
         </div>
       </div>
@@ -80,25 +82,25 @@ export function CatalogueRoles() {
             <thead className="bg-surface-container-low font-caption text-caption tracking-wider text-on-surface-variant uppercase select-none">
               <tr>
                 <th className={TH} scope="col">
-                  Rôle
+                  {t("Rôle")}
                 </th>
                 <th className={TH} scope="col">
-                  Périmètre
+                  {t("Périmètre")}
                 </th>
                 <th className={cn(TH, "text-right")} scope="col">
-                  Membres
+                  {t("Membres")}
                 </th>
                 <th className={TH} scope="col">
-                  Criticité
+                  {t("Criticité")}
                 </th>
                 <th className={TH} scope="col">
-                  Authentification
+                  {t("Authentification")}
                 </th>
                 <th className={TH} scope="col">
-                  Revue
+                  {t("Revue")}
                 </th>
                 <th className={cn(TH, "text-center")} scope="col">
-                  SoD
+                  {t("SoD")}
                 </th>
               </tr>
             </thead>
@@ -126,22 +128,22 @@ export function CatalogueRoles() {
                         <span className={cn("mt-0.5 h-8 w-1 shrink-0 rounded-full", actif ? "bg-primary-container" : "bg-transparent")} />
                         <span className="flex flex-col">
                           <span className={cn("flex items-center gap-1.5 font-label-md text-label-md font-semibold", actif ? "text-primary" : "text-on-surface")}>
-                            {r.libelle}
+                            {t(r.libelle)}
                             {r.verrouille && (
-                              <span className="material-symbols-outlined text-icon-xs text-on-surface-variant" title="Rôle verrouillé par la politique réglementaire">
+                              <span className="material-symbols-outlined text-icon-xs text-on-surface-variant" title={t("Rôle verrouillé par la politique réglementaire")}>
                                 lock
                               </span>
                             )}
-                            {actif && modifications > 0 && <span className="h-1.5 w-1.5 rounded-full bg-tertiary-container" title="Modifications non enregistrées" />}
+                            {actif && modifications > 0 && <span className="h-1.5 w-1.5 rounded-full bg-tertiary-container" title={t("Modifications non enregistrées")} />}
                           </span>
                           <span className="flex items-center gap-1.5 whitespace-nowrap font-caption text-caption text-on-surface-variant">
                             <span className="font-mono">{r.code}</span>
                             <span>•</span>
-                            <span>{r.type === "systeme" ? "Système" : "Personnalisé"}</span>
+                            <span>{r.type === "systeme" ? t("Système") : t("Personnalisé")}</span>
                             {r.externe && (
                               <>
                                 <span>•</span>
-                                <span>Tiers externes</span>
+                                <span>{t("Tiers externes")}</span>
                               </>
                             )}
                           </span>
@@ -171,7 +173,7 @@ export function CatalogueRoles() {
                       </div>
                     </td>
                     <td className="px-3 py-3">
-                      <Badge tone={CRITICITE[r.criticite].ton}>{CRITICITE[r.criticite].libelle}</Badge>
+                      <Badge tone={CRITICITE[r.criticite].ton}>{t(CRITICITE[r.criticite].libelle)}</Badge>
                     </td>
                     <td className="px-3 py-3 text-on-surface-variant">
                       <span className="flex items-center gap-1 whitespace-nowrap">
@@ -182,7 +184,7 @@ export function CatalogueRoles() {
                     <td className="px-3 py-3 font-mono text-small whitespace-nowrap text-on-surface-variant tabular">{r.derniereRevue}</td>
                     <td className="px-3 py-3 text-center">
                       {sod.length === 0 ? (
-                        <span className="material-symbols-outlined text-icon-md text-secondary" title="Aucun conflit de séparation des tâches">
+                        <span className="material-symbols-outlined text-icon-md text-secondary" title={t("Aucun conflit de séparation des tâches")}>
                           check_circle
                         </span>
                       ) : (
@@ -197,7 +199,7 @@ export function CatalogueRoles() {
               {visibles.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-3 py-space-xl text-center text-on-surface-variant">
-                    Aucun rôle ne correspond aux filtres sélectionnés.
+                    {t("Aucun rôle ne correspond aux filtres sélectionnés.")}
                   </td>
                 </tr>
               )}
@@ -206,12 +208,13 @@ export function CatalogueRoles() {
         </div>
         <div className="flex flex-col items-center justify-between gap-space-sm border-t border-outline-variant/50 bg-surface-container-low/50 px-space-md py-3 sm:flex-row">
           <span className="font-caption text-caption text-on-surface-variant tabular">
-            {visibles.length} rôle{visibles.length > 1 ? "s" : ""} affiché{visibles.length > 1 ? "s" : ""} sur {roles.length} • {donnees.membresAffectes ?? affectes} membres affectés sur{" "}
-            {donnees.totalMembres} comptes
+            {t("{length} rôle", { length: visibles.length })}
+            {visibles.length > 1 ? "s" : ""} {t("affiché")}
+            {visibles.length > 1 ? "s" : ""} sur {roles.length} • {donnees.membresAffectes ?? affectes} {t("membres affectés sur")} {donnees.totalMembres} comptes
           </span>
           <span className="flex items-center gap-1 font-caption text-caption text-on-surface-variant">
             <span className="material-symbols-outlined text-icon-sm text-primary-container">info</span>
-            Un compte porte un seul rôle principal ; les mandats territoriaux se gèrent depuis la fiche utilisateur.
+            {t("Un compte porte un seul rôle principal ; les mandats territoriaux se gèrent depuis la fiche utilisateur.")}
           </span>
         </div>
       </div>

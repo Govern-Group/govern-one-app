@@ -61,20 +61,20 @@ export const planReversibilite: PlanReversibilite = {
   exigences: [
     {
       regulateur: "BCEAO / Commission Bancaire UMOA",
-      reference: "Circulaire n°02-2017/CB/C — externalisation",
+      reference: "Circulaire n°02-2017/CB/C · externalisation",
       exigence: "Continuité et réversibilité des activités externalisées, accès permanent de la Commission Bancaire aux données.",
       couverture: "Plan de sortie validé, export régulateur en XBRL, accès en lecture du superviseur.",
       statut: "conforme",
     },
     {
       regulateur: "COBAC",
-      reference: "Règlement COBAC R-2016/04 — contrôle interne",
+      reference: "Règlement COBAC R-2016/04 · contrôle interne",
       exigence: "Maîtrise des prestations essentielles externalisées et conservation des pièces justificatives.",
       couverture: "Restitution des preuves Filiale Cameroun sous 30 jours, journaux WORM conservés 10 ans.",
       statut: "conforme",
     },
     {
-      regulateur: "Union européenne — DORA",
+      regulateur: "Union européenne · DORA",
       reference: "Règlement (UE) 2022/2554, art. 28 §8 et 30 §3",
       exigence: "Stratégie de sortie documentée et testée pour les prestataires TIC soutenant des fonctions critiques.",
       couverture: "Test de sortie annuel avec restauration sur environnement tiers ; période de transition contractuelle.",
@@ -206,8 +206,8 @@ export const formatsExport: FormatExport[] = [
 ];
 
 export const chiffrementsExport: ChiffrementExport[] = [
-  { id: "kms", libelle: "AES-256-GCM — clé KMS du tenant", description: "Clé maîtresse conservée dans le HSM de Dakar, déchiffrement par les administrateurs habilités." },
-  { id: "pgp", libelle: "OpenPGP — clé publique du destinataire", description: "Pour une remise à un tiers (régulateur, repreneur, auditeur externe)." },
+  { id: "kms", libelle: "AES-256-GCM · clé KMS du tenant", description: "Clé maîtresse conservée dans le HSM de Dakar, déchiffrement par les administrateurs habilités." },
+  { id: "pgp", libelle: "OpenPGP · clé publique du destinataire", description: "Pour une remise à un tiers (régulateur, repreneur, auditeur externe)." },
   { id: "aucun", libelle: "Aucun chiffrement", description: "Interdit par la PSSI pour les preuves et les journaux d'audit." },
 ];
 
@@ -358,7 +358,7 @@ export const historiqueExports: ExportDonnees[] = [
 export const exportsPlanifies: ExportPlanifie[] = [
   {
     id: "PLN-01",
-    libelle: "Journaux d'audit WORM — archivage hebdomadaire",
+    libelle: "Journaux d'audit WORM · archivage hebdomadaire",
     frequence: "Hebdomadaire · lundi 02:00 (GMT)",
     prochaineExecution: "24/03/2025 02:00",
     destination: "sftp://archives.groupe-atlantique.sn:22/grc/journaux",
@@ -371,7 +371,7 @@ export const exportsPlanifies: ExportPlanifie[] = [
   },
   {
     id: "PLN-02",
-    libelle: "Risques & contrôles — reporting mensuel Commission Bancaire",
+    libelle: "Risques & contrôles · reporting mensuel Commission Bancaire",
     frequence: "Mensuel · 1er jour ouvré 06:00",
     prochaineExecution: "01/04/2025 06:00",
     destination: "sftp://dwh.groupe-atlantique.sn:2222/inbound/grc",
@@ -384,7 +384,7 @@ export const exportsPlanifies: ExportPlanifie[] = [
   },
   {
     id: "PLN-03",
-    libelle: "Preuves Filiale Cameroun — GED de conformité COBAC",
+    libelle: "Preuves Filiale Cameroun · GED de conformité COBAC",
     frequence: "Mensuel · dernier vendredi 22:00",
     prochaineExecution: "28/03/2025 22:00",
     destination: "sftp://ged.atlantique-cm.cm:22/conformite/preuves",
@@ -397,7 +397,7 @@ export const exportsPlanifies: ExportPlanifie[] = [
   },
   {
     id: "PLN-04",
-    libelle: "Copie complète hors tenant — coffre de réversibilité",
+    libelle: "Copie complète hors tenant · coffre de réversibilité",
     frequence: "Trimestriel · 1er dimanche 01:00",
     prochaineExecution: "06/04/2025 01:00",
     destination: "sftp://coffre.atlantique-group.eu:22/reversibilite",
@@ -425,7 +425,7 @@ export const clesApi: CleApi[] = [
   },
   {
     id: "key-siem",
-    libelle: "SIEM Splunk — flux des journaux",
+    libelle: "SIEM Splunk · flux des journaux",
     cleMasquee: "go1_live_••••••••••••9c0B",
     portee: "Flux · journaux d'audit",
     creation: "03/06/2024",
@@ -436,7 +436,7 @@ export const clesApi: CleApi[] = [
   },
   {
     id: "key-powerbi",
-    libelle: "Power BI — Direction des Risques",
+    libelle: "Power BI · Direction des Risques",
     cleMasquee: "go1_live_••••••••••••Q2fd",
     portee: "Lecture · risques",
     creation: "28/03/2024",
@@ -453,7 +453,7 @@ export const clesApi: CleApi[] = [
     creation: "15/01/2023",
     creePar: "Seydou Bah",
     derniereUtilisation: "02/12/2024",
-    expiration: "—",
+    expiration: "–",
     statut: "revoquee",
   },
 ];

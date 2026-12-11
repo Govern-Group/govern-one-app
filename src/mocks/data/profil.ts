@@ -9,14 +9,14 @@ export const complementsProfil: ProfilComplement[] = [
     utilisateurId: "u-okonkwo",
     fonctionEntete: "Dir. Conformité & Risques",
     telephone: "+221 33 849 12 40",
-    bureau: "Siège Dakar — Plateau, 4e étage",
+    bureau: "Siège Dakar · Plateau, 4e étage",
     langue: "Français (Sénégal)",
     fuseau: "GMT (Dakar, UTC+0)",
     formatDate: "JJ/MM/AAAA",
     biographie:
       "Responsable de la Conformité et du Contrôle Interne (RCCI) du Groupe Atlantique. Pilote le dispositif de conformité prudentielle BCEAO, COBAC et ACPR des quatre entités du groupe.",
     certificat: {
-      emetteur: "Autorité de certification UEMOA — eIDAS qualifié",
+      emetteur: "Autorité de certification UEMOA · eIDAS qualifié",
       niveau: "Signature électronique qualifiée (QES)",
       numeroSerie: "CERT-UEMOA-9942B",
       validite: "Valide jusqu'au 14/10/2026",
@@ -32,7 +32,7 @@ export const complementsProfil: ProfilComplement[] = [
     ],
     delegations: [
       { id: "DEL-2025-04", beneficiaire: "M. Mamadou Diallo (LCB-FT)", perimetre: "Validation des déclarations de soupçon CENTIF", periode: "01/04/2025 → 15/04/2025", statut: "planifiee" },
-      { id: "DEL-2025-02", beneficiaire: "Mme Mariama Ba (LCB-FT)", perimetre: "Visa des revues PEP — Filiale Sénégal", periode: "10/02/2025 → 21/02/2025", statut: "expiree" },
+      { id: "DEL-2025-02", beneficiaire: "Mme Mariama Ba (LCB-FT)", perimetre: "Visa des revues PEP · Filiale Sénégal", periode: "10/02/2025 → 21/02/2025", statut: "expiree" },
     ],
     activite: [
       { id: "a1", date: "Aujourd'hui, 08:42", libelle: "Visa apposé sur le test CTRL-TEST-042 (Suspens RTGS)", icone: "approval", href: "/controle-interne/tests" },

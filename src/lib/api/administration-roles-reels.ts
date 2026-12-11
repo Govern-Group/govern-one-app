@@ -111,7 +111,7 @@ export async function getRolesPermissionsReels(): Promise<RolesPermissions> {
     journal: [],
     campagne: {
       libelle: "Aucune campagne de revue en cours",
-      echeance: "—",
+      echeance: "–",
       avancement: 0,
       revus: 0,
       total: utilisateurs.length,

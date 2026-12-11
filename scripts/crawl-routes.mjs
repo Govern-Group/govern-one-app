@@ -33,7 +33,7 @@ for (const route of routes) {
   page.off("pageerror", onErr);
   const etat = { route, statut: rep?.status(), caracteres: texte.length, erreurs };
   if (etat.statut !== 200 || texte.length < 200 || erreurs.length) problemes.push(etat);
-  console.log(`${etat.statut} ${route} — ${texte.length} car., ${erreurs.length} erreur(s)`);
+  console.log(`${etat.statut} ${route} · ${texte.length} car., ${erreurs.length} erreur(s)`);
 }
 const casses = [];
 for (const l of liens) {

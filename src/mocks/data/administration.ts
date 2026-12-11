@@ -59,8 +59,8 @@ export const comptes: CompteAdministration[] = [
         },
       ],
       sessions: [
-        { id: "s-ao-1", appareil: "MacBook Pro 16\" — Chrome 124", icone: "laptop_mac", detail: "IP: 196.207.241.12 • Dakar, SN • Ping: à l'instant", enCours: true },
-        { id: "s-ao-2", appareil: "iPhone 15 Pro — Safari Mobile", icone: "smartphone", detail: "IP: 196.207.241.88 • Dernier ping: Hier à 19:12" },
+        { id: "s-ao-1", appareil: "MacBook Pro 16\" · Chrome 124", icone: "laptop_mac", detail: "IP: 196.207.241.12 • Dakar, SN • Ping: à l'instant", enCours: true },
+        { id: "s-ao-2", appareil: "iPhone 15 Pro · Safari Mobile", icone: "smartphone", detail: "IP: 196.207.241.88 • Dernier ping: Hier à 19:12" },
         { id: "s-ao-3", appareil: "Poste Fixe Salle des Marchés (Abidjan)", icone: "desktop_windows", detail: "IP: 154.68.22.10 • 05/03/2025" },
       ],
     },
@@ -90,7 +90,7 @@ export const comptes: CompteAdministration[] = [
       },
       mandats: [],
       sessions: [
-        { id: "s-md-1", appareil: "Dell Latitude 7440 — Edge 124", icone: "laptop_windows", detail: "IP: 196.207.241.31 • Dakar, SN • Ping: Hier à 17:45", enCours: true },
+        { id: "s-md-1", appareil: "Dell Latitude 7440 · Edge 124", icone: "laptop_windows", detail: "IP: 196.207.241.31 • Dakar, SN • Ping: Hier à 17:45", enCours: true },
       ],
     },
   },
@@ -118,7 +118,7 @@ export const comptes: CompteAdministration[] = [
       },
       mandats: [],
       sessions: [
-        { id: "s-kt-1", appareil: "ThinkPad X1 Carbon — Firefox 125", icone: "laptop_windows", detail: "IP: 154.68.22.41 • Abidjan, CI • 12/03/2025" },
+        { id: "s-kt-1", appareil: "ThinkPad X1 Carbon · Firefox 125", icone: "laptop_windows", detail: "IP: 154.68.22.41 • Abidjan, CI • 12/03/2025" },
       ],
     },
   },
@@ -155,7 +155,7 @@ export const comptes: CompteAdministration[] = [
         },
       ],
       sessions: [
-        { id: "s-sl-1", appareil: "MacBook Air 13\" — Safari 17", icone: "laptop_mac", detail: "IP: 195.154.120.12 • Paris, FR • 08/03/2025" },
+        { id: "s-sl-1", appareil: "MacBook Air 13\" · Safari 17", icone: "laptop_mac", detail: "IP: 195.154.120.12 • Paris, FR • 08/03/2025" },
       ],
     },
   },

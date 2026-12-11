@@ -1,107 +1,213 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import type { AppetenceReelle } from "@/lib/api/risques-appetence-reelle";
+import type { RepartitionCarte } from "@/types/risques";
+import { TraiterDepassement } from "./cartographie-api";
+import { getT } from "@/i18n/serveur";
 
-const CARTE = "flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs";
-const TITRE = "flex items-center gap-2 font-label-md text-label-md font-bold text-primary";
+const CARTE = "flex flex-col gap-space-md rounded-xl border border-line bg-surface-container-lowest p-space-xl shadow-hairline";
+
+function EnTete({ titre, sous, badge }: { titre: string; sous: string; badge?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-space-sm">
+      <div>
+        <h2 className="text-headline-sm font-semibold text-forest-darker">{titre}</h2>
+        <p className="mt-0.5 text-caption text-on-surface-variant">{sous}</p>
+      </div>
+      {badge}
+    </div>
+  );
+}
+
+/** Ligne d'alerte : pastille, intitulé, détail et nombre ; contenu dépliable sous la ligne. */
+function Alerte({ icone, titre, detail, nombre, children }: { icone: string; titre: string; detail: string; nombre: number; children?: ReactNode }) {
+  return (
+    <div className="border-t border-line pt-space-md">
+      <div className="flex items-center gap-space-md">
+        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", nombre ? "bg-danger-tint text-danger" : "bg-success-tint text-success")}>
+          <span className="material-symbols-outlined text-icon-md">{icone}</span>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-label-md font-semibold text-on-surface">{titre}</p>
+          <p className="text-caption text-on-surface-variant">{detail}</p>
+        </div>
+        <span className={cn("text-headline-sm font-bold tabular", nombre ? "text-danger" : "text-forest-darker")}>{nombre}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const NIVEAUX: { cle: keyof RepartitionCarte; libelle: string; barre: string; grave: boolean }[] = [
+  { cle: "critique", libelle: "Critique", barre: "bg-risk-critique", grave: true },
+  { cle: "eleve", libelle: "Élevé", barre: "bg-risk-eleve", grave: true },
+  { cle: "modere", libelle: "Modéré", barre: "bg-risk-modere", grave: false },
+  { cle: "faible", libelle: "Faible", barre: "bg-risk-faible", grave: false },
+];
+
+function Barre({ valeur, total, classe }: { valeur: number; total: number; classe: string }) {
+  return (
+    <div className="flex items-center gap-space-sm">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-container-low">
+        <div className={cn("h-full rounded-full", classe)} style={{ width: `${(valeur / total) * 100}%` }} />
+      </div>
+      <span className="w-6 text-right text-body-sm tabular">{valeur}</span>
+    </div>
+  );
+}
+
+/** Effet des contrôles : effectifs par niveau avant et après contrôles, et écart (chaque risque compté une fois). */
+export async function EffetControles({ inherent, residuel }: { inherent: RepartitionCarte; residuel: RepartitionCarte }) {
+  const t = await getT();
+  const total = Math.max(1, ...NIVEAUX.map((n) => Math.max(inherent[n.cle], residuel[n.cle])));
+  return (
+    <section aria-labelledby="titre-effet" className={CARTE}>
+      <div id="titre-effet">
+        <EnTete titre={t("Effet des contrôles par niveau")} sous={t("Nombre de risques à chaque niveau, avant et après contrôles. Chaque risque est compté une fois.")} />
+      </div>
+      <div className="grid grid-cols-[6rem_1fr_1fr_3.5rem] items-center gap-x-space-md gap-y-space-sm">
+        <span />
+        <span className="text-caption text-on-surface-variant">{t("Inhérent")}</span>
+        <span className="text-caption text-on-surface-variant">{t("Résiduel")}</span>
+        <span className="text-right text-caption text-on-surface-variant">{t("Écart")}</span>
+        {NIVEAUX.map((n) => {
+          const ecart = residuel[n.cle] - inherent[n.cle];
+          const favorable = ecart !== 0 && n.grave === ecart < 0;
+          return (
+            <div key={n.cle} className="contents">
+              <span className="flex items-center gap-1.5 text-body-sm text-on-surface">
+                <span className={cn("h-2.5 w-2.5 rounded-sm", n.barre)} />
+                {t(n.libelle)}
+              </span>
+              <Barre valeur={inherent[n.cle]} total={total} classe="bg-outline-variant" />
+              <Barre valeur={residuel[n.cle]} total={total} classe={n.barre} />
+              <span
+                className={cn(
+                  "justify-self-end rounded-full px-2 py-0.5 text-caption font-semibold tabular",
+                  ecart === 0 ? "bg-surface-container-low text-outline" : favorable ? "bg-success-tint text-success" : "bg-warning-tint text-warning",
+                )}
+              >
+                {ecart === 0 ? "=" : ecart > 0 ? `+${ecart}` : `−${-ecart}`}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 /** Appétit au risque par catégorie, dépassements et risques critiques sans contrôle (API réelle). */
-export function AppetenceApi({ a }: { a: AppetenceReelle }) {
+export async function AppetenceApi({ a }: { a: AppetenceReelle }) {
+  const t = await getT();
+  const avecSeuil = a.categories.filter((c) => c.seuil);
   return (
-    <div className="grid grid-cols-1 gap-space-xl xl:grid-cols-3">
-      <section aria-labelledby="titre-appetit" className={`${CARTE} xl:col-span-2`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="titre-appetit" className={TITRE}>
-            <span className="material-symbols-outlined text-icon-lg text-primary-container">speed</span>
-            Appétit au risque par catégorie
-          </h2>
-          <Badge tone={a.couvertes ? "success" : "warning"} size="xs">
-            {a.couvertes}/{a.total} catégories avec seuil{a.version ? ` • version ${a.version}` : ""}
-          </Badge>
-        </div>
-        {a.couvertes === 0 && (
-          <p className="rounded-lg bg-warning-tint p-space-sm text-body-sm text-on-surface">
-            Aucun seuil d’appétit n’est défini : les dépassements ne peuvent pas être détectés. Les seuils se fixent dans le jeu de paramètres « Appétit au risque », approuvé par l’instance
-            compétente.
-          </p>
-        )}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-body-sm">
-            <thead>
-              <tr className="border-b border-outline-variant/50 font-caption text-caption text-on-surface-variant uppercase">
-                <th className="py-2 pr-4 font-semibold">Catégorie</th>
-                <th className="py-2 pr-4 font-semibold">Seuil tolérable</th>
-                <th className="py-2 font-semibold">Énoncé</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant/30">
-              {a.categories.map((c) => (
-                <tr key={c.code}>
-                  <td className="py-2 pr-4 font-medium text-on-surface">{c.libelle}</td>
-                  <td className="py-2 pr-4">{c.seuil ? <Badge size="xs">{c.seuil}</Badge> : <span className="text-outline">Sans seuil</span>}</td>
-                  <td className="py-2 text-on-surface-variant">{c.enonce || "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <div className="flex flex-col gap-space-xl">
-        <section aria-labelledby="titre-depassements" className={CARTE}>
-          <h2 id="titre-depassements" className={TITRE}>
-            <span className="material-symbols-outlined text-icon-lg text-error">emergency_home</span>
-            Dépassements d’appétit ({a.depassements.length})
-          </h2>
-          {a.depassements.length ? (
-            <ul className="flex flex-col gap-2">
-              {a.depassements.map((d) => (
-                <li key={d.id}>
-                  <Link href={`/risques/${d.risqueId}`} className="flex flex-col gap-0.5 rounded-lg bg-surface-container-low p-3 transition-colors hover:bg-surface-container">
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-label-sm font-semibold text-on-surface">{d.reference}</span>
-                      <Badge tone={d.etat === "Ouvert" ? "danger-soft" : "muted"} size="xs">
-                        {d.etat}
-                      </Badge>
-                    </span>
-                    <span className="text-body-sm text-on-surface">{d.titre}</span>
-                    <span className="font-caption text-caption text-on-surface-variant">
-                      Résiduel {d.niveau}
-                      {d.seuil && ` > seuil ${d.seuil}`}
-                      {d.depuis && ` • depuis le ${d.depuis}`}
-                      {d.traitement && ` • ${d.traitement}`}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-body-sm text-on-surface-variant">Aucun dépassement sur votre périmètre.</p>
-          )}
-        </section>
-
-        <section aria-labelledby="titre-non-couverts" className={CARTE}>
-          <h2 id="titre-non-couverts" className={TITRE}>
-            <span className="material-symbols-outlined text-icon-lg text-primary-container">shield_question</span>
-            Risques critiques sans contrôle ({a.nonCouverts.length})
-          </h2>
-          {a.nonCouverts.length ? (
-            <ul className="flex flex-col gap-1.5">
-              {a.nonCouverts.map((r) => (
-                <li key={r.id}>
-                  <Link href={`/risques/${r.id}`} className="flex items-center gap-2 text-body-sm text-on-surface hover:underline">
-                    <span className="font-mono font-semibold">{r.reference}</span>
-                    <span className="truncate">{r.titre}</span>
-                    {r.entite && <span className="text-caption text-outline">{r.entite}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-body-sm text-on-surface-variant">Aucun risque à l’inhérent Critique sans contrôle lié.</p>
-          )}
-        </section>
+    <section aria-labelledby="titre-appetit" className={CARTE}>
+      <div id="titre-appetit">
+        <EnTete
+          titre={t("Appétit au risque")}
+          sous={t("Seuils fixés par catégorie dans le jeu de paramètres « Appétit au risque ».")}
+          badge={
+            <Badge tone={a.couvertes ? "success" : "muted"} size="xs">
+              {t("{c} / {total} catégories", { c: a.couvertes, total: a.total })}
+              {a.version ? t(" • version {version}", { version: a.version }) : ""}
+            </Badge>
+          }
+        />
       </div>
-    </div>
+      {a.couvertes === 0 ? (
+        <div className="flex flex-wrap items-center gap-space-sm rounded-lg border border-warning-line bg-warning-tint p-space-md">
+          <span className="material-symbols-outlined text-icon-md text-warning">info</span>
+          <p className="min-w-0 flex-1 text-body-sm text-on-surface">{t("Sans seuil, les dépassements ne peuvent pas être détectés.")}</p>
+          <Link href="/administration/securite" className="inline-flex items-center gap-0.5 text-label-sm font-semibold text-warning hover:underline">
+            {t("Voir les jeux de paramètres")}
+            <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
+          </Link>
+        </div>
+      ) : (
+        <ul className="flex flex-col divide-y divide-line">
+          {avecSeuil.map((c) => (
+            <li key={c.code} className="flex items-center justify-between gap-space-md py-1.5 text-body-sm">
+              <span className="min-w-0 truncate text-on-surface" title={c.enonce || undefined}>
+                {t(c.libelle)}
+              </span>
+              <Badge size="xs">{c.seuil}</Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Alerte
+        icone="emergency_home"
+        titre={t("Dépassements d’appétit")}
+        detail={a.depassements.length ? t("Risques au-delà du seuil de leur catégorie") : t("Aucun dépassement sur votre périmètre.")}
+        nombre={a.depassements.length}
+      >
+        {a.depassements.length > 0 && (
+          <ul className="mt-space-sm flex flex-col gap-1.5">
+            {a.depassements.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center gap-x-space-sm gap-y-1 rounded-lg bg-surface-container-low px-space-sm py-1.5">
+                <Link href={`/risques/${d.risqueId}`} className="min-w-0 flex-1 text-body-sm hover:underline">
+                  <span className="mr-1.5 font-mono text-label-sm font-semibold">{d.reference}</span>
+                  {t(d.titre)}
+                  <span className="ml-1.5 text-caption text-on-surface-variant">
+                    {t("Résiduel {niveau}", { niveau: d.niveau })}
+                    {d.seuil && t(" > seuil {seuil}", { seuil: d.seuil })}
+                    {d.depuis && t(" • depuis le {depuis}", { depuis: d.depuis })}
+                    {d.traitement && ` • ${d.traitement}`}
+                  </span>
+                </Link>
+                <Badge tone={d.etat === "Ouvert" ? "danger-soft" : "muted"} size="xs">
+                  {d.etat}
+                </Badge>
+                {d.etat === "Ouvert" && !d.traitement && d.risqueId && <TraiterDepassement riskId={d.risqueId} breachId={d.id} />}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Alerte>
+      <Alerte
+        icone="shield_question"
+        titre={t("Risques critiques sans contrôle")}
+        detail={a.nonCouverts.length ? t("Critiques à l’inhérent, sans contrôle lié") : t("Aucun risque à l’inhérent Critique sans contrôle lié.")}
+        nombre={a.nonCouverts.length}
+      >
+        {a.nonCouverts.length > 0 && (
+          <ul className="mt-space-sm flex flex-col gap-1">
+            {a.nonCouverts.map((r) => (
+              <li key={r.id}>
+                <Link href={`/risques/${r.id}`} className="flex items-center gap-2 text-body-sm text-on-surface hover:underline">
+                  <span className="font-mono font-semibold">{r.reference}</span>
+                  <span className="truncate">{t(r.titre)}</span>
+                  {r.entite && <span className="text-caption text-outline">{r.entite}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Alerte>
+    </section>
+  );
+}
+
+/** Appétence du Conseil (maquettes) : seuil de score et dépassements. */
+export async function AppetenceMaquette({ seuil, depassements }: { seuil: number; depassements: number }) {
+  const t = await getT();
+  return (
+    <section aria-labelledby="titre-appetit" className={CARTE}>
+      <div id="titre-appetit">
+        <EnTete
+          titre={t("Appétit au risque")}
+          sous={t("Seuil fixé par le Conseil d'Administration.")}
+          badge={
+            <Badge tone="success" size="xs">
+              {t("Score max toléré = {seuilAppetence}", { seuilAppetence: seuil })}
+            </Badge>
+          }
+        />
+      </div>
+      <Alerte icone="emergency_home" titre={t("Dépassements d’appétit")} detail={depassements ? t("Nécessite arbitrage CA") : t("Aucun dépassement sur votre périmètre.")} nombre={depassements} />
+    </section>
   );
 }

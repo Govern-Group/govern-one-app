@@ -9,14 +9,14 @@ import { DetailDecision, PiedDetailDecision } from "./detail-decision";
 import { BadgeStatutExecution, BadgeType, BarreAvancement, MentionEcheance, type LigneDecision } from "./elements";
 import { ModaleExecution } from "./modale-execution";
 import { dateCourte, ecartJours, normaliser, statutEffectif, STYLES_STATUT } from "./outils";
+import { useT } from "@/i18n/client";
 
 type CleTri = "reference" | "date" | "echeance" | "statut" | "avancement";
 type Tri = { cle: CleTri; sens: 1 | -1 };
 
 const ORDRE_STATUT: Record<StatutExecution, number> = { "en-retard": 0, "en-cours": 1, "a-lancer": 2, executee: 3 };
 
-const SELECT =
-  "h-input w-full cursor-pointer appearance-none rounded-lg bg-surface-container-low pr-8 pl-3 text-body-sm font-medium text-on-surface focus:bg-surface-container focus:outline-hidden";
+const SELECT = "h-input w-full cursor-pointer appearance-none rounded-lg bg-surface-container-low pr-8 pl-3 text-body-sm font-medium text-on-surface focus:bg-surface-container focus:outline-hidden";
 
 function SelectFiltre({ value, onChange, label, children }: { value: string; onChange: (v: string) => void; label: string; children: ReactNode }) {
   return (
@@ -78,6 +78,7 @@ function horodatageCourant(dateReference: string) {
 
 /** Registre filtrable des décisions et mandats, indicateurs d'exécution et tiroir de détail. */
 export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisions }) {
+  const trad = useT();
   const toast = useToast();
   const [modifs, setModifs] = useState<Record<string, Decision>>({});
   const [recherche, setRecherche] = useState("");
@@ -155,9 +156,7 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
   const total = lignes.length;
   const executees = lignes.filter((d) => d.statutEffectif === "executee").length;
   const enRetard = lignes.filter((d) => d.statutEffectif === "en-retard").sort((a, b) => a.joursRestants - b.joursRestants);
-  const aTrenteJours = lignes
-    .filter((d) => d.statutEffectif !== "executee" && d.joursRestants >= 0 && d.joursRestants <= registre.horizonJours)
-    .sort((a, b) => a.joursRestants - b.joursRestants);
+  const aTrenteJours = lignes.filter((d) => d.statutEffectif !== "executee" && d.joursRestants >= 0 && d.joursRestants <= registre.horizonJours).sort((a, b) => a.joursRestants - b.joursRestants);
   const taux = total ? Math.round((executees / total) * 100) : 0;
   const mandats = lignes.filter((d) => d.type === "mandat").length;
 
@@ -189,11 +188,11 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
   const relancer = (d: LigneDecision) => {
     modifier(d.reference, (x) => ({
       ...x,
-      historique: [...x.historique, { horodatage: horodatageCourant(ref), auteur: "Adesuwa Okonkwo", libelle: `Relance adressée au porteur (${x.mandataire.nom})`, icone: "send" }],
+      historique: [...x.historique, { horodatage: horodatageCourant(ref), auteur: "Adesuwa Okonkwo", libelle: trad("Relance adressée au porteur ({nom})", { nom: x.mandataire.nom }), icone: "send" }],
     }));
     toast({
-      title: "Relance envoyée",
-      description: `${d.mandataire.nom} (${d.porteur}) relancé·e pour ${d.reference}, échéance du ${dateCourte(d.echeance)}.`,
+      title: trad("Relance envoyée"),
+      description: trad("{nom} ({porteur}) relancé·e pour {reference}, échéance du {v4}.", { nom: d.mandataire.nom, porteur: d.porteur, reference: d.reference, v4: dateCourte(d.echeance) }),
       tone: "info",
     });
   };
@@ -207,11 +206,16 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
       jalons: x.jalons.map((j) => ({ ...j, fait: true })),
       historique: [
         ...x.historique,
-        { horodatage: horodatageCourant(ref), auteur: "Adesuwa Okonkwo", libelle: commentaire ? `Exécution constatée : ${commentaire}` : "Exécution constatée et inscrite au registre", icone: "task_alt" },
+        {
+          horodatage: horodatageCourant(ref),
+          auteur: "Adesuwa Okonkwo",
+          libelle: commentaire ? `Exécution constatée : ${commentaire}` : "Exécution constatée et inscrite au registre",
+          icone: "task_alt",
+        },
       ],
     }));
     setAExecuter(null);
-    toast({ title: "Décision marquée exécutée", description: `${r} est inscrite comme exécutée au registre des délibérations.` });
+    toast({ title: trad("Décision marquée exécutée"), description: trad("{r} est inscrite comme exécutée au registre des délibérations.", { r }) });
   };
 
   const trier = (cle: CleTri) => setTri((t) => (t.cle === cle ? { cle, sens: t.sens === 1 ? -1 : 1 } : { cle, sens: cle === "date" || cle === "avancement" ? -1 : 1 }));
@@ -220,13 +224,13 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
     <>
       <div className="grid grid-cols-1 gap-space-xl sm:grid-cols-2 xl:grid-cols-4">
         <CarteKpi
-          libelle="Décisions au registre"
+          libelle={trad("Décisions au registre")}
           icone="gavel"
           iconeClasse="text-primary-container"
           pied={
             <>
               <span className="font-caption text-caption text-on-surface-variant">
-                {registre.seances.length} séances • {registre.instances.length} instances
+                {trad("{length} séances • {length_} instances", { length: registre.seances.length, length_: registre.instances.length })}
               </span>
               <span className="font-caption text-caption font-medium text-on-surface">{mandats} mandats</span>
             </>
@@ -235,13 +239,13 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
           <span className={cn(VALEUR, "mt-1 text-on-surface")}>{total}</span>
         </CarteKpi>
         <CarteKpi
-          libelle="Taux d'exécution"
+          libelle={trad("Taux d'exécution")}
           icone="task_alt"
           iconeClasse="text-secondary"
           pied={
             <>
               <span className="font-caption text-caption text-on-surface-variant">
-                <strong className="tabular text-on-surface">{executees}</strong> exécutées sur <span className="tabular">{total}</span>
+                <strong className="tabular text-on-surface">{executees}</strong> {trad("exécutées sur")} <span className="tabular">{total}</span>
               </span>
               <span className="tabular font-caption text-caption font-medium text-on-surface">{total - executees} ouvertes</span>
             </>
@@ -255,7 +259,7 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
           </div>
         </CarteKpi>
         <CarteKpi
-          libelle="En retard"
+          libelle={trad("En retard")}
           icone="notification_important"
           iconeClasse="text-error"
           pied={
@@ -263,10 +267,10 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
               <span className="min-w-0 truncate font-caption text-caption text-on-surface-variant">
                 {enRetard[0] ? (
                   <>
-                    Retard max : <span className="tabular font-medium text-on-surface">{-enRetard[0].joursRestants} j</span>
+                    {trad("Retard max :")} <span className="tabular font-medium text-on-surface">{-enRetard[0].joursRestants} j</span>
                   </>
                 ) : (
-                  "Aucun retard d'exécution"
+                  trad("Aucun retard d'exécution")
                 )}
               </span>
               {enRetard.length > 0 && (
@@ -278,7 +282,7 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
                     setStatut("en-retard");
                   }}
                 >
-                  Filtrer
+                  {trad("Filtrer")}
                   <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
                 </button>
               )}
@@ -287,11 +291,11 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
         >
           <div className="mt-1 flex items-baseline gap-space-xs">
             <span className={cn(VALEUR, enRetard.length ? "text-error" : "text-on-surface")}>{enRetard.length}</span>
-            <span className="font-caption text-caption text-on-surface-variant">décisions</span>
+            <span className="font-caption text-caption text-on-surface-variant">{trad("décisions")}</span>
           </div>
         </CarteKpi>
         <CarteKpi
-          libelle={`Échéances à ${registre.horizonJours} jours`}
+          libelle={trad("Échéances à {horizonJours} jours", { horizonJours: registre.horizonJours })}
           icone="event_upcoming"
           iconeClasse="text-risk-eleve-fg"
           pied={
@@ -299,10 +303,10 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
               <span className="min-w-0 truncate font-caption text-caption text-on-surface-variant">
                 {aTrenteJours[0] ? (
                   <>
-                    Prochaine : <span className="tabular font-medium text-on-surface">{dateCourte(aTrenteJours[0].echeance)}</span>
+                    {trad("Prochaine :")} <span className="tabular font-medium text-on-surface">{dateCourte(aTrenteJours[0].echeance)}</span>
                   </>
                 ) : (
-                  "Aucune échéance proche"
+                  trad("Aucune échéance proche")
                 )}
               </span>
               {aTrenteJours.length > 0 && (
@@ -314,7 +318,7 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
                     setHorizon(true);
                   }}
                 >
-                  Filtrer
+                  {trad("Filtrer")}
                   <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
                 </button>
               )}
@@ -323,18 +327,18 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
         >
           <div className="mt-1 flex items-baseline gap-space-xs">
             <span className={cn(VALEUR, "text-on-surface")}>{aTrenteJours.length}</span>
-            <span className="font-caption text-caption text-on-surface-variant">à échoir</span>
+            <span className="font-caption text-caption text-on-surface-variant">{trad("à échoir")}</span>
           </div>
         </CarteKpi>
       </div>
 
-      <section aria-label="Registre des décisions et mandats" className="overflow-hidden rounded-xl bg-surface-container-lowest shadow-xs">
+      <section aria-label={trad("Registre des décisions et mandats")} className="overflow-hidden rounded-xl bg-surface-container-lowest shadow-xs">
         <div className="flex flex-col gap-space-md p-space-xl">
           <div className="flex flex-wrap items-center justify-between gap-space-sm">
             <div>
-              <h2 className="font-headline-sm text-headline-sm text-on-surface">Registre des décisions &amp; mandats</h2>
+              <h2 className="font-headline-sm text-headline-sm text-on-surface">{trad("Registre des décisions & mandats")}</h2>
               <p className="font-caption text-caption text-on-surface-variant">
-                Suivi d&apos;exécution au <span className="tabular">{dateCourte(ref)}</span> • {registre.registre.identifiant}
+                {trad("Suivi d'exécution au")} <span className="tabular">{dateCourte(ref)}</span> • {registre.registre.identifiant}
               </p>
             </div>
             <span className="tabular font-caption text-caption text-on-surface-variant">
@@ -346,39 +350,39 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
               <span className="material-symbols-outlined absolute top-2.5 left-3 text-icon-md text-on-surface-variant">search</span>
               <input
                 className="h-input w-full rounded-lg bg-surface-container-low pr-space-md pl-9 text-body-sm text-on-surface transition-all placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:outline-hidden"
-                placeholder="Référence, intitulé, porteur…"
+                placeholder={trad("Référence, intitulé, porteur…")}
                 type="search"
-                aria-label="Rechercher une décision"
+                aria-label={trad("Rechercher une décision")}
                 value={recherche}
                 onChange={(e) => setRecherche(e.target.value)}
               />
             </div>
-            <SelectFiltre label="Instance" value={instance} onChange={setInstance}>
-              <option value="">Toutes instances</option>
+            <SelectFiltre label={trad("Instance")} value={instance} onChange={setInstance}>
+              <option value="">{trad("Toutes instances")}</option>
               {registre.instances.map((i) => (
                 <option key={i.id} value={i.id}>
-                  {i.libelle}
+                  {trad(i.libelle)}
                 </option>
               ))}
             </SelectFiltre>
-            <SelectFiltre label="Type" value={type} onChange={setType}>
-              <option value="">Tous types</option>
+            <SelectFiltre label={trad("Type")} value={type} onChange={setType}>
+              <option value="">{trad("Tous types")}</option>
               {registre.types.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.libelle}
+                  {trad(t.libelle)}
                 </option>
               ))}
             </SelectFiltre>
-            <SelectFiltre label="Statut d'exécution" value={statut} onChange={setStatut}>
-              <option value="">Tous statuts</option>
+            <SelectFiltre label={trad("Statut d'exécution")} value={statut} onChange={setStatut}>
+              <option value="">{trad("Tous statuts")}</option>
               {registre.statuts.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.libelle}
+                  {trad(s.libelle)}
                 </option>
               ))}
             </SelectFiltre>
-            <SelectFiltre label="Porteur" value={porteur} onChange={setPorteur}>
-              <option value="">Tous porteurs</option>
+            <SelectFiltre label={trad("Porteur")} value={porteur} onChange={setPorteur}>
+              <option value="">{trad("Tous porteurs")}</option>
               {porteurs.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -395,12 +399,12 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
               )}
             >
               <span className="material-symbols-outlined text-icon-md">event_upcoming</span>
-              Échéance ≤ {registre.horizonJours} j
+              {trad("Échéance ≤ {horizonJours} j", { horizonJours: registre.horizonJours })}
             </button>
             <button
               type="button"
-              title="Réinitialiser les filtres"
-              aria-label="Réinitialiser les filtres"
+              title={trad("Réinitialiser les filtres")}
+              aria-label={trad("Réinitialiser les filtres")}
               disabled={!filtresActifs}
               onClick={reinitialiser}
               className="flex h-input w-input shrink-0 items-center justify-center rounded-lg bg-surface-container-low text-on-surface-variant transition-colors hover:bg-surface-container disabled:opacity-40"
@@ -415,23 +419,23 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
             <thead>
               <tr className="bg-surface-container-low/70 font-caption text-caption tracking-wider text-on-surface-variant uppercase">
                 <EnTeteTri tri={tri} onTrier={trier} cle="reference" className="pl-space-xl">
-                  Référence &amp; intitulé
+                  {trad("Référence & intitulé")}
                 </EnTeteTri>
                 <EnTeteTri tri={tri} onTrier={trier} cle="date">
-                  Instance &amp; séance
+                  {trad("Instance & séance")}
                 </EnTeteTri>
-                <th className="px-space-md py-3 font-semibold">Porteur</th>
+                <th className="px-space-md py-3 font-semibold">{trad("Porteur")}</th>
                 <EnTeteTri tri={tri} onTrier={trier} cle="echeance">
-                  Échéance
+                  {trad("Échéance")}
                 </EnTeteTri>
                 <EnTeteTri tri={tri} onTrier={trier} cle="statut">
-                  Statut
+                  {trad("Statut")}
                 </EnTeteTri>
                 <EnTeteTri tri={tri} onTrier={trier} cle="avancement">
-                  Avancement
+                  {trad("Avancement")}
                 </EnTeteTri>
                 <th className="w-10 py-3 pr-space-xl pl-space-xs">
-                  <span className="sr-only">Détail</span>
+                  <span className="sr-only">{trad("Détail")}</span>
                 </th>
               </tr>
             </thead>
@@ -458,7 +462,7 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
                         <span className="tabular font-mono text-caption font-semibold text-primary-container">{d.reference}</span>
                         <BadgeType type={d.type} libelle={libelleType(d.type)} />
                       </div>
-                      <span className="mt-0.5 line-clamp-2 font-label-md text-label-sm font-semibold text-on-surface transition-colors group-hover:text-primary">{d.intitule}</span>
+                      <span className="mt-0.5 line-clamp-2 font-label-md text-label-sm font-semibold text-on-surface transition-colors group-hover:text-primary">{trad(d.intitule)}</span>
                     </td>
                     <td className="px-space-md py-3">
                       <span className="block text-caption font-medium whitespace-nowrap text-on-surface">{d.instanceCourte}</span>
@@ -501,9 +505,9 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
                 <tr>
                   <td colSpan={7} className="px-space-xl py-space-3xl text-center text-on-surface-variant">
                     <span className="material-symbols-outlined mb-1 block text-icon-2xl text-outline">search_off</span>
-                    Aucune décision ne correspond aux filtres.
+                    {trad("Aucune décision ne correspond aux filtres.")}
                     <button type="button" onClick={reinitialiser} className="ml-1 font-semibold text-primary hover:underline">
-                      Réinitialiser
+                      {trad("Réinitialiser")}
                     </button>
                   </td>
                 </tr>
@@ -523,7 +527,16 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
         onClose={fermer}
         width="max-w-2xl"
         title={selection ? selection.intitule : ""}
-        description={selection ? `${selection.reference} • ${selection.instance} • séance ${selection.seance} du ${dateCourte(selection.dateSeance)}` : undefined}
+        description={
+          selection
+            ? trad("{reference} • {instance} • séance {seance} du {v4}", {
+                reference: selection.reference,
+                instance: selection.instance,
+                seance: selection.seance,
+                v4: dateCourte(selection.dateSeance),
+              })
+            : undefined
+        }
         footer={selection ? <PiedDetailDecision ligne={selection} onRelancer={() => relancer(selection)} onExecuter={() => setAExecuter(selection.reference)} /> : undefined}
       >
         {selection && <DetailDecision ligne={selection} libelleType={libelleType(selection.type)} libelleStatut={libelleStatut(selection.statutEffectif)} dateReference={ref} />}
@@ -541,15 +554,16 @@ export function RegistreDecisionsClient({ registre }: { registre: RegistreDecisi
 const ORDRE_LEGENDE: StatutExecution[] = ["executee", "en-cours", "en-retard", "a-lancer"];
 
 function SyntheseInstances({ registre, lignes, libelleStatut }: { registre: RegistreDecisions; lignes: LigneDecision[]; libelleStatut: (s: StatutExecution) => string }) {
+  const trad = useT();
   return (
     <section className="flex flex-col gap-space-lg rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-start justify-between gap-space-md">
         <div>
-          <h2 className="font-headline-sm text-headline-sm text-on-surface">Exécution par instance</h2>
-          <p className="font-caption text-caption text-on-surface-variant">Répartition des décisions selon leur statut d&apos;exécution</p>
+          <h2 className="font-headline-sm text-headline-sm text-on-surface">{trad("Exécution par instance")}</h2>
+          <p className="font-caption text-caption text-on-surface-variant">{trad("Répartition des décisions selon leur statut d'exécution")}</p>
         </div>
         <Link href="/gouvernance/instances" className="flex shrink-0 items-center gap-0.5 font-caption text-caption font-semibold text-primary hover:text-secondary">
-          Instances
+          {trad("Instances")}
           <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
         </Link>
       </div>
@@ -563,7 +577,7 @@ function SyntheseInstances({ registre, lignes, libelleStatut }: { registre: Regi
           return (
             <div key={inst.id}>
               <div className="mb-1.5 flex items-baseline justify-between gap-space-sm">
-                <span className="font-label-md text-label-sm font-semibold text-on-surface">{inst.libelle}</span>
+                <span className="font-label-md text-label-sm font-semibold text-on-surface">{trad(inst.libelle)}</span>
                 <span className="tabular font-caption text-caption text-on-surface-variant">
                   <strong className="text-on-surface">{exec}</strong> / {n} exécutées • {seances.length} séances
                 </span>
@@ -602,6 +616,7 @@ function SyntheseInstances({ registre, lignes, libelleStatut }: { registre: Regi
 /* ------------------------------------------------------------------ */
 
 function LigneEcheancier({ ligne, onOuvrir }: { ligne: LigneDecision; onOuvrir: (r: string) => void }) {
+  const trad = useT();
   const retard = ligne.statutEffectif === "en-retard";
   return (
     <li>
@@ -619,7 +634,7 @@ function LigneEcheancier({ ligne, onOuvrir }: { ligne: LigneDecision; onOuvrir: 
             <span className="tabular font-mono text-caption font-semibold text-primary-container">{ligne.reference}</span>
             <span className="tabular font-mono text-caption text-on-surface-variant">• {dateCourte(ligne.echeance)}</span>
           </div>
-          <span className="block truncate text-label-sm font-medium text-on-surface">{ligne.intitule}</span>
+          <span className="block truncate text-label-sm font-medium text-on-surface">{trad(ligne.intitule)}</span>
           <span className="block truncate text-caption text-on-surface-variant">{ligne.porteur}</span>
         </div>
         <span className="material-symbols-outlined shrink-0 text-icon-md text-on-surface-variant">chevron_right</span>
@@ -629,21 +644,22 @@ function LigneEcheancier({ ligne, onOuvrir }: { ligne: LigneDecision; onOuvrir: 
 }
 
 function Echeancier({ enRetard, aVenir, horizon, onOuvrir }: { enRetard: LigneDecision[]; aVenir: LigneDecision[]; horizon: number; onOuvrir: (r: string) => void }) {
+  const trad = useT();
   return (
     <section className="flex flex-col gap-space-lg rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-start justify-between gap-space-md">
         <div>
-          <h2 className="font-headline-sm text-headline-sm text-on-surface">Échéancier d&apos;exécution</h2>
-          <p className="font-caption text-caption text-on-surface-variant">Retards et échéances des {horizon} prochains jours</p>
+          <h2 className="font-headline-sm text-headline-sm text-on-surface">{trad("Échéancier d'exécution")}</h2>
+          <p className="font-caption text-caption text-on-surface-variant">{trad("Retards et échéances des {horizon} prochains jours", { horizon })}</p>
         </div>
         <Link href="/actions" className="flex shrink-0 items-center gap-0.5 font-caption text-caption font-semibold text-primary hover:text-secondary">
-          Plan d&apos;actions
+          {trad("Plan d'actions")}
           <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
         </Link>
       </div>
       <div className="flex flex-col gap-space-md">
         <div>
-          <span className="mb-space-xs block font-caption text-caption font-semibold tracking-wider text-error uppercase">En retard ({enRetard.length})</span>
+          <span className="mb-space-xs block font-caption text-caption font-semibold tracking-wider text-error uppercase">{trad("En retard ({length})", { length: enRetard.length })}</span>
           {enRetard.length ? (
             <ul className="flex flex-col gap-space-xs">
               {enRetard.map((d) => (
@@ -651,12 +667,12 @@ function Echeancier({ enRetard, aVenir, horizon, onOuvrir }: { enRetard: LigneDe
               ))}
             </ul>
           ) : (
-            <p className="font-caption text-caption text-on-surface-variant">Aucune décision en retard.</p>
+            <p className="font-caption text-caption text-on-surface-variant">{trad("Aucune décision en retard.")}</p>
           )}
         </div>
         <div>
           <span className="mb-space-xs block font-caption text-caption font-semibold tracking-wider text-on-surface-variant uppercase">
-            À échoir sous {horizon} jours ({aVenir.length})
+            {trad("À échoir sous {horizon} jours ({length})", { horizon, length: aVenir.length })}
           </span>
           {aVenir.length ? (
             <ul className="flex flex-col gap-space-xs">
@@ -665,7 +681,7 @@ function Echeancier({ enRetard, aVenir, horizon, onOuvrir }: { enRetard: LigneDe
               ))}
             </ul>
           ) : (
-            <p className="font-caption text-caption text-on-surface-variant">Aucune échéance dans les {horizon} prochains jours.</p>
+            <p className="font-caption text-caption text-on-surface-variant">{trad("Aucune échéance dans les {horizon} prochains jours.", { horizon })}</p>
           )}
         </div>
       </div>

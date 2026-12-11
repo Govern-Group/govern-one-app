@@ -2,12 +2,18 @@ import { Suspense, type ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
 import { getNotifications } from "@/lib/api/notifications";
 import { BoutonRepli, CadreRepliable } from "./barre-repliable";
+import { BulleNavigation } from "./bulle-navigation";
+import { getActionsDeLaSemaine, getCotationsEnAttente, getTestsEnRevue } from "@/lib/api/compteurs-navigation";
 import { MenuNotifications } from "./menu-notifications";
+import { SelecteurLangue } from "./selecteur-langue";
 import { getIdentiteConnectee } from "@/lib/api/session";
 import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
 import { RechercheGlobale } from "./recherche-globale";
 import { REPLI } from "./repli";
+import { CADRE } from "@/i18n/en/cadre";
+import type { Traducteur } from "@/i18n/langues";
+import { getT } from "@/i18n/serveur";
 
 type Lien = { href?: string; label: string; icon: string; match?: string[] };
 type Section = { titre?: string; liens: Lien[] };
@@ -29,6 +35,8 @@ const NAVIGATION: Section[] = [
       { href: "/controle-interne/tests", label: "Contrôle interne", icon: "fact_check", match: ["/controle-interne"] },
       { href: "/audits/missions", label: "Conformité & audits", icon: "policy", match: ["/audits"] },
       { href: "/anti-corruption/declarations", label: "Anti-corruption", icon: "shield_with_heart", match: ["/anti-corruption"] },
+      { href: "/consolidation", label: "Consolidation de groupe", icon: "account_tree" },
+      { href: "/relations", label: "Carte des relations", icon: "hub" },
     ],
   },
   {
@@ -62,6 +70,9 @@ const MENU_COMPTE: EntreeMenu[][] = [
   ],
 ];
 
+/** Entrées du menu traduites. */
+const traduireMenu = (t: Traducteur, menu: EntreeMenu[][]) => menu.map((g) => g.map((e) => ({ ...e, label: t(e.label), description: e.description && t(e.description) })));
+
 /** Mode API : pas de préférences modifiables ni de certificat eIDAS ; l’administration suppose la permission d’y accéder. */
 function menuCompte(reelle: boolean, administrateur: boolean): EntreeMenu[][] {
   if (!reelle) return MENU_COMPTE;
@@ -74,66 +85,111 @@ function menuCompte(reelle: boolean, administrateur: boolean): EntreeMenu[][] {
   ];
 }
 
-const LIEN = `flex items-center gap-space-md px-space-md py-1.5 rounded-lg transition-colors ${REPLI.centre}`;
-const LIEN_ACTIF = "bg-secondary-container/40 text-primary-container font-semibold border-l-2 border-primary-container";
-const LIEN_INACTIF = "text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface";
+/** Compteur d’une entrée : pastille chiffrée (dépliée) ou point de couleur (repliée). */
+type Compteur = "cotations" | "tests" | "actions";
+const COMPTEURS: Record<Compteur, { lire: () => Promise<number>; texte: string; ton: "danger" | "warning" | "succes"; pastille: string; point: string }> = {
+  cotations: { lire: getCotationsEnAttente, texte: "{n} à valider", ton: "danger", pastille: "bg-danger-tint text-danger", point: "bg-danger" },
+  tests: { lire: getTestsEnRevue, texte: "{n} à revoir", ton: "warning", pastille: "bg-warning-tint text-warning", point: "bg-warning" },
+  actions: { lire: getActionsDeLaSemaine, texte: "{n} cette semaine", ton: "succes", pastille: "bg-forest-tint text-primary-container", point: "bg-forest-secondary" },
+};
+const COMPTEUR_DU_LIEN: Record<string, Compteur> = { "/risques": "cotations", "/controle-interne/tests": "tests", "/actions": "actions" };
+
+async function CompteurEntree({ type, t }: { type: Compteur; t: Traducteur }) {
+  const c = COMPTEURS[type];
+  const n = await c.lire();
+  if (!n) return null;
+  return (
+    <span data-compteur={t(c.texte, { n })} data-ton={c.ton} className="contents">
+      <span className={`ml-auto rounded-full px-1.5 text-mini font-bold tabular ${c.pastille} ${REPLI.masque}`}>{n}</span>
+      <span aria-hidden className={`absolute top-1.5 right-2 h-1.5 w-1.5 rounded-full ring-2 ring-surface-container-lowest ${c.point} ${REPLI.visibleSiReplie}`} />
+    </span>
+  );
+}
+
+const LIEN = `relative flex h-9 items-center gap-space-sm rounded-lg px-2.5 text-compact transition-colors ${REPLI.centre}`;
+const LIEN_ACTIF = "bg-forest-tint font-semibold text-primary [&_.material-symbols-outlined]:text-primary-container [&_.material-symbols-outlined]:[font-variation-settings:'FILL'_1]";
+const LIEN_INACTIF = "font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-ink [&_.material-symbols-outlined]:text-ink-muted";
 
 /** Entrée de navigation : lien si une route existe, sinon élément désactivé (module à venir). */
-function Entree({ lien }: { lien: Lien }) {
+function Entree({ lien, t }: { lien: Lien; t: Traducteur }) {
+  const label = t(lien.label);
+  const compteur = lien.href ? COMPTEUR_DU_LIEN[lien.href] : undefined;
   const contenu = (
     <>
-      <Icon name={lien.icon} />
-      <span className={REPLI.masque}>{lien.label}</span>
+      <Icon name={lien.icon} size="lg" />
+      <span className={`min-w-0 flex-1 truncate ${REPLI.masque}`}>{label}</span>
+      {compteur && (
+        <Suspense fallback={null}>
+          <CompteurEntree type={compteur} t={t} />
+        </Suspense>
+      )}
     </>
   );
   if (!lien.href) {
     return (
-      <span aria-disabled="true" title={`${lien.label} — bientôt disponible`} className={`${LIEN} ${LIEN_INACTIF} cursor-default`}>
+      <span aria-disabled="true" data-bulle={t("{label} · bientôt disponible", { label })} className={`${LIEN} cursor-default text-outline [&_.material-symbols-outlined]:text-outline-variant`}>
         {contenu}
+        <span className={`rounded-full border border-dashed border-outline-variant px-1.5 text-tiny font-semibold text-outline ${REPLI.masque}`}>{t("Bientôt")}</span>
       </span>
     );
   }
   return (
-    <NavLink href={lien.href} match={lien.match} title={lien.label} className={LIEN} activeClassName={LIEN_ACTIF} inactiveClassName={LIEN_INACTIF}>
+    <NavLink href={lien.href} match={lien.match} bulle={label} className={LIEN} activeClassName={LIEN_ACTIF} inactiveClassName={LIEN_INACTIF}>
       {contenu}
     </NavLink>
   );
 }
 
-function BarreLaterale() {
+/** Barre latérale flottante : carte détachée du bord, repliable (240 px / 72 px). */
+async function BarreLaterale() {
+  const [t, moi] = await Promise.all([getT(CADRE), getIdentiteConnectee()]);
+  const perimetre = [moi.perimetre.split(" › ").at(-1), moi.zone].filter(Boolean).join(" · ");
   return (
-    <aside className={`fixed top-0 left-0 z-50 flex h-screen ${REPLI.barre} flex-col justify-between border-r border-outline-variant/60 bg-surface-container-lowest select-none`}>
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className={`flex h-16 items-center gap-space-sm border-b border-outline-variant/50 px-space-lg ${REPLI.centre}`}>
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-primary-container">
-            <Icon name="verified_user" size="lg" className="text-on-primary" />
-          </div>
-          <div className={`flex min-w-0 flex-col justify-center ${REPLI.masque}`}>
-            <span className="truncate text-label-md leading-tight font-semibold tracking-tight text-primary">Govern One</span>
-            <span className="text-tiny leading-tight tracking-widest text-on-surface-variant uppercase">Prudentiel GRC</span>
-          </div>
+    <aside
+      className={`fixed top-space-md bottom-space-md left-space-md z-50 flex ${REPLI.barre} flex-col overflow-hidden rounded-full border border-line/70 bg-surface-container-lowest shadow-xs select-none`}
+    >
+      <BulleNavigation />
+      {/* En-tête : marque, périmètre et bouton de repli */}
+      <div className={`flex items-center gap-space-sm px-space-md pt-space-md pb-space-sm ${REPLI.centre}`}>
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-forest-secondary to-forest-darker">
+          <Icon name="verified_user" size="md" className="text-primary-fixed" filled />
         </div>
-        <div className="flex-1 overflow-y-auto px-space-sm py-space-md">
-          <nav aria-label="Navigation principale" className="space-y-space-md">
-            {NAVIGATION.map((section, i) => (
-              <div key={section.titre ?? i}>
-                {section.titre && <div className={`px-space-md py-1 text-mini font-semibold tracking-wider text-on-surface-variant uppercase ${REPLI.masque}`}>{section.titre}</div>}
-                <div className="space-y-0.5">
-                  {section.liens.map((lien) => (
-                    <Entree key={lien.label} lien={lien} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </nav>
+        <div className={`min-w-0 flex-1 ${REPLI.masque}`}>
+          <p className="truncate text-regular leading-tight font-bold tracking-tight text-primary">Govern One</p>
+          <p className="truncate text-mini text-ink-muted" title={moi.perimetre || undefined}>
+            {perimetre || t("Prudentiel GRC")}
+          </p>
+        </div>
+        <div className={REPLI.masque}>
+          <BoutonRepli variante="icone" />
         </div>
       </div>
-      <div className="border-t border-outline-variant/60 bg-surface-container-lowest p-space-sm">
-        <BoutonRepli />
-        <div className={`px-space-md py-space-xs text-tiny leading-normal text-on-surface-variant ${REPLI.masque}`}>
-          <span className="block font-medium text-on-surface">Govern One v2.4.1</span>
-          <span className="text-micro opacity-75">ISO 27001 • SOC 2 Type II</span>
+
+      <nav aria-label={t("Navigation principale")} className="flex min-h-0 flex-1 flex-col gap-space-md overflow-x-hidden overflow-y-auto px-2.5 py-space-xs [scrollbar-width:thin]">
+        {NAVIGATION.map((section, i) => (
+          <div key={section.titre ?? i} className="flex flex-col gap-0.5">
+            {i > 0 && <span aria-hidden className={`mx-auto mb-1.5 h-px w-6 bg-line ${REPLI.visibleSiReplie}`} />}
+            {section.titre && <p className={`px-2.5 pb-1 text-mini font-semibold text-outline ${REPLI.masque}`}>{t(section.titre)}</p>}
+            {section.liens.map((lien) => (
+              <Entree key={lien.label} lien={lien} t={t} />
+            ))}
+          </div>
+        ))}
+      </nav>
+
+      {/* Pied : édition et conformité (déplié) ; édition et bouton de dépli (replié) */}
+      <div className={`m-space-sm flex items-center gap-space-sm rounded-lg bg-canvas px-space-md py-space-sm ${REPLI.masque}`}>
+        <Icon name="workspace_premium" size="md" className="text-forest-secondary" filled />
+        <div className="min-w-0 leading-tight">
+          <p className="truncate text-body-sm font-semibold text-ink">{moi.edition ? t("Édition {edition}", { edition: moi.edition }) : "Govern One"}</p>
+          <p className="truncate text-tiny text-outline">v2.4.1 · ISO 27001 · SOC 2</p>
         </div>
+      </div>
+      <div className={`flex-col items-center gap-space-sm pt-space-sm pb-space-md ${REPLI.visibleSiReplie}`}>
+        <span data-bulle={moi.edition ? t("Édition {edition}", { edition: moi.edition }) : "Govern One v2.4.1"} className="flex h-8 w-8 items-center justify-center">
+          <Icon name="workspace_premium" size="md" className="text-forest-secondary" filled />
+        </span>
+        <BoutonRepli variante="icone" />
       </div>
     </aside>
   );
@@ -143,18 +199,10 @@ async function BarreDuHaut() {
   // Identité d'abord : sa lecture du cookie rend le rendu dynamique avant la lecture en cache des notifications
   // (en parallèle, le cache horodatait pendant le prérendu : erreur « Date.now() while prerendering »).
   const moi = await getIdentiteConnectee();
-  const notifications = await getNotifications("organisation");
+  const [notifications, t] = await Promise.all([getNotifications("organisation"), getT(CADRE)]);
   return (
-    <header className={`fixed top-0 right-0 ${REPLI.barreDuHaut} z-40 flex h-16 items-center justify-between border-b border-outline-variant/60 bg-surface-container-lowest px-space-xl`}>
+    <header className={`fixed top-0 right-0 ${REPLI.barreDuHautFlottante} z-40 flex h-16 items-center justify-between bg-transparent px-space-xl backdrop-blur-md`}>
       <div className="flex items-center gap-space-lg">
-        {moi.perimetre && (
-          // Périmètre de l’utilisateur connecté (lecture seule : l’API ne propose pas de bascule d’entité).
-          <div title="Votre périmètre" className="flex items-center gap-space-sm rounded-lg border border-outline-variant/70 bg-surface-container-low px-space-md py-1.5">
-            <Icon name="account_balance" className="text-primary-container" />
-            <span className="max-w-65 truncate text-label-sm font-medium text-on-surface">{moi.perimetre}</span>
-            {moi.zone && <span className="ml-1 rounded bg-secondary-fixed px-1.5 py-0.5 text-tiny font-semibold text-on-secondary-fixed-variant">{moi.zone}</span>}
-          </div>
-        )}
         <RechercheGlobale />
       </div>
       <div className="flex items-center gap-space-md">
@@ -167,6 +215,7 @@ async function BarreDuHaut() {
           <Icon name="auto_awesome" size="sm" />
           <span>Govern AI</span>
         </NavLink>
+        <SelecteurLangue />
         <MenuNotifications notifications={notifications} variante="organisation" parametresHref={moi.reelle ? undefined : "/profil#preferences"} />
         <div className="mx-1 h-6 w-px bg-outline-variant/60" />
         <MenuUtilisateur
@@ -177,9 +226,12 @@ async function BarreDuHaut() {
           email={moi.email}
           role={moi.role}
           entite={moi.entite}
-          entrees={menuCompte(
-            moi.reelle,
-            moi.permissions.some((p) => p.startsWith("users.") || p.startsWith("settings.")),
+          entrees={traduireMenu(
+            t,
+            menuCompte(
+              moi.reelle,
+              moi.permissions.some((p) => p.startsWith("users.") || p.startsWith("settings.")),
+            ),
           )}
           verifie={moi.verifie}
           deconnexionReelle={moi.reelle}
@@ -191,16 +243,18 @@ async function BarreDuHaut() {
 
 /** Barre du haut vide le temps de lire la session (même hauteur, pas de saut de mise en page). */
 function BarreDuHautAttente() {
-  return <header className={`fixed top-0 right-0 ${REPLI.barreDuHaut} z-40 h-16 border-b border-outline-variant/60 bg-surface-container-lowest`} />;
+  return <header className={`fixed top-0 right-0 ${REPLI.barreDuHautFlottante} z-40 h-16`} />;
 }
 
-/** Cadre de l'espace organisation : barre latérale repliable (240 px / 72 px) et barre du haut fixes. */
+/** Cadre de l'espace organisation : barre latérale flottante repliable (240 px / 72 px) et barre du haut fixe, sans fond. */
 export function OrganisationShell({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
       <CadreRepliable className="bg-background text-on-surface antialiased">
-        <BarreLaterale />
-        <div className={REPLI.contenu}>
+        <Suspense fallback={<aside aria-hidden className={`fixed top-space-md bottom-space-md left-space-md z-50 ${REPLI.barre} rounded-full border border-line/70 bg-surface-container-lowest shadow-xs`} />}>
+          <BarreLaterale />
+        </Suspense>
+        <div className={REPLI.contenuFlottant}>
           <Suspense fallback={<BarreDuHautAttente />}>
             <BarreDuHaut />
           </Suspense>

@@ -2,19 +2,11 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/client";
 
 /** Pastille de filtre « Libellé: valeur ▾ » ouvrant une liste d'options (barre de filtres de la RCM). */
-export function MenuFiltre<T extends string>({
-  libelle,
-  valeur,
-  options,
-  onChange,
-}: {
-  libelle: string;
-  valeur: T;
-  options: { valeur: T; libelle: string }[];
-  onChange: (v: T) => void;
-}) {
+export function MenuFiltre<T extends string>({ libelle, valeur, options, onChange }: { libelle: string; valeur: T; options: { valeur: T; libelle: string }[]; onChange: (v: T) => void }) {
+  const t = useT();
   const [ouvert, setOuvert] = useState(false);
   const courant = options.find((o) => o.valeur === valeur)?.libelle ?? "";
   return (
@@ -33,11 +25,7 @@ export function MenuFiltre<T extends string>({
       {ouvert && (
         <>
           <div className="fixed inset-0 z-30" aria-hidden onClick={() => setOuvert(false)} />
-          <ul
-            role="listbox"
-            aria-label={libelle}
-            className="absolute top-full left-0 z-40 mt-1 min-w-full rounded-lg border border-outline-variant/50 bg-surface-container-lowest py-1 shadow-popover"
-          >
+          <ul role="listbox" aria-label={libelle} className="absolute top-full left-0 z-40 mt-1 min-w-full rounded-lg border border-outline-variant/50 bg-surface-container-lowest py-1 shadow-popover">
             {options.map((o) => (
               <li key={o.valeur} role="option" aria-selected={o.valeur === valeur}>
                 <button
@@ -51,7 +39,7 @@ export function MenuFiltre<T extends string>({
                     o.valeur === valeur ? "font-semibold text-primary" : "text-on-surface",
                   )}
                 >
-                  {o.libelle}
+                  {t(o.libelle)}
                   {o.valeur === valeur && <span className="material-symbols-outlined text-icon-sm">check</span>}
                 </button>
               </li>

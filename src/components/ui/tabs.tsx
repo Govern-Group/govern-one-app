@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./icon";
+import { useT } from "@/i18n/client";
 
 export type TabItem = {
   id: string;
@@ -32,6 +33,7 @@ type Props = {
 
 /** Onglets : navigation entre routes (href) ou panneaux locaux. */
 export function Tabs({ items, defaultValue, value, onChange, className, variant = "underline", panels }: Props) {
+  const tr = useT();
   const pathname = usePathname();
   const [interne, setInterne] = useState(defaultValue ?? items[0]?.id);
   const actif = value ?? items.find((t) => t.href && t.href === pathname)?.id ?? interne;
@@ -52,7 +54,7 @@ export function Tabs({ items, defaultValue, value, onChange, className, variant 
   const contenu = (t: TabItem, estActif: boolean) => (
     <>
       {t.icon && <Icon name={t.icon} size="sm" />}
-      <span>{t.label}</span>
+      <span>{tr(t.label)}</span>
       {t.count !== undefined && (
         <span className={cn("rounded px-1.5 py-0.5 text-tiny font-bold tabular", estActif ? "bg-primary-container text-on-primary" : "bg-surface-container-high text-on-surface-variant")}>
           {t.count}

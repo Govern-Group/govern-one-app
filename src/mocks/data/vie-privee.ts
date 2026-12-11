@@ -210,7 +210,7 @@ export const viePrivee: ViePrivee = {
     ],
   },
   certification: {
-    titre: "Registre certifié conforme DPO — Groupe Atlantique Sénégal",
+    titre: "Registre certifié conforme DPO · Groupe Atlantique Sénégal",
     texte: "Conforme Directive UEMOA 01/2008/CM, Acte Uniforme OHADA & RGPD Art. 30",
     horodatage: "2025-02-25 11:42:09 UTC",
     empreinte: "9e4a8b...73c1d2f0",

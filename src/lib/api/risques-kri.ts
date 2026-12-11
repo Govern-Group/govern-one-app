@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { modeApi } from "@/lib/server/backend";
-import { getTableauKriReel } from "./risques-kri-reels";
+import { getTableauKriReel, getVersionsSeuilsKri } from "./risques-kri-reels";
 import { categoriesRisques, entitesFiltre, proprietairesRisques, risques } from "@/mocks/data/risques";
 import { kris, periodesKri } from "@/mocks/data/risques-kri";
 import { statutKri } from "@/lib/kri";
@@ -47,4 +47,13 @@ async function getTableauKriMock(): Promise<TableauKri> {
       tauxCollecte: Math.round((aTemps / liste.length) * 100),
     },
   };
+}
+
+/** Page d’un indicateur : l’indicateur (par code ou identifiant), ses périodes, les responsables possibles et ses versions de seuils. */
+export async function getDetailKri(code: string) {
+  const tableau = await getTableauKri();
+  const kri = tableau.kris.find((k) => k.code === code || k.api?.id === code);
+  if (!kri) return null;
+  const versions = kri.api ? await getVersionsSeuilsKri(kri.api.id) : [];
+  return { kri, periodes: kri.api ? kri.api.periodes : tableau.periodes, responsables: tableau.responsables ?? [], versions };
 }

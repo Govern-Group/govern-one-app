@@ -22,7 +22,7 @@ export const sousSections: SousSectionGouvernance[] = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Réunions & séances — Groupe Atlantique, siège Sénégal (T1 2025)     */
+/* Réunions & séances, Groupe Atlantique, siège Sénégal (T1 2025)     */
 /* ------------------------------------------------------------------ */
 
 export const espaceReunions: EspaceReunions = {
@@ -43,7 +43,7 @@ export const espaceReunions: EspaceReunions = {
       reference: "CA-2025-S1",
       instance: "ca",
       nature: "Session Ordinaire",
-      titre: "Conseil d'Administration — Session Ordinaire T1 2025",
+      titre: "Conseil d'Administration · Session Ordinaire T1 2025",
       statut: "en-cours",
       dateCourte: "Aujourd'hui",
       lignesCarte: [
@@ -146,7 +146,7 @@ export const espaceReunions: EspaceReunions = {
       reference: "CAC-2025-02",
       instance: "audit",
       nature: "Revue annuelle",
-      titre: "Comité d'Audit et de Conformité — Revue annuelle",
+      titre: "Comité d'Audit et de Conformité · Revue annuelle",
       statut: "pv-scelle",
       dateCourte: "28 Fév. 2025",
       lignesCarte: [{ icone: "pin_drop", texte: "Siège Dakar (Salle Teranga)" }],
@@ -179,7 +179,7 @@ export const espaceReunions: EspaceReunions = {
       reference: "CR-2025-01",
       instance: "risques",
       nature: "Session Ordinaire",
-      titre: "Comité des Risques — Examen cartographie T4",
+      titre: "Comité des Risques · Examen cartographie T4",
       statut: "pv-signe",
       dateCourte: "10 Jan. 2025",
       lignesCarte: [{ icone: "videocam", texte: "Séance 100% Visioconférence" }],
@@ -212,7 +212,7 @@ export const espaceReunions: EspaceReunions = {
       reference: "CA-2025-E1",
       instance: "ca",
       nature: "Session Extraordinaire",
-      titre: "Conseil d'Administration — Session Extraordinaire",
+      titre: "Conseil d'Administration · Session Extraordinaire",
       statut: "programmee",
       dateCourte: "22 Avr. 2025",
       lignesCarte: [{ icone: "forward_to_inbox", texte: "Convocations & ODJ transmis" }],
@@ -289,11 +289,11 @@ function directionsDepuisTaux(taux: number): AttestationDirection[] {
 
 function circuitDepuisStatut(statut: StatutPolitique, approuveeLe: string): { circuit: EtapeValidation[]; etapeCourante: number } {
   const etapes: Omit<EtapeValidation, "etat">[] = [
-    { titre: "1. Rédaction technique", date: "—", commentaire: "Propriétaire de la politique • Visa technique" },
-    { titre: "2. Revue conformité RCCI", date: "—", commentaire: "Adesuwa Okonkwo • Conforme BCEAO 04-2021" },
-    { titre: "3. Examen Comité spécialisé", date: "—", commentaire: "Avis du comité compétent" },
-    { titre: "4. Approbation formelle Conseil", date: "—", commentaire: "Délibération du Conseil d'Administration" },
-    { titre: "5. Diffusion & Attestation légale", date: "—", commentaire: "148 collaborateurs sous périmètre" },
+    { titre: "1. Rédaction technique", date: "–", commentaire: "Propriétaire de la politique • Visa technique" },
+    { titre: "2. Revue conformité RCCI", date: "–", commentaire: "Adesuwa Okonkwo • Conforme BCEAO 04-2021" },
+    { titre: "3. Examen Comité spécialisé", date: "–", commentaire: "Avis du comité compétent" },
+    { titre: "4. Approbation formelle Conseil", date: "–", commentaire: "Délibération du Conseil d'Administration" },
+    { titre: "5. Diffusion & Attestation légale", date: "–", commentaire: "148 collaborateurs sous périmètre" },
   ];
   const courante = statut === "publiee" ? 6 : statut === "approbation" ? 4 : statut === "relecture" ? 2 : 1;
   return {
@@ -378,8 +378,8 @@ const LIGNES: Ligne[] = [
   ["POL-GOV-01", "Charte de Gouvernance du Conseil & des Comités Spécialisés", "gov", "v3.2", "CA / Secrétariat Général", "publiee", "15/12/2025", 96, "groupe", "Composition, attributions et fonctionnement du Conseil et de ses comités spécialisés.", "12/12/2024"],
   ["POL-ETH-02", "Code d'Éthique, Déontologie & Lutte Anti-Corruption", "eth", "v4.0", "Dir. Conformité (RCCI)", "publiee", "31/01/2026", 94, "groupe", "Principes déontologiques, prévention de la corruption et du trafic d'influence.", "30/01/2025"],
   ["POL-RISK-03", "Politique d'Appétit au Risque & Limites Prudentielles", "risk", "v2.0", "Comité Risques / CRO", "publiee", "15/06/2025", 91, "groupe", "Cadre d'appétence au risque, seuils de tolérance et limites prudentielles du Groupe.", "13/06/2024"],
-  ["POL-EXT-05", "Politique de Gestion des Tiers & Prestataires Essentiels", "gov", "v1.3", "Achats & Conformité", "relecture", "15/05/2025", 64, "uemoa", "Sélection, évaluation et surveillance des tiers et prestataires de services essentiels.", "—"],
-  ["POL-RH-01", "Politique de Rémunération des Dirigeants & Preneurs de Risques", "rh", "v1.0", "Comité des Rémunérations", "brouillon", "30/09/2025", 0, "groupe", "Principes de rémunération variable alignés sur la prise de risque et la performance durable.", "—"],
+  ["POL-EXT-05", "Politique de Gestion des Tiers & Prestataires Essentiels", "gov", "v1.3", "Achats & Conformité", "relecture", "15/05/2025", 64, "uemoa", "Sélection, évaluation et surveillance des tiers et prestataires de services essentiels.", "–"],
+  ["POL-RH-01", "Politique de Rémunération des Dirigeants & Preneurs de Risques", "rh", "v1.0", "Comité des Rémunérations", "brouillon", "30/09/2025", 0, "groupe", "Principes de rémunération variable alignés sur la prise de risque et la performance durable.", "–"],
   ["POL-GOV-02", "Charte de l'Audit Interne", "gov", "v2.4", "Comité d'Audit", "publiee", "30/11/2025", 97, "groupe", "Mission, indépendance et pouvoirs de la fonction d'audit interne.", "28/11/2024"],
   ["POL-GOV-03", "Politique de Prévention des Conflits d'Intérêts des Administrateurs", "gov", "v1.6", "CA / Secrétariat Général", "publiee", "31/10/2025", 93, "groupe", "Identification, déclaration et gestion des conflits d'intérêts au sein des organes.", "24/10/2024"],
   ["POL-GOV-04", "Charte de la Fonction Conformité", "gov", "v3.0", "Dir. Conformité (RCCI)", "publiee", "31/12/2025", 95, "uemoa", "Rattachement, missions et moyens de la fonction conformité.", "12/12/2024"],

@@ -4,6 +4,7 @@ import { useEffect, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { FormulaireVersement, ObjetLiePiece, PiecePreuve } from "@/types/preuves";
+import { useT } from "@/i18n/client";
 
 const CHAMP = "w-full px-3 rounded-lg bg-surface text-on-surface font-body-sm text-body-sm focus:outline-hidden focus:ring-1 focus:ring-primary";
 const LIBELLE = "font-label-sm text-label-sm font-semibold text-primary";
@@ -57,6 +58,7 @@ export function ModaleVersement({
   prochainId: string;
   onVerser: (piece: PiecePreuve) => void;
 }) {
+  const tr = useT();
   const toast = useToast();
   const [fichier, setFichier] = useState<File | null>(null);
   const [typePreuve, setTypePreuve] = useState("");
@@ -104,11 +106,11 @@ export function ModaleVersement({
 
   const sceller = async () => {
     if (!fichier) {
-      toast({ title: "Document original manquant", description: "Glissez-déposez ou sélectionnez la pièce à verser.", tone: "warning" });
+      toast({ title: tr("Document original manquant"), description: tr("Glissez-déposez ou sélectionnez la pièce à verser."), tone: "warning" });
       return;
     }
     if (!typePreuve) {
-      toast({ title: "Type de preuve requis", description: "Sélectionnez une typologie avant de sceller la pièce.", tone: "warning" });
+      toast({ title: tr("Type de preuve requis"), description: tr("Sélectionnez une typologie avant de sceller la pièce."), tone: "warning" });
       return;
     }
     setEnvoi(true);
@@ -119,21 +121,21 @@ export function ModaleVersement({
       dossierId: dossier,
       nom: fichier.name,
       ...iconeFichier(fichier.name),
-      etiquettes: gel ? [{ type: "gel", libelle: "Gel de conservation" }] : [{ type: "neutre", libelle: "Nouveau versement" }],
+      etiquettes: gel ? [{ type: "gel", libelle: tr("Gel de conservation") }] : [{ type: "neutre", libelle: tr("Nouveau versement") }],
       type: typePreuve,
       version: "v1.0 (Scellé)",
       objetsLies,
       validite: permanente
-        ? { date: "Illimitée", note: "WORM illimité", ton: "normal" }
+        ? { date: "Illimitée", note: tr("WORM illimité"), ton: "normal" }
         : expiration
-          ? { date: versJJMMAAAA(expiration), note: "Renouvellement", ton: "conforme" }
-          : { date: "Non définie", note: "Sans échéance", ton: "neutre" },
+          ? { date: versJJMMAAAA(expiration), note: tr("Renouvellement"), ton: "conforme" }
+          : { date: "Non définie", note: tr("Sans échéance"), ton: "neutre" },
       proprietaire: formulaire.versePar,
       sha256,
       gelee: gel,
       statuts: ["verifiee", "worm"],
     });
-    toast({ title: "Pièce scellée et consignée", description: `#${prochainId} · SHA-256 ${sha256.slice(0, 8)}… · jeton RFC 3161 apposé.` });
+    toast({ title: tr("Pièce scellée et consignée"), description: tr("#{prochainId} · SHA-256 {v2}… · jeton RFC 3161 apposé.", { prochainId, v2: sha256.slice(0, 8) }) });
     setEnvoi(false);
     reinitialiser();
     onFermer();
@@ -155,15 +157,15 @@ export function ModaleVersement({
             </div>
             <div>
               <h3 id="titre-versement" className="font-headline-sm text-headline-sm text-primary">
-                Versement d&apos;une pièce probatoire
+                {tr("Versement d'une pièce probatoire")}
               </h3>
-              <span className="font-caption text-caption text-on-surface-variant">Coffre-fort numérique opposable &amp; Traçabilité SHA-256</span>
+              <span className="font-caption text-caption text-on-surface-variant">{tr("Coffre-fort numérique opposable & Traçabilité SHA-256")}</span>
             </div>
           </div>
           <button
             className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors cursor-pointer"
             type="button"
-            aria-label="Fermer"
+            aria-label={tr("Fermer")}
             onClick={onFermer}
           >
             <span className="material-symbols-outlined text-icon-lg">close</span>
@@ -191,23 +193,23 @@ export function ModaleVersement({
                 fichier.name
               ) : (
                 <>
-                  Glissez-déposez le document original ou <span className="underline">parcourez votre poste</span>
+                  {tr("Glissez-déposez le document original ou")} <span className="underline">{tr("parcourez votre poste")}</span>
                 </>
               )}
             </span>
-            <span className="font-caption text-caption text-on-surface-variant mt-1">Formats acceptés : PDF, PDF/A, XML, XLSX, JSON (Max. 100 Mo) — Scellement WORM immédiat</span>
+            <span className="font-caption text-caption text-on-surface-variant mt-1">{tr("Formats acceptés : PDF, PDF/A, XML, XLSX, JSON (Max. 100 Mo) · Scellement WORM immédiat")}</span>
             <div className="mt-3 px-space-md py-1 rounded-full bg-surface-container-high flex items-center gap-1.5 text-secondary font-caption text-caption">
               <span className="material-symbols-outlined text-icon-xs">fingerprint</span>
-              <span>Calcul instantané de l&apos;empreinte SHA-256 à l&apos;importation</span>
+              <span>{tr("Calcul instantané de l'empreinte SHA-256 à l'importation")}</span>
             </div>
           </label>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
             <div className="space-y-1">
               <label className={LIBELLE} htmlFor="versement-type">
-                Type de preuve *
+                {tr("Type de preuve *")}
               </label>
               <select id="versement-type" className={cn(CHAMP, "h-10")} required value={typePreuve} onChange={(e) => setTypePreuve(e.target.value)}>
-                <option value="">Sélectionner une typologie...</option>
+                <option value="">{tr("Sélectionner une typologie...")}</option>
                 {formulaire.typesPreuve.map((t) => (
                   <option key={t}>{t}</option>
                 ))}
@@ -215,42 +217,42 @@ export function ModaleVersement({
             </div>
             <div className="space-y-1">
               <label className={LIBELLE} htmlFor="versement-dossier">
-                Dossier réglementaire cible *
+                {tr("Dossier réglementaire cible *")}
               </label>
               <select id="versement-dossier" className={cn(CHAMP, "h-10")} required value={dossier} onChange={(e) => setDossier(e.target.value)}>
                 {formulaire.dossiersCibles.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.libelle}
+                    {tr(d.libelle)}
                   </option>
                 ))}
               </select>
             </div>
           </div>
           <div className="space-y-1">
-            <span className={LIBELLE}>Période probatoire couverte *</span>
+            <span className={LIBELLE}>{tr("Période probatoire couverte *")}</span>
             <div className="grid grid-cols-2 gap-space-md">
               <label>
-                <span className="font-caption text-caption text-on-surface-variant block mb-1">Date début</span>
+                <span className="font-caption text-caption text-on-surface-variant block mb-1">{tr("Date début")}</span>
                 <input className={cn(CHAMP, "h-9")} required type="date" defaultValue={formulaire.periode.debut} />
               </label>
               <label>
-                <span className="font-caption text-caption text-on-surface-variant block mb-1">Date fin</span>
+                <span className="font-caption text-caption text-on-surface-variant block mb-1">{tr("Date fin")}</span>
                 <input className={cn(CHAMP, "h-9")} required type="date" defaultValue={formulaire.periode.fin} />
               </label>
             </div>
           </div>
           <div className="space-y-1">
             <label className={LIBELLE} htmlFor="versement-objet">
-              Exigences &amp; Objets GRC liés *
+              {tr("Exigences & Objets GRC liés *")}
             </label>
             <div className="p-2 rounded-lg bg-surface flex flex-wrap gap-1.5 items-center">
               {objets.map((o) => (
                 <span key={o.libelle} className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded font-caption text-caption", TON_OBJET[o.ton])}>
-                  <span>{o.libelle}</span>
+                  <span>{tr(o.libelle)}</span>
                   <button
                     className="material-symbols-outlined text-icon-xs"
                     type="button"
-                    aria-label={`Retirer ${o.libelle}`}
+                    aria-label={tr("Retirer {libelle}", { libelle: o.libelle })}
                     onClick={() => setObjets((l) => l.filter((x) => x.libelle !== o.libelle))}
                   >
                     close
@@ -263,7 +265,7 @@ export function ModaleVersement({
                 onChange={(e) => setSaisieObjet(e.target.value)}
                 onKeyDown={ajouterObjet}
                 className="flex-1 min-w-35 h-7 bg-transparent px-2 font-body-sm text-body-sm focus:outline-hidden"
-                placeholder="+ Associer un objet..."
+                placeholder={tr("+ Associer un objet...")}
                 type="text"
               />
             </div>
@@ -271,12 +273,12 @@ export function ModaleVersement({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-1">
             <div className="space-y-1">
               <label className={LIBELLE} htmlFor="versement-expiration">
-                Date d&apos;expiration / Renouvellement
+                {tr("Date d'expiration / Renouvellement")}
               </label>
               <input id="versement-expiration" className={cn(CHAMP, "h-9 disabled:opacity-50")} type="date" value={expiration} disabled={permanente} onChange={(e) => setExpiration(e.target.value)} />
               <label className="flex items-center gap-2 mt-1.5 cursor-pointer">
                 <input className={CHECKBOX} type="checkbox" checked={permanente} onChange={(e) => setPermanente(e.target.checked)} />
-                <span className="font-caption text-caption text-on-surface">Conservation permanente (WORM illimité)</span>
+                <span className="font-caption text-caption text-on-surface">{tr("Conservation permanente (WORM illimité)")}</span>
               </label>
             </div>
             <div className="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-center space-y-2">
@@ -284,10 +286,10 @@ export function ModaleVersement({
                 <input className={cn(CHECKBOX, "mt-0.5")} id="modal-freeze" type="checkbox" checked={gel} onChange={(e) => setGel(e.target.checked)} />
                 <div>
                   <label className="font-label-sm text-label-sm font-semibold text-primary cursor-pointer" htmlFor="modal-freeze">
-                    Appliquer un Gel de conservation
+                    {tr("Appliquer un Gel de conservation")}
                   </label>
                   <p className="font-caption text-caption text-on-surface-variant">
-                    Séquestre juridique : verrouille la pièce contre toute purge, modification ou transfert jusqu&apos;à mainlevée formelle RCCI.
+                    {tr("Séquestre juridique : verrouille la pièce contre toute purge, modification ou transfert jusqu'à mainlevée formelle RCCI.")}
                   </p>
                 </div>
               </div>
@@ -297,7 +299,7 @@ export function ModaleVersement({
         <div className="px-space-xl py-space-md bg-surface-container-low flex items-center justify-between">
           <span className="font-caption text-caption text-on-surface-variant flex items-center gap-1">
             <span className="material-symbols-outlined text-icon-sm text-secondary">security</span>
-            <span>Signature et jeton RFC 3161 apposés à l&apos;enregistrement</span>
+            <span>{tr("Signature et jeton RFC 3161 apposés à l'enregistrement")}</span>
           </span>
           <div className="flex items-center gap-space-md">
             <button
@@ -305,7 +307,7 @@ export function ModaleVersement({
               type="button"
               onClick={onFermer}
             >
-              Annuler
+              {tr("Annuler")}
             </button>
             <button
               className="h-9 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-medium transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-60"
@@ -314,7 +316,7 @@ export function ModaleVersement({
               onClick={sceller}
             >
               <span className="material-symbols-outlined text-icon-md">verified</span>
-              <span>Sceller &amp; Consigner (Signature RFC 3161)</span>
+              <span>{tr("Sceller & Consigner (Signature RFC 3161)")}</span>
             </button>
           </div>
         </div>

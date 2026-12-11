@@ -27,7 +27,7 @@ export const formatNombre = (n: number) => NOMBRE.format(n);
 
 /** Taille lisible à partir d'un volume en Mo (« 3,4 Mo », « 12,6 Go »). */
 export function formatTaille(mo: number) {
-  if (mo <= 0) return "—";
+  if (mo <= 0) return "–";
   if (mo < 1) return `${NOMBRE.format(Math.max(1, Math.round(mo * 1024)))} Ko`;
   if (mo < 1024) return `${DECIMAL.format(mo)} Mo`;
   return `${DECIMAL.format(mo / 1024)} Go`;

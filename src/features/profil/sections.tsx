@@ -1,61 +1,53 @@
 import Link from "next/link";
-import { Badge, CardHeader, Icon, ToastButton } from "@/components/ui";
+import { Badge, Icon, ToastButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { CompteUtilisateur, DroitsModule } from "@/types/administration";
 import type { ProfilUtilisateur } from "@/types/profil";
+import { CarteProfil, HeroIdentite, PastilleSombre, SousTitre } from "./blocs";
 import { SessionsActives } from "./sessions";
-
-const CARTE = "rounded-xl bg-surface-container-lowest p-space-xl shadow-xs";
+import { getT } from "@/i18n/serveur";
 
 /** Carte d'identité : avatar, fonction, statuts et indicateurs personnels. */
-export function IdentiteProfil({ profil }: { profil: ProfilUtilisateur }) {
+export async function IdentiteProfil({ profil }: { profil: ProfilUtilisateur }) {
+  const t = await getT();
   const { utilisateur: u, compte, complement, filiale } = profil;
   const indicateurs = [
-    { libelle: "Actions ouvertes", valeur: complement.indicateurs.actionsOuvertes, href: "/actions" },
-    { libelle: "Validations en attente", valeur: complement.indicateurs.validationsEnAttente, href: "/actions" },
-    { libelle: "Preuves déposées", valeur: complement.indicateurs.preuvesDeposees, href: "/preuves" },
-    { libelle: "Taux de clôture", valeur: `${complement.indicateurs.tauxCloture} %`, href: "/actions" },
+    { libelle: t("Actions ouvertes"), valeur: complement.indicateurs.actionsOuvertes, href: "/actions" },
+    { libelle: t("Validations en attente"), valeur: complement.indicateurs.validationsEnAttente, href: "/actions" },
+    { libelle: t("Preuves déposées"), valeur: complement.indicateurs.preuvesDeposees, href: "/preuves" },
+    { libelle: t("Taux de clôture"), valeur: `${complement.indicateurs.tauxCloture} %`, href: "/actions" },
   ];
   return (
-    <section className={cn(CARTE, "flex flex-col gap-space-xl 2xl:flex-row 2xl:items-center 2xl:justify-between")}>
-      <div className="flex items-center gap-space-lg">
-        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-headline-sm text-on-primary">{u.initiales}</span>
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-space-sm">
-            <h2 className="text-headline-md text-primary">
-              {u.prenom} {u.nom}
-            </h2>
-            {compte.eidas && <Icon name="verified" className="text-primary" title="Accréditation eIDAS active" />}
-          </div>
-          <p className="text-body-md text-on-surface-variant">
-            {compte.rolePrincipal} • {filiale?.nom ?? ""}
-          </p>
-          <div className="flex flex-wrap items-center gap-space-xs">
-            <Badge tone="primary" size="xs">
-              {compte.profil.badge}
-            </Badge>
-            <Badge tone="success" size="xs" dot="bg-success">
-              {compte.statut.libelle}
-            </Badge>
-            <Badge tone="secondary" size="xs" icon="workspace_premium">
-              {compte.profil.conformite}
-            </Badge>
-            <Badge tone="muted" size="xs" mono>
-              {compte.matricule}
-            </Badge>
-            <span className="text-mini text-on-surface-variant">Membre depuis {compte.profil.membreDepuis}</span>
-          </div>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-space-md md:grid-cols-4">
-        {indicateurs.map((i) => (
-          <Link key={i.libelle} href={i.href} className="min-w-35 rounded-lg bg-surface-container-low px-space-md py-space-sm transition-colors hover:bg-surface-container">
-            <span className="block font-mono text-headline-sm text-primary tabular">{i.valeur}</span>
-            <span className="block text-mini text-on-surface-variant">{i.libelle}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <HeroIdentite
+      initiales={u.initiales}
+      nom={`${u.prenom} ${u.nom}`}
+      certifie={compte.eidas}
+      libelleCertifie={t("Accréditation eIDAS active")}
+      sousTitre={
+        <>
+          {compte.rolePrincipal}
+          {filiale?.nom && ` · ${filiale.nom}`}
+        </>
+      }
+      pastilles={
+        <>
+          <PastilleSombre accent>
+            <span aria-hidden className="h-1.5 w-1.5 rounded-[50%] bg-secondary" />
+            {t(compte.statut.libelle)}
+          </PastilleSombre>
+          <PastilleSombre>{compte.profil.badge}</PastilleSombre>
+          <PastilleSombre>
+            <Icon name="workspace_premium" size="sm" className="text-secondary-fixed" />
+            {compte.profil.conformite}
+          </PastilleSombre>
+          <PastilleSombre>
+            <span className="font-mono">{compte.matricule}</span>
+          </PastilleSombre>
+          <span className="text-body-sm text-primary-fixed-dim">{t("Membre depuis {membreDepuis}", { membreDepuis: compte.profil.membreDepuis })}</span>
+        </>
+      }
+      indicateurs={indicateurs.map((i) => ({ ...i, valeur: String(i.valeur) }))}
+    />
   );
 }
 
@@ -67,31 +59,43 @@ const DROITS: { cle: keyof DroitsModule; libelle: string }[] = [
 ];
 
 /** Rôles, matrice RBAC et mandats territoriaux (lecture seule : gérés par l'administration). */
-export function Habilitations({ compte }: { compte: CompteUtilisateur }) {
+export async function Habilitations({ compte }: { compte: CompteUtilisateur }) {
+  const trad = await getT();
+  const t = await getT();
   const { perimetre, mandats, dateSod } = compte.profil;
   return (
-    <section className={CARTE}>
-      <CardHeader
-        icon="admin_panel_settings"
-        title="Rôles & habilitations"
-        subtitle={`${perimetre.entite} — ${perimetre.portee} • Revue de séparation des tâches du ${dateSod}`}
-        actions={
-          <Link href="/administration/utilisateurs" className="flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
-            Gérer dans l&apos;administration
-            <Icon name="chevron_right" size="sm" />
-          </Link>
-        }
-      />
-      <div className="overflow-hidden rounded-lg border border-line">
+    <CarteProfil
+      id="habilitations"
+      icone="admin_panel_settings"
+      titre={t("Rôles & habilitations")}
+      sousTitre={t("Ce que votre rôle vous permet de faire, module par module.")}
+      actions={
+        <Link href="/administration/utilisateurs" className="flex items-center gap-1 text-body-md font-semibold text-secondary hover:text-primary">
+          {trad("Gérer dans l'administration")}
+          <Icon name="chevron_right" size="sm" />
+        </Link>
+      }
+    >
+      <div className="mb-space-lg flex flex-wrap gap-space-xs">
+        {[...new Set([perimetre.entite, perimetre.portee])].filter(Boolean).map((x) => (
+          <span key={x} className="rounded-full bg-forest-tint px-space-sm py-1 text-body-sm font-semibold text-secondary">
+            {x}
+          </span>
+        ))}
+        {dateSod && (
+          <span className="rounded-full border border-line px-space-sm py-1 text-body-sm font-semibold text-on-surface-variant">{t("Revue de séparation des tâches : {dateSod}", { dateSod })}</span>
+        )}
+      </div>
+      <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full text-left text-body-sm">
           <thead>
-            <tr className="bg-surface-container-low text-caption font-semibold tracking-wider text-on-surface-variant uppercase">
+            <tr className="bg-canvas text-caption font-bold tracking-wider text-on-surface-variant uppercase">
               <th scope="col" className="px-space-md py-space-sm">
-                Module
+                {t("Module")}
               </th>
               {DROITS.map((d) => (
                 <th key={d.cle} scope="col" className="px-space-md py-space-sm text-center">
-                  {d.libelle}
+                  {t(d.libelle)}
                 </th>
               ))}
             </tr>
@@ -99,10 +103,16 @@ export function Habilitations({ compte }: { compte: CompteUtilisateur }) {
           <tbody>
             {perimetre.modules.map((m) => (
               <tr key={m.module} className="border-t border-line">
-                <td className="px-space-md py-space-sm font-medium text-on-surface">{m.module}</td>
+                <td className="px-space-md py-space-sm text-body-md font-semibold text-on-surface">{m.module}</td>
                 {DROITS.map((d) => (
                   <td key={d.cle} className="px-space-md py-space-sm text-center">
-                    {m.droits[d.cle] ? <Icon name="check_circle" size="sm" className="text-success" title="Accordé" /> : <Icon name="remove" size="sm" className="text-outline" title="Non accordé" />}
+                    {m.droits[d.cle] ? (
+                      <span role="img" aria-label={t("Accordé")} className="inline-flex h-7 w-7 items-center justify-center rounded-[50%] bg-forest-tint text-secondary">
+                        <Icon name="check" size="sm" />
+                      </span>
+                    ) : (
+                      <span role="img" aria-label={t("Non accordé")} className="inline-block h-0.5 w-2.5 rounded-full bg-outline-variant align-middle" />
+                    )}
                   </td>
                 ))}
               </tr>
@@ -112,16 +122,17 @@ export function Habilitations({ compte }: { compte: CompteUtilisateur }) {
       </div>
       {mandats.length > 0 && (
         <div className="mt-space-lg flex flex-col gap-space-sm">
-          <p className="text-caption font-semibold tracking-wider text-on-surface-variant uppercase">Mandats territoriaux</p>
+          <SousTitre>{t("Mandats territoriaux")}</SousTitre>
           {mandats.map((m) => (
-            <div key={m.entite} className="flex flex-wrap items-center justify-between gap-space-sm rounded-lg bg-surface-container-low px-space-md py-space-sm">
-              <span className="text-body-sm font-semibold text-on-surface">
-                {m.entite} <span className="font-normal text-on-surface-variant">— {m.portee}</span>
+            <div key={m.entite} className="flex flex-wrap items-center justify-between gap-space-sm rounded-xl border border-line px-space-md py-space-md">
+              <span className="flex flex-col">
+                <span className="text-body-md font-semibold text-primary">{m.entite}</span>
+                <span className="text-body-sm text-on-surface-variant">{m.portee}</span>
               </span>
               <span className="flex flex-wrap gap-space-xs">
                 {m.droits.map((d) => (
                   <Badge key={d.libelle} tone={d.accorde ? "secondary" : "muted"} size="xs">
-                    {d.libelle}
+                    {t(d.libelle)}
                   </Badge>
                 ))}
               </span>
@@ -129,55 +140,55 @@ export function Habilitations({ compte }: { compte: CompteUtilisateur }) {
           ))}
         </div>
       )}
-    </section>
+    </CarteProfil>
   );
 }
 
 /** Sécurité du compte : MFA, certificat de signature et sessions. */
-export function SecuriteCompte({ profil }: { profil: ProfilUtilisateur }) {
+export async function SecuriteCompte({ profil }: { profil: ProfilUtilisateur }) {
+  const t = await getT();
   const { compte, complement } = profil;
   const c = complement.certificat;
   return (
-    <section id="securite" className={cn(CARTE, "scroll-mt-20")}>
-      <CardHeader icon="shield_lock" title="Sécurité du compte" />
+    <CarteProfil id="securite" icone="shield_lock" titre={t("Sécurité du compte")}>
       <div className="flex flex-col gap-space-lg">
-        <div className="flex items-start justify-between gap-space-md rounded-lg bg-surface-container-low p-space-md">
+        <div className="flex items-start justify-between gap-space-md rounded-xl bg-forest-tint p-space-md">
           <div className="flex items-start gap-space-sm">
             <Icon name="key" className="mt-0.5 text-primary-container" />
             <div>
-              <p className="text-body-sm font-semibold text-on-surface">Authentification multifacteur</p>
-              <p className="text-mini text-on-surface-variant">{compte.mfa.libelle}</p>
+              <p className="text-body-sm font-semibold text-on-surface">{t("Authentification multifacteur")}</p>
+              <p className="text-mini text-on-surface-variant">{t(compte.mfa.libelle)}</p>
               <p className="text-mini text-on-surface-variant">
-                Dernière connexion : {compte.derniereConnexion.libelle} {compte.derniereConnexion.precision}
+                {t("Dernière connexion : {libelle} {precision}", { libelle: compte.derniereConnexion.libelle, precision: compte.derniereConnexion.precision })}
               </p>
             </div>
           </div>
           <ToastButton
-            toast="Nouvelle clé de sécurité"
-            toastDescription="Insérez votre clé FIDO2 pour l'enregistrer."
+            toast={t("Nouvelle clé de sécurité")}
+            toastDescription={t("Insérez votre clé FIDO2 pour l'enregistrer.")}
             toastTone="info"
             className="shrink-0 text-body-sm font-semibold text-secondary hover:text-primary"
           >
-            Ajouter une clé
+            {t("Ajouter une clé")}
           </ToastButton>
         </div>
-        <div className="rounded-lg border border-line p-space-md">
+        <div className="rounded-xl border border-line p-space-md">
           <div className="mb-space-sm flex items-center justify-between gap-space-sm">
             <p className="flex items-center gap-space-xs text-body-sm font-semibold text-on-surface">
               <Icon name="workspace_premium" className="text-secondary" />
-              Certificat de signature eIDAS
+              {t("Certificat de signature eIDAS")}
             </p>
             <Badge tone="success" size="xs">
-              Actif
+              {t("Actif")}
             </Badge>
           </div>
           <dl className="grid grid-cols-1 gap-y-1 text-mini">
             {[
-              ["Émetteur", c.emetteur],
-              ["Niveau", c.niveau],
-              ["N° de série", c.numeroSerie],
-              ["Validité", c.validite],
-              ["Usage", c.usage],
+              [t("Émetteur"), c.emetteur],
+              [t("Niveau"), c.niveau],
+              [t("N° de série"), c.numeroSerie],
+              [t("Validité"), c.validite],
+              [t("Usage"), c.usage],
             ].map(([k, v]) => (
               <div key={k} className="flex gap-space-sm">
                 <dt className="w-24 shrink-0 text-on-surface-variant">{k}</dt>
@@ -187,49 +198,48 @@ export function SecuriteCompte({ profil }: { profil: ProfilUtilisateur }) {
           </dl>
         </div>
         <div>
-          <p className="mb-space-sm text-caption font-semibold tracking-wider text-on-surface-variant uppercase">Sessions actives</p>
+          <div className="mb-space-sm">
+            <SousTitre>{t("Sessions actives")}</SousTitre>
+          </div>
           <SessionsActives sessions={compte.profil.sessions} />
         </div>
         <Link href="/administration/securite" className="flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
-          Politique de sécurité du groupe
+          {t("Politique de sécurité du groupe")}
           <Icon name="chevron_right" size="sm" />
         </Link>
       </div>
-    </section>
+    </CarteProfil>
   );
 }
 
-const STATUTS_DELEGATION = {
-  active: { libelle: "Active", tone: "success" },
-  planifiee: { libelle: "Planifiée", tone: "info" },
-  expiree: { libelle: "Expirée", tone: "muted" },
-} as const;
+const STATUTS_DELEGATION = { active: { libelle: "Active", tone: "success" }, planifiee: { libelle: "Planifiée", tone: "info" }, expiree: { libelle: "Expirée", tone: "muted" } } as const;
 
 /** Délégations de signature et de validation. */
-export function Delegations({ profil }: { profil: ProfilUtilisateur }) {
+export async function Delegations({ profil }: { profil: ProfilUtilisateur }) {
+  const trad = await getT();
+  const t = await getT();
   return (
-    <section className={CARTE}>
-      <CardHeader
-        icon="swap_horiz"
-        title="Délégations"
-        actions={
-          <ToastButton
-            toast="Nouvelle délégation"
-            toastDescription="La délégation sera soumise à la Direction Générale pour visa."
-            toastTone="info"
-            className="text-body-sm font-semibold text-secondary hover:text-primary"
-          >
-            + Déléguer
-          </ToastButton>
-        }
-      />
+    <CarteProfil
+      icone="swap_horiz"
+      titre={t("Délégations")}
+      actions={
+        <ToastButton
+          toast={trad("Nouvelle délégation")}
+          toastDescription={trad("La délégation sera soumise à la Direction Générale pour visa.")}
+          toastTone="info"
+          className="text-body-sm font-semibold text-secondary hover:text-primary"
+        >
+          {trad("+ Déléguer")}
+        </ToastButton>
+      }
+    >
       <ul className="flex flex-col gap-space-sm">
         {profil.complement.delegations.map((d) => (
-          <li key={d.id} className="rounded-lg bg-surface-container-low p-space-md">
+          <li key={d.id} className="rounded-xl border border-line p-space-md">
             <div className="mb-1 flex items-center justify-between gap-space-sm">
               <span className="font-mono text-mini text-on-surface-variant">{d.id}</span>
               <Badge tone={STATUTS_DELEGATION[d.statut].tone} size="xs">
-                {STATUTS_DELEGATION[d.statut].libelle}
+                {t(STATUTS_DELEGATION[d.statut].libelle)}
               </Badge>
             </div>
             <p className="text-body-sm font-semibold text-on-surface">{d.perimetre}</p>
@@ -239,22 +249,22 @@ export function Delegations({ profil }: { profil: ProfilUtilisateur }) {
           </li>
         ))}
       </ul>
-    </section>
+    </CarteProfil>
   );
 }
 
 /** Journal d'activité personnel (extrait du journal d'audit). */
-export function ActiviteRecente({ profil }: { profil: ProfilUtilisateur }) {
+export async function ActiviteRecente({ profil }: { profil: ProfilUtilisateur }) {
+  const t = await getT();
   return (
-    <section className={CARTE}>
-      <CardHeader icon="history" title="Activité récente" subtitle="Extrait du journal d'audit horodaté (WORM)." />
+    <CarteProfil id="activite" icone="history" titre={t("Activité récente")} sousTitre={t("Extrait du journal d'audit horodaté (WORM).")}>
       <ol className="flex flex-col gap-space-md">
         {profil.complement.activite.map((a) => {
           const contenu = (
             <>
               <Icon name={a.icone} size="sm" className="mt-0.5 text-on-surface-variant" />
               <span className="min-w-0">
-                <span className={cn("block text-body-sm text-on-surface", a.href && "group-hover:underline")}>{a.libelle}</span>
+                <span className={cn("block text-body-sm text-on-surface", a.href && "group-hover:underline")}>{t(a.libelle)}</span>
                 <span className="block text-mini text-on-surface-variant">{a.date}</span>
               </span>
             </>
@@ -272,6 +282,6 @@ export function ActiviteRecente({ profil }: { profil: ProfilUtilisateur }) {
           );
         })}
       </ol>
-    </section>
+    </CarteProfil>
   );
 }

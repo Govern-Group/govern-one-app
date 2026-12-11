@@ -6,6 +6,8 @@ import { Icon } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { Notification, TonNotification } from "@/types/notifications";
 import { useMenuDeroulant } from "./use-menu-deroulant";
+import { useT } from "@/i18n/client";
+import { CADRE } from "@/i18n/en/cadre";
 
 const TONS: Record<TonNotification, string> = {
   critique: "bg-danger-tint text-danger",
@@ -93,6 +95,7 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
   const nonLues = liste.filter((n) => !n.lue).length;
   const affichees = filtre === "non-lues" ? liste.filter((n) => !n.lue) : liste;
   const v = VARIANTES[variante];
+  const t = useT(CADRE);
 
   const marquer = (id: string, lue: boolean) => {
     setListe((l) => l.map((n) => (n.id === id ? { ...n, lue } : n)));
@@ -106,7 +109,7 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
         aria-haspopup="menu"
         aria-expanded={ouvert}
         aria-controls={menuId}
-        aria-label={nonLues > 0 ? `Notifications (${nonLues} non lues)` : "Notifications"}
+        aria-label={nonLues > 0 ? t("Notifications ({n} non lues)", { n: nonLues }) : t("Notifications")}
         onClick={() => setOuvert((o) => !o)}
         className={cn("relative flex items-center justify-center transition-colors", v.bouton, ouvert && "bg-surface-container-high")}
       >
@@ -118,14 +121,14 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
         <div
           id={menuId}
           role="menu"
-          aria-label="Notifications"
+          aria-label={t("Notifications")}
           onKeyDown={surToucheMenu}
           className="absolute top-full right-0 z-50 mt-space-sm flex w-96 flex-col rounded-xl border border-line bg-surface-container-lowest shadow-popover"
         >
           <div className="flex items-center justify-between gap-space-sm border-b border-line px-space-lg py-space-md">
             <div className="flex items-center gap-space-sm">
-              <p className="text-label-md text-on-surface">Notifications</p>
-              {nonLues > 0 && <span className="rounded bg-error-container px-1.5 py-0.5 text-tiny font-bold text-on-error-container tabular">{nonLues} non lues</span>}
+              <p className="text-label-md text-on-surface">{t("Notifications")}</p>
+              {nonLues > 0 && <span className="rounded bg-error-container px-1.5 py-0.5 text-tiny font-bold text-on-error-container tabular">{t("{n} non lues", { n: nonLues })}</span>}
             </div>
             <button
               type="button"
@@ -139,15 +142,15 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
               }}
               className="text-body-sm font-semibold text-secondary hover:text-primary disabled:pointer-events-none disabled:text-outline"
             >
-              Tout marquer comme lu
+              {t("Tout marquer comme lu")}
             </button>
           </div>
 
-          <div role="tablist" aria-label="Filtrer les notifications" className="flex gap-1 border-b border-line px-space-lg py-space-sm">
+          <div role="tablist" aria-label={t("Filtrer les notifications")} className="flex gap-1 border-b border-line px-space-lg py-space-sm">
             {(
               [
-                ["toutes", `Toutes (${liste.length})`],
-                ["non-lues", `Non lues (${nonLues})`],
+                ["toutes", t("Toutes ({n})", { n: liste.length })],
+                ["non-lues", t("Non lues ({n})", { n: nonLues })],
               ] as const
             ).map(([id, libelle]) => (
               <button
@@ -170,7 +173,7 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
             {affichees.length === 0 ? (
               <li className="flex flex-col items-center gap-space-xs px-space-lg py-space-3xl text-center">
                 <Icon name="notifications_off" size="2xl" className="text-outline" />
-                <p className="text-body-sm text-on-surface-variant">Aucune notification non lue.</p>
+                <p className="text-body-sm text-on-surface-variant">{t("Aucune notification non lue.")}</p>
               </li>
             ) : (
               affichees.map((n) => (
@@ -198,8 +201,8 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
                   <button
                     type="button"
                     onClick={() => marquer(n.id, !n.lue)}
-                    aria-label={n.lue ? `Marquer « ${n.titre} » comme non lue` : `Marquer « ${n.titre} » comme lue`}
-                    title={n.lue ? "Marquer comme non lue" : "Marquer comme lue"}
+                    aria-label={n.lue ? t("Marquer « {titre} » comme non lue", { titre: n.titre }) : t("Marquer « {titre} » comme lue", { titre: n.titre })}
+                    title={n.lue ? t("Marquer comme non lue") : t("Marquer comme lue")}
                     className="absolute top-space-md right-space-lg flex h-5 w-5 items-center justify-center rounded-full hover:bg-surface-container-high"
                   >
                     <span className={cn("h-2 w-2 rounded-full", n.lue ? "border border-outline-variant" : "bg-secondary")} />
@@ -213,7 +216,7 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
             <div className="border-t border-line px-space-lg py-space-sm">
               <Link href={parametresHref} role="menuitem" onClick={() => setOuvert(false)} className="flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
                 <Icon name="tune" size="sm" />
-                Paramètres de notification
+                {t("Paramètres de notification")}
               </Link>
             </div>
           )}

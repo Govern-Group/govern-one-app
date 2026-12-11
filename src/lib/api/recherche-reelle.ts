@@ -4,6 +4,7 @@ import { api } from "@/lib/server/backend";
 import { getCoffrePreuves } from "./preuves-reelles";
 import { getRisquesReels } from "./risques-reels";
 import { getIdentiteConnectee } from "./session";
+import { getTRequete } from "@/i18n/serveur";
 
 /*
  * Recherche transverse : l’API n’a pas de moteur de recherche ; on filtre les objets
@@ -23,6 +24,7 @@ const normaliser = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-
 const MAX_PAR_TYPE = 20;
 
 export async function rechercher(q: string): Promise<GroupeResultats[]> {
+  const tr = await getTRequete();
   await connection();
   const termes = normaliser(q).split(/\s+/).filter(Boolean);
   if (!termes.length) return [];
@@ -68,7 +70,7 @@ export async function rechercher(q: string): Promise<GroupeResultats[]> {
       icone: "folder_supervised",
       resultats: (coffre?.preuves ?? [])
         .filter((p) => correspond(p.reference, p.nom))
-        .map((p) => ({ type: "Preuve", icone: "description", reference: p.reference, titre: p.nom, detail: `Déposée le ${p.depotLe}`, href: "/preuves" })),
+        .map((p) => ({ type: "Preuve", icone: "description", reference: p.reference, titre: p.nom, detail: tr("Déposée le {d}", { d: p.depotLe }), href: "/preuves" })),
     },
     {
       type: "Obligations",

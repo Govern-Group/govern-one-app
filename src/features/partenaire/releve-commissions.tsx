@@ -5,6 +5,7 @@ import { Icon, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { Commission, Periode, ReleveScelle, StatutCommission } from "@/types/partenaire";
 import { montant } from "./format";
+import { useT } from "@/i18n/client";
 
 type Filtre = "all" | StatutCommission;
 
@@ -22,12 +23,13 @@ const INITIALES: Record<Commission["initialesTon"], string> = {
 };
 
 function StatutBadge({ statut }: { statut: StatutCommission }) {
+  const t = useT();
   const base = "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-mini font-semibold";
   if (statut === "versee") {
     return (
       <span className={cn(base, "bg-primary-container text-on-primary")}>
         <Icon name="check_circle" size="xs" />
-        Versée
+        {t("Versée")}
       </span>
     );
   }
@@ -35,14 +37,14 @@ function StatutBadge({ statut }: { statut: StatutCommission }) {
     return (
       <span className={cn(base, "bg-secondary-container text-on-secondary-container")}>
         <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
-        Validée
+        {t("Validée")}
       </span>
     );
   }
   return (
     <span className={cn(base, "bg-surface-container-high text-primary")}>
       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-container" />
-      Calculée
+      {t("Calculée")}
     </span>
   );
 }
@@ -59,18 +61,19 @@ type Props = {
 
 /** Sélecteur de période, filtres de statut, relevés scellés et tableau détaillé des commissions. */
 export function ReleveCommissions({ periodes, releves, commissions, certification, aside }: Props) {
+  const t = useT();
   const [periode, setPeriode] = useState(periodes[0]?.id);
   const [filtre, setFiltre] = useState<Filtre>("all");
   const toast = useToast();
   const visibles = commissions.filter((c) => filtre === "all" || c.statut === filtre);
   const compte = (f: Filtre) => (f === "all" ? commissions.length : commissions.filter((c) => c.statut === f).length);
-  const telecharger = (libelle: string) => toast({ title: "Téléchargement lancé", description: `${libelle} (document scellé).` });
+  const telecharger = (libelle: string) => toast({ title: t("Téléchargement lancé"), description: t("{libelle} (document scellé).", { libelle }) });
 
   return (
     <>
       <div className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
         <div className="flex flex-col items-stretch justify-between gap-space-md lg:flex-row lg:items-center">
-          <div role="tablist" aria-label="Période" className="flex items-center gap-1 overflow-x-auto rounded-lg bg-surface-container-low p-1">
+          <div role="tablist" aria-label={t("Période")} className="flex items-center gap-1 overflow-x-auto rounded-lg bg-surface-container-low p-1">
             {periodes.map((p) => (
               <button
                 key={p.id}
@@ -83,12 +86,12 @@ export function ReleveCommissions({ periodes, releves, commissions, certificatio
                   p.id === periode ? "bg-surface-container-lowest font-semibold text-primary shadow-xs" : "text-on-surface-variant hover:text-on-surface",
                 )}
               >
-                {p.libelle}
+                {t(p.libelle)}
               </button>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-caption font-semibold text-outline uppercase">Filtrer par statut&nbsp;:</span>
+            <span className="text-caption font-semibold text-outline uppercase">{t("Filtrer par statut :")}</span>
             <div className="inline-flex rounded-lg bg-surface-container-low p-0.5">
               {FILTRES.map((f) => (
                 <button
@@ -101,7 +104,7 @@ export function ReleveCommissions({ periodes, releves, commissions, certificatio
                     f.id === filtre ? "bg-surface-container-lowest font-semibold text-primary shadow-xs" : "text-on-surface-variant hover:text-on-surface",
                   )}
                 >
-                  {f.libelle} ({compte(f.id)})
+                  {t(f.libelle)} ({compte(f.id)})
                 </button>
               ))}
             </div>
@@ -110,7 +113,7 @@ export function ReleveCommissions({ periodes, releves, commissions, certificatio
         <div className="flex flex-col justify-between gap-space-sm border-t border-surface-container-high pt-space-sm md:flex-row md:items-center">
           <div className="flex items-center gap-2 text-on-surface-variant">
             <Icon name="token" className="text-secondary" />
-            <span className="text-caption font-semibold uppercase">Relevés périodiques officiels scellés&nbsp;:</span>
+            <span className="text-caption font-semibold uppercase">{t("Relevés périodiques officiels scellés :")}</span>
           </div>
           <div className="flex flex-wrap items-center gap-space-sm">
             {releves.map((r) => (
@@ -122,7 +125,7 @@ export function ReleveCommissions({ periodes, releves, commissions, certificatio
               >
                 <Icon name={r.icone} size="sm" className={r.icone === "picture_as_pdf" ? "text-error" : "text-secondary"} />
                 <span>
-                  {r.libelle} <span className="text-caption text-outline">({r.taille})</span>
+                  {t(r.libelle)} <span className="text-caption text-outline">({r.taille})</span>
                 </span>
                 <Icon name="download" size="xs" className="text-outline" />
               </button>
@@ -136,22 +139,38 @@ export function ReleveCommissions({ periodes, releves, commissions, certificatio
             <div className="flex items-center justify-between bg-surface-container-low/40 px-space-xl py-space-md">
               <div className="flex items-center gap-2">
                 <Icon name="table_chart" size="lg" className="text-secondary" />
-                <h2 className="text-headline-sm text-primary">Relevé détaillé des commissions</h2>
+                <h2 className="text-headline-sm text-primary">{t("Relevé détaillé des commissions")}</h2>
               </div>
-              <span className="font-mono text-caption text-on-surface-variant">Conforme Règlement Régional BCEAO/UEMOA</span>
+              <span className="font-mono text-caption text-on-surface-variant">{t("Conforme Règlement Régional BCEAO/UEMOA")}</span>
             </div>
             <div className="w-full overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="bg-surface-container-low text-caption tracking-wider text-on-surface-variant uppercase">
-                    <th className="px-space-lg py-space-md font-semibold" scope="col">Startup Bénéficiaire</th>
-                    <th className="px-space-md py-space-md font-semibold" scope="col">Date / Période</th>
-                    <th className="px-space-md py-space-md font-semibold" scope="col">Offre Souscrite</th>
-                    <th className="px-space-md py-space-md text-right font-semibold" scope="col">Montant Facturé HT</th>
-                    <th className="px-space-md py-space-md text-center font-semibold" scope="col">Taux</th>
-                    <th className="px-space-md py-space-md text-right font-semibold" scope="col">Commission</th>
-                    <th className="px-space-md py-space-md text-center font-semibold" scope="col">Statut</th>
-                    <th className="px-space-lg py-space-md text-right font-semibold" scope="col">Pièce Scellée</th>
+                    <th className="px-space-lg py-space-md font-semibold" scope="col">
+                      {t("Startup Bénéficiaire")}
+                    </th>
+                    <th className="px-space-md py-space-md font-semibold" scope="col">
+                      {t("Date / Période")}
+                    </th>
+                    <th className="px-space-md py-space-md font-semibold" scope="col">
+                      {t("Offre Souscrite")}
+                    </th>
+                    <th className="px-space-md py-space-md text-right font-semibold" scope="col">
+                      {t("Montant Facturé HT")}
+                    </th>
+                    <th className="px-space-md py-space-md text-center font-semibold" scope="col">
+                      {t("Taux")}
+                    </th>
+                    <th className="px-space-md py-space-md text-right font-semibold" scope="col">
+                      {t("Commission")}
+                    </th>
+                    <th className="px-space-md py-space-md text-center font-semibold" scope="col">
+                      {t("Statut")}
+                    </th>
+                    <th className="px-space-lg py-space-md text-right font-semibold" scope="col">
+                      {t("Pièce Scellée")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-surface-container-high text-body-md text-on-surface">
@@ -212,17 +231,25 @@ export function ReleveCommissions({ periodes, releves, commissions, certificatio
             </div>
             <div className="flex flex-col items-center justify-between gap-space-md bg-surface-container-low px-space-xl py-space-md sm:flex-row">
               <span className="text-caption text-on-surface-variant">
-                Affichage de {visibles.length} transactions sur {commissions.length} dossiers enregistrés pour la période active.
+                {t("Affichage de {length} transactions sur {length_} dossiers enregistrés pour la période active.", { length: visibles.length, length_: commissions.length })}
               </span>
               <div className="flex items-center gap-1">
-                <button type="button" disabled className="rounded bg-surface-container-lowest px-2.5 py-1 text-label-sm text-on-surface transition-colors hover:bg-surface-container disabled:opacity-40">
-                  Précédent
+                <button
+                  type="button"
+                  disabled
+                  className="rounded bg-surface-container-lowest px-2.5 py-1 text-label-sm text-on-surface transition-colors hover:bg-surface-container disabled:opacity-40"
+                >
+                  {t("Précédent")}
                 </button>
                 <button type="button" aria-current="page" className="rounded bg-primary-container px-2.5 py-1 text-label-sm font-semibold text-on-primary">
                   1
                 </button>
-                <button type="button" disabled className="rounded bg-surface-container-lowest px-2.5 py-1 text-label-sm text-on-surface transition-colors hover:bg-surface-container disabled:opacity-40">
-                  Suivant
+                <button
+                  type="button"
+                  disabled
+                  className="rounded bg-surface-container-lowest px-2.5 py-1 text-label-sm text-on-surface transition-colors hover:bg-surface-container disabled:opacity-40"
+                >
+                  {t("Suivant")}
                 </button>
               </div>
             </div>
@@ -237,12 +264,13 @@ export function ReleveCommissions({ periodes, releves, commissions, certificatio
 
 /** Bouton « Copier l'IBAN ». */
 export function CopierIban({ iban }: { iban: string }) {
+  const t = useT();
   const toast = useToast();
   return (
     <button
       type="button"
-      title="Copier l'IBAN"
-      aria-label="Copier l'IBAN"
+      title={t("Copier l'IBAN")}
+      aria-label={t("Copier l'IBAN")}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(iban.replace(/\s/g, ""));

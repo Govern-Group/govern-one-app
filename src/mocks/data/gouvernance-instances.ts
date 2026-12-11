@@ -95,7 +95,7 @@ export const donneesInstances: DonneesInstances = {
       initiales: "OS",
       nom: "Ousmane Sy",
       civilite: "M.",
-      fonction: "Administrateur coopté — représentant du Fonds Souverain d'Investissements",
+      fonction: "Administrateur coopté · représentant du Fonds Souverain d'Investissements",
       qualite: "non-executif",
       premiereNomination: "2024-12-12",
       nomination: "2024-12-12",
@@ -141,11 +141,11 @@ export const donneesInstances: DonneesInstances = {
         "Supervise la conformité réglementaire et les relations avec la Commission bancaire de l'UMOA.",
       ],
       calendrier: [
-        { reference: "CA-2025-S1", date: "2025-03-15", libelle: "Session ordinaire T1 2025 — arrêté des comptes 2024", nature: "ordinaire", seanceId: "CA-2025-S1" },
-        { reference: "CA-2025-E1", date: "2025-04-22", libelle: "Session extraordinaire — augmentation de capital", nature: "extraordinaire", seanceId: "CA-2025-E1" },
-        { reference: "CA-2025-S2", date: "2025-06-26", libelle: "Session ordinaire T2 — préparation de l'AGO", nature: "ordinaire" },
-        { reference: "CA-2025-S3", date: "2025-09-25", libelle: "Session ordinaire T3 — comptes semestriels", nature: "ordinaire" },
-        { reference: "CA-2025-S4", date: "2025-12-11", libelle: "Session ordinaire T4 — budget 2026", nature: "ordinaire" },
+        { reference: "CA-2025-S1", date: "2025-03-15", libelle: "Session ordinaire T1 2025 · arrêté des comptes 2024", nature: "ordinaire", seanceId: "CA-2025-S1" },
+        { reference: "CA-2025-E1", date: "2025-04-22", libelle: "Session extraordinaire · augmentation de capital", nature: "extraordinaire", seanceId: "CA-2025-E1" },
+        { reference: "CA-2025-S2", date: "2025-06-26", libelle: "Session ordinaire T2 · préparation de l'AGO", nature: "ordinaire" },
+        { reference: "CA-2025-S3", date: "2025-09-25", libelle: "Session ordinaire T3 · comptes semestriels", nature: "ordinaire" },
+        { reference: "CA-2025-S4", date: "2025-12-11", libelle: "Session ordinaire T4 · budget 2026", nature: "ordinaire" },
       ],
       evaluation: {
         exercice: "Exercice 2024",
@@ -164,7 +164,7 @@ export const donneesInstances: DonneesInstances = {
           { texte: "Renforcer les compétences du Conseil en cybersécurité.", statut: "realisee" },
           { texte: "Formaliser un plan de succession des dirigeants effectifs.", statut: "a-lancer" },
         ],
-        prochaine: "Auto-évaluation 2025 — décembre 2025",
+        prochaine: "Auto-évaluation 2025 · décembre 2025",
       },
     },
     {
@@ -201,7 +201,7 @@ export const donneesInstances: DonneesInstances = {
       ],
       calendrier: [
         { reference: "CAC-2025-01", date: "2025-01-30", libelle: "Revue des comptes provisoires 2024", nature: "ordinaire" },
-        { reference: "CAC-2025-02", date: "2025-02-28", libelle: "Revue annuelle — plan d'audit 2025", nature: "ordinaire", seanceId: "CAC-2025-02" },
+        { reference: "CAC-2025-02", date: "2025-02-28", libelle: "Revue annuelle · plan d'audit 2025", nature: "ordinaire", seanceId: "CAC-2025-02" },
         { reference: "CAC-2025-03", date: "2025-04-24", libelle: "Suivi des recommandations T1", nature: "ordinaire" },
         { reference: "CAC-2025-04", date: "2025-07-24", libelle: "Revue des comptes semestriels", nature: "ordinaire" },
         { reference: "CAC-2025-05", date: "2025-10-23", libelle: "Contrôle interne & conformité T3", nature: "ordinaire" },
@@ -221,7 +221,7 @@ export const donneesInstances: DonneesInstances = {
           { texte: "Tenir une session à huis clos avec les commissaires aux comptes à chaque arrêté.", statut: "realisee" },
           { texte: "Mettre en place un tableau de bord des recommandations échues.", statut: "en-cours" },
         ],
-        prochaine: "Auto-évaluation 2025 — février 2026",
+        prochaine: "Auto-évaluation 2025 · février 2026",
       },
     },
     {
@@ -277,7 +277,7 @@ export const donneesInstances: DonneesInstances = {
           { texte: "Intégrer un volet risques climatiques au tableau de bord trimestriel.", statut: "a-lancer" },
           { texte: "Présenter un tableau de bord KRI consolidé Groupe.", statut: "en-cours" },
         ],
-        prochaine: "Auto-évaluation 2025 — janvier 2026",
+        prochaine: "Auto-évaluation 2025 · janvier 2026",
       },
     },
     {
@@ -309,7 +309,7 @@ export const donneesInstances: DonneesInstances = {
       ],
       calendrier: [
         { reference: "CRN-2025-01", date: "2025-02-20", libelle: "Rémunération variable 2024 & cooptation", nature: "ordinaire" },
-        { reference: "CRN-2025-02", date: "2025-05-28", libelle: "Renouvellement des mandats — AGO 2025", nature: "ordinaire" },
+        { reference: "CRN-2025-02", date: "2025-05-28", libelle: "Renouvellement des mandats · AGO 2025", nature: "ordinaire" },
         { reference: "CRN-2025-03", date: "2025-11-20", libelle: "Plan de succession & évaluation du Conseil", nature: "ordinaire" },
       ],
       evaluation: {
@@ -326,7 +326,7 @@ export const donneesInstances: DonneesInstances = {
           { texte: "Adopter la politique de rémunération des preneurs de risques (POL-RH-01).", statut: "en-cours" },
           { texte: "Établir une matrice de compétences cible du Conseil.", statut: "realisee" },
         ],
-        prochaine: "Auto-évaluation 2025 — février 2026",
+        prochaine: "Auto-évaluation 2025 · février 2026",
       },
     },
   ],

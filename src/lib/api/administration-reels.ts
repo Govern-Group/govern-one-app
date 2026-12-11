@@ -2,6 +2,7 @@ import "server-only";
 import { api } from "@/lib/server/backend";
 import type { EntityView, RoleView, UserView } from "@/types/api.gen";
 import type { AnnuaireUtilisateurs, CompteUtilisateur, HabilitationModule, ReferentielsAdministration } from "@/types/administration";
+import { getTRequete } from "@/i18n/serveur";
 
 export type { ReferentielsAdministration };
 
@@ -106,7 +107,7 @@ function versCompte(u: UserView, roles: RoleView[], entites: EntityView[], moiId
     entitesSupplementaires: nomsEntites.length > 2 ? `+${nomsEntites.length - 2}` : undefined,
     perimetres: [],
     mfa: { methode: "totp", libelle: "Selon la politique" },
-    derniereConnexion: { libelle: "—" },
+    derniereConnexion: { libelle: "–" },
     statut: actif ? { code: "actif", libelle: "Actif" } : { code: "suspendu", libelle: "Désactivé" },
     avatar: !actif ? "inactif" : admin ? "primaire" : "neutre",
     api: {
@@ -116,6 +117,8 @@ function versCompte(u: UserView, roles: RoleView[], entites: EntityView[], moiId
       moi: u._id === moiId,
       roleIds: u.assignments.map((a) => a.roleId),
       entityIds: u.assignments.map((a) => a.entityId),
+      managerId: String((u as unknown as { managerId?: string }).managerId ?? ""),
+      actif,
     },
     profil: {
       badge: premiere ? (role(premiere.roleId)?.name ?? "") : "Sans rôle",
@@ -138,7 +141,9 @@ function versCompte(u: UserView, roles: RoleView[], entites: EntityView[], moiId
 }
 
 export async function getAnnuaireReel(): Promise<AnnuaireUtilisateurs> {
+  const tr = await getTRequete();
   const [utilisateurs, roles, entites, moi, referentiels] = await Promise.all([api("GET /users"), api("GET /roles"), api("GET /entities"), api("GET /users/me"), getReferentielsAdministration()]);
+  referentiels.utilisateurs = utilisateurs.filter((u) => u.status === "active").map((u) => ({ id: u._id, libelle: u.name }));
   const comptes = utilisateurs.map((u) => versCompte(u, roles, entites, moi.id));
   const avecRole = comptes.filter((c) => c.rolePrincipal !== "Aucun rôle").length;
   return {
@@ -147,7 +152,7 @@ export async function getAnnuaireReel(): Promise<AnnuaireUtilisateurs> {
       etapesFaites: Math.min(3, 1 + (comptes.length > 1 ? 1 : 0) + (entites.length > 1 ? 1 : 0)),
       etapesTotal: 3,
       statut: comptes.length > 1 ? "Équipe constituée" : "À démarrer",
-      detail: `${comptes.length} membre${comptes.length > 1 ? "s" : ""}, ${avecRole} avec un rôle, ${entites.length} entité${entites.length > 1 ? "s" : ""}.`,
+      detail: tr("{m} membre(s), {r} avec un rôle, {e} entité(s).", { m: comptes.length, r: avecRole, e: entites.length }),
       avancement: Math.round((Math.min(3, 1 + (comptes.length > 1 ? 1 : 0) + (entites.length > 1 ? 1 : 0)) / 3) * 100),
     },
     comptes,

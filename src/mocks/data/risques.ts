@@ -69,12 +69,13 @@ export const entitesFiltre: EntiteFiltre[] = [
 
 export const ongletsRisques: OngletRisques[] = [
   { id: "registre", libelle: "Registre", icone: "list_alt", href: "/risques", compteur: 142 },
-  { id: "cartographie", libelle: "Cartographie (Heatmaps 5×5)", icone: "grid_view", href: "/risques/cartographie" },
+  { id: "cartographie", libelle: "Cartographie", icone: "grid_view", href: "/risques/cartographie" },
   { id: "kri", libelle: "Indicateurs KRI", icone: "monitoring", href: "/risques/kri", compteur: 28 },
   { id: "incidents", libelle: "Incidents & Pertes", icone: "report", href: "/risques/incidents", compteur: 14 },
   { id: "plans", libelle: "Plans de traitement", icone: "assignment", href: "/risques/plans", compteur: 37 },
-  { id: "campagnes", libelle: "Campagnes de revue (T1 2025 en cours)", icone: "event_repeat", href: "/risques/campagnes" },
+  { id: "campagnes", libelle: "Campagnes de revue", icone: "event_repeat", href: "/risques/campagnes" },
   { id: "methode", libelle: "Méthode d’évaluation", icone: "tune", href: "/risques/methode" },
+  { id: "scenarios", libelle: "Scénarios", icone: "science", href: "/risques/scenarios" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -394,10 +395,40 @@ const PROPRIETAIRES_CATEGORIE: Record<CategorieRisqueId, string[]> = {
 
 /** Cases (probabilité, impact) utilisées pour chaque niveau résiduel. */
 const CASES: Record<NiveauRisque, [number, number][]> = {
-  critique: [[5, 4], [5, 5], [5, 4], [5, 4]],
-  eleve: [[2, 5], [3, 4], [4, 3], [5, 2], [3, 5], [4, 4], [5, 3]],
-  modere: [[3, 2], [2, 3], [2, 4], [4, 2], [3, 3], [1, 5], [5, 1]],
-  faible: [[1, 2], [2, 1], [2, 2], [1, 3], [3, 1], [1, 4], [4, 1], [1, 1]],
+  critique: [
+    [5, 4],
+    [5, 5],
+    [5, 4],
+    [5, 4],
+  ],
+  eleve: [
+    [2, 5],
+    [3, 4],
+    [4, 3],
+    [5, 2],
+    [3, 5],
+    [4, 4],
+    [5, 3],
+  ],
+  modere: [
+    [3, 2],
+    [2, 3],
+    [2, 4],
+    [4, 2],
+    [3, 3],
+    [1, 5],
+    [5, 1],
+  ],
+  faible: [
+    [1, 2],
+    [2, 1],
+    [2, 2],
+    [1, 3],
+    [3, 1],
+    [1, 4],
+    [4, 1],
+    [1, 1],
+  ],
 };
 
 const TENDANCES: TendanceRisque[] = ["stable", "baisse", "stable", "hausse", "baisse", "stable"];
@@ -543,8 +574,7 @@ export const fichesRisques: Record<string, Omit<FicheRisque, "risque">> = {
       probabilite: "Exposition continue, volume massif d'attaques ciblant le secteur financier ouest-africain.",
       impactNote: "5/5",
       impact: "Blocage du core banking, indisponibilité RTGS/SICA, perte directe estimée > 500M FCFA, sanctions BCEAO.",
-      argumentaire:
-        "Absence de ségrégation historique complète entre environnements de recette et de production; forte interconnexion SWIFT/GIM-UEMOA accroissant l'effet de propagation latérale.",
+      argumentaire: "Absence de ségrégation historique complète entre environnements de recette et de production; forte interconnexion SWIFT/GIM-UEMOA accroissant l'effet de propagation latérale.",
     },
     residuelTexte: {
       qualification: "Tolérance Expirée",
@@ -569,7 +599,15 @@ export const fichesRisques: Record<string, Omit<FicheRisque, "risque">> = {
         debut: "Oct 2024",
         fin: "Semaine 11 (Mar 2025)",
         seuil: "Seuil alerte : 10 000",
-        points: [[10, 50], [60, 48], [110, 44], [160, 38], [210, 32], [260, 20], [310, 12]],
+        points: [
+          [10, 50],
+          [60, 48],
+          [110, 44],
+          [160, 38],
+          [210, 32],
+          [260, 20],
+          [310, 12],
+        ],
         seuilY: 32,
         pointsNeutres: [0, 3],
         pointsAlerte: [4, 6],
@@ -590,7 +628,15 @@ export const fichesRisques: Record<string, Omit<FicheRisque, "risque">> = {
         debut: "Oct 2024",
         fin: "Fév 2025",
         seuil: "Objectif : 95%",
-        points: [[10, 38], [60, 34], [110, 32], [160, 26], [210, 30], [260, 35], [310, 32]],
+        points: [
+          [10, 38],
+          [60, 34],
+          [110, 32],
+          [160, 26],
+          [210, 30],
+          [260, 35],
+          [310, 32],
+        ],
         seuilY: 16,
         pointsNeutres: [0, 3],
         pointsAlerte: [6],
@@ -608,9 +654,33 @@ export const fichesRisques: Record<string, Omit<FicheRisque, "risque">> = {
       dateCible: "30 Avril 2025",
       budget: "68 000 000 FCFA",
       actions: [
-        { id: "ACT-CYBER-101", priorite: "Urgente", titre: "Déploiement d'une solution de sauvegarde immuable Air-Gap hors site", responsable: "B. Ndiaye (DSI)", echeance: "25/03/2025", avancement: 75, statut: "En cours" },
-        { id: "ACT-CYBER-102", priorite: "Haute", titre: "Exercice de simulation de crise et test de bascule PCA sur site de secours", responsable: "K. Touré (CISO)", echeance: "15/04/2025", avancement: 0, statut: "À lancer" },
-        { id: "ACT-CYBER-103", priorite: "Normale", titre: "Campagne de test d'intrusion externe TLPT par cabinet accrédité", responsable: "Cabinet Deloitte", echeance: "30/04/2025", avancement: 40, statut: "En cours" },
+        {
+          id: "ACT-CYBER-101",
+          priorite: "Urgente",
+          titre: "Déploiement d'une solution de sauvegarde immuable Air-Gap hors site",
+          responsable: "B. Ndiaye (DSI)",
+          echeance: "25/03/2025",
+          avancement: 75,
+          statut: "En cours",
+        },
+        {
+          id: "ACT-CYBER-102",
+          priorite: "Haute",
+          titre: "Exercice de simulation de crise et test de bascule PCA sur site de secours",
+          responsable: "K. Touré (CISO)",
+          echeance: "15/04/2025",
+          avancement: 0,
+          statut: "À lancer",
+        },
+        {
+          id: "ACT-CYBER-103",
+          priorite: "Normale",
+          titre: "Campagne de test d'intrusion externe TLPT par cabinet accrédité",
+          responsable: "Cabinet Deloitte",
+          echeance: "30/04/2025",
+          avancement: 40,
+          statut: "En cours",
+        },
       ],
     },
     controlesDescription: "Contrôles clés atténuant la probabilité ou l'impact de l'événement ransomware.",
@@ -634,7 +704,7 @@ export const fichesRisques: Record<string, Omit<FicheRisque, "risque">> = {
         statut: "Conforme",
         statutTon: "conforme",
         statutIcone: "verified",
-        reference: "Circulaire n°04-2021 — Art. 38",
+        reference: "Circulaire n°04-2021 · Art. 38",
         description: "Gouvernance et exigences de résilience opérationnelle des systèmes informatiques bancaires.",
       },
       {
@@ -643,7 +713,7 @@ export const fichesRisques: Record<string, Omit<FicheRisque, "risque">> = {
         statut: "En cours",
         statutTon: "en-cours",
         statutIcone: "pending",
-        reference: "Règlement DORA — Article 12",
+        reference: "Règlement DORA · Article 12",
         description: "Gestion et notification sans délai des incidents majeurs liés aux TIC.",
       },
       {
@@ -652,12 +722,19 @@ export const fichesRisques: Record<string, Omit<FicheRisque, "risque">> = {
         statut: "Certifié",
         statutTon: "conforme",
         statutIcone: "check_circle",
-        reference: "ISO/IEC 27001:2022 — Clause 8.2",
+        reference: "ISO/IEC 27001:2022 · Clause 8.2",
         description: "Appréciation continue et traitement documenté des risques de sécurité de l'information.",
       },
     ],
     journal: [
-      { horodatage: "12/03/2025 10:14:22 UTC", ton: "error", texte: "Cotation résiduelle révisée à", valeur: "18/25", auteur: "M. Koffi Touré", suite: "suite aux résultats de l'audit de pénétration." },
+      {
+        horodatage: "12/03/2025 10:14:22 UTC",
+        ton: "error",
+        texte: "Cotation résiduelle révisée à",
+        valeur: "18/25",
+        auteur: "M. Koffi Touré",
+        suite: "suite aux résultats de l'audit de pénétration.",
+      },
       { horodatage: "15/01/2025 14:00:00 UTC", ton: "secondary", texte: "Revue annuelle en Comité des Risques : Confirmation du score inhérent à 25/25." },
       { horodatage: "10/11/2024 09:30:15 UTC", ton: "outline", texte: "Création initiale de la fiche par l'administrateur GRC." },
     ],

@@ -114,11 +114,13 @@ function versKri(
 }
 
 export async function getTableauKriReel(): Promise<TableauKri> {
-  const [brut, risques, utilisateurs, referentiels] = await Promise.all([
+  const [brut, risques, utilisateurs, referentiels, alertesBrutes] = await Promise.all([
     api("GET /kris") as Promise<unknown>,
     getRisquesReels(),
     api("GET /users").catch(() => [] as UserView[]),
     getReferentielsReels(),
+    // Alertes du périmètre (Orange, Rouge, Non mesuré) : source de vérité des compteurs.
+    (api("GET /kris/alerts") as Promise<unknown>).then(liste).catch(() => null),
   ]);
   const kris = liste(brut).filter((k) => texte(k.status) !== "archived");
   const mesures = await Promise.all(kris.map((k) => (api("GET /kris/{id}/measures", { params: { id: texte(k._id ?? k.id) } }) as Promise<unknown>).then(liste).catch(() => [] as Brut[])));
@@ -127,9 +129,17 @@ export async function getTableauKriReel(): Promise<TableauKri> {
     kris.map((k) =>
       k.thresholds
         ? null
-        : api("GET /parameter-sets/{key}/versions", { params: { key: `kri-thresholds.${texte(k._id ?? k.id)}` } })
-            .then((v) => [...v].sort((a, b) => b.version - a.version)[0] ?? null)
-            .catch(() => null),
+        : texte(k.status) === "active"
+          ? (api("GET /kris/{id}", { params: { id: texte(k._id ?? k.id) } }) as Promise<unknown>)
+              .then((d) => {
+                const x = (d ?? {}) as Brut;
+                const s = (x.thresholds ?? x.currentThresholds ?? null) as Brut | null;
+                return s ? { values: s, version: Number(x.thresholdsVersion ?? s.version ?? 0) } : null;
+              })
+              .catch(() => null)
+          : api("GET /parameter-sets/{key}/versions", { params: { key: `kri-thresholds.${texte(k._id ?? k.id)}` } })
+              .then((v) => [...v].sort((a, b) => b.version - a.version)[0] ?? null)
+              .catch(() => null),
     ),
   );
   kris.forEach((k, i) => {
@@ -140,7 +150,7 @@ export async function getTableauKriReel(): Promise<TableauKri> {
     const connu = referentiels.proprietaires.find((p) => p.utilisateurId === id);
     if (connu) return connu;
     const u = utilisateurs.find((x) => x._id === id);
-    const n = u?.name ?? "—";
+    const n = u?.name ?? "–";
     const initiales = n
       .split(/\s+/)
       .map((m) => m[0] ?? "")
@@ -156,6 +166,8 @@ export async function getTableauKriReel(): Promise<TableauKri> {
   const entite = (id: string) => referentiels.entitesParId.get(id) ?? "";
   const detailles = kris.map((k, i) => versKri(k, mesures[i], { nom, risque, entite })).sort((a, b) => ORDRE[a.statut] - ORDRE[b.statut] || a.code.localeCompare(b.code));
   const aTemps = detailles.filter((k) => k.aTemps).length;
+  const niveauAlerte = (a: Brut) => texte(a.level ?? a.status ?? a.color ?? a.state).toLowerCase();
+  const compteAlertes = (...valeurs: string[]) => alertesBrutes?.filter((a) => valeurs.includes(niveauAlerte(a))).length ?? 0;
   return {
     kris: detailles,
     responsables: utilisateurs.filter((u) => u.status === "active").map((u) => ({ value: u._id, label: u.name })),
@@ -163,9 +175,11 @@ export async function getTableauKriReel(): Promise<TableauKri> {
     synthese: {
       total: detailles.length,
       automatiques: 0,
-      alertes: detailles.filter((k) => k.statut === "alerte").length,
-      vigilances: detailles.filter((k) => k.statut === "vigilance").length,
-      nonMesures: detailles.filter((k) => k.statut === "non-mesure").length,
+      alertes: alertesBrutes ? compteAlertes("red", "rouge") : detailles.filter((k) => k.statut === "alerte").length,
+      vigilances: alertesBrutes ? compteAlertes("orange", "amber") : detailles.filter((k) => k.statut === "vigilance").length,
+      nonMesures: alertesBrutes
+        ? compteAlertes("unmeasured", "not-measured", "missing", "non-mesure") + detailles.filter((k) => k.api?.etat === "draft").length
+        : detailles.filter((k) => k.statut === "non-mesure").length,
       aTemps,
       tauxCollecte: detailles.length ? Math.round((aTemps / detailles.length) * 100) : 0,
     },
@@ -176,7 +190,42 @@ export async function getTableauKriReel(): Promise<TableauKri> {
 export async function getChoixNouveauKri() {
   const [risques, utilisateurs] = await Promise.all([getRisquesReels(), api("GET /users").catch(() => [] as UserView[])]);
   return {
-    risques: risques.map((r) => ({ id: r.id, libelle: `${r.reference ?? r.id} — ${r.libelle}`, entityId: r.entites[0] })),
+    risques: risques.map((r) => ({ id: r.id, libelle: `${r.reference ?? r.id} · ${r.libelle}`, entityId: r.entites[0] })),
     responsables: utilisateurs.filter((u) => u.status === "active").map((u) => ({ id: u._id, nom: u.name })),
   };
+}
+
+/** Version des seuils d’un KRI (`kri-thresholds.<id>`), pour l’onglet Seuils de sa page. */
+export type VersionSeuilsKri = {
+  version: number;
+  orange: number | null;
+  rouge: number | null;
+  statut: "draft" | "awaiting-approval" | "scheduled" | "active" | "superseded" | "rejected";
+  effet: string;
+  auteur: string;
+  approbateurs: string;
+  le: string;
+  motifRefus: string;
+};
+
+/** Versions des seuils d’un KRI, de la plus récente à la plus ancienne (liste vide si la lecture est refusée). */
+export async function getVersionsSeuilsKri(id: string): Promise<VersionSeuilsKri[]> {
+  const [versions, utilisateurs] = await Promise.all([
+    api("GET /parameter-sets/{key}/versions", { params: { key: `kri-thresholds.${id}` } }).catch(() => []),
+    api("GET /users").catch(() => [] as UserView[]),
+  ]);
+  const nom = (u: string) => utilisateurs.find((x) => x._id === u)?.name ?? "–";
+  return [...versions]
+    .sort((a, b) => b.version - a.version)
+    .map((v) => ({
+      version: v.version,
+      orange: num(v.values.orange),
+      rouge: num(v.values.red),
+      statut: v.status,
+      effet: v.effectiveFrom ? dateFr(v.effectiveFrom) : "",
+      auteur: nom(v.authorId),
+      approbateurs: v.approvals.map((a) => nom(a.by)).join(", "),
+      le: dateFr(v.approvedAt ?? v.createdAt),
+      motifRefus: v.rejectionReason ?? "",
+    }));
 }

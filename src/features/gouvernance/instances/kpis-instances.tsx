@@ -3,6 +3,7 @@ import { cn } from "@/lib/cn";
 import type { KpisInstances } from "@/types/gouvernance-instances";
 import { formatPct } from "../anneau";
 import { formatPart } from "./commun";
+import { getT } from "@/i18n/serveur";
 
 function CarteKpi({ libelle, valeur, icone, iconeClasse, pied }: { libelle: string; valeur: ReactNode; icone: string; iconeClasse: string; pied: ReactNode }) {
   return (
@@ -25,33 +26,35 @@ const VALEUR = "tabular font-headline-md text-headline-md font-semibold";
 const PIED = "font-caption text-caption text-on-surface-variant";
 
 /** Indicateurs des instances statutaires. */
-export function KpisInstancesSection({ kpis }: { kpis: KpisInstances }) {
+export async function KpisInstancesSection({ kpis }: { kpis: KpisInstances }) {
+  const tr = await getT();
+  const t = await getT();
   const conforme = kpis.tauxIndependance >= kpis.seuilIndependance;
   return (
     <div className="grid grid-cols-1 gap-space-xl sm:grid-cols-2 xl:grid-cols-4">
       <CarteKpi
-        libelle="Instances statutaires"
+        libelle={t("Instances statutaires")}
         valeur={<span className={cn(VALEUR, "mt-1 text-on-surface")}>{kpis.instances}</span>}
         icone="account_balance"
         iconeClasse="text-primary-container"
         pied={
           <>
             <span className={PIED}>
-              Conseil + <span className="tabular">{kpis.comites}</span> comités spécialisés
+              {tr("Conseil +")} <span className="tabular">{kpis.comites}</span> {tr("comités spécialisés")}
             </span>
             <span className="flex items-center gap-1 font-caption text-caption font-medium text-on-surface">
               <span className="h-2 w-2 rounded-full bg-secondary" />
-              Actives
+              {tr("Actives")}
             </span>
           </>
         }
       />
       <CarteKpi
-        libelle="Administrateurs"
+        libelle={t("Administrateurs")}
         valeur={
           <div className="mt-1 flex items-baseline gap-space-xs">
             <span className={cn(VALEUR, "text-on-surface")}>{kpis.administrateurs}</span>
-            <span className={PIED}>en fonction</span>
+            <span className={PIED}>{tr("en fonction")}</span>
           </div>
         }
         icone="groups"
@@ -59,37 +62,37 @@ export function KpisInstancesSection({ kpis }: { kpis: KpisInstances }) {
         pied={
           <>
             <span className={PIED}>
-              Dont <strong className="tabular text-on-surface">{kpis.independants}</strong> indépendants
+              {tr("Dont")} <strong className="tabular text-on-surface">{kpis.independants}</strong> {tr("indépendants")}
             </span>
-            <span className={PIED}>Circulaire BCEAO n°04-2021</span>
+            <span className={PIED}>{tr("Circulaire BCEAO n°04-2021")}</span>
           </>
         }
       />
       <CarteKpi
-        libelle="Taux d'indépendance"
+        libelle={t("Taux d'indépendance")}
         valeur={<span className={cn(VALEUR, "mt-1 text-on-surface")}>{formatPct(kpis.tauxIndependance)} %</span>}
         icone="balance"
         iconeClasse="text-primary-container"
         pied={
           <>
             <span className={PIED}>
-              Seuil requis : <strong className="tabular text-on-surface">≥ {formatPart(kpis.seuilIndependance / 100)}</strong>
+              {tr("Seuil requis :")} <strong className="tabular text-on-surface">≥ {formatPart(kpis.seuilIndependance / 100)}</strong>
             </span>
             <span className={cn("rounded px-1.5 py-0.5 text-tiny font-semibold", conforme ? "bg-secondary-fixed text-on-secondary-fixed-variant" : "bg-error-container text-on-error-container")}>
-              {conforme ? "Conforme" : "Sous le seuil"}
+              {conforme ? tr("Conforme") : tr("Sous le seuil")}
             </span>
           </>
         }
       />
       <CarteKpi
-        libelle="Assiduité moyenne"
+        libelle={t("Assiduité moyenne")}
         valeur={<span className={cn(VALEUR, "mt-1 text-on-surface")}>{formatPct(kpis.assiduiteMoyenne)} %</span>}
         icone="how_to_reg"
         iconeClasse="text-secondary"
         pied={
           <>
-            <span className={PIED}>Sur 12 mois glissants</span>
-            <span className="tabular font-caption text-caption font-semibold text-primary">{kpis.seancesTenues} séances tenues en 2025</span>
+            <span className={PIED}>{tr("Sur 12 mois glissants")}</span>
+            <span className="tabular font-caption text-caption font-semibold text-primary">{tr("{seancesTenues} séances tenues en 2025", { seancesTenues: kpis.seancesTenues })}</span>
           </>
         }
       />

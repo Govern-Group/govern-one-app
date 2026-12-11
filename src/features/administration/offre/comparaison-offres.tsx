@@ -2,17 +2,19 @@ import { Badge, ToastButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { OffreFactures, ValeurComparaison } from "@/types/administration-offre";
 import { BOUTON_CARTE, CARTE, EnTeteBloc } from "./commun";
+import { getT } from "@/i18n/serveur";
 
-function Valeur({ valeur }: { valeur: ValeurComparaison }) {
+async function Valeur({ valeur }: { valeur: ValeurComparaison }) {
+  const t = await getT();
   if (valeur === true)
     return (
-      <span className="material-symbols-outlined text-icon-lg text-secondary" aria-label="Inclus">
+      <span className="material-symbols-outlined text-icon-lg text-secondary" aria-label={t("Inclus")}>
         check_circle
       </span>
     );
   if (valeur === false)
     return (
-      <span className="material-symbols-outlined text-icon-lg text-outline-variant" aria-label="Non inclus">
+      <span className="material-symbols-outlined text-icon-lg text-outline-variant" aria-label={t("Non inclus")}>
         remove
       </span>
     );
@@ -20,29 +22,31 @@ function Valeur({ valeur }: { valeur: ValeurComparaison }) {
 }
 
 /** Tableau comparatif des offres Govern One ; l'offre actuelle est mise en évidence. */
-export function ComparaisonOffres({ catalogue }: { catalogue: OffreFactures["catalogue"] }) {
+export async function ComparaisonOffres({ catalogue }: { catalogue: OffreFactures["catalogue"] }) {
+  const trad = await getT();
+  const t = await getT();
   const { offres, lignes } = catalogue;
   const colonne = (i: number) => (offres[i]?.actuelle ? "bg-primary-fixed/30" : undefined);
   return (
     <section className={CARTE} aria-labelledby="titre-comparaison">
       <EnTeteBloc
         icone="compare_arrows"
-        titre={<span id="titre-comparaison">Comparaison des offres</span>}
-        description="Tarifs publics annuels HT du socle, hors options et packs complémentaires. Changement d'offre possible à chaque échéance annuelle."
+        titre={<span id="titre-comparaison">{trad("Comparaison des offres")}</span>}
+        description={t("Tarifs publics annuels HT du socle, hors options et packs complémentaires. Changement d'offre possible à chaque échéance annuelle.")}
       />
       <div className="overflow-x-auto rounded-lg border border-outline-variant/50">
         <table className="w-full min-w-3xl border-collapse text-left font-body-sm text-body-sm">
           <thead>
             <tr className="border-b border-outline-variant/60 bg-surface-container-low">
               <th scope="col" className="w-1/5 px-space-md py-space-md align-bottom font-caption text-caption font-semibold tracking-wider text-on-surface-variant uppercase">
-                Critère
+                {t("Critère")}
               </th>
               {offres.map((o, i) => (
                 <th key={o.id} scope="col" className={cn("px-space-md py-space-md text-center align-top", colonne(i))}>
                   <div className="flex flex-col items-center gap-1">
                     {o.actuelle ? (
                       <Badge tone="primary" size="xs" icon="check">
-                        Offre actuelle
+                        {t("Offre actuelle")}
                       </Badge>
                     ) : (
                       <span className="h-5" aria-hidden />
@@ -73,19 +77,19 @@ export function ComparaisonOffres({ catalogue }: { catalogue: OffreFactures["cat
               {offres.map((o, i) => (
                 <td key={o.id} className={cn("px-space-md py-space-md text-center", colonne(i))}>
                   {o.actuelle ? (
-                    <span className="font-caption text-caption font-semibold text-secondary">Votre offre</span>
+                    <span className="font-caption text-caption font-semibold text-secondary">{t("Votre offre")}</span>
                   ) : (
                     <ToastButton
-                      toast={o.prix === "Sur devis" ? "Demande de devis envoyée" : `Simulation ${o.nom}`}
+                      toast={o.prix === "Sur devis" ? t("Demande de devis envoyée") : t("Simulation {nom}", { nom: o.nom })}
                       toastDescription={
                         o.prix === "Sur devis"
-                          ? `Un architecte solutions vous contactera pour dimensionner l'offre ${o.nom}.`
-                          : `Votre gestionnaire de compte prépare une simulation de bascule vers l'offre ${o.nom}.`
+                          ? t("Un architecte solutions vous contactera pour dimensionner l'offre {nom}.", { nom: o.nom })
+                          : t("Votre gestionnaire de compte prépare une simulation de bascule vers l'offre {nom}.", { nom: o.nom })
                       }
                       toastTone="info"
                       className={cn(BOUTON_CARTE, "mx-auto")}
                     >
-                      {o.prix === "Sur devis" ? "Demander un devis" : "Simuler"}
+                      {o.prix === "Sur devis" ? t("Demander un devis") : t("Simuler")}
                     </ToastButton>
                   )}
                 </td>

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/client";
 
 export type OptionFiltre = { valeur: string; libelle: string };
 
@@ -15,6 +16,7 @@ type Props = {
 
 /** Pastille de filtre « Libellé : valeur » ouvrant une liste d'options (reprend le style des maquettes partenaire). */
 export function MenuFiltre({ libelle, options, valeur, onChange }: Props) {
+  const t = useT();
   const [ouvert, setOuvert] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
   const idListe = useId();
@@ -45,7 +47,7 @@ export function MenuFiltre({ libelle, options, valeur, onChange }: Props) {
         className="flex items-center gap-1 rounded-lg bg-surface-container-low px-3 py-1.5 text-label-sm text-on-surface transition-colors hover:bg-surface-container-high"
       >
         <span className="text-outline">{libelle}&nbsp;:</span>
-        <span className="font-semibold">{courante.libelle}</span>
+        <span className="font-semibold">{t(courante.libelle)}</span>
         <Icon name="expand_more" size="sm" />
       </button>
       {ouvert && (
@@ -68,7 +70,7 @@ export function MenuFiltre({ libelle, options, valeur, onChange }: Props) {
                   o.valeur === valeur ? "font-semibold text-primary" : "text-on-surface",
                 )}
               >
-                {o.libelle}
+                {t(o.libelle)}
                 {o.valeur === valeur && <Icon name="check" size="sm" />}
               </button>
             </li>

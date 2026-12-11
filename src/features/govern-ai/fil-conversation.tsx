@@ -3,51 +3,68 @@
 import { useState, type RefObject } from "react";
 import { Icon, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type { MessageAssistant, MessageUtilisateur } from "@/types/govern-ai";
+import type { Capacite, MessageAssistant, MessageUtilisateur } from "@/types/govern-ai";
 import { Segments } from "./segments";
+import { useT } from "@/i18n/client";
 
 export const LIMITE_CARACTERES = 2000;
 
-const BOUTON_GRIS =
-  "flex items-center gap-1.5 rounded-lg bg-surface-container px-space-sm py-1.5 text-label-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high";
+const BOUTON_CONTOUR =
+  "inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface-container-lowest px-space-sm text-label-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low";
+const BOUTON_ICONE = "flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface";
 
-/** En-tête de la conversation : titre, horodatage, corpus et actions d'export/partage. */
-export function EnteteConversation({ titre, date, corpus }: { titre: string; date: string; corpus: string }) {
+/** En-tête de la conversation : titre, horodatage, corpus et actions d'export / partage. */
+export function EnteteConversation({ titre, date, corpus, modele }: { titre: string; date: string; corpus: string; modele: string }) {
+  const tr = useT();
   const toast = useToast();
   return (
-    <div className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
-      <div className="flex flex-col justify-between gap-space-sm pb-space-sm sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-secondary" />
-            <h1 className="text-headline-sm font-bold text-primary">{titre}</h1>
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-caption text-on-surface-variant">
-            <span>{date}</span>
-            <span className="text-outline">·</span>
-            <span className="rounded bg-surface-container px-2 py-0.5 font-medium text-on-surface">{corpus}</span>
-          </div>
+    <div className="flex flex-wrap items-center gap-space-sm border-b border-line px-space-xl py-space-md">
+      <div className="min-w-0 flex-1 basis-80">
+        <h2 className="text-label-md font-semibold text-on-surface">{titre}</h2>
+        <div className="mt-1 flex flex-wrap gap-x-space-md gap-y-1 text-caption text-on-surface-variant">
+          <span className="inline-flex items-center gap-1">
+            <Icon name="menu_book" size="xs" />
+            {tr(corpus)}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Icon name="schedule" size="xs" />
+            {date}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Icon name="memory" size="xs" />
+            {modele}
+          </span>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            title="Exporter en PDF ou Word"
-            onClick={() => toast({ title: "Export de la conversation lancé", description: "PDF horodaté avec citations et sources officielles." })}
-            className={BOUTON_GRIS}
-          >
-            <Icon name="download" size="sm" />
-            <span>Exporter</span>
-          </button>
-          <button
-            type="button"
-            title="Partager au Conseil de Surveillance ou CODIR"
-            onClick={() => toast({ title: "Synthèse partagée au CODIR", description: "Les membres du CODIR ont reçu un lien sécurisé." })}
-            className={BOUTON_GRIS}
-          >
-            <Icon name="share" size="sm" />
-            <span>Partager CODIR</span>
-          </button>
-        </div>
+      </div>
+      <div className="flex shrink-0 gap-2">
+        <button
+          type="button"
+          title={tr("Exporter en PDF ou Word")}
+          onClick={() =>
+            toast({
+              title: "Export de la conversation lancé",
+              description: "PDF horodaté avec citations et sources officielles.",
+            })
+          }
+          className={BOUTON_CONTOUR}
+        >
+          <Icon name="download" size="sm" />
+          {tr("Exporter")}
+        </button>
+        <button
+          type="button"
+          title={tr("Partager au Conseil de Surveillance ou CODIR")}
+          onClick={() =>
+            toast({
+              title: "Synthèse partagée au CODIR",
+              description: "Les membres du CODIR ont reçu un lien sécurisé.",
+            })
+          }
+          className={BOUTON_CONTOUR}
+        >
+          <Icon name="ios_share" size="sm" />
+          {tr("Partager au CODIR")}
+        </button>
       </div>
     </div>
   );
@@ -55,18 +72,17 @@ export function EnteteConversation({ titre, date, corpus }: { titre: string; dat
 
 /** Question posée par l'utilisateur. */
 export function BulleUtilisateur({ message }: { message: MessageUtilisateur }) {
+  const tr = useT();
   return (
-    <div className="flex max-w-xl items-start gap-space-sm self-end">
-      <div className="flex flex-col items-end">
-        <div className="mb-1 flex items-center gap-2">
-          <span className="text-label-sm font-semibold text-on-surface">{message.auteur}</span>
-          <span className="text-caption text-outline tabular">{message.heure}</span>
-        </div>
-        <div className="rounded-xl rounded-tr-none bg-primary px-space-md py-space-sm text-on-primary shadow-xs">
-          <p className="text-body-md whitespace-pre-line">{message.texte}</p>
-        </div>
+    <div className="flex items-start justify-end gap-space-sm">
+      <div className="max-w-xl rounded-xl rounded-tr-none bg-forest-tint px-space-md py-space-sm">
+        <p className="mb-1 flex items-center gap-2 text-caption font-semibold text-primary-container">
+          {message.auteur}
+          <span className="font-normal text-on-surface-variant tabular">{message.heure}</span>
+        </p>
+        <p className="text-body-md whitespace-pre-line text-on-surface">{tr(message.texte)}</p>
       </div>
-      <div className="mt-4 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-container text-caption font-semibold text-on-primary">
+      <div aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-container text-caption font-semibold text-on-primary">
         {message.initiales}
       </div>
     </div>
@@ -75,133 +91,192 @@ export function BulleUtilisateur({ message }: { message: MessageUtilisateur }) {
 
 type Revue = "a-revoir" | "validee" | "rejetee";
 
-/** Réponse générée par Govern AI, avec revue humaine (valider / modifier / rejeter). */
+const REVUE: Record<Revue, { libelle: string; icone: string; classe: string }> = {
+  "a-revoir": {
+    libelle: "Brouillon à valider",
+    icone: "edit_note",
+    classe: "bg-warning-tint text-on-surface",
+  },
+  validee: {
+    libelle: "Validée",
+    icone: "task_alt",
+    classe: "bg-forest-tint text-primary-container",
+  },
+  rejetee: {
+    libelle: "Rejetée",
+    icone: "cancel",
+    classe: "bg-danger-tint text-danger",
+  },
+};
+
+/** Réponse générée par Govern AI : brouillon structuré, citations cliquables et revue humaine. */
 export function ReponseAssistant({
   message,
   citationActive,
   onCitation,
+  libelleCitation,
   onSuggestion,
 }: {
   message: MessageAssistant;
   citationActive: number;
   onCitation: (n: number) => void;
+  libelleCitation: (n: number) => string;
   onSuggestion: (texte: string) => void;
 }) {
-  const [revue, setRevue] = useState<Revue>("a-revoir");
+  const tr = useT();
   const toast = useToast();
+  const [revue, setRevue] = useState<Revue>("a-revoir");
+  const etat = REVUE[revue];
+  const nbSources = message.obligations.length;
   return (
-    <div className={cn("rounded-xl bg-surface-container-lowest p-space-xl shadow-xs", revue === "rejetee" && "opacity-60")}>
-      <div className="flex flex-col justify-between gap-space-sm pb-space-md sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 rounded-full bg-secondary-container px-2.5 py-1 text-caption font-bold text-on-secondary-container shadow-xs">
-            <Icon name="auto_awesome" size="sm" />
-            Généré par IA
-          </span>
-          <span className="text-caption text-outline tabular">{message.meta}</span>
-        </div>
-        <div className="flex items-center gap-1.5 rounded-lg bg-surface-container-low p-1">
-          <button
-            type="button"
-            aria-pressed={revue === "validee"}
-            onClick={() => {
-              setRevue("validee");
-              toast({ title: "Réponse validée", description: "La validation est tracée dans le journal d'audit." });
-            }}
-            className="flex items-center gap-1 rounded bg-secondary px-2.5 py-1 text-label-sm font-semibold text-on-secondary shadow-xs transition-opacity hover:opacity-95"
-          >
-            <Icon name={revue === "validee" ? "task_alt" : "check_circle"} size="sm" />
-            <span>{revue === "validee" ? "Validée" : "Valider"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => toast({ title: "Mode édition", description: "Vos modifications seront versionnées avant validation.", tone: "info" })}
-            className="flex items-center gap-1 rounded px-2 py-1 text-label-sm font-medium text-on-surface transition-colors hover:bg-surface-container"
-          >
-            <Icon name="edit_note" size="sm" />
-            <span>Modifier</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={revue === "rejetee"}
-            onClick={() => {
-              setRevue("rejetee");
-              toast({ title: "Réponse rejetée", description: "Elle ne sera pas réutilisée dans le Plan de Conformité.", tone: "danger" });
-            }}
-            className="flex items-center gap-1 rounded px-2 py-1 text-label-sm font-medium text-error transition-colors hover:bg-surface-container"
-          >
-            <Icon name="cancel" size="sm" />
-            <span>Rejeter</span>
-          </button>
-        </div>
+    <div className={cn("flex items-start gap-space-sm", revue === "rejetee" && "opacity-60")}>
+      <div aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-forest-darker text-secondary-fixed">
+        <Icon name="auto_awesome" size="sm" />
       </div>
-      <div className="space-y-space-md leading-relaxed text-on-surface">
-        <p className="text-body-md font-medium text-primary">
+      <div className="flex min-w-0 flex-1 flex-col gap-space-md">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-label-sm font-semibold text-on-surface">{tr("Govern AI")}</span>
+          <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-semibold", etat.classe)}>
+            <Icon name={etat.icone} size="xs" />
+            {tr(etat.libelle)}
+          </span>
+          {nbSources > 0 && <span className="text-caption text-on-surface-variant tabular">{tr("{n} sources citées", { n: nbSources })}</span>}
+          <span className="text-caption text-on-surface-variant tabular">· {message.meta}</span>
+        </div>
+
+        <p className="text-body-md leading-relaxed text-on-surface">
           <Segments segments={message.introduction} />
         </p>
-        {message.obligations.map((o) => {
-          const valide = o.statut === "valide";
-          return (
-            <div key={o.citation} className="rounded-lg bg-surface-container-low p-space-md transition-colors hover:bg-surface-container">
-              <div className="mb-1.5 flex items-start justify-between gap-space-sm">
-                <span className="text-label-md font-bold text-primary">
-                  {o.citation}. {o.titre}{" "}
-                  <button
-                    type="button"
-                    title="Cliquer pour afficher la source juridique"
-                    aria-pressed={citationActive === o.citation}
-                    onClick={() => onCitation(o.citation)}
-                    className={cn(
-                      "ml-1 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded align-baseline text-mini font-bold",
-                      valide ? "bg-primary-container text-on-primary" : "bg-surface-container-highest text-on-surface",
-                      citationActive === o.citation && "ring-2 ring-secondary",
-                    )}
-                  >
-                    [{o.citation}]
-                  </button>
-                </span>
-                <span
+
+        {message.obligations.length > 0 && (
+          <ol className="flex flex-col gap-space-sm">
+            {message.obligations.map((o) => {
+              const valide = o.statut === "valide";
+              const active = citationActive === o.citation;
+              return (
+                <li
+                  key={o.citation}
                   className={cn(
-                    "flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-mini font-semibold",
-                    valide ? "bg-primary-container text-on-primary" : "bg-surface-container-highest text-on-surface-variant",
+                    "rounded-xl border p-space-md transition-colors",
+                    active ? "border-primary-container bg-surface-container-lowest ring-4 ring-forest-tint" : "border-line bg-surface-container-lowest",
                   )}
                 >
-                  <Icon name={valide ? "verified" : "lightbulb"} size="xs" />
-                  {o.statutLibelle}
-                </span>
-              </div>
-              <p className="text-body-sm text-on-surface-variant">{o.texte}</p>
-            </div>
-          );
-        })}
+                  <div className="flex items-start gap-space-sm">
+                    <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-container-low text-caption font-bold text-on-surface tabular">
+                      {o.citation}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="min-w-0 flex-1 basis-64 text-label-md font-semibold text-on-surface">{tr(o.titre)}</h3>
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-semibold",
+                            valide ? "bg-forest-tint text-primary-container" : "bg-warning-tint text-on-surface",
+                          )}
+                        >
+                          <Icon name={valide ? "verified" : "pending"} size="xs" />
+                          {valide ? tr("Mapping validé") : tr("Suggestion IA · à valider")}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-body-sm leading-relaxed text-on-surface-variant">{tr(o.texte)}</p>
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        title={tr("Afficher la source juridique")}
+                        onClick={() => onCitation(o.citation)}
+                        className={cn(
+                          "mt-space-sm inline-flex min-h-7 items-center gap-1 rounded-lg border px-2 py-0.5 text-caption font-semibold transition-colors",
+                          active ? "border-forest-darker bg-forest-darker text-secondary-fixed" : "border-line bg-surface-container-lowest text-primary-container hover:bg-forest-tint",
+                        )}
+                      >
+                        <Icon name="format_quote" size="xs" />[{o.citation}] {libelleCitation(o.citation)}
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
         {message.recommandation && (
-          <div className="mt-space-md flex items-start gap-space-sm rounded-lg bg-surface-container p-space-md text-on-surface">
-            <Icon name="tips_and_updates" size="lg" className="mt-0.5 shrink-0 text-secondary" />
-            <div className="space-y-1">
-              <span className="text-label-sm font-bold text-primary">{message.recommandation.titre}</span>
-              <p className="text-body-sm text-on-surface-variant">
-                <Segments segments={message.recommandation.segments} />
+          <div className="flex items-start gap-space-sm rounded-xl bg-forest-darker p-space-md text-on-primary">
+            <Icon name="tips_and_updates" size="lg" className="shrink-0 text-secondary-fixed" />
+            <div className="min-w-0 space-y-1">
+              <p className="text-label-sm font-semibold text-secondary-fixed">{tr(message.recommandation.titre)}</p>
+              <p className="text-body-sm leading-relaxed text-forest-tint">
+                <Segments segments={message.recommandation.segments} sombre />
               </p>
             </div>
           </div>
         )}
+
         {message.suggestions && message.suggestions.length > 0 && (
-          <div className="space-y-space-xs pt-space-xs">
-            <span className="text-caption font-semibold tracking-wider text-outline uppercase">Questions de suivi suggérées</span>
+          <div className="flex flex-col gap-space-xs">
+            <span className="text-caption font-semibold tracking-wider text-on-surface-variant uppercase">{tr("Questions de suivi suggérées")}</span>
             <div className="flex flex-wrap gap-2">
               {message.suggestions.map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => onSuggestion(s)}
-                  className="flex items-center gap-1 rounded-lg bg-surface-container-low px-space-sm py-1 text-left text-label-sm text-primary transition-colors hover:bg-surface-container"
+                  className="inline-flex items-center gap-1 rounded-lg border border-line px-space-sm py-1.5 text-left text-label-sm text-primary-container transition-colors hover:bg-forest-tint"
                 >
-                  <Icon name="subdirectory_arrow_right" size="sm" className="text-secondary" />
-                  {s}
+                  <Icon name="subdirectory_arrow_right" size="sm" />
+                  {tr(s)}
                 </button>
               ))}
             </div>
           </div>
         )}
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <button
+            type="button"
+            aria-pressed={revue === "validee"}
+            onClick={() => {
+              setRevue("validee");
+              toast({
+                title: "Réponse validée",
+                description: "La validation est tracée dans le journal d'audit.",
+              });
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary-container px-space-md text-label-sm font-semibold text-on-primary transition-colors hover:bg-primary"
+          >
+            <Icon name="check" size="sm" />
+            {revue === "validee" ? tr("Réponse validée") : tr("Valider la réponse")}
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              toast({
+                title: "Mode édition",
+                description: "Vos modifications seront versionnées avant validation.",
+                tone: "info",
+              })
+            }
+            className={BOUTON_CONTOUR}
+          >
+            <Icon name="edit" size="sm" />
+            {tr("Modifier")}
+          </button>
+          <button
+            type="button"
+            aria-pressed={revue === "rejetee"}
+            onClick={() => {
+              setRevue("rejetee");
+              toast({
+                title: "Réponse rejetée",
+                description: "Elle ne sera pas réutilisée dans le Plan de Conformité.",
+                tone: "danger",
+              });
+            }}
+            className={cn(BOUTON_CONTOUR, "text-danger")}
+          >
+            <Icon name="close" size="sm" />
+            {tr("Rejeter")}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -209,10 +284,78 @@ export function ReponseAssistant({
 
 /** Indicateur de rédaction pendant la génération simulée. */
 export function RedactionEnCours() {
+  const tr = useT();
   return (
-    <div role="status" className="flex items-center gap-2 rounded-xl bg-surface-container-lowest p-space-md text-body-sm text-on-surface-variant shadow-xs">
-      <Icon name="auto_awesome" size="sm" className="animate-pulse text-secondary" />
-      Govern AI analyse le corpus réglementaire…
+    <div role="status" className="flex items-center gap-space-sm text-body-sm text-on-surface-variant">
+      <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-darker text-secondary-fixed">
+        <Icon name="auto_awesome" size="sm" className="animate-pulse" />
+      </span>
+      {tr("Govern AI analyse le corpus réglementaire…")}
+    </div>
+  );
+}
+
+const ICONES_CAPACITE: Record<string, string> = {
+  recherche: "travel_explore",
+  synthese: "summarize",
+  mapping: "account_tree",
+  gap: "compare_arrows",
+};
+
+/** Accueil d'une nouvelle analyse : invitation et questions suggérées par capacité ouverte. */
+export function AccueilAnalyse({
+  prenom,
+  capacites,
+  suggestions,
+  onSuggestion,
+}: {
+  prenom: string;
+  capacites: Capacite[];
+  suggestions: Record<string, string>;
+  onSuggestion: (texte: string) => void;
+}) {
+  const tr = useT();
+  const ouvertes = capacites.filter((c) => c.active && suggestions[c.id]);
+  const fermees = capacites.filter((c) => !c.active);
+  return (
+    <div className="flex flex-col items-center gap-space-xl py-space-2xl text-center">
+      <div className="flex flex-col items-center gap-space-sm">
+        <div aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-xl bg-forest-darker text-secondary-fixed">
+          <Icon name="auto_awesome" size="2xl" />
+        </div>
+        <h2 className="text-headline-md font-bold text-on-surface">{tr("Bonjour {prenom}, que voulez-vous analyser ?", { prenom })}</h2>
+        <p className="max-w-xl text-body-md text-on-surface-variant">
+          {tr("Govern AI répond à partir des textes officiels BCEAO, UEMOA et CENTIF, cite chaque source et relie ses réponses à vos obligations, contrôles et risques.")}
+        </p>
+      </div>
+      {ouvertes.length > 0 && (
+        <div className="grid w-full grid-cols-1 gap-space-sm text-left md:grid-cols-2">
+          {ouvertes.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => onSuggestion(suggestions[c.id])}
+              className="flex gap-space-sm rounded-xl border border-line bg-surface-container-lowest p-space-md text-left transition-colors hover:border-primary-container hover:bg-forest-tint"
+            >
+              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-forest-tint text-primary-container">
+                <Icon name={ICONES_CAPACITE[c.id] ?? "auto_awesome"} size="md" />
+              </span>
+              <span>
+                <span className="block text-caption font-semibold tracking-wider text-primary-container uppercase">{tr(c.libelle)}</span>
+                <span className="mt-1 block text-body-sm text-on-surface">{tr(suggestions[c.id])}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {fermees.length > 0 && (
+        <p className="flex items-center gap-1.5 text-caption text-on-surface-variant">
+          <Icon name="lock" size="xs" />
+          {tr("{capacites} : réservé aux administrateurs.", {
+            capacites: fermees.map((c) => tr(c.libelle)).join(", "),
+          })}
+        </p>
+      )}
     </div>
   );
 }
@@ -233,26 +376,31 @@ export function ZoneSaisie({
   enCours: boolean;
   champRef: RefObject<HTMLTextAreaElement | null>;
 }) {
+  const tr = useT();
   const [perimetre, setPerimetre] = useState(0);
   const toast = useToast();
   const vide = !texte.trim();
   return (
-    <form
-      className="sticky bottom-4 z-20 rounded-xl bg-surface-container-lowest p-space-xl shadow-xs"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (vide) {
-          toast({ title: "Saisissez une question", description: "La zone de saisie est vide.", tone: "warning" });
-          champRef.current?.focus();
-          return;
-        }
-        onEnvoyer();
-      }}
-    >
-      <div className="relative">
+    <div className="sticky bottom-0 z-20 bg-surface-container-lowest px-space-xl pt-space-sm pb-space-lg">
+      <form
+        className="mx-auto max-w-3xl rounded-xl border border-outline-variant bg-surface-container-lowest p-space-sm shadow-popover focus-within:border-primary-container"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (vide) {
+            toast({
+              title: "Saisissez une question",
+              description: "La zone de saisie est vide.",
+              tone: "warning",
+            });
+            champRef.current?.focus();
+            return;
+          }
+          onEnvoyer();
+        }}
+      >
         <textarea
           ref={champRef}
-          rows={3}
+          rows={2}
           value={texte}
           maxLength={LIMITE_CARACTERES}
           onChange={(e) => onTexte(e.target.value)}
@@ -262,58 +410,68 @@ export function ZoneSaisie({
               onEnvoyer();
             }
           }}
-          aria-label="Question pour Govern AI"
-          placeholder="Posez une question réglementaire, demandez une synthèse ou collez un extrait de texte juridique..."
-          className="w-full resize-none rounded-lg bg-surface-container-low p-space-sm text-body-md text-on-surface transition-all placeholder:text-outline focus:bg-surface-container-highest focus:outline-hidden"
+          aria-label={tr("Question pour Govern AI")}
+          placeholder={tr("Posez une question réglementaire, demandez une synthèse ou un mapping…")}
+          className="w-full resize-none bg-transparent px-1 text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-hidden"
         />
-      </div>
-      <div className="mt-space-sm flex flex-col justify-between gap-space-sm sm:flex-row sm:items-center">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-1 flex flex-wrap items-center gap-2">
           <button
             type="button"
-            title="Changer le périmètre documentaire"
+            title={tr("Changer le périmètre documentaire")}
             onClick={() => setPerimetre((p) => (p + 1) % perimetres.length)}
-            className="flex items-center gap-1.5 rounded-lg bg-surface-container-low px-space-sm py-1 text-left text-label-sm text-on-surface"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-forest-tint px-space-sm text-caption font-semibold text-primary-container"
           >
-            <Icon name="menu_book" size="sm" className="text-secondary" />
-            <span className="font-medium">Périmètre :</span>
-            <span className="font-bold text-primary">{perimetres[perimetre]}</span>
-            <Icon name="arrow_drop_down" size="sm" className="text-outline" />
+            <Icon name="filter_center_focus" size="sm" />
+            <span className="sr-only">{tr("Périmètre :")}</span>
+            {tr(perimetres[perimetre])}
+            <Icon name="expand_more" size="sm" />
           </button>
           <button
             type="button"
-            title="Joindre une preuve ou un rapport"
-            aria-label="Joindre une preuve ou un rapport"
-            onClick={() => toast({ title: "Pièce jointe", description: "Sélectionnez une preuve depuis Preuves & documents.", tone: "info" })}
-            className="flex items-center justify-center rounded-lg bg-surface-container-low p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container"
+            title={tr("Joindre une preuve ou un rapport")}
+            aria-label={tr("Joindre une preuve ou un rapport")}
+            onClick={() =>
+              toast({
+                title: "Pièce jointe",
+                description: "Sélectionnez une preuve depuis Preuves & documents.",
+                tone: "info",
+              })
+            }
+            className={BOUTON_ICONE}
           >
             <Icon name="attach_file" size="md" />
           </button>
           <button
             type="button"
-            title="Enregistrement vocal"
-            aria-label="Enregistrement vocal"
-            onClick={() => toast({ title: "Dictée vocale indisponible", description: "Le microphone n'est pas autorisé sur ce poste.", tone: "warning" })}
-            className="flex items-center justify-center rounded-lg bg-surface-container-low p-1.5 text-on-surface-variant transition-colors hover:bg-surface-container"
+            title={tr("Enregistrement vocal")}
+            aria-label={tr("Enregistrement vocal")}
+            onClick={() =>
+              toast({
+                title: "Dictée vocale indisponible",
+                description: "Le microphone n'est pas autorisé sur ce poste.",
+                tone: "warning",
+              })
+            }
+            className={BOUTON_ICONE}
           >
             <Icon name="mic" size="md" />
           </button>
-        </div>
-        <div className="flex shrink-0 items-center justify-end gap-space-md">
-          <span className="text-caption text-outline tabular">
-            {texte.length} / {LIMITE_CARACTERES} car.
+          <span className="flex-1" />
+          <span className="text-caption text-on-surface-variant tabular">
+            {texte.length} / {LIMITE_CARACTERES}
           </span>
           <button
             type="submit"
             disabled={enCours}
             aria-disabled={vide}
-            className="flex items-center gap-2 rounded-lg bg-primary-container px-space-md py-2 text-label-md font-semibold text-on-primary shadow-xs transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-forest-darker px-space-md text-label-sm font-semibold text-on-primary transition-colors hover:bg-forest-dark disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <Icon name="send" size="md" />
-            <span>Générer avec Govern AI</span>
+            {tr("Générer")}
+            <Icon name="arrow_upward" size="sm" className="text-secondary-fixed" />
           </button>
         </div>
-      </div>
-    </form>
+      </form>
+      <p className="mt-space-xs text-center text-caption text-on-surface-variant">{tr("Govern AI propose des brouillons : une personne relit et valide toujours avant tout usage.")}</p>
+    </div>
   );
 }

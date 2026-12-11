@@ -2,6 +2,7 @@ import { cn } from "@/lib/cn";
 import type { EntitesGroupe } from "@/types/administration-entites";
 import type { FilialeId } from "@/types/commun";
 import { CARTE, CODE_ENTITE, COULEUR_ENTITE, ETAT_PACK, SURTITRE } from "./constantes";
+import { useT } from "@/i18n/client";
 
 type Props = { groupe: EntitesGroupe; selection: FilialeId; onSelection: (id: FilialeId) => void };
 
@@ -11,6 +12,7 @@ const COULEUR_ETAT = { actif: "text-success", beta: "text-info", "en-cours": "te
 
 /** Répartition des comptes par entité et matrice d'activation des packs réglementaires. */
 export function SyntheseEntites({ groupe, selection, onSelection }: Props) {
+  const t = useT();
   const { entites, totalUtilisateurs, packs } = groupe;
   const max = Math.max(...entites.map((e) => e.utilisateurs));
 
@@ -19,10 +21,10 @@ export function SyntheseEntites({ groupe, selection, onSelection }: Props) {
       <section aria-labelledby="titre-repartition" className={cn(CARTE, "flex flex-col gap-space-lg xl:col-span-5")}>
         <div>
           <h2 id="titre-repartition" className="font-headline-sm text-headline-sm text-on-surface">
-            Utilisateurs par entité
+            {t("Utilisateurs par entité")}
           </h2>
           <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">
-            <span className="tabular">{totalUtilisateurs}</span> comptes rattachés à une entité de rattachement principale.
+            <span className="tabular">{totalUtilisateurs}</span> {t("comptes rattachés à une entité de rattachement principale.")}
           </p>
         </div>
         <ul className="flex flex-col gap-space-sm">
@@ -59,15 +61,15 @@ export function SyntheseEntites({ groupe, selection, onSelection }: Props) {
         <div className="flex flex-col justify-between gap-space-sm md:flex-row md:items-start">
           <div>
             <h2 id="titre-matrice" className="font-headline-sm text-headline-sm text-on-surface">
-              Packs réglementaires par entité
+              {t("Packs réglementaires par entité")}
             </h2>
-            <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">Applicabilité des référentiels selon la juridiction de chaque entité.</p>
+            <p className="mt-0.5 font-body-sm text-body-sm text-on-surface-variant">{t("Applicabilité des référentiels selon la juridiction de chaque entité.")}</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-x-space-md gap-y-1">
             {Object.entries(ETAT_PACK).map(([etat, e]) => (
               <span key={etat} className="flex items-center gap-1 font-caption text-caption text-on-surface-variant">
                 <span className={cn("material-symbols-outlined text-icon-xs", COULEUR_ETAT[etat as keyof typeof COULEUR_ETAT])}>{e.icone}</span>
-                {e.libelle}
+                {t(e.libelle)}
               </span>
             ))}
           </div>
@@ -77,11 +79,11 @@ export function SyntheseEntites({ groupe, selection, onSelection }: Props) {
             <thead className="font-caption text-caption tracking-wider text-on-surface-variant uppercase">
               <tr className="bg-surface-container-low">
                 <th scope="col" className="px-3 py-2">
-                  Pack
+                  {t("Pack")}
                 </th>
                 {entites.map((e) => (
                   <th key={e.id} scope="col" className={cn("px-2 py-2 text-center whitespace-nowrap", e.id === selection && "bg-secondary-container/30 text-primary")} title={e.nomCourt}>
-                    {COLONNE[e.id]}
+                    {t(COLONNE[e.id])}
                   </th>
                 ))}
               </tr>
@@ -90,7 +92,7 @@ export function SyntheseEntites({ groupe, selection, onSelection }: Props) {
               {packs.map((p) => (
                 <tr key={p.id} className="border-b border-outline-variant/30 last:border-0">
                   <th scope="row" className="px-3 py-2 font-normal">
-                    <div className="font-label-md text-label-sm font-semibold text-on-surface">{p.titre}</div>
+                    <div className="font-label-md text-label-sm font-semibold text-on-surface">{t(p.titre)}</div>
                     <div className="font-caption text-caption text-on-surface-variant">{p.autorite}</div>
                   </th>
                   {entites.map((e) => {
@@ -100,14 +102,14 @@ export function SyntheseEntites({ groupe, selection, onSelection }: Props) {
                         {pack ? (
                           <span
                             className={cn("material-symbols-outlined text-icon-md", COULEUR_ETAT[pack.etat])}
-                            title={`${CODE_ENTITE[e.id]} — ${ETAT_PACK[pack.etat].libelle}`}
-                            aria-label={ETAT_PACK[pack.etat].libelle}
+                            title={`${CODE_ENTITE[e.id]} · ${ETAT_PACK[pack.etat].libelle}`}
+                            aria-label={t(ETAT_PACK[pack.etat].libelle)}
                           >
                             {ETAT_PACK[pack.etat].icone}
                           </span>
                         ) : (
-                          <span className="text-outline-variant" aria-label="Non applicable">
-                            —
+                          <span className="text-outline-variant" aria-label={t("Non applicable")}>
+                            –
                           </span>
                         )}
                       </td>
@@ -119,7 +121,7 @@ export function SyntheseEntites({ groupe, selection, onSelection }: Props) {
           </table>
         </div>
         <p className={SURTITRE}>
-          <span className="tabular">{groupe.packsActifs}</span> packs actifs · <span className="tabular">{groupe.packsEnCours}</span> activations en cours
+          <span className="tabular">{groupe.packsActifs}</span> {t("packs actifs ·")} <span className="tabular">{groupe.packsEnCours}</span> {t("activations en cours")}
         </p>
       </section>
     </div>

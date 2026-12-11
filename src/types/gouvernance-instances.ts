@@ -1,4 +1,4 @@
-/** Types de l'écran Gouvernance — Instances (organes statutaires et comités spécialisés). */
+/** Types de l'écran Gouvernance, Instances (organes statutaires et comités spécialisés). */
 
 import type { InstanceId, StatutSeance } from "./gouvernance";
 

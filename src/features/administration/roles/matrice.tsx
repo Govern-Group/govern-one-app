@@ -7,12 +7,14 @@ import type { Droit, IdModule } from "@/types/administration-roles";
 import { CRITICITE } from "./catalogue";
 import { useRoles } from "./contexte";
 import { DROITS } from "./sod";
+import { useT } from "@/i18n/client";
 
 const BOUTON =
   "flex h-control-sm items-center gap-1.5 rounded border border-outline-variant/70 bg-surface-container-lowest px-space-md font-label-md text-label-sm font-medium text-on-surface shadow-xs transition-colors hover:bg-surface-container-low";
 
 /** Fiche du rôle sélectionné et matrice rôle × module éditable localement. */
 export function MatriceRoleSelectionne() {
+  const trad = useT();
   const { selection: role, donnees, matrice, enregistree, basculer, modifications, annuler, enregistrer, dupliquer, conflits } = useRoles();
   const courante = matrice(role.id);
   const reference = enregistree(role.id);
@@ -27,39 +29,39 @@ export function MatriceRoleSelectionne() {
   const totalDroits = (module: IdModule) => DROITS.filter((d) => courante[module][d.cle]).length;
 
   return (
-    <section aria-labelledby="titre-matrice" className="flex flex-col gap-space-lg rounded-xl bg-surface-container-lowest p-space-xl shadow-xs xl:col-span-7">
+    <section aria-labelledby="titre-matrice" className="flex flex-col gap-space-lg rounded-xl border border-line bg-surface-container-lowest p-space-xl shadow-hairline">
       <div className="flex flex-col gap-space-md border-b border-outline-variant/40 pb-space-md">
         <div className="flex flex-col justify-between gap-space-sm sm:flex-row sm:items-start">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-space-sm">
               <h2 id="titre-matrice" className="font-headline-sm text-headline-sm text-on-surface">
-                {role.libelle}
+                {trad(role.libelle)}
               </h2>
-              <Badge tone={CRITICITE[role.criticite].ton}>Criticité {CRITICITE[role.criticite].libelle.toLowerCase()}</Badge>
-              <Badge tone={role.type === "systeme" ? "primary-soft" : "secondary"}>{role.type === "systeme" ? "Rôle système" : "Rôle personnalisé"}</Badge>
+              <Badge tone={CRITICITE[role.criticite].ton}>{trad("Criticité {v1}", { v1: CRITICITE[role.criticite].libelle.toLowerCase() })}</Badge>
+              <Badge tone={role.type === "systeme" ? "primary-soft" : "secondary"}>{role.type === "systeme" ? trad("Rôle système") : trad("Rôle personnalisé")}</Badge>
               {role.verrouille && (
                 <Badge tone="muted" icon="lock">
-                  Verrouillé
+                  {trad("Verrouillé")}
                 </Badge>
               )}
             </div>
-            <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant">{role.description}</p>
+            <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant">{trad(role.description)}</p>
           </div>
           <button type="button" onClick={dupliquer} className={cn(BOUTON, "shrink-0")}>
             <span className="material-symbols-outlined text-icon-md text-primary-container">content_copy</span>
-            <span>Dupliquer</span>
+            <span>{trad("Dupliquer")}</span>
           </button>
         </div>
         <dl className="grid grid-cols-2 gap-space-md md:grid-cols-4">
           {[
             {
-              terme: "Code",
+              terme: trad("Code"),
               valeur: <span className="font-mono">{role.code}</span>,
             },
-            { terme: "Propriétaire", valeur: role.proprietaire },
-            { terme: "Authentification", valeur: role.mfa },
+            { terme: trad("Propriétaire"), valeur: role.proprietaire },
+            { terme: trad("Authentification"), valeur: role.mfa },
             {
-              terme: "Dernière revue",
+              terme: trad("Dernière revue"),
               valeur: <span className="tabular">{role.derniereRevue}</span>,
             },
           ].map((i) => (
@@ -92,7 +94,7 @@ export function MatriceRoleSelectionne() {
             </div>
             <span className="truncate font-body-sm text-body-sm text-on-surface-variant">
               {role.membres === 0 ? (
-                "Aucun membre affecté pour l'instant"
+                trad("Aucun membre affecté pour l'instant")
               ) : (
                 <>
                   <span className="font-semibold text-on-surface tabular">{role.membres}</span> membre{role.membres > 1 ? "s" : ""}
@@ -102,7 +104,7 @@ export function MatriceRoleSelectionne() {
             </span>
           </div>
           <Link href="/administration/utilisateurs" className="flex shrink-0 items-center gap-1 font-label-md text-label-sm font-semibold text-primary-container transition-colors hover:text-primary">
-            <span>Voir dans l&apos;annuaire</span>
+            <span>{trad("Voir dans l'annuaire")}</span>
             <span className="material-symbols-outlined text-icon-sm">arrow_forward</span>
           </Link>
         </div>
@@ -111,9 +113,9 @@ export function MatriceRoleSelectionne() {
       <div className="flex flex-wrap items-center justify-between gap-x-space-md gap-y-1">
         <h3 className="flex items-center gap-2 font-label-md text-label-md font-semibold text-primary">
           <span className="material-symbols-outlined text-icon-md text-primary-container">table_view</span>
-          Matrice des droits par module
+          {trad("Matrice des droits par module")}
         </h3>
-        <span className="font-caption text-caption text-on-surface-variant">Lecture • Contribution • Validation • Administration ; tout droit implique la lecture</span>
+        <span className="font-caption text-caption text-on-surface-variant">{trad("Lecture • Contribution • Validation • Administration ; tout droit implique la lecture")}</span>
       </div>
 
       {role.verrouille && (
@@ -121,9 +123,9 @@ export function MatriceRoleSelectionne() {
           <span className="material-symbols-outlined mt-0.5 text-icon-sm text-on-surface-variant">lock</span>
           <p className="font-caption text-caption text-on-surface-variant">
             {donnees.api ? (
-              "Rôle par défaut Govern One : ses permissions suivent le catalogue de la plateforme et ne sont pas modifiables. Dupliquez-le pour créer une variante."
+              trad("Rôle par défaut Govern One : ses permissions suivent le catalogue de la plateforme et ne sont pas modifiables. Dupliquez-le pour créer une variante.")
             ) : (
-              <>Matrice verrouillée par la charte d&apos;accès des superviseurs : lecture seule, hors dossiers d&apos;alerte. Dupliquez le rôle pour proposer une variante.</>
+              <>{trad("Matrice verrouillée par la charte d'accès des superviseurs : lecture seule, hors dossiers d'alerte. Dupliquez le rôle pour proposer une variante.")}</>
             )}
           </p>
         </div>
@@ -135,11 +137,11 @@ export function MatriceRoleSelectionne() {
             <thead className="bg-surface-container-low font-caption text-caption tracking-wider text-on-surface-variant uppercase">
               <tr>
                 <th scope="col" className="px-3 py-2.5 font-semibold">
-                  Module
+                  {trad("Module")}
                 </th>
                 {DROITS.map((d) => (
                   <th key={d.cle} scope="col" className="px-2 py-2.5 text-center font-semibold">
-                    <abbr title={d.libelle} className="no-underline">
+                    <abbr title={trad(d.libelle)} className="no-underline">
                       {d.court}
                     </abbr>
                   </th>
@@ -152,7 +154,7 @@ export function MatriceRoleSelectionne() {
                   <th scope="row" className="px-3 py-2 font-medium whitespace-nowrap text-on-surface">
                     <span className="flex items-center gap-2">
                       <span className={cn("material-symbols-outlined text-icon-md", totalDroits(m.id) ? "text-primary-container" : "text-outline")}>{m.icone}</span>
-                      <span className={cn(totalDroits(m.id) === 0 && "text-on-surface-variant")}>{m.libelle}</span>
+                      <span className={cn(totalDroits(m.id) === 0 && "text-on-surface-variant")}>{trad(m.libelle)}</span>
                     </span>
                   </th>
                   {DROITS.map((d) => (
@@ -160,7 +162,7 @@ export function MatriceRoleSelectionne() {
                       key={d.cle}
                       module={m.id}
                       droit={d.cle}
-                      libelle={`${m.libelle} — ${d.libelle}`}
+                      libelle={`${m.libelle} · ${d.libelle}`}
                       coche={courante[m.id][d.cle]}
                       modifiee={courante[m.id][d.cle] !== reference[m.id][d.cle]}
                       conflit={enConflit.has(`${m.id}:${d.cle}`)}
@@ -178,13 +180,15 @@ export function MatriceRoleSelectionne() {
       <div className="flex flex-col justify-between gap-space-md sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-x-space-md gap-y-1 font-caption text-caption text-on-surface-variant">
           <span className="flex items-center gap-1">
-            <span className="h-3 w-3 rounded-xs bg-tertiary-fixed" /> Modifié
+            <span className="h-3 w-3 rounded-xs bg-tertiary-fixed" /> {trad("Modifié")}
           </span>
           <span className="flex items-center gap-1">
-            <span className="h-3 w-3 rounded-xs border border-error bg-error/10" /> Conflit SoD
+            <span className="h-3 w-3 rounded-xs border border-error bg-error/10" /> {trad("Conflit SoD")}
           </span>
           <span className={cn("font-semibold tabular", modifications ? "text-tertiary" : "text-on-surface-variant")}>
-            {modifications ? `${modifications} modification${modifications > 1 ? "s" : ""} non enregistrée${modifications > 1 ? "s" : ""}` : "Aucune modification en cours"}
+            {modifications
+              ? trad("{modifications} modification{v2} non enregistrée{v3}", { modifications, v2: modifications > 1 ? "s" : "", v3: modifications > 1 ? "s" : "" })
+              : trad("Aucune modification en cours")}
           </span>
         </div>
         <div className="flex items-center justify-end gap-space-sm">
@@ -194,7 +198,7 @@ export function MatriceRoleSelectionne() {
             disabled={!modifications}
             className="h-control-sm rounded border border-outline-variant/70 bg-surface-container-low px-space-md font-label-md text-label-sm font-medium text-on-surface transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Annuler
+            {trad("Annuler")}
           </button>
           <button
             type="button"
@@ -203,7 +207,7 @@ export function MatriceRoleSelectionne() {
             className="flex h-control-sm items-center gap-1.5 rounded bg-primary-container px-space-md font-label-md text-label-sm font-semibold whitespace-nowrap text-on-primary shadow-xs transition-colors hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-icon-sm">send</span>
-            <span>Soumettre à validation</span>
+            <span>{trad("Soumettre à validation")}</span>
           </button>
         </div>
       </div>
@@ -223,6 +227,7 @@ type PropsCase = {
 };
 
 function CaseDroit({ module, droit, libelle, coche, modifiee, conflit, desactivee, onBasculer }: PropsCase) {
+  const trad = useT();
   return (
     <td className="px-2 py-1.5 text-center">
       <label
@@ -231,7 +236,7 @@ function CaseDroit({ module, droit, libelle, coche, modifiee, conflit, desactive
           conflit ? "border-error bg-error/10" : modifiee ? "border-tertiary-fixed-dim bg-tertiary-fixed" : "border-transparent",
           desactivee ? "cursor-not-allowed" : "cursor-pointer hover:bg-surface-container-low",
         )}
-        title={conflit ? `${libelle} : conflit de séparation des tâches` : libelle}
+        title={conflit ? trad("{libelle} : conflit de séparation des tâches", { libelle }) : libelle}
       >
         <input
           type="checkbox"

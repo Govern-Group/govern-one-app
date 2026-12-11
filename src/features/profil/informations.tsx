@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import { Button, CardHeader, Field, Input, Textarea, useToast } from "@/components/ui";
+import { useT } from "@/i18n/client";
 
 type Valeurs = { telephone: string; bureau: string; biographie: string };
 
-type Props = {
-  identite: { prenom: string; nom: string; email: string; fonction: string; matricule: string; entite: string };
-  initial: Valeurs;
-};
+type Props = { identite: { prenom: string; nom: string; email: string; fonction: string; matricule: string; entite: string }; initial: Valeurs };
 
 /** Informations personnelles : lecture, puis édition des champs modifiables par l'utilisateur. */
 export function InformationsPersonnelles({ identite, initial }: Props) {
+  const tr = useT();
+  const t = useT();
   const toast = useToast();
   const [edition, setEdition] = useState(false);
   const [valeurs, setValeurs] = useState(initial);
@@ -26,11 +26,11 @@ export function InformationsPersonnelles({ identite, initial }: Props) {
   );
 
   return (
-    <section className="rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
+    <section id="informations" className="scroll-mt-24 rounded-full border border-line bg-surface-container-lowest p-space-xl shadow-hairline">
       <CardHeader
         icon="badge"
-        title="Informations personnelles"
-        subtitle="Les données d'identité proviennent du SIRH et ne sont modifiables que par l'administration."
+        title={t("Informations personnelles")}
+        subtitle={t("Les données d'identité proviennent du SIRH et ne sont modifiables que par l'administration.")}
         actions={
           edition ? (
             <>
@@ -42,7 +42,7 @@ export function InformationsPersonnelles({ identite, initial }: Props) {
                   setEdition(false);
                 }}
               >
-                Annuler
+                {tr("Annuler")}
               </Button>
               <Button
                 size="sm"
@@ -53,43 +53,40 @@ export function InformationsPersonnelles({ identite, initial }: Props) {
                   toast({ title: "Profil mis à jour", description: "Vos coordonnées ont été enregistrées." });
                 }}
               >
-                Enregistrer
+                {tr("Enregistrer")}
               </Button>
             </>
           ) : (
             <Button variant="secondary" size="sm" icon="edit" onClick={() => setEdition(true)}>
-              Modifier
+              {tr("Modifier")}
             </Button>
           )
         }
       />
       <div className="grid grid-cols-1 gap-space-lg md:grid-cols-2">
-        {lecture("Prénom et nom", `${identite.prenom} ${identite.nom}`, "Source : SIRH")}
-        {lecture("Matricule", identite.matricule, "Source : SIRH")}
-        {lecture("Adresse e-mail professionnelle", identite.email, "Identifiant de connexion SSO")}
-        {lecture("Fonction", identite.fonction)}
-        {lecture("Entité de rattachement", identite.entite)}
+        {/* Nom, fonction, entité et matricule figurent déjà sur la carte d’identité, en haut de la page. */}
+        {lecture(t("Adresse e-mail professionnelle"), identite.email, t("Identifiant de connexion SSO"))}
         {edition ? (
-          <Field label="Téléphone professionnel" htmlFor="profil-telephone">
+          <Field label={t("Téléphone professionnel")} htmlFor="profil-telephone">
             <Input id="profil-telephone" value={brouillon.telephone} onChange={(e) => setBrouillon({ ...brouillon, telephone: e.target.value })} />
           </Field>
         ) : (
-          lecture("Téléphone professionnel", valeurs.telephone)
+          lecture(t("Téléphone professionnel"), valeurs.telephone)
         )}
         {edition ? (
-          <Field label="Bureau" htmlFor="profil-bureau">
+          <Field label={t("Bureau")} htmlFor="profil-bureau">
             <Input id="profil-bureau" value={brouillon.bureau} onChange={(e) => setBrouillon({ ...brouillon, bureau: e.target.value })} />
           </Field>
         ) : (
-          lecture("Bureau", valeurs.bureau)
+          lecture(t("Bureau"), valeurs.bureau)
         )}
         <div className="md:col-span-2">
           {edition ? (
-            <Field label="Présentation" htmlFor="profil-bio" hint="Visible par les membres de votre entité.">
+            <Field label={t("Présentation")} htmlFor="profil-bio" hint={t("Visible par les membres de votre entité.")}>
               <Textarea id="profil-bio" rows={3} value={brouillon.biographie} onChange={(e) => setBrouillon({ ...brouillon, biographie: e.target.value })} />
             </Field>
           ) : (
-            lecture("Présentation", valeurs.biographie)
+            lecture(t("Présentation"), valeurs.biographie)
           )}
         </div>
       </div>

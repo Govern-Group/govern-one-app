@@ -50,57 +50,57 @@ colors:
   surface-variant: '#e2e3e1'
 typography:
   headline-xl:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 32px
     fontWeight: '600'
     lineHeight: 40px
     letterSpacing: -0.02em
   headline-lg:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 28px
     fontWeight: '600'
     lineHeight: 36px
     letterSpacing: -0.015em
   headline-md:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 22px
     fontWeight: '600'
     lineHeight: 30px
     letterSpacing: -0.01em
   headline-sm:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 18px
     fontWeight: '600'
     lineHeight: 26px
     letterSpacing: -0.005em
   body-lg:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 16px
     fontWeight: '400'
     lineHeight: 24px
   body-md:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 14px
     fontWeight: '400'
     lineHeight: 21px
   body-sm:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 12px
     fontWeight: '400'
     lineHeight: 18px
   label-md:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 14px
     fontWeight: '500'
     lineHeight: 20px
   label-sm:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 12px
     fontWeight: '500'
     lineHeight: 16px
     letterSpacing: 0.01em
   caption:
-    fontFamily: IBM Plex Sans
+    fontFamily: Inter
     fontSize: 11px
     fontWeight: '500'
     lineHeight: 14px
@@ -166,7 +166,7 @@ The palette balances authoritative deep forest green with neutral slate and ston
 
 ## Typography
 
-Typography relies on IBM Plex Sans across all contexts. Its structured, mechanical humanist characteristics preserve clarity in dense regulatory matrices, governance org charts, and compliance frameworks.
+Typography relies on Inter across all contexts (replacing IBM Plex Sans, November 2026). Its neutral, highly legible forms and tabular figures preserve clarity in dense regulatory matrices, governance org charts, and compliance frameworks.
 
 ### Numeric & Tabular Formats
 All financial amounts (EUR, XOF, XAF), ratios, percentages, risk ratings, and reference IDs (`REF-8942-BCEAO`) must enforce `font-variant-numeric: tabular-nums` to guarantee vertical baseline alignment across dense data tables.

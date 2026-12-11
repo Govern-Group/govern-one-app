@@ -28,7 +28,7 @@ const STATUT_ACTION: Record<string, string> = {
 function versAction(a: Brut, nom: (id: string) => string): ActionPlanReelle {
   return {
     id: texte(a._id ?? a.id),
-    titre: [texte(a.reference), texte(a.title) || "Action"].filter(Boolean).join(" — "),
+    titre: [texte(a.reference), texte(a.title) || "Action"].filter(Boolean).join(" · "),
     responsable: nom(texte(a.ownerId)),
     echeance: dateFr(a.dueDate),
     statut: STATUT_ACTION[texte(a.status)] ?? texte(a.status),
@@ -65,7 +65,7 @@ export async function getPlansRisqueReels(riskId: string): Promise<PlansRisqueRe
     (api("GET /actions", { query: { originType: "risk", originId: riskId } }) as Promise<unknown>).catch(() => []),
   ]);
   const detail = new Map(((Array.isArray(actionsRisque) ? actionsRisque : []) as Brut[]).map((a) => [texte(a._id ?? a.id), a]));
-  const nom = (id: string) => utilisateurs.find((u) => u._id === id)?.name ?? "—";
+  const nom = (id: string) => utilisateurs.find((u) => u._id === id)?.name ?? "–";
   const liste = (Array.isArray(brut) ? brut : ((brut as { items?: unknown[] })?.items ?? [])) as Brut[];
   const plans = liste.map((p) => versPlan(p, nom, detail));
   const residuel = (risque as typeof risque & { assessment?: { residual: { likelihood: number; impact: number } } | null }).assessment?.residual;
@@ -90,7 +90,7 @@ export async function getPortefeuillePlansReel(): Promise<PortefeuillePlans> {
     api("GET /users").catch(() => [] as UserView[]),
     (api("GET /actions", { query: { originType: "risk" } }) as Promise<unknown>).catch(() => []),
   ]);
-  const nom = (id: string) => utilisateurs.find((u) => u._id === id)?.name ?? "—";
+  const nom = (id: string) => utilisateurs.find((u) => u._id === id)?.name ?? "–";
   const detail = new Map(((Array.isArray(actionsBrutes) ? actionsBrutes : []) as Brut[]).map((a) => [texte(a._id ?? a.id), a]));
   // Seuls les risques évalués ou en traitement peuvent porter un plan.
   const candidats = risques.filter((r) => r.residuel.score > 0);
@@ -144,6 +144,10 @@ export async function getPortefeuillePlansReel(): Promise<PortefeuillePlans> {
   return {
     reel: true,
     plans,
+    sansPlan: parRisque
+      .map((liste, k) => ({ r: candidats[k], vide: liste.length === 0 }))
+      .filter(({ r, vide }) => vide && (r.residuel.niveau === "eleve" || r.residuel.niveau === "critique"))
+      .map(({ r }) => ({ id: r.id, reference: r.reference ?? r.id })),
     synthese: {
       total: plans.length,
       urgences: plans.filter((p) => p.statut === "urgence").length,

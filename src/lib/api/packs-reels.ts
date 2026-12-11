@@ -99,9 +99,9 @@ export async function getPacksReels(): Promise<PacksReels> {
   const nomEntite = (id: string) => entites.find((e) => e.id === id)?.libelle ?? id;
 
   const objets: PacksReels["objets"] = [
-    ...risques.map((r) => ({ type: "risk" as const, id: r.id, libelle: `${r.reference ?? "Risque"} — ${r.libelle}` })),
-    ...actions.map((a) => ({ type: "action" as const, id: texte(a.id ?? a._id), libelle: `${texte(a.reference)} — ${texte(a.title)}` })),
-    ...(preuves?.preuves ?? []).map((p) => ({ type: "evidence" as const, id: p.id, libelle: `${p.reference} — ${p.nom}` })),
+    ...risques.map((r) => ({ type: "risk" as const, id: r.id, libelle: `${r.reference ?? "Risque"} · ${r.libelle}` })),
+    ...actions.map((a) => ({ type: "action" as const, id: texte(a.id ?? a._id), libelle: `${texte(a.reference)} · ${texte(a.title)}` })),
+    ...(preuves?.preuves ?? []).map((p) => ({ type: "evidence" as const, id: p.id, libelle: `${p.reference} · ${p.nom}` })),
   ];
   const libelleObjet = (type: string, id: string) => objets.find((o) => o.type === type && o.id === id)?.libelle ?? `${LIBELLES_OBJET[type] ?? type} · ${id.slice(-6)}`;
 
@@ -117,7 +117,7 @@ export async function getPacksReels(): Promise<PacksReels> {
       juridiction,
       perimetre: texte(p.scope),
       maturite: texte(p.maturity),
-      versionApplicable: p.applicableVersion == null ? "—" : String(p.applicableVersion),
+      versionApplicable: p.applicableVersion == null ? "–" : String(p.applicableVersion),
       aVenir: liste(p.upcoming).map((u) => ({ version: String(u.version ?? ""), date: dateFr(u.effectiveFrom ?? u.from ?? u.date) })),
       actifPour,
       activables: entites.filter((e) => couvre(juridiction, e.juridiction) && !actifPour.some((a) => a.id === e.id)).map((e) => ({ id: e.id, libelle: e.libelle })),

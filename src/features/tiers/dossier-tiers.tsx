@@ -4,6 +4,7 @@ import { Icon, ToastButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { NiveauRisque } from "@/types/commun";
 import type { AlerteTiers, CircuitValidation, DossierTiers as Dossier, PilierEvaluation, PointChecklist, Tiers } from "@/types/tiers";
+import { useT } from "@/i18n/client";
 
 const TITRE_SECTION = "font-caption text-caption text-outline uppercase font-bold tracking-wider";
 const SECTION = "flex flex-col gap-space-xs pt-space-xs border-t border-surface-container";
@@ -59,6 +60,7 @@ const ICONE_BOUTON = "p-1 rounded text-outline hover:text-on-surface hover:bg-su
 
 /** Volet d'inspection du tiers sélectionné dans le registre. */
 export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () => void }) {
+  const tr = useT();
   const d = tiers.dossier;
   const valides = d.checklist.filter((p) => p.etat === "conforme").length;
   const lienQuestionnaire = tiers.questionnaireToken ? `/externe/questionnaire/${tiers.questionnaireToken}` : null;
@@ -68,12 +70,9 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
       <div className="flex items-start justify-between border-b border-surface-container pb-space-sm">
         <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-2">
-            <span className="rounded bg-primary-container px-1.5 py-0.5 font-caption text-tiny font-bold text-on-primary tabular">TIER-ID {tiers.numero}</span>
+            <span className="rounded bg-primary-container px-1.5 py-0.5 font-caption text-tiny font-bold text-on-primary tabular">{tr("TIER-ID {numero}", { numero: tiers.numero })}</span>
             <span
-              className={cn(
-                "rounded px-1.5 py-0.5 font-caption text-tiny font-bold",
-                tiers.psee ? "bg-error-container text-on-error-container" : "bg-surface-container-high text-on-surface-variant",
-              )}
+              className={cn("rounded px-1.5 py-0.5 font-caption text-tiny font-bold", tiers.psee ? "bg-error-container text-on-error-container" : "bg-surface-container-high text-on-surface-variant")}
             >
               {d.badge}
             </span>
@@ -84,15 +83,15 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
         <div className="flex shrink-0 items-center gap-1">
           <ToastButton
             className={ICONE_BOUTON}
-            title="Ouvrir le dossier complet"
-            aria-label="Ouvrir le dossier complet"
-            toast="Dossier complet"
-            toastDescription={`Ouverture du dossier ${tiers.nom} dans la GED.`}
+            title={tr("Ouvrir le dossier complet")}
+            aria-label={tr("Ouvrir le dossier complet")}
+            toast={tr("Dossier complet")}
+            toastDescription={tr("Ouverture du dossier {nom} dans la GED.", { nom: tiers.nom })}
             toastTone="info"
           >
             <Icon name="open_in_new" size="md" />
           </ToastButton>
-          <button className={ICONE_BOUTON} title="Fermer le volet" aria-label="Fermer le volet" type="button" onClick={onFermer}>
+          <button className={ICONE_BOUTON} title={tr("Fermer le volet")} aria-label={tr("Fermer le volet")} type="button" onClick={onFermer}>
             <Icon name="close" size="md" />
           </button>
         </div>
@@ -100,14 +99,14 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
 
       <div className="flex items-center justify-between rounded-lg bg-surface-container-low p-space-sm">
         <div className="flex flex-col">
-          <span className="font-caption text-caption font-semibold text-outline uppercase">Statut Prudentiel</span>
+          <span className="font-caption text-caption font-semibold text-outline uppercase">{tr("Statut Prudentiel")}</span>
           <div className="mt-0.5 flex items-center gap-1.5">
             <span className={cn("h-2 w-2 rounded-full", PASTILLE_STATUT[d.statutTon])} />
             <span className="font-label-sm text-label-sm font-bold text-on-surface">{d.statutPrudentiel}</span>
           </div>
         </div>
         <div className="flex flex-col items-end">
-          <span className="font-caption text-caption font-semibold text-outline uppercase">Score Risque Global</span>
+          <span className="font-caption text-caption font-semibold text-outline uppercase">{tr("Score Risque Global")}</span>
           <span className={cn("font-headline-sm text-headline-sm font-bold tabular", TON_SCORE[tiers.niveau])}>
             {tiers.score} <span className="text-caption font-normal text-outline">/ 100</span>
           </span>
@@ -116,7 +115,7 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
 
       <div className="flex flex-col gap-space-xs">
         <div className="flex items-center justify-between">
-          <span className={TITRE_SECTION}>1. Due Diligence Checklist</span>
+          <span className={TITRE_SECTION}>{tr("1. Due Diligence Checklist")}</span>
           <span className="font-caption text-caption font-semibold text-secondary tabular">
             {valides}/{d.checklist.length} Validés
           </span>
@@ -126,7 +125,7 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
             <div key={p.libelle} className="flex items-center justify-between rounded bg-surface-container-lowest p-2 transition-colors hover:bg-surface-container-low">
               <div className="flex items-center gap-2">
                 <Icon name={CHECKLIST[p.etat].icone} size="md" className={CHECKLIST[p.etat].ton} />
-                <span className="font-body-sm text-body-sm text-on-surface">{p.libelle}</span>
+                <span className="font-body-sm text-body-sm text-on-surface">{tr(p.libelle)}</span>
               </div>
               <span className={cn("font-caption text-caption font-semibold", CHECKLIST[p.etat].ton)}>{p.resultat}</span>
             </div>
@@ -136,7 +135,7 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
 
       <div className={SECTION}>
         <div className="flex items-center justify-between">
-          <span className={TITRE_SECTION}>2. Scores par Pilier d&apos;Évaluation</span>
+          <span className={TITRE_SECTION}>{tr("2. Scores par Pilier d'Évaluation")}</span>
           {lienQuestionnaire ? (
             <Link className="font-caption text-caption font-semibold text-primary hover:underline" href={lienQuestionnaire}>
               {libelleQuestions}
@@ -144,8 +143,8 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
           ) : (
             <ToastButton
               className="font-caption text-caption font-semibold text-primary hover:underline"
-              toast="Questionnaire archivé"
-              toastDescription={`Dernières réponses de ${tiers.nom} disponibles dans le dossier complet.`}
+              toast={tr("Questionnaire archivé")}
+              toastDescription={tr("Dernières réponses de {nom} disponibles dans le dossier complet.", { nom: tiers.nom })}
               toastTone="info"
             >
               {libelleQuestions}
@@ -157,7 +156,7 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
             const t = PILIER[p.ton];
             return (
               <div key={p.libelle} className={cn("flex flex-col rounded p-2", t.carte)}>
-                <span className={cn("font-caption text-caption", t.libelle)}>{p.libelle}</span>
+                <span className={cn("font-caption text-caption", t.libelle)}>{tr(p.libelle)}</span>
                 <div className="mt-1 flex items-baseline justify-between">
                   <span className={cn("font-headline-sm text-headline-sm font-bold tabular", t.score)}>{p.score}%</span>
                   <span className={cn("font-caption text-caption", t.appreciation)}>{p.appreciation}</span>
@@ -172,26 +171,26 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
       </div>
 
       <div className={SECTION}>
-        <span className={TITRE_SECTION}>3. Contrats, SLA &amp; Clauses Réglementaires</span>
+        <span className={TITRE_SECTION}>{tr("3. Contrats, SLA & Clauses Réglementaires")}</span>
         <div className="flex flex-col gap-2 rounded bg-surface-container-low p-2.5">
           <div className="flex items-start justify-between">
             <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm font-bold text-on-surface">{d.contrat.titre}</span>
-              <span className="font-caption text-caption text-outline tabular">Réf.&nbsp;: {d.contrat.reference}</span>
+              <span className="font-label-sm text-label-sm font-bold text-on-surface">{tr(d.contrat.titre)}</span>
+              <span className="font-caption text-caption text-outline tabular">{tr("Réf. : {reference}", { reference: d.contrat.reference })}</span>
             </div>
             <span className="rounded bg-surface-container-highest px-1.5 py-0.5 font-caption text-caption font-semibold text-on-surface-variant tabular">
-              Expire {d.contrat.expiration}
+              {tr("Expire {expiration}", { expiration: d.contrat.expiration })}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2 pt-1 font-caption text-caption text-on-surface-variant">
             {[
-              { libelle: "Droit d'audit régulateur", valeur: d.contrat.droitAudit, ton: d.contrat.droitAuditConforme ? "text-secondary" : "text-error" },
-              { libelle: "Préavis de réversibilité", valeur: d.contrat.preavisReversibilite, ton: "text-on-surface" },
-              { libelle: "Garantie SLA contractuelle", valeur: d.contrat.garantieSla, ton: "text-on-surface" },
-              { libelle: "Dernier test PCA", valeur: d.contrat.dernierTestPca, ton: "text-primary" },
+              { libelle: tr("Droit d'audit régulateur"), valeur: d.contrat.droitAudit, ton: d.contrat.droitAuditConforme ? "text-secondary" : "text-error" },
+              { libelle: tr("Préavis de réversibilité"), valeur: d.contrat.preavisReversibilite, ton: "text-on-surface" },
+              { libelle: tr("Garantie SLA contractuelle"), valeur: d.contrat.garantieSla, ton: "text-on-surface" },
+              { libelle: tr("Dernier test PCA"), valeur: d.contrat.dernierTestPca, ton: "text-primary" },
             ].map((c) => (
               <div key={c.libelle}>
-                <span className="text-outline">{c.libelle}&nbsp;:</span>
+                <span className="text-outline">{tr(c.libelle)}&nbsp;:</span>
                 <span className={cn("block font-semibold tabular", c.ton)}>{c.valeur}</span>
               </div>
             ))}
@@ -200,7 +199,7 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
       </div>
 
       <div className={SECTION}>
-        <span className={TITRE_SECTION}>4. Flux d&apos;Alertes en Direct &amp; Signaux Faibles</span>
+        <span className={TITRE_SECTION}>{tr("4. Flux d'Alertes en Direct & Signaux Faibles")}</span>
         <div className="flex flex-col gap-2">
           {d.alertes.map((a) => (
             <div key={a.date + a.categorie} className="flex items-start gap-2">
@@ -210,7 +209,7 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
                   <span className="font-bold text-on-surface tabular">{a.date}</span>
                   <span className="text-outline">• {a.categorie}</span>
                 </div>
-                <span className="font-body-sm text-body-sm text-on-surface-variant">{a.texte}</span>
+                <span className="font-body-sm text-body-sm text-on-surface-variant">{tr(a.texte)}</span>
               </div>
             </div>
           ))}
@@ -219,7 +218,7 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
 
       <div className={SECTION}>
         <div className="flex items-center justify-between">
-          <span className={TITRE_SECTION}>5. Circuit de Validation Réglementaire</span>
+          <span className={TITRE_SECTION}>{tr("5. Circuit de Validation Réglementaire")}</span>
           <span className={cn("rounded px-1.5 py-0.5 font-caption text-caption font-bold", VISA[d.circuit.visaTon])}>{d.circuit.visa}</span>
         </div>
         <div className="relative flex items-center justify-between p-2">
@@ -230,7 +229,7 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
                 <div className={cn("flex h-6 w-6 items-center justify-center rounded-full font-caption text-mini font-bold", ETAPE[e.etat].rond)}>
                   {e.etat === "valide" ? "✓" : e.etat === "bloquee" ? "!" : i + 1}
                 </div>
-                <span className={cn("mt-1 font-caption text-tiny font-semibold", ETAPE[e.etat].libelle)}>{e.libelle}</span>
+                <span className={cn("mt-1 font-caption text-tiny font-semibold", ETAPE[e.etat].libelle)}>{tr(e.libelle)}</span>
               </div>
             </Fragment>
           ))}
@@ -244,19 +243,19 @@ export function DossierTiers({ tiers, onFermer }: { tiers: Tiers; onFermer: () =
         <div className="mt-space-xs grid grid-cols-2 gap-space-xs">
           <ToastButton
             className="flex h-9 items-center justify-center gap-1 rounded bg-surface-container-low font-label-sm text-label-sm text-on-surface shadow-xs transition-colors hover:bg-surface-container"
-            toast="Audit sur site planifié"
-            toastDescription={`Mission d'audit sur site de ${tiers.nom} ajoutée au plan d'audit.`}
+            toast={tr("Audit sur site planifié")}
+            toastDescription={tr("Mission d'audit sur site de {nom} ajoutée au plan d'audit.", { nom: tiers.nom })}
           >
             <Icon name="assignment_turned_in" size="sm" />
-            <span>Audit sur site</span>
+            <span>{tr("Audit sur site")}</span>
           </ToastButton>
           <ToastButton
             className="flex h-9 items-center justify-center gap-1 rounded bg-primary-container font-label-sm text-label-sm text-on-primary shadow-xs transition-colors hover:bg-primary"
-            toast="Agrément soumis"
-            toastDescription={`Demande d'agrément final de ${tiers.nom} transmise au Comité des Risques.`}
+            toast={tr("Agrément soumis")}
+            toastDescription={tr("Demande d'agrément final de {nom} transmise au Comité des Risques.", { nom: tiers.nom })}
           >
             <Icon name="verified" size="sm" />
-            <span>Valider l&apos;agrément</span>
+            <span>{tr("Valider l'agrément")}</span>
           </ToastButton>
         </div>
       </div>

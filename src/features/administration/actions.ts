@@ -14,7 +14,7 @@ function message(e: unknown) {
   return libelleErreur(e);
 }
 
-/** Ajoute une personne avec un rôle sur une entité (ou toute l'organisation). Sans mot de passe : invitation. */
+/** Ajoute une personne avec un rôle sur une entité (ou toute l'organisation). Sans mot de passe : invitation ; avec : compte créé directement. */
 export async function inviterUtilisateur(etat: EtatInvitation, form: FormData): Promise<EtatInvitation> {
   const name = champ(form, "name");
   const email = champ(form, "email");
@@ -23,12 +23,16 @@ export async function inviterUtilisateur(etat: EtatInvitation, form: FormData): 
   if (name.length < 2) return { erreur: "Nom : 2 caractères au moins.", envoi: etat.envoi };
   if (!email.includes("@")) return { erreur: "Adresse e-mail invalide.", envoi: etat.envoi };
   if (!roleId) return { erreur: "Choisissez un rôle : sans affectation, la personne n’a aucun droit.", envoi: etat.envoi };
+  // Mot de passe facultatif, saisi par l’administrateur : sans lui, l’API crée une identité « pending » et envoie une invitation.
+  const password = String(form.get("password") ?? "");
+  if (password && password.length < 12) return { erreur: "Mot de passe : 12 caractères au moins.", envoi: etat.envoi };
   try {
     const u = await api("POST /users", {
       body: {
         name,
         email,
         assignments: [{ roleId, entityId: entite === "organisation" ? null : entite, inherit: form.get("inherit") === "on" }],
+        ...(password ? { password } : {}),
       },
     });
     revalidatePath("/administration/utilisateurs");
@@ -72,5 +76,56 @@ export async function retirerUtilisateur(_: EtatRetrait, form: FormData): Promis
   } catch (e) {
     unstable_rethrow(e);
     return { erreur: message(e) };
+  }
+}
+
+export type EtatCompte = { erreur?: string; ok?: string; envoi?: number };
+
+const MESSAGES_COMPTE: Record<string, string> = {
+  INVITATION_NOT_PENDING: "Le compte est déjà activé : aucune invitation à renvoyer.",
+  MFA_RESET_MULTI_TENANT: "Cette personne travaille aussi pour d’autres clients : son MFA ne peut pas être réinitialisé ici.",
+  RECENT_MFA_REQUIRED: "Confirmez d’abord votre second facteur (action sensible).",
+};
+const echecCompte = (e: unknown, envoi?: number): EtatCompte => {
+  unstable_rethrow(e);
+  const code = e instanceof ErreurApi ? e.code : undefined;
+  return { erreur: (code && MESSAGES_COMPTE[code]) || message(e), envoi };
+};
+
+/** Actions sensibles sur un compte : renvoyer l’invitation, réinitialiser le MFA, fermer toutes les sessions. */
+export async function operationCompte(etat: EtatCompte, form: FormData): Promise<EtatCompte> {
+  const id = champ(form, "userId");
+  const operation = champ(form, "operation");
+  const ok = (texte: string): EtatCompte => ({ ok: texte, envoi: (etat.envoi ?? 0) + 1 });
+  try {
+    if (operation === "invitation") {
+      await api("POST /users/{id}/invitation", { params: { id } });
+      return ok("Invitation renvoyée : nouveau lien valable 72 heures, le précédent est annulé.");
+    }
+    if (operation === "mfa") {
+      await api("POST /users/{id}/mfa/reset", { params: { id } });
+      return ok("MFA réinitialisé : la personne devra le réactiver à sa prochaine connexion.");
+    }
+    if (operation === "sessions") {
+      await api("DELETE /users/{id}/sessions", { params: { id } });
+      return ok("Toutes les sessions de la personne sont fermées immédiatement.");
+    }
+    return { erreur: "Opération inconnue.", envoi: etat.envoi };
+  } catch (e) {
+    return echecCompte(e, etat.envoi);
+  }
+}
+
+/** Responsable hiérarchique (destinataire des escalades), actif et distinct de la personne ; vide pour retirer. */
+export async function definirResponsable(etat: EtatCompte, form: FormData): Promise<EtatCompte> {
+  const id = champ(form, "userId");
+  const managerId = champ(form, "managerId");
+  if (managerId === id) return { erreur: "Le responsable doit être une autre personne.", envoi: etat.envoi };
+  try {
+    await api("PUT /users/{id}/manager", { params: { id }, body: { managerId: (managerId || null) as never } });
+    revalidatePath("/administration/utilisateurs");
+    return { ok: managerId ? "Responsable hiérarchique enregistré." : "Responsable hiérarchique retiré.", envoi: (etat.envoi ?? 0) + 1 };
+  } catch (e) {
+    return echecCompte(e, etat.envoi);
   }
 }

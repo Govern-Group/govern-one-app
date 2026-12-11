@@ -25,7 +25,12 @@ export function ajouterJours(iso: string, jours: number) {
 
 const NOMBRE = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 /** Entier groupé par milliers avec une espace insécable (rendu identique quelle que soit la police). */
-const ENTIER = { format: (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") };
+const ENTIER = {
+  format: (n: number) =>
+    Math.round(n)
+      .toString()
+      .replace(/\B(?=(\d{3})+(?!\d))/g, " "),
+};
 
 /** Montant complet en XOF (« 2 500 000 000 XOF »). */
 export function xof(montant: number) {
@@ -82,8 +87,7 @@ export function controleSubdelegation(d: Delegation, delegations: Delegation[]) 
   const parent = delegations.find((p) => p.id === d.parentId);
   if (!parent) return { conforme: false, motif: `Délégation mère ${d.parentId} introuvable` };
   if (!parent.subdelegation.autorisee) return { conforme: false, motif: `${parent.id} n'autorise pas la subdélégation` };
-  if (parent.plafond !== null && d.plafond !== null && d.plafond > parent.plafond)
-    return { conforme: false, motif: `Plafond supérieur à celui de ${parent.id} (${xofAbrege(parent.plafond)})` };
+  if (parent.plafond !== null && d.plafond !== null && d.plafond > parent.plafond) return { conforme: false, motif: `Plafond supérieur à celui de ${parent.id} (${xofAbrege(parent.plafond)})` };
   if (joursEntre(parent.fin, d.fin) > 0) return { conforme: false, motif: `Échéance postérieure à celle de ${parent.id} (${dateFr(parent.fin)})` };
   return { conforme: true, motif: `Dans les limites de ${parent.id}` };
 }
@@ -99,7 +103,7 @@ export function calculerAlertes(delegations: Delegation[], reference: string, se
         delegationId: d.id,
         type: "expiration",
         titre: `${d.id} expire dans ${j} jours`,
-        detail: `${d.intitule} — échéance le ${dateFr(d.fin)}. Prolonger ou laisser expirer avant la revue du Conseil.`,
+        detail: `${d.intitule} · échéance le ${dateFr(d.fin)}. Prolonger ou laisser expirer avant la revue du Conseil.`,
         icone: "hourglass_bottom",
         ton: "warning",
       });
@@ -109,7 +113,7 @@ export function calculerAlertes(delegations: Delegation[], reference: string, se
         id: `${d.id}-sod`,
         delegationId: d.id,
         type: "conflit",
-        titre: `Conflit de séparation des tâches — ${d.id}`,
+        titre: `Conflit de séparation des tâches · ${d.id}`,
         detail: `${d.conflitSod.libelle} (${d.conflitSod.code}, ${d.conflitSod.reference}).`,
         icone: "safety_divider",
         ton: "danger",
@@ -123,7 +127,7 @@ export function calculerAlertes(delegations: Delegation[], reference: string, se
           delegationId: d.id,
           type: "prise-effet",
           titre: `${d.id} prend effet dans ${j} jours`,
-          detail: `${d.intitule} à compter du ${dateFr(d.debut)} — informer les contreparties concernées.`,
+          detail: `${d.intitule} à compter du ${dateFr(d.debut)} · informer les contreparties concernées.`,
           icone: "event_upcoming",
           ton: "info",
         });
@@ -132,7 +136,7 @@ export function calculerAlertes(delegations: Delegation[], reference: string, se
     if (d.statut === "active" || d.statut === "planifiee") {
       const ctrl = controleSubdelegation(d, delegations);
       if (ctrl && !ctrl.conforme) {
-        alertes.push({ id: `${d.id}-sub`, delegationId: d.id, type: "subdelegation", titre: `Subdélégation non conforme — ${d.id}`, detail: ctrl.motif, icone: "account_tree", ton: "danger" });
+        alertes.push({ id: `${d.id}-sub`, delegationId: d.id, type: "subdelegation", titre: `Subdélégation non conforme · ${d.id}`, detail: ctrl.motif, icone: "account_tree", ton: "danger" });
       }
     }
   }
@@ -140,7 +144,10 @@ export function calculerAlertes(delegations: Delegation[], reference: string, se
 }
 
 function normaliser(texte: string) {
-  return texte.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return texte
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 /** Recherche plein texte sur une délégation et ses parties. */

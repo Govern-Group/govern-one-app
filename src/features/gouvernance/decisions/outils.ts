@@ -33,7 +33,10 @@ export function statutEffectif(d: Pick<Decision, "statut" | "echeance">, dateRef
 }
 
 export function normaliser(texte: string) {
-  return texte.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return texte
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 /** Styles des statuts d'exécution (tokens de la matrice de risque, comme les écrans Gouvernance). */

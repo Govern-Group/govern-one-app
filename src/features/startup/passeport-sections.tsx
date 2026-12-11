@@ -2,45 +2,45 @@ import { Icon, ToastButton } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { DomaineMaturite, EvenementJournal, PasseportStartup } from "@/types/startup";
 import { BoutonLienEphemere } from "./passeport-interactif";
+import { getT } from "@/i18n/serveur";
 
 const BOUTON_PRINCIPAL = "bg-primary text-on-primary hover:bg-primary-container shadow-xs";
 const BOUTON_TONAL = "bg-surface-container text-on-surface hover:bg-surface-container-high";
 
 /** En-tête de page du passeport. */
-export function EnTetePasseport({ lienEphemere }: { lienEphemere: string }) {
+export async function EnTetePasseport({ lienEphemere }: { lienEphemere: string }) {
+  const t = await getT();
   const fil = ["Startup Edition", "Passeport & Due Diligence"];
   return (
     <div className="flex flex-col justify-between gap-space-lg md:flex-row md:items-end">
       <div className="flex flex-col gap-1">
-        <nav aria-label="Fil d'Ariane" className="flex items-center gap-space-xs text-caption text-on-surface-variant">
+        <nav aria-label={t("Fil d'Ariane")} className="flex items-center gap-space-xs text-caption text-on-surface-variant">
           {fil.map((f) => (
             <span key={f} className="contents">
               <span>{f}</span>
               <span>›</span>
             </span>
           ))}
-          <span className="font-semibold text-primary">Passeport de Maturité Investisseur</span>
+          <span className="font-semibold text-primary">{t("Passeport de Maturité Investisseur")}</span>
         </nav>
         <div className="flex items-center gap-space-md">
-          <h1 className="text-headline-lg tracking-tight text-primary">Passeport de Maturité Numérique</h1>
+          <h1 className="text-headline-lg tracking-tight text-primary">{t("Passeport de Maturité Numérique")}</h1>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-space-sm py-0.5 text-label-sm font-semibold text-on-secondary-container">
             <span className="h-2 w-2 animate-pulse rounded-full bg-secondary" />
-            Actif &amp; Opposable eIDAS
+            {t("Actif & Opposable eIDAS")}
           </span>
         </div>
-        <p className="text-body-sm text-on-surface-variant">
-          Attestation souveraine de gouvernance et conformité OHADA / UEMOA • Émission certifiée pour investisseurs et banques centrales.
-        </p>
+        <p className="text-body-sm text-on-surface-variant">{t("Attestation souveraine de gouvernance et conformité OHADA / UEMOA • Émission certifiée pour investisseurs et banques centrales.")}</p>
       </div>
       <div className="flex flex-wrap items-center gap-space-sm">
         <BoutonLienEphemere lien={lienEphemere} />
         <ToastButton
-          toast="Certificat scellé téléchargé"
-          toastDescription="PDF horodaté eIDAS avec QR code de vérification."
+          toast={t("Certificat scellé téléchargé")}
+          toastDescription={t("PDF horodaté eIDAS avec QR code de vérification.")}
           className={cn("inline-flex items-center gap-space-xs rounded-lg px-space-md py-space-sm text-label-md transition-all", BOUTON_PRINCIPAL)}
         >
           <Icon name="workspace_premium" size="md" />
-          <span>Télécharger le certificat scellé (PDF)</span>
+          <span>{t("Télécharger le certificat scellé (PDF)")}</span>
         </ToastButton>
       </div>
     </div>
@@ -109,7 +109,8 @@ function QrSceau() {
 }
 
 /** Certificat du passeport (carte principale). */
-export function CertificatPasseport({ p }: { p: PasseportStartup }) {
+export async function CertificatPasseport({ p }: { p: PasseportStartup }) {
+  const t = await getT();
   const { profil, maturite: m } = p;
   return (
     <div id="passeport-officiel" className="relative scroll-mt-32 overflow-hidden rounded-xl bg-surface-container-lowest p-space-xl shadow-xl">
@@ -122,9 +123,9 @@ export function CertificatPasseport({ p }: { p: PasseportStartup }) {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-space-xs">
-              <span className="text-caption font-bold tracking-wider text-secondary uppercase">Gouvernance Certifiée</span>
+              <span className="text-caption font-bold tracking-wider text-secondary uppercase">{t("Gouvernance Certifiée")}</span>
               <span className="text-outline">•</span>
-              <span className="text-caption font-medium text-on-surface-variant">BCEAO / OHADA Compliant</span>
+              <span className="text-caption font-medium text-on-surface-variant">{t("BCEAO / OHADA Compliant")}</span>
             </div>
             <h2 className="text-headline-md tracking-tight text-primary">{profil.raisonSociale}</h2>
             <p className="text-body-sm text-on-surface-variant">
@@ -147,17 +148,7 @@ export function CertificatPasseport({ p }: { p: PasseportStartup }) {
           <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
             <svg className="h-full w-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
               <circle className="text-surface-container-highest" cx="18" cy="18" fill="none" r="15.915" stroke="currentColor" strokeWidth="3.5" />
-              <circle
-                className="text-secondary"
-                cx="18"
-                cy="18"
-                fill="none"
-                r="15.915"
-                stroke="currentColor"
-                strokeDasharray={`${m.score} 100`}
-                strokeLinecap="round"
-                strokeWidth="3.5"
-              />
+              <circle className="text-secondary" cx="18" cy="18" fill="none" r="15.915" stroke="currentColor" strokeDasharray={`${m.score} 100`} strokeLinecap="round" strokeWidth="3.5" />
             </svg>
             <div className="absolute flex flex-col items-center justify-center">
               <span className="text-headline-md font-bold text-primary tabular">{m.score}</span>
@@ -167,35 +158,33 @@ export function CertificatPasseport({ p }: { p: PasseportStartup }) {
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <span className="text-label-md font-semibold tracking-wide text-primary uppercase">
-                Niveau {m.niveau} sur {m.niveauMax} — {m.stade}
+                {t("Niveau {niveau} sur {niveauMax} · {stade}", { niveau: m.niveau, niveauMax: m.niveauMax, stade: m.stade })}
               </span>
               <span className="rounded-full bg-secondary-container px-2 py-0.5 text-caption font-semibold text-on-secondary-container">
-                +{m.variationMois} pts ce mois
+                {t("+{variationMois} pts ce mois", { variationMois: m.variationMois })}
               </span>
             </div>
-            <p className="mt-0.5 text-body-sm text-on-surface-variant">Profil d&apos;éligibilité investisseur validé pour audit Due Diligence Pré-Série A.</p>
+            <p className="mt-0.5 text-body-sm text-on-surface-variant">{t("Profil d'éligibilité investisseur validé pour audit Due Diligence Pré-Série A.")}</p>
             <div className="mt-2 flex items-center gap-space-md text-caption text-on-surface-variant">
               <span>
-                Émis le: <strong>{p.emisLe}</strong>
+                {t("Émis le:")} <strong>{p.emisLe}</strong>
               </span>
               <span>•</span>
-              <span className="font-semibold text-secondary">
-                Valide jusqu&apos;au: {p.valideJusquau} ({p.joursRestants} jours)
-              </span>
+              <span className="font-semibold text-secondary">{t("Valide jusqu'au: {valideJusquau} ({joursRestants} jours)", { valideJusquau: p.valideJusquau, joursRestants: p.joursRestants })}</span>
             </div>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1 md:flex-col md:items-end">
-          <span className="text-caption text-outline">Référentiel opposable</span>
+          <span className="text-caption text-outline">{t("Référentiel opposable")}</span>
           <span className="text-label-sm font-semibold text-primary">{m.referentiel}</span>
-          <span className="text-caption text-on-surface-variant">Norme UEMOA / VC Africa</span>
+          <span className="text-caption text-on-surface-variant">{t("Norme UEMOA / VC Africa")}</span>
         </div>
       </div>
 
       <div className="mt-space-xl">
         <div className="mb-space-md flex items-center justify-between">
-          <h3 className="text-headline-sm text-primary">Cartographie des {p.domaines.length} Domaines de Contrôle</h3>
-          <span className="text-caption text-on-surface-variant">Mise à jour en temps réel par les preuves</span>
+          <h3 className="text-headline-sm text-primary">{t("Cartographie des {length} Domaines de Contrôle", { length: p.domaines.length })}</h3>
+          <span className="text-caption text-on-surface-variant">{t("Mise à jour en temps réel par les preuves")}</span>
         </div>
         <div className="space-y-space-md">
           {p.domaines.map((d) => (
@@ -206,10 +195,10 @@ export function CertificatPasseport({ p }: { p: PasseportStartup }) {
 
       <div className="mt-space-2xl">
         <div className="mb-space-sm flex items-center justify-between">
-          <h3 className="text-headline-sm text-primary">{p.pieces.length} Pièces Probatoires Scellées (eIDAS)</h3>
+          <h3 className="text-headline-sm text-primary">{t("{length} Pièces Probatoires Scellées (eIDAS)", { length: p.pieces.length })}</h3>
           <span className="flex items-center gap-1 text-caption font-semibold text-secondary">
             <Icon name="fingerprint" size="sm" />
-            Tous documents horodatés
+            {t("Tous documents horodatés")}
           </span>
         </div>
         <div className="space-y-space-xs">
@@ -218,11 +207,11 @@ export function CertificatPasseport({ p }: { p: PasseportStartup }) {
               <div className="flex min-w-0 items-center gap-space-sm">
                 <Icon name="lock" size="lg" className="text-secondary" />
                 <div className="min-w-0">
-                  <p className="truncate text-label-md font-semibold text-on-surface">{piece.titre}</p>
+                  <p className="truncate text-label-md font-semibold text-on-surface">{t(piece.titre)}</p>
                   <p className="font-mono text-caption text-on-surface-variant">{piece.empreinte}</p>
                 </div>
               </div>
-              <span className="rounded bg-secondary-container px-2 py-0.5 text-caption font-semibold whitespace-nowrap text-on-secondary-container">{piece.label}</span>
+              <span className="rounded bg-secondary-container px-2 py-0.5 text-caption font-semibold whitespace-nowrap text-on-secondary-container">{t(piece.label)}</span>
             </div>
           ))}
         </div>
@@ -234,19 +223,19 @@ export function CertificatPasseport({ p }: { p: PasseportStartup }) {
             <QrSceau />
           </div>
           <div className="flex flex-col">
-            <span className="text-label-sm font-semibold text-primary">Sceau d&apos;Intégrité Blockchain</span>
-            <span className="text-caption text-on-surface-variant">Scanner pour vérifier l&apos;authenticité sur la chaîne publique Govern One Trust Network</span>
+            <span className="text-label-sm font-semibold text-primary">{t("Sceau d'Intégrité Blockchain")}</span>
+            <span className="text-caption text-on-surface-variant">{t("Scanner pour vérifier l'authenticité sur la chaîne publique Govern One Trust Network")}</span>
             <code className="mt-1 font-mono text-caption text-secondary">ID: {p.sceau.identifiant}</code>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-space-lg text-right">
           <div className="flex flex-col items-end">
-            <span className="text-caption text-outline">Certificateur Tiers</span>
+            <span className="text-caption text-outline">{t("Certificateur Tiers")}</span>
             <span className="text-label-sm font-semibold text-primary">{p.sceau.certificateur}</span>
             <span className="text-caption text-secondary">{p.sceau.certificateurQualite}</span>
           </div>
           <div className="flex flex-col items-end border-l border-surface-container-highest pl-space-md">
-            <span className="text-caption text-outline">Autorité Technique</span>
+            <span className="text-caption text-outline">{t("Autorité Technique")}</span>
             <span className="text-label-sm font-semibold text-primary">{p.sceau.autorite}</span>
             <span className="text-caption text-secondary">{p.sceau.autoriteQualite}</span>
           </div>
@@ -257,28 +246,26 @@ export function CertificatPasseport({ p }: { p: PasseportStartup }) {
 }
 
 /** Barre d'impression / export sous le certificat. */
-export function BarreExport() {
+export async function BarreExport() {
+  const t = await getT();
   return (
     <div className="flex items-center justify-between rounded-xl bg-surface-container-lowest p-space-xl shadow-xs">
       <div className="flex items-center gap-space-xs text-caption text-on-surface-variant">
         <Icon name="print" size="md" className="text-secondary" />
-        <span>Imprimable directement pour comités de crédit ou assemblées générales</span>
+        <span>{t("Imprimable directement pour comités de crédit ou assemblées générales")}</span>
       </div>
       <div className="flex items-center gap-space-sm">
         <ToastButton
-          toast="Code d'intégration copié"
-          toastDescription="Collez le badge .svg sur votre site ou votre deck investisseur."
+          toast={t("Code d'intégration copié")}
+          toastDescription={t("Collez le badge .svg sur votre site ou votre deck investisseur.")}
           className={cn("inline-flex items-center gap-1.5 rounded-lg px-space-md py-1.5 text-label-sm transition-colors", BOUTON_TONAL)}
         >
           <Icon name="code" size="sm" />
-          <span>Intégrer le badge (.svg)</span>
+          <span>{t("Intégrer le badge (.svg)")}</span>
         </ToastButton>
-        <ToastButton
-          toast="PDF A4 scellé téléchargé"
-          className={cn("inline-flex items-center gap-1.5 rounded-lg px-space-md py-1.5 text-label-sm transition-colors", BOUTON_PRINCIPAL)}
-        >
+        <ToastButton toast={t("PDF A4 scellé téléchargé")} className={cn("inline-flex items-center gap-1.5 rounded-lg px-space-md py-1.5 text-label-sm transition-colors", BOUTON_PRINCIPAL)}>
           <Icon name="download" size="sm" />
-          <span>Télécharger PDF A4 scellé</span>
+          <span>{t("Télécharger PDF A4 scellé")}</span>
         </ToastButton>
       </div>
     </div>
@@ -303,11 +290,7 @@ function Evenement({ e }: { e: EvenementJournal }) {
         <div className="mt-0.5 flex items-center gap-space-sm text-caption text-on-surface-variant">
           <span>{e.date}</span>
           <span>•</span>
-          {e.detailType === "code" ? (
-            <code className="font-mono text-outline">{e.detail}</code>
-          ) : (
-            <span className="font-medium text-secondary">{e.detail}</span>
-          )}
+          {e.detailType === "code" ? <code className="font-mono text-outline">{e.detail}</code> : <span className="font-medium text-secondary">{e.detail}</span>}
         </div>
       </div>
     </div>
@@ -315,13 +298,14 @@ function Evenement({ e }: { e: EvenementJournal }) {
 }
 
 /** Journal des consultations investisseurs. */
-export function JournalConsultations({ journal, statistiques: s }: Pick<PasseportStartup, "journal" | "statistiques">) {
+export async function JournalConsultations({ journal, statistiques: s }: Pick<PasseportStartup, "journal" | "statistiques">) {
+  const t = await getT();
   return (
     <div className="rounded-xl bg-surface-container-lowest p-space-xl shadow-md">
       <div className="mb-space-md flex items-center justify-between">
         <div>
-          <h3 className="text-headline-sm text-primary">Signaux d&apos;Intérêt VC &amp; Journal Live</h3>
-          <p className="text-caption text-on-surface-variant">Traçabilité légale eIDAS de chaque consultation</p>
+          <h3 className="text-headline-sm text-primary">{t("Signaux d'Intérêt VC & Journal Live")}</h3>
+          <p className="text-caption text-on-surface-variant">{t("Traçabilité légale eIDAS de chaque consultation")}</p>
         </div>
         <Icon name="stream" size="lg" className="text-secondary" />
       </div>
@@ -332,21 +316,22 @@ export function JournalConsultations({ journal, statistiques: s }: Pick<Passepor
       </div>
       <div className="mt-space-lg flex items-center justify-between border-t border-surface-container-high pt-space-md text-caption text-on-surface-variant">
         <span>
-          <strong className="tabular">{s.vuesUniques}</strong> vues uniques
+          <strong className="tabular">{s.vuesUniques}</strong> {t("vues uniques")}
         </span>
         <span>•</span>
         <span>
-          <strong className="tabular">{s.telechargements}</strong> téléchargements PDF
+          <strong className="tabular">{s.telechargements}</strong> {t("téléchargements PDF")}
         </span>
         <span>•</span>
-        <span className="font-semibold text-secondary">{s.anomalies} anomalie d&apos;accès</span>
+        <span className="font-semibold text-secondary">{t("{anomalies} anomalie d'accès", { anomalies: s.anomalies })}</span>
       </div>
     </div>
   );
 }
 
 /** Aperçu du mémo Due Diligence 1-page. */
-export function MemoDueDiligence() {
+export async function MemoDueDiligence() {
+  const t = await getT();
   return (
     <div id="memo-due-diligence" className="scroll-mt-32 rounded-xl border-t-4 border-secondary bg-surface-container-lowest p-space-xl shadow-md">
       <div className="flex flex-col items-start justify-between gap-space-lg md:flex-row md:items-center">
@@ -356,31 +341,31 @@ export function MemoDueDiligence() {
           </div>
           <div>
             <div className="flex items-center gap-space-xs">
-              <span className="rounded bg-primary-container px-2 py-0.5 text-caption font-semibold text-on-primary">Aperçu de l&apos;export</span>
-              <h3 className="text-headline-sm text-primary">Mémo Synthétique Due Diligence (Format 1-Page VC Executive)</h3>
+              <span className="rounded bg-primary-container px-2 py-0.5 text-caption font-semibold text-on-primary">{t("Aperçu de l'export")}</span>
+              <h3 className="text-headline-sm text-primary">{t("Mémo Synthétique Due Diligence (Format 1-Page VC Executive)")}</h3>
             </div>
             <p className="mt-1 text-body-sm text-on-surface-variant">
-              Résumé standardisé destiné aux réunions du comité d&apos;investissement (IC Memo). Prêt à joindre à votre Data Room virtuelle.
+              {t("Résumé standardisé destiné aux réunions du comité d'investissement (IC Memo). Prêt à joindre à votre Data Room virtuelle.")}
             </p>
           </div>
         </div>
         <div className="flex w-full shrink-0 items-center gap-space-sm md:w-auto">
           <ToastButton
-            toast="Prévisualisation du mémo"
-            toastDescription="Mémo IC 1-page généré à partir du passeport (Niveau 2, 48/100)."
+            toast={t("Prévisualisation du mémo")}
+            toastDescription={t("Mémo IC 1-page généré à partir du passeport (Niveau 2, 48/100).")}
             toastTone="info"
             className={cn("inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-space-md py-2 text-label-md transition-colors md:flex-initial", BOUTON_TONAL)}
           >
             <Icon name="visibility" size="md" />
-            <span>Prévisualiser</span>
+            <span>{t("Prévisualiser")}</span>
           </ToastButton>
           <ToastButton
-            toast="Mémo exporté (.PDF)"
-            toastDescription="Filigrane dynamique appliqué."
+            toast={t("Mémo exporté (.PDF)")}
+            toastDescription={t("Filigrane dynamique appliqué.")}
             className={cn("inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-space-md py-2 text-label-md transition-colors md:flex-initial", BOUTON_PRINCIPAL)}
           >
             <Icon name="download_for_offline" size="md" />
-            <span>Exporter Mémo (.PDF)</span>
+            <span>{t("Exporter Mémo (.PDF)")}</span>
           </ToastButton>
         </div>
       </div>

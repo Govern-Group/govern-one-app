@@ -5,6 +5,7 @@ import { BarreOnglets, classeOnglet, PastilleOnglet } from "@/components/layout/
 import { Icon, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { CategorieBaseLegale, CategorieFinalite, DemandeDroits, ElementOnglet, OngletViePrivee, StatutAipd, Traitement, ViePrivee } from "@/types/vie-privee";
+import { useT } from "@/i18n/client";
 
 const CHAMP = "px-space-sm py-1.5 bg-surface-container-low text-on-surface-variant text-body-sm rounded focus:outline-hidden";
 const TH = "py-2.5 px-space-md font-semibold";
@@ -44,6 +45,7 @@ function filtrer(liste: Traitement[], f: Filtres) {
 
 /** Onglets du registre DPO, tableau des traitements filtrable et suivi de l'exercice des droits. */
 export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; incident: ReactNode }) {
+  const trad = useT();
   const toast = useToast();
   const ancre = useRef<HTMLDivElement>(null);
   const [onglet, setOnglet] = useState<OngletViePrivee>("registre");
@@ -63,36 +65,17 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
   return (
     <>
       <div ref={ancre} className="scroll-mt-20">
-        <BarreOnglets label="Vues du registre DPO" role="tablist">
+        <BarreOnglets label={trad("Vues du registre DPO")} role="tablist">
           {donnees.onglets.map((o) => {
             const actif = o.id === onglet;
             return (
-              <button
-                key={o.id}
-                type="button"
-                role="tab"
-                aria-selected={actif}
-                onClick={() => setOnglet(o.id)}
-                className={cn(classeOnglet(actif), o.critique && !actif && "text-error")}
-              >
-                <span
-                  className={cn(
-                    "material-symbols-outlined text-icon-md",
-                    actif ? "text-primary-container" : o.critique ? "text-error" : undefined,
-                  )}
-                >
-                  {o.icone}
-                </span>
-                <span className={cn(o.critique && !actif && "font-semibold")}>{o.libelle}</span>
+              <button key={o.id} type="button" role="tab" aria-selected={actif} onClick={() => setOnglet(o.id)} className={cn(classeOnglet(actif), o.critique && !actif && "text-error")}>
+                <span className={cn("material-symbols-outlined text-icon-md", actif ? "text-primary-container" : o.critique ? "text-error" : undefined)}>{o.icone}</span>
+                <span className={cn(o.critique && !actif && "font-semibold")}>{trad(o.libelle)}</span>
                 <PastilleOnglet actif={actif}>{o.total}</PastilleOnglet>
                 {o.pastille && (
-                  <span
-                    className={cn(
-                      "rounded px-1.5 py-0.5 text-tiny leading-none font-bold",
-                      o.pastille.ton === "critique" ? "bg-error text-on-error" : "bg-tertiary-fixed text-on-tertiary-fixed",
-                    )}
-                  >
-                    {o.pastille.libelle}
+                  <span className={cn("rounded px-1.5 py-0.5 text-tiny leading-none font-bold", o.pastille.ton === "critique" ? "bg-error text-on-error" : "bg-tertiary-fixed text-on-tertiary-fixed")}>
+                    {trad(o.pastille.libelle)}
                   </span>
                 )}
               </button>
@@ -110,64 +93,64 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
                   <Icon name="search" size="md" className="absolute top-2.5 left-2.5 text-outline" />
                   <input
                     className="w-full rounded bg-surface-container-low py-1.5 pr-3 pl-9 text-body-sm text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-hidden"
-                    placeholder="Rechercher un traitement, un sous-traitant..."
-                    aria-label="Rechercher un traitement"
+                    placeholder={trad("Rechercher un traitement, un sous-traitant...")}
+                    aria-label={trad("Rechercher un traitement")}
                     type="text"
                     value={filtres.recherche}
                     onChange={(e) => modifier({ recherche: e.target.value })}
                   />
                 </div>
-                <select className={CHAMP} aria-label="Finalité" value={filtres.finalite} onChange={(e) => modifier({ finalite: e.target.value as Filtres["finalite"] })}>
-                  <option value="toutes">Finalité&nbsp;: Toutes (RH, Banques, Scoring...)</option>
+                <select className={CHAMP} aria-label={trad("Finalité")} value={filtres.finalite} onChange={(e) => modifier({ finalite: e.target.value as Filtres["finalite"] })}>
+                  <option value="toutes">{trad("Finalité : Toutes (RH, Banques, Scoring...)")}</option>
                   {donnees.finalites.map((o) => (
                     <option key={o.valeur} value={o.valeur}>
-                      {o.libelle}
+                      {trad(o.libelle)}
                     </option>
                   ))}
                 </select>
-                <select className={CHAMP} aria-label="Base légale" value={filtres.base} onChange={(e) => modifier({ base: e.target.value as Filtres["base"] })}>
-                  <option value="toutes">Base légale&nbsp;: Toutes</option>
+                <select className={CHAMP} aria-label={trad("Base légale")} value={filtres.base} onChange={(e) => modifier({ base: e.target.value as Filtres["base"] })}>
+                  <option value="toutes">{trad("Base légale : Toutes")}</option>
                   {donnees.basesLegales.map((o) => (
                     <option key={o.valeur} value={o.valeur}>
-                      {o.libelle}
+                      {trad(o.libelle)}
                     </option>
                   ))}
                 </select>
-                <select className={CHAMP} aria-label="Statut AIPD" value={filtres.aipd} onChange={(e) => modifier({ aipd: e.target.value as Filtres["aipd"] })}>
-                  <option value="tous">Statut AIPD&nbsp;: Tous</option>
+                <select className={CHAMP} aria-label={trad("Statut AIPD")} value={filtres.aipd} onChange={(e) => modifier({ aipd: e.target.value as Filtres["aipd"] })}>
+                  <option value="tous">{trad("Statut AIPD : Tous")}</option>
                   {donnees.statutsAipd.map((o) => (
                     <option key={o.valeur} value={o.valeur}>
-                      {o.libelle}
+                      {trad(o.libelle)}
                     </option>
                   ))}
                 </select>
               </div>
               <div className="flex items-center gap-space-xs font-caption text-caption text-outline">
-                <span>{total} traitements répertoriés</span>
+                <span>{trad("{total} traitements répertoriés", { total })}</span>
                 <span>•</span>
-                <span className="font-medium text-secondary">Dernier scellement horodaté&nbsp;: {donnees.dernierScellement}</span>
+                <span className="font-medium text-secondary">{trad("Dernier scellement horodaté : {dernierScellement}", { dernierScellement: donnees.dernierScellement })}</span>
               </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
                   <tr className="bg-surface-container-low font-caption text-caption tracking-wider text-on-surface-variant uppercase">
-                    <th className={TH}>Réf &amp; Nom du Traitement</th>
-                    <th className={TH}>Finalité Principale</th>
-                    <th className={TH}>Base Légale</th>
-                    <th className={TH}>Catégories de Données</th>
-                    <th className={cn(TH, "text-center")}>Statut AIPD</th>
-                    <th className={TH}>Durée de Conservation</th>
-                    <th className={TH}>Mesures de Sécurité</th>
-                    <th className={cn(TH, "text-right")}>Prochaine Revue</th>
-                    <th className={cn(TH, "text-right")}>Action</th>
+                    <th className={TH}>{trad("Réf & Nom du Traitement")}</th>
+                    <th className={TH}>{trad("Finalité Principale")}</th>
+                    <th className={TH}>{trad("Base Légale")}</th>
+                    <th className={TH}>{trad("Catégories de Données")}</th>
+                    <th className={cn(TH, "text-center")}>{trad("Statut AIPD")}</th>
+                    <th className={TH}>{trad("Durée de Conservation")}</th>
+                    <th className={TH}>{trad("Mesures de Sécurité")}</th>
+                    <th className={cn(TH, "text-right")}>{trad("Prochaine Revue")}</th>
+                    <th className={cn(TH, "text-right")}>{trad("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-surface-container font-body-sm text-body-sm text-on-surface">
                   {traitements.length === 0 && (
                     <tr>
                       <td colSpan={9} className="px-space-md py-space-xl text-center text-on-surface-variant">
-                        Aucun traitement ne correspond aux filtres sélectionnés.
+                        {trad("Aucun traitement ne correspond aux filtres sélectionnés.")}
                       </td>
                     </tr>
                   )}
@@ -178,7 +161,7 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
                           <span className="font-label-sm text-label-sm font-semibold text-primary">
                             {t.id}&nbsp;: {t.nom}
                           </span>
-                          <span className="font-caption text-caption text-outline">Responsable&nbsp;: {t.responsable}</span>
+                          <span className="font-caption text-caption text-outline">{trad("Responsable : {responsable}", { responsable: t.responsable })}</span>
                         </div>
                       </td>
                       <td className="px-space-md py-3">
@@ -197,7 +180,7 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
                                 d.sensible ? "bg-error-container font-bold text-on-error-container" : "bg-surface-container text-on-surface-variant",
                               )}
                             >
-                              {d.libelle}
+                              {trad(d.libelle)}
                             </span>
                           ))}
                         </div>
@@ -205,7 +188,7 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
                       <td className="px-space-md py-3 text-center">
                         <span className={cn("inline-flex items-center gap-1 rounded px-2 py-0.5 font-caption text-caption font-semibold", AIPD[t.aipd.statut].classes)}>
                           <Icon name={AIPD[t.aipd.statut].icone} size="xs" />
-                          {t.aipd.libelle}
+                          {trad(t.aipd.libelle)}
                         </span>
                       </td>
                       <td className="px-space-md py-3 font-body-sm">
@@ -214,15 +197,13 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
                       <td className="px-space-md py-3 font-body-sm">
                         <span className="font-caption text-caption text-outline">{t.securite}</span>
                       </td>
-                      <td className={cn("px-space-md py-3 text-right font-caption text-caption font-semibold tabular", t.revueProche ? "text-tertiary" : "text-on-surface")}>
-                        {t.prochaineRevue}
-                      </td>
+                      <td className={cn("px-space-md py-3 text-right font-caption text-caption font-semibold tabular", t.revueProche ? "text-tertiary" : "text-on-surface")}>{t.prochaineRevue}</td>
                       <td className="px-space-md py-3 text-right">
                         <button
                           type="button"
-                          aria-label={`Actions sur ${t.id}`}
+                          aria-label={trad("Actions sur {id}", { id: t.id })}
                           className="rounded p-1 text-outline transition-colors hover:bg-surface-container hover:text-primary"
-                          onClick={() => toast({ title: `${t.id} — ${t.nom}`, description: "Actions : modifier la fiche, lancer une AIPD, exporter.", tone: "info" })}
+                          onClick={() => toast({ title: `${t.id} · ${t.nom}`, description: "Actions : modifier la fiche, lancer une AIPD, exporter.", tone: "info" })}
                         >
                           <Icon name="more_vert" size="md" />
                         </button>
@@ -234,11 +215,11 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
             </div>
             <div className="flex items-center justify-between bg-surface-container-low p-space-md font-caption text-caption text-on-surface-variant">
               <div>
-                Affichage {traitements.length ? 1 : 0} à {traitements.length} sur {total} traitements actifs
+                {trad("Affichage")} {traitements.length ? 1 : 0} {trad("à {length} sur {total} traitements actifs", { length: traitements.length, total })}
               </div>
               <div className="flex items-center gap-space-xs">
                 <button type="button" className="rounded bg-surface-container px-2 py-1 text-on-surface disabled:opacity-50" disabled>
-                  Précédent
+                  {trad("Précédent")}
                 </button>
                 <span className="rounded bg-primary-container px-2 py-1 font-semibold text-on-primary">1</span>
                 {Array.from({ length: donnees.pagesRegistre - 1 }, (_, i) => i + 2).map((p) => (
@@ -256,7 +237,7 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
                   className="rounded bg-surface-container px-2 py-1 text-on-surface"
                   onClick={() => toast({ title: `Page 2 de ${donnees.pagesRegistre}`, description: "Chargement des traitements suivants.", tone: "info" })}
                 >
-                  Suivant
+                  {trad("Suivant")}
                 </button>
               </div>
             </div>
@@ -273,12 +254,12 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
               <div className="flex items-center justify-between pb-space-sm">
                 <div className="flex items-center gap-2">
                   <Icon name="manage_accounts" size="xl" className="text-secondary" />
-                  <h2 className="font-headline-sm text-headline-sm text-primary">Exercice des Droits &amp; Forclusion (30j)</h2>
+                  <h2 className="font-headline-sm text-headline-sm text-primary">{trad("Exercice des Droits & Forclusion (30j)")}</h2>
                 </div>
-                <span className="rounded bg-surface-container px-2 py-0.5 font-caption text-caption font-bold text-on-surface">{demandesTotal} en cours</span>
+                <span className="rounded bg-surface-container px-2 py-0.5 font-caption text-caption font-bold text-on-surface">{trad("{demandesTotal} en cours", { demandesTotal })}</span>
               </div>
               <p className="mt-1 mb-space-md font-body-sm text-body-sm text-on-surface-variant">
-                Suivi des requêtes clients &amp; tiers avec calendrier légal strict de 30 jours (Art. 12 RGPD &amp; Loi CDP).
+                {trad("Suivi des requêtes clients & tiers avec calendrier légal strict de 30 jours (Art. 12 RGPD & Loi CDP).")}
               </p>
               <div className="space-y-space-sm">
                 {donnees.demandes.map((d) => {
@@ -288,25 +269,23 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
                       <div className={cn("absolute top-0 bottom-0 left-0 w-1.5", t.barre)} />
                       <div className="flex items-center justify-between">
                         <span className="font-label-sm text-label-sm font-semibold text-primary">
-                          {d.id} — {d.objet}
+                          {d.id} · {d.objet}
                         </span>
                         <span className={cn("rounded px-2 py-0.5 font-caption text-caption", t.pastille)}>{d.echeance}</span>
                       </div>
                       <div className="flex items-center justify-between font-caption text-caption text-on-surface-variant">
-                        <span>Demandeur&nbsp;: {d.demandeur}</span>
-                        <span className="tabular">
-                          {d.joursEcoules}j écoulés / {d.joursMax}j max
-                        </span>
+                        <span>{trad("Demandeur : {demandeur}", { demandeur: d.demandeur })}</span>
+                        <span className="tabular">{trad("{joursEcoules}j écoulés / {joursMax}j max", { joursEcoules: d.joursEcoules, joursMax: d.joursMax })}</span>
                       </div>
                       <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-container">
                         <div className={cn("h-full rounded-full", PROGRESSION[d.ton])} style={{ width: `${Math.round((d.joursEcoules / d.joursMax) * 100)}%` }} />
                       </div>
                       <div className="flex items-center justify-between pt-1">
-                        <span className="font-caption text-mini text-outline">Statut&nbsp;: {d.statut}</span>
+                        <span className="font-caption text-mini text-outline">{trad("Statut : {statut}", { statut: d.statut })}</span>
                         <button
                           type="button"
                           className={cn("rounded bg-surface-container-lowest px-2 py-1 font-label-sm text-caption shadow-xs hover:bg-surface-container", t.bouton)}
-                          onClick={() => toast({ title: `${d.action} — ${d.id}`, description: `${d.objet} : ${d.statut}.`, tone: d.ton === "urgent" ? "success" : "info" })}
+                          onClick={() => toast({ title: `${d.action} · ${d.id}`, description: `${d.objet} : ${d.statut}.`, tone: d.ton === "urgent" ? "success" : "info" })}
                         >
                           {d.action}
                         </button>
@@ -318,10 +297,10 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
             </div>
             <div className="mt-space-md flex items-center justify-between pt-space-md font-caption text-caption text-outline">
               <span>
-                Taux de respect du délai légal de 30 jours&nbsp;: <strong className="tabular">{donnees.tauxRespectDelai}</strong>
+                {trad("Taux de respect du délai légal de 30 jours :")} <strong className="tabular">{donnees.tauxRespectDelai}</strong>
               </span>
               <button type="button" className="font-semibold text-primary hover:underline" onClick={ouvrirDroits}>
-                Voir l&apos;ensemble des {demandesTotal} requêtes →
+                {trad("Voir l'ensemble des {demandesTotal} requêtes →", { demandesTotal })}
               </button>
             </div>
           </div>
@@ -334,16 +313,17 @@ export function EspaceViePrivee({ donnees, incident }: { donnees: ViePrivee; inc
 
 /** Liste des onglets secondaires (AIPD, droits, violations, sous-traitants). */
 function ListeOnglet({ onglet, elements, total }: { onglet: string; elements: ElementOnglet[]; total: number }) {
+  const trad = useT();
   return (
     <>
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
             <tr className="bg-surface-container-low font-caption text-caption tracking-wider text-on-surface-variant uppercase">
-              <th className={TH}>Référence</th>
+              <th className={TH}>{trad("Référence")}</th>
               <th className={TH}>{onglet}</th>
-              <th className={cn(TH, "text-center")}>Statut</th>
-              <th className={cn(TH, "text-right")}>Échéance</th>
+              <th className={cn(TH, "text-center")}>{trad("Statut")}</th>
+              <th className={cn(TH, "text-right")}>{trad("Échéance")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-container font-body-sm text-body-sm text-on-surface">
@@ -352,7 +332,7 @@ function ListeOnglet({ onglet, elements, total }: { onglet: string; elements: El
                 <td className="px-space-md py-3 font-label-sm text-label-sm font-semibold text-primary tabular">{e.reference}</td>
                 <td className="px-space-md py-3">
                   <div className="flex flex-col">
-                    <span className="font-semibold text-on-surface">{e.titre}</span>
+                    <span className="font-semibold text-on-surface">{trad(e.titre)}</span>
                     <span className="font-caption text-caption text-outline">{e.detail}</span>
                   </div>
                 </td>
@@ -365,9 +345,7 @@ function ListeOnglet({ onglet, elements, total }: { onglet: string; elements: El
           </tbody>
         </table>
       </div>
-      <div className="bg-surface-container-low p-space-md font-caption text-caption text-on-surface-variant">
-        Affichage 1 à {elements.length} sur {total}
-      </div>
+      <div className="bg-surface-container-low p-space-md font-caption text-caption text-on-surface-variant">{trad("Affichage 1 à {length} sur {total}", { length: elements.length, total })}</div>
     </>
   );
 }
