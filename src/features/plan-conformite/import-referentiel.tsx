@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { type ChangeEvent, type ReactNode, useState, useTransition } from "react";
-import { Button, ChoiceCard, Field, Icon, Input, WizardModal, type WizardStep } from "@/components/ui";
+import { type ReactNode, useState, useTransition } from "react";
+import { Button, ChoiceCard, Field, Icon, Input, WizardModal, type WizardStep, ChampFichier } from "@/components/ui";
 import { ConfirmationMfa, demandeMfa } from "@/features/commun/confirmation-mfa";
 import type { ReferentielPlan } from "@/lib/api/plan-conformite-reel";
 import { cn } from "@/lib/cn";
@@ -81,8 +81,6 @@ function structure(lignes: LigneCsv[]) {
   return { chapitres, exigences: exigences.map((x) => x.code) };
 }
 
-const taille = (o: number) => (o < 1024 ? `${o} o` : o < 1024 * 1024 ? `${Math.round(o / 1024)} Ko` : `${(o / 1024 / 1024).toFixed(1)} Mo`);
-
 function telecharger(nom: string, contenu: string) {
   const url = URL.createObjectURL(new Blob([`﻿${contenu}`], { type: "text/csv;charset=utf-8" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: nom });
@@ -120,8 +118,7 @@ export function ImporterReferentiel({ declencheur, referentiels, onEvaluer }: { 
     { icone: "remove_circle", ton: "text-danger", libelle: "Exigences retirées", n: existant.codes.filter((c) => !exigences.includes(c)).length },
   ];
 
-  const choisirFichier = async (e: ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
+  const choisirFichier = async (f: File | undefined) => {
     setSimulation(null);
     if (!f) return setApercu(null);
     if (f.size > TAILLE_MAX) return setApercu({ nom: f.name, taille: f.size, separateur: "", lignes: [], erreur: "Le fichier dépasse 5 Mo." });
@@ -179,33 +176,15 @@ export function ImporterReferentiel({ declencheur, referentiels, onEvaluer }: { 
             </div>
           ) : (
             <>
-              <label
-                className={cn(
-                  "flex cursor-pointer items-center gap-space-md rounded-xl border-[1.5px] border-dashed p-space-lg transition-colors hover:bg-canvas",
-                  apercu?.erreur ? "border-danger-line bg-danger-tint/40" : apercu ? "border-success-line bg-success-tint/30" : "border-outline-variant",
+              <div className="flex flex-col gap-space-sm">
+                <ChampFichier name="fichier" accept=".csv" required aide={t("5 Mo au plus")} onFichiers={([f]) => choisirFichier(f)} />
+                {apercu && (
+                  <p role={apercu.erreur ? "alert" : "status"} className={cn("flex items-center gap-1.5 text-body-sm", apercu.erreur ? "text-danger" : "text-success")}>
+                    <Icon name={apercu.erreur ? "error" : "check_circle"} size="sm" />
+                    {apercu.erreur ? t(apercu.erreur) : t("Format reconnu · {n} lignes · séparateur « ; »", { n: apercu.lignes.length })}
+                  </p>
                 )}
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-forest-tint text-primary-container">
-                  <Icon name={apercu ? "description" : "upload_file"} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-compact font-semibold text-ink">{apercu ? apercu.nom : t("Choisir un fichier CSV")}</span>
-                  <span className="block text-body-sm text-ink-muted tabular">
-                    {apercu
-                      ? apercu.erreur
-                        ? t(apercu.erreur)
-                        : t("{taille} · {n} lignes · séparateur « ; »", { taille: taille(apercu.taille), n: apercu.lignes.length })
-                      : t("Cliquez pour choisir le fichier. CSV, 5 Mo au plus.")}
-                  </span>
-                </span>
-                {apercu && !apercu.erreur && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-success-tint px-2 py-0.5 text-mini font-semibold text-success">
-                    <Icon name="check" size="xs" />
-                    {t("Format reconnu")}
-                  </span>
-                )}
-                <input type="file" name="fichier" accept=".csv,text/csv" required onChange={choisirFichier} className="sr-only" />
-              </label>
+              </div>
               <div>
                 <div className="mb-space-sm flex items-center justify-between">
                   <span className={LBL}>{t(apercu?.lignes.length ? "Aperçu des premières lignes" : "Format attendu")}</span>

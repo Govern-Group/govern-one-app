@@ -17,7 +17,7 @@ export default function Page() {
         {(d) =>
           d.reel ? (
             <div className="flex flex-col gap-space-md">
-              <RapportsApi donnees={{ ...d.reel, rapports: d.reel.rapports.filter((r) => STATUTS_A_SIGNER.has(r.statut)) }} />
+              <RapportsApi donnees={{ ...d.reel, rapports: d.reel.rapports.filter((r) => STATUTS_A_SIGNER.has(r.statut)) }} titre="À valider et signer" filtres={["tous", "validation", "a-figer"]} />
             </div>
           ) : (
             <RapportsASigner rapports={d.demo.aSigner} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { Icon, useToast } from "@/components/ui";
+import { Icon, useToast, ChampFichier } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { EtatSection, PieceJustificative, QuestionnaireTiers } from "@/types/externe";
 import { useT } from "@/i18n/client";
@@ -108,8 +108,6 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
   const [cases, setCases] = useState(() => Object.fromEntries(q.q24.reponses.map((r) => [r.id, r.coche])));
   const [enregistrement, setEnregistrement] = useState(q.dernierEnregistrement);
   const zoneTexte = useRef<HTMLTextAreaElement>(null);
-  const fichierCertif = useRef<HTMLInputElement>(null);
-  const fichierRapport = useRef<HTMLInputElement>(null);
 
   /** Toute saisie déclenche la sauvegarde automatique. */
   const saisir =
@@ -251,21 +249,6 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                 })}
               </div>
               <div className="mt-space-xs flex flex-col gap-space-md rounded bg-surface-container-lowest p-space-lg">
-                <input
-                  ref={fichierCertif}
-                  type="file"
-                  accept=".pdf"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f)
-                      saisir(setPiece)({
-                        nom: f.name,
-                        meta: `${(f.size / 1024 / 1024).toFixed(1).replace(".", ",")} Mo • Déposé le ${new Date().toLocaleDateString("fr-FR")} à ${heure()}`,
-                      });
-                    e.target.value = "";
-                  }}
-                />
                 {piece ? (
                   <>
                     <div className="flex items-center justify-between">
@@ -309,25 +292,20 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                     </div>
                   </>
                 ) : (
-                  <div className="flex flex-col items-center justify-between gap-space-md rounded bg-surface-container-low p-space-lg sm:flex-row">
-                    <div className="flex items-center gap-space-md">
-                      <div className="flex h-10 w-10 items-center justify-center rounded bg-surface-container-high text-on-surface-variant">
-                        <Icon name="upload_file" size="xl" />
-                      </div>
-                      <div>
-                        <span className="block text-label-md font-semibold text-on-surface">{tr("Certificat ou rapport d'audit en vigueur")}</span>
-                        <span className="text-caption text-on-surface-variant">{tr("Fichier PDF émis par l'organisme certificateur (Max 25 Mo)")}</span>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => fichierCertif.current?.click()}
-                      className="flex items-center gap-2 rounded bg-surface-container-lowest px-space-lg py-2 text-label-md font-semibold whitespace-nowrap text-on-surface shadow-xs transition-colors hover:bg-surface"
-                    >
-                      <Icon name="add_circle" />
-                      {tr("Déposer un fichier")}
-                    </button>
-                  </div>
+                  <ChampFichier
+                    compact
+                    immediat
+                    accept=".pdf"
+                    titre={tr("Certificat ou rapport d'audit en vigueur")}
+                    aide={tr("Émis par l'organisme certificateur · 25 Mo au plus")}
+                    onFichiers={([f]) => {
+                      if (f)
+                        saisir(setPiece)({
+                          nom: f.name,
+                          meta: `${(f.size / 1024 / 1024).toFixed(1).replace(".", ",")} Mo • Déposé le ${new Date().toLocaleDateString("fr-FR")} à ${heure()}`,
+                        });
+                    }}
+                  />
                 )}
                 <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2">
                   <div>
@@ -447,39 +425,38 @@ export function QuestionnaireTiersInteractif({ q, entete, colonne }: Props) {
                         </div>
                       ))}
                     </div>
-                    <div className="flex flex-col items-center justify-between gap-space-md rounded bg-surface-container-low p-space-lg sm:flex-row">
-                      <div className="flex items-center gap-space-md">
-                        <div className={cn("flex h-10 w-10 items-center justify-center rounded", rapport ? "bg-tertiary-fixed text-tertiary" : "bg-surface-container-high text-on-surface-variant")}>
-                          <Icon name={rapport ? "description" : "upload_file"} size="xl" />
-                        </div>
-                        <div>
+                    {rapport ? (
+                      <div className="flex items-center gap-space-md rounded-xl border border-line bg-surface-container-lowest px-space-md py-space-sm">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-forest-tint text-primary-container">
+                          <Icon name="picture_as_pdf" size="md" />
+                        </span>
+                        <span className="min-w-0 flex-1">
                           <span className="block text-label-md font-semibold text-on-surface">{tr(q.q23.rapport.titre)}</span>
-                          <span className="text-caption text-on-surface-variant">{rapport ?? q.q23.rapport.texte}</span>
-                        </div>
+                          <span className="block truncate text-caption text-on-surface-variant">{rapport}</span>
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={tr("Retirer le rapport")}
+                          onClick={() => saisir(setRapport)(null)}
+                          className="flex h-8 w-8 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-danger-tint hover:text-danger"
+                        >
+                          <Icon name="close" size="sm" />
+                        </button>
                       </div>
-                      <input
-                        ref={fichierRapport}
-                        type="file"
+                    ) : (
+                      <ChampFichier
+                        compact
+                        immediat
                         accept=".pdf"
-                        className="hidden"
-                        onChange={(e) => {
-                          const f = e.target.files?.[0];
-                          if (f) {
-                            saisir(setRapport)(`${f.name} • déposé à ${heure()}`);
-                            toast({ title: "Rapport de test déposé", description: f.name });
-                          }
-                          e.target.value = "";
+                        titre={tr(q.q23.rapport.titre)}
+                        aide={tr(q.q23.rapport.texte)}
+                        onFichiers={([f]) => {
+                          if (!f) return;
+                          saisir(setRapport)(`${f.name} • déposé à ${heure()}`);
+                          toast({ title: "Rapport de test déposé", description: f.name });
                         }}
                       />
-                      <button
-                        type="button"
-                        onClick={() => fichierRapport.current?.click()}
-                        className="flex items-center gap-2 rounded bg-surface-container-lowest px-space-lg py-2 text-label-md font-semibold whitespace-nowrap text-on-surface shadow-xs transition-colors hover:bg-surface"
-                      >
-                        <Icon name={rapport ? "sync" : "add_circle"} />
-                        {rapport ? tr("Remplacer le fichier") : tr("Déposer un fichier")}
-                      </button>
-                    </div>
+                    )}
                   </>
                 )}
               </div>

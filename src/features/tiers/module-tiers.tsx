@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
 import { getT } from "@/i18n/serveur";
-import {
-  BOUTON_BANDEAU,
-  CadreSuivi,
-  type OngletSuivi,
-} from "@/features/commun/cadre-suivi";
-import { Action, RangeeIndicateurs } from "@/features/commun/elements-suivi";
+import { BOUTON_BANDEAU, CadreSuivi, type OngletSuivi } from "@/features/commun/cadre-suivi";
+import { Action } from "@/features/commun/elements-suivi";
+import { Tuile } from "./elements-tiers";
 import { getOngletsTiers, getRegistreTiers } from "@/lib/api/tiers";
 import type { KpisTiers, OngletsTiers, RegistreTiers } from "@/types/tiers";
 import { LancerReevaluation } from "./lancer-reevaluation";
@@ -21,20 +18,9 @@ export const ONGLETS_TIERS = {
 export type DonneesTiers = { registre: RegistreTiers; onglets: OngletsTiers };
 
 /** Module Tiers (données de démonstration : l’API ne sert pas encore ce module). */
-export async function ModuleTiers({
-  actif,
-  children,
-}: {
-  actif: string;
-  children: (d: DonneesTiers) => ReactNode;
-}) {
-  const [registre, onglets] = await Promise.all([
-    getRegistreTiers(),
-    getOngletsTiers(),
-  ]);
-  const destinataire =
-    registre.tiers.find((t) => t.id === registre.tiersSelectionne) ??
-    registre.tiers[0];
+export async function ModuleTiers({ actif, children }: { actif: string; children: (d: DonneesTiers) => ReactNode }) {
+  const [registre, onglets] = await Promise.all([getRegistreTiers(), getOngletsTiers()]);
+  const destinataire = registre.tiers.find((t) => t.id === registre.tiersSelectionne) ?? registre.tiers[0];
   const liste: OngletSuivi[] = [
     {
       href: ONGLETS_TIERS.registre,
@@ -104,12 +90,7 @@ export async function ModuleTiers({
           >
             Exporter
           </Action>
-          {destinataire && (
-            <LancerReevaluation
-              destinataire={destinataire}
-              className={BOUTON_BANDEAU.secondaire}
-            />
-          )}
+          {destinataire && <LancerReevaluation destinataire={destinataire} className={BOUTON_BANDEAU.secondaire} />}
           <Action
             bandeau
             variante="principal"
@@ -199,40 +180,15 @@ export async function ModuleTiers({
   );
 }
 
+/** Quatre tuiles d’indicateurs au-dessus du registre. */
 export async function IndicateursTiers({ kpis }: { kpis: KpisTiers }) {
   const t = await getT();
   return (
-    <RangeeIndicateurs
-      anneau={{
-        pct: Math.round(
-          ((kpis.actifs - kpis.revuesEchues) / Math.max(1, kpis.actifs)) * 100,
-        ),
-        titre: "Revues à jour",
-        detail: t("{n} tiers sur {total}", {
-          n: kpis.actifs - kpis.revuesEchues,
-          total: kpis.actifs,
-        }),
-      }}
-      indicateurs={[
-        {
-          icone: "star",
-          valeur: kpis.psee,
-          libelle: "Prestataires essentiels (PSEE)",
-          ton: "info",
-        },
-        {
-          icone: "warning",
-          valeur: kpis.risqueEleve,
-          libelle: "Risque élevé ou critique",
-          ton: "warning",
-        },
-        {
-          icone: "event_busy",
-          valeur: kpis.revuesEchues,
-          libelle: "Revues échues à relancer",
-          ton: "danger",
-        },
-      ]}
-    />
+    <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 xl:grid-cols-4">
+      <Tuile icone="domain" valeur={kpis.actifs} libelle={t("Tiers actifs")} detail={t("{n} PSEE", { n: kpis.psee })} teinte="success" />
+      <Tuile icone="warning" valeur={kpis.risqueEleve} libelle={t("Risque élevé ou critique")} detail={t("{n} sous plan", { n: kpis.sousPlanAttenuation })} teinte="danger" />
+      <Tuile icone="assignment" valeur={kpis.dueDiligencesEnCours} libelle={t("Due diligences en cours")} detail={t("délai moyen {n} j", { n: kpis.delaiMoyenJours })} teinte="info" />
+      <Tuile icone="event_busy" valeur={kpis.revuesEchues} libelle={t("Revues échues")} detail={t("à relancer")} teinte="warning" />
+    </div>
   );
 }

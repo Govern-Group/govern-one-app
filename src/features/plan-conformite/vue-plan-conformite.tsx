@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, type ReactNode, startTransition, useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Icon, Modal, useToast } from "@/components/ui";
+import { Button, Icon, Modal, useToast, ChampFichier } from "@/components/ui";
 import { ConfirmationMfa, demandeMfa } from "@/features/commun/confirmation-mfa";
 import { type ChampOp, Op } from "@/features/commun/operation-champs";
 import type { EtatOperation } from "@/features/risques/operation";
@@ -21,13 +21,85 @@ const cleEtat = (entite: string, referentiel: string) => `${entite}|${referentie
 const CARTE = "min-w-0 rounded-xl bg-surface-container-lowest shadow-xs";
 const LBL = "text-mini font-semibold tracking-wide text-outline uppercase";
 
-type DefStatut = { cle: StatutExigence; libelle: string; pluriel: string; icone: string; couleur: string; trait: string; barre: string; pastille: string; bord: string; regle: string; regleTon: string };
+type DefStatut = {
+  cle: StatutExigence;
+  libelle: string;
+  pluriel: string;
+  icone: string;
+  couleur: string;
+  trait: string;
+  barre: string;
+  pastille: string;
+  bord: string;
+  regle: string;
+  regleTon: string;
+};
 const DEFS: DefStatut[] = [
-  { cle: "compliant", libelle: "Conforme", pluriel: "Conformes", icone: "check_circle", couleur: "text-success", trait: "stroke-success", barre: "bg-success", pastille: "bg-success-tint text-success", bord: "border-success", regle: "« Conforme » exige une preuve valide ou un contrôle efficace.", regleTon: "bg-success-tint text-success" },
-  { cle: "partially", libelle: "Partiellement", pluriel: "Partielles", icone: "contrast", couleur: "text-warning", trait: "stroke-warning", barre: "bg-warning", pastille: "bg-warning-tint text-warning", bord: "border-warning", regle: "Précisez ce qui manque dans la justification.", regleTon: "bg-warning-tint text-warning" },
-  { cle: "non-compliant", libelle: "Non conforme", pluriel: "Non conformes", icone: "cancel", couleur: "text-danger", trait: "stroke-danger", barre: "bg-danger", pastille: "bg-danger-tint text-danger", bord: "border-danger", regle: "Décrivez l’écart constaté dans la justification.", regleTon: "bg-danger-tint text-danger" },
-  { cle: "not-applicable", libelle: "Non applicable", pluriel: "Non applicables", icone: "block", couleur: "text-outline", trait: "stroke-outline", barre: "bg-outline", pastille: "bg-surface-container text-on-surface-variant", bord: "border-outline", regle: "La non-applicabilité sera soumise à approbation avant d’être retenue.", regleTon: "bg-surface-container text-on-surface-variant" },
-  { cle: "not-assessed", libelle: "Non évaluée", pluriel: "Non évaluées", icone: "radio_button_unchecked", couleur: "text-outline-variant", trait: "stroke-line", barre: "bg-line", pastille: "bg-surface-container text-ink-muted", bord: "border-line", regle: "Choisissez un statut : la justification est obligatoire.", regleTon: "bg-canvas text-ink-muted" },
+  {
+    cle: "compliant",
+    libelle: "Conforme",
+    pluriel: "Conformes",
+    icone: "check_circle",
+    couleur: "text-success",
+    trait: "stroke-success",
+    barre: "bg-success",
+    pastille: "bg-success-tint text-success",
+    bord: "border-success",
+    regle: "« Conforme » exige une preuve valide ou un contrôle efficace.",
+    regleTon: "bg-success-tint text-success",
+  },
+  {
+    cle: "partially",
+    libelle: "Partiellement",
+    pluriel: "Partielles",
+    icone: "contrast",
+    couleur: "text-warning",
+    trait: "stroke-warning",
+    barre: "bg-warning",
+    pastille: "bg-warning-tint text-warning",
+    bord: "border-warning",
+    regle: "Précisez ce qui manque dans la justification.",
+    regleTon: "bg-warning-tint text-warning",
+  },
+  {
+    cle: "non-compliant",
+    libelle: "Non conforme",
+    pluriel: "Non conformes",
+    icone: "cancel",
+    couleur: "text-danger",
+    trait: "stroke-danger",
+    barre: "bg-danger",
+    pastille: "bg-danger-tint text-danger",
+    bord: "border-danger",
+    regle: "Décrivez l’écart constaté dans la justification.",
+    regleTon: "bg-danger-tint text-danger",
+  },
+  {
+    cle: "not-applicable",
+    libelle: "Non applicable",
+    pluriel: "Non applicables",
+    icone: "block",
+    couleur: "text-outline",
+    trait: "stroke-outline",
+    barre: "bg-outline",
+    pastille: "bg-surface-container text-on-surface-variant",
+    bord: "border-outline",
+    regle: "La non-applicabilité sera soumise à approbation avant d’être retenue.",
+    regleTon: "bg-surface-container text-on-surface-variant",
+  },
+  {
+    cle: "not-assessed",
+    libelle: "Non évaluée",
+    pluriel: "Non évaluées",
+    icone: "radio_button_unchecked",
+    couleur: "text-outline-variant",
+    trait: "stroke-line",
+    barre: "bg-line",
+    pastille: "bg-surface-container text-ink-muted",
+    bord: "border-line",
+    regle: "Choisissez un statut : la justification est obligatoire.",
+    regleTon: "bg-canvas text-ink-muted",
+  },
 ];
 const DEF = Object.fromEntries(DEFS.map((d) => [d.cle, d])) as Record<StatutExigence, DefStatut>;
 const NON_EVALUEE: EtatExigence = { statut: "not-assessed", date: "", perimee: false, derogation: false, evaluationId: "", naEnAttente: false };
@@ -137,7 +209,10 @@ function MenuEntites({ entites, choisie, onChoisir, taux }: { entites: EntitePla
         aria-haspopup="listbox"
         aria-expanded={ouvert}
         onClick={() => setOuvert(!ouvert)}
-        className={cn("flex h-9 items-center gap-space-sm rounded-lg border bg-surface-container-lowest pr-2.5 pl-space-md text-compact transition-shadow", ouvert ? "border-forest-secondary ring-3 ring-forest-secondary/15" : "border-line hover:border-outline-variant")}
+        className={cn(
+          "flex h-9 items-center gap-space-sm rounded-lg border bg-surface-container-lowest pr-2.5 pl-space-md text-compact transition-shadow",
+          ouvert ? "border-forest-secondary ring-3 ring-forest-secondary/15" : "border-line hover:border-outline-variant",
+        )}
       >
         <Icon name="domain" size="md" className="text-forest-secondary" />
         <span className="text-ink-muted">{t("Entité évaluée :")}</span>
@@ -149,7 +224,14 @@ function MenuEntites({ entites, choisie, onChoisir, taux }: { entites: EntitePla
           {entites.length > 6 && (
             <label className="mb-1 flex h-8 items-center gap-space-sm rounded-lg bg-canvas px-space-sm text-body-sm">
               <Icon name="search" size="sm" className="text-outline" />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Rechercher une entité…")} aria-label={t("Rechercher une entité")} className="w-full bg-transparent outline-none" />
+              <input
+                autoFocus
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={t("Rechercher une entité…")}
+                aria-label={t("Rechercher une entité")}
+                className="w-full bg-transparent outline-none"
+              />
             </label>
           )}
           {groupes.map((g) => (
@@ -244,7 +326,11 @@ function Synthese({ b, entite, aDecider, onEvaluer, onNa, onDerogations }: { b: 
       <div className="flex flex-col gap-space-sm border-t border-surface-container bg-canvas px-space-lg py-space-md lg:border-t-0 lg:border-l">
         <p className={LBL}>{t("Prochaines étapes")}</p>
         {aEvaluer > 0 ? (
-          <button type="button" onClick={onEvaluer} className="flex flex-1 items-center gap-space-md rounded-xl bg-primary-container px-space-md py-space-md text-left text-on-primary transition-opacity hover:opacity-95">
+          <button
+            type="button"
+            onClick={onEvaluer}
+            className="flex flex-1 items-center gap-space-md rounded-xl bg-primary-container px-space-md py-space-md text-left text-on-primary transition-opacity hover:opacity-95"
+          >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-on-primary/10">
               <Icon name="rule" size="md" />
             </span>
@@ -264,7 +350,13 @@ function Synthese({ b, entite, aDecider, onEvaluer, onNa, onDerogations }: { b: 
           </p>
         )}
         {etapes.map((e) => (
-          <button key={e.libelle} type="button" disabled={!e.n} onClick={e.agir} className="flex items-center gap-space-md rounded-xl border border-surface-container bg-surface-container-lowest px-space-md py-space-sm text-left enabled:hover:border-line">
+          <button
+            key={e.libelle}
+            type="button"
+            disabled={!e.n}
+            onClick={e.agir}
+            className="flex items-center gap-space-md rounded-xl border border-surface-container bg-surface-container-lowest px-space-md py-space-sm text-left enabled:hover:border-line"
+          >
             <Icon name={e.icone} size="md" className={e.n ? "text-warning" : "text-outline"} />
             <span className="flex-1 text-body-sm text-on-surface-variant">{e.libelle}</span>
             <span className={cn("text-compact font-semibold tabular", e.n ? "text-ink" : "text-outline")}>{e.n}</span>
@@ -279,7 +371,17 @@ function Synthese({ b, entite, aDecider, onEvaluer, onNa, onDerogations }: { b: 
 /* Référentiels                                                        */
 /* ------------------------------------------------------------------ */
 
-function CartesReferentiels({ referentiels, choisi, onChoisir, bilanDe }: { referentiels: ReferentielPlan[]; choisi: string; onChoisir: (cle: string) => void; bilanDe: (r: ReferentielPlan) => Bilan }) {
+function CartesReferentiels({
+  referentiels,
+  choisi,
+  onChoisir,
+  bilanDe,
+}: {
+  referentiels: ReferentielPlan[];
+  choisi: string;
+  onChoisir: (cle: string) => void;
+  bilanDe: (r: ReferentielPlan) => Bilan;
+}) {
   const t = useT();
   return (
     <section aria-label={t("Référentiels")} className="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
@@ -293,7 +395,11 @@ function CartesReferentiels({ referentiels, choisi, onChoisir, bilanDe }: { refe
             type="button"
             aria-pressed={actif}
             onClick={() => onChoisir(r.cle)}
-            className={cn(CARTE, "relative flex flex-col gap-space-md border-[1.5px] px-space-lg py-space-md text-left transition-colors", actif ? "border-forest-secondary" : "border-transparent hover:border-line")}
+            className={cn(
+              CARTE,
+              "relative flex flex-col gap-space-md border-[1.5px] px-space-lg py-space-md text-left transition-colors",
+              actif ? "border-forest-secondary" : "border-transparent hover:border-line",
+            )}
           >
             <span className="flex flex-wrap items-center gap-1.5">
               <Pastille className="bg-forest-tint font-mono text-primary-container">{r.cle}</Pastille>
@@ -312,7 +418,9 @@ function CartesReferentiels({ referentiels, choisi, onChoisir, bilanDe }: { refe
               </span>
               <BarreStatuts comptes={{ ...b.comptes, "not-assessed": 0 }} total={evaluees} className="h-1.5 bg-surface-container" />
             </span>
-            {actif && <span aria-hidden className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-r-[1.5px] border-b-[1.5px] border-forest-secondary bg-surface-container-lowest" />}
+            {actif && (
+              <span aria-hidden className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-r-[1.5px] border-b-[1.5px] border-forest-secondary bg-surface-container-lowest" />
+            )}
           </button>
         );
       })}
@@ -323,7 +431,11 @@ function CartesReferentiels({ referentiels, choisi, onChoisir, bilanDe }: { refe
           document.getElementById("exigences")?.scrollIntoView({ behavior: "smooth" });
         }}
         declencheur={(ouvrir) => (
-          <button type="button" onClick={ouvrir} className="flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-outline-variant p-space-lg text-center text-on-surface-variant transition-colors hover:bg-surface-container-lowest">
+          <button
+            type="button"
+            onClick={ouvrir}
+            className="flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-outline-variant p-space-lg text-center text-on-surface-variant transition-colors hover:bg-surface-container-lowest"
+          >
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-forest-tint text-primary-container">
               <Icon name="add" />
             </span>
@@ -384,7 +496,14 @@ function Exigences({
         </div>
         <label className="flex h-9 w-full items-center gap-space-sm rounded-lg border border-line bg-canvas px-space-md text-compact sm:w-72">
           <Icon name="search" size="md" className="text-outline" />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Code ou intitulé…")} aria-label={t("Rechercher une exigence")} className="w-full bg-transparent outline-none" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("Code ou intitulé…")}
+            aria-label={t("Rechercher une exigence")}
+            className="w-full bg-transparent outline-none"
+          />
         </label>
       </div>
       <div role="group" aria-label={t("Filtrer les exigences")} className="flex flex-wrap gap-space-sm border-b border-surface-container px-space-xl py-space-md">
@@ -441,7 +560,10 @@ function Exigences({
                             type="button"
                             aria-pressed={actif}
                             onClick={() => setChoisie(x.code)}
-                            className={cn("grid w-full grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-space-sm rounded-xl border px-space-md py-2.5 text-left transition-colors", actif ? "border-secondary-fixed-dim bg-forest-tint/60" : "border-transparent hover:bg-canvas")}
+                            className={cn(
+                              "grid w-full grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-space-sm rounded-xl border px-space-md py-2.5 text-left transition-colors",
+                              actif ? "border-secondary-fixed-dim bg-forest-tint/60" : "border-transparent hover:bg-canvas",
+                            )}
                           >
                             <span className="truncate font-mono text-body-sm font-semibold text-forest-secondary">{x.code}</span>
                             <span className="text-compact font-semibold text-ink">{x.titre || x.code}</span>
@@ -498,7 +620,24 @@ const ETAT_OBJET: Record<string, { libelle: string; ton: string; bon: boolean }>
 const NATURE: Record<string, string> = { manual: "Manuel", automated: "Automatisé", "semi-automated": "Semi-automatisé", "it-dependent": "Dépendant de l’informatique" };
 
 type GenreSelection = "preuve" | "controle";
-const TEXTES_SELECTION: Record<GenreSelection, { bouton: string; titre: string; recherche: string; tous: string; choisis: string; bon: string; vide: string; aucun: string; un: string; plusieurs: string; valider: string; validerUn: string; icone: string }> = {
+const TEXTES_SELECTION: Record<
+  GenreSelection,
+  {
+    bouton: string;
+    titre: string;
+    recherche: string;
+    tous: string;
+    choisis: string;
+    bon: string;
+    vide: string;
+    aucun: string;
+    un: string;
+    plusieurs: string;
+    valider: string;
+    validerUn: string;
+    icone: string;
+  }
+> = {
   preuve: {
     bouton: "Joindre une preuve",
     titre: "Joindre des preuves",
@@ -556,9 +695,8 @@ function Selecteur({
   // Preuves téléversées depuis la fenêtre : affichées en tête jusqu’à ce que le rechargement serveur les inclue.
   const [deposees, setDeposees] = useState<ObjetLie[]>([]);
   const objets = [...deposees.filter((d) => !objetsCharges.some((o) => o.id === d.id)), ...objetsCharges];
-  const fichierRef = useRef<HTMLInputElement>(null);
   const [envoi, setEnvoi] = useState<{ enCours: boolean; erreur?: string; ok?: string }>({ enCours: false });
-  const televerser = async (fichiers: FileList | null) => {
+  const televerser = async (fichiers: File[] | FileList | null) => {
     if (!fichiers?.length) return;
     const form = new FormData();
     form.set("entityId", entiteId);
@@ -577,7 +715,6 @@ function Selecteur({
     } catch {
       setEnvoi({ enCours: false, erreur: "Le téléversement a échoué : réessayez." });
     } finally {
-      if (fichierRef.current) fichierRef.current.value = "";
     }
   };
   const [brouillon, setBrouillon] = useState<string[]>([]);
@@ -597,9 +734,7 @@ function Selecteur({
   const basculer = (id: string) => setBrouillon((b) => (b.includes(id) ? b.filter((c) => c !== id) : [...b, id]));
   const recherche = q.trim().toLowerCase();
   const liste = objets.filter(
-    (o) =>
-      (!recherche || `${o.libelle} ${o.reference}`.toLowerCase().includes(recherche)) &&
-      (filtre === "tous" || (filtre === "choisis" ? brouillon.includes(o.id) : ETAT_OBJET[o.etat]?.bon)),
+    (o) => (!recherche || `${o.libelle} ${o.reference}`.toLowerCase().includes(recherche)) && (filtre === "tous" || (filtre === "choisis" ? brouillon.includes(o.id) : ETAT_OBJET[o.etat]?.bon)),
   );
   const nbBons = objets.filter((o) => ETAT_OBJET[o.etat]?.bon).length;
   const filtres = [
@@ -608,7 +743,12 @@ function Selecteur({
     { cle: "bons" as const, libelle: t(txt.bon), n: nbBons },
   ];
   const detail = (o: ObjetLie) =>
-    [o.reference, genre === "preuve" ? o.genre : t(NATURE[o.genre] ?? o.genre), o.date && (genre === "preuve" ? t("reçue le {date}", { date: DATE_COURTE.format(new Date(`${o.date}T00:00:00`)) }) : t("validé le {date}", { date: DATE_COURTE.format(new Date(`${o.date}T00:00:00`)) }))]
+    [
+      o.reference,
+      genre === "preuve" ? o.genre : t(NATURE[o.genre] ?? o.genre),
+      o.date &&
+        (genre === "preuve" ? t("reçue le {date}", { date: DATE_COURTE.format(new Date(`${o.date}T00:00:00`)) }) : t("validé le {date}", { date: DATE_COURTE.format(new Date(`${o.date}T00:00:00`)) })),
+    ]
       .filter(Boolean)
       .join(" · ");
 
@@ -617,14 +757,24 @@ function Selecteur({
       {choisis.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {choisis.map((id) => (
-            <button key={id} type="button" onClick={() => setChoisis(choisis.filter((c) => c !== id))} className="inline-flex max-w-full items-center gap-1 rounded-lg bg-forest-tint px-2 py-1 text-body-sm text-primary-container" title={t("Retirer")}>
+            <button
+              key={id}
+              type="button"
+              onClick={() => setChoisis(choisis.filter((c) => c !== id))}
+              className="inline-flex max-w-full items-center gap-1 rounded-lg bg-forest-tint px-2 py-1 text-body-sm text-primary-container"
+              title={t("Retirer")}
+            >
               <span className="truncate">{objets.find((o) => o.id === id)?.libelle ?? id}</span>
               <Icon name="close" size="xs" />
             </button>
           ))}
         </div>
       )}
-      <button type="button" onClick={ouvrir} className="flex items-center gap-space-sm rounded-lg border border-dashed border-line px-space-md py-space-sm text-left text-body-sm font-semibold text-forest-secondary hover:bg-canvas">
+      <button
+        type="button"
+        onClick={ouvrir}
+        className="flex items-center gap-space-sm rounded-lg border border-dashed border-line px-space-md py-space-sm text-left text-body-sm font-semibold text-forest-secondary hover:bg-canvas"
+      >
         <Icon name={txt.icone} size="sm" />
         {t(txt.bouton)}
         {choisis.length > 0 && <span className="ml-auto rounded-full bg-forest-tint px-2 text-mini text-primary-container tabular">{choisis.length}</span>}
@@ -668,28 +818,27 @@ function Selecteur({
                 className="h-10 w-full rounded-lg border border-line bg-surface-container-lowest pr-space-md pl-9 text-compact outline-none focus:border-forest-secondary"
               />
             </label>
-            {genre === "preuve" && (
-              <>
-                <input
-                  ref={fichierRef}
-                  type="file"
-                  multiple
-                  accept=".pdf,.png,.jpg,.jpeg,.heic,.docx,.xlsx,.csv,.txt"
-                  className="hidden"
-                  onChange={(e) => televerser(e.target.files)}
-                />
-                <Button variant="secondary" icon="upload" disabled={envoi.enCours} onClick={() => fichierRef.current?.click()} className="h-10 shrink-0">
-                  {envoi.enCours ? t("Téléversement…") : t("Téléverser")}
-                </Button>
-              </>
-            )}
           </div>
           {genre === "preuve" && (envoi.erreur || envoi.ok) && (
-            <p role={envoi.erreur ? "alert" : "status"} className={cn("rounded-lg px-space-md py-space-sm text-body-sm", envoi.erreur ? "bg-error-container text-on-error-container" : "bg-success-tint text-success")}>
+            <p
+              role={envoi.erreur ? "alert" : "status"}
+              className={cn("rounded-lg px-space-md py-space-sm text-body-sm", envoi.erreur ? "bg-error-container text-on-error-container" : "bg-success-tint text-success")}
+            >
               {t(envoi.erreur ?? envoi.ok ?? "")}
             </p>
           )}
-          {genre === "preuve" && !envoi.erreur && !envoi.ok && <p className="-mt-space-sm text-mini text-ink-muted">{t("PDF, PNG, JPEG, HEIC, DOCX, XLSX, CSV ou TXT · 25 Mo au plus. La preuve est déposée sur l’entité évaluée, puis cochée.")}</p>}
+          {genre === "preuve" && (
+            <ChampFichier
+              compact
+              immediat
+              multiple
+              desactive={envoi.enCours}
+              accept=".pdf,.png,.jpg,.jpeg,.heic,.docx,.xlsx,.csv,.txt"
+              titre={envoi.enCours ? t("Téléversement…") : t("Téléverser une nouvelle preuve")}
+              aide={t("25 Mo au plus · déposée sur l’entité évaluée, puis cochée")}
+              onFichiers={televerser}
+            />
+          )}
           <div className="flex flex-wrap gap-1.5">
             {filtres.map((f) => (
               <button
@@ -697,7 +846,10 @@ function Selecteur({
                 type="button"
                 aria-pressed={filtre === f.cle}
                 onClick={() => setFiltre(f.cle)}
-                className={cn("rounded-full border px-space-md py-1 text-body-sm", filtre === f.cle ? "border-primary-container bg-primary-container text-on-primary" : "border-line text-on-surface-variant hover:bg-canvas")}
+                className={cn(
+                  "rounded-full border px-space-md py-1 text-body-sm",
+                  filtre === f.cle ? "border-primary-container bg-primary-container text-on-primary" : "border-line text-on-surface-variant hover:bg-canvas",
+                )}
               >
                 {f.libelle} · <span className="tabular">{f.n}</span>
               </button>
@@ -791,8 +943,7 @@ function FicheEvaluation({
 
       {x.texte && (
         <blockquote className="rounded-r-xl border-l-3 border-secondary-fixed-dim bg-canvas px-space-lg py-space-md text-regular leading-relaxed text-on-surface-variant">
-          « {x.texte} »
-          <footer className="mt-1.5 text-mini text-outline">{[r.cle, r.version, r.editeur].filter(Boolean).join(" · ")}</footer>
+          « {x.texte} »<footer className="mt-1.5 text-mini text-outline">{[r.cle, r.version, r.editeur].filter(Boolean).join(" · ")}</footer>
         </blockquote>
       )}
 
@@ -807,7 +958,10 @@ function FicheEvaluation({
                 type="button"
                 aria-pressed={actif}
                 onClick={() => setStatut(d.cle)}
-                className={cn("flex flex-col items-start gap-1.5 rounded-xl border-[1.5px] px-space-md py-2.5 text-left transition-colors", actif ? cn(d.bord, "bg-canvas") : "border-surface-container hover:border-line")}
+                className={cn(
+                  "flex flex-col items-start gap-1.5 rounded-xl border-[1.5px] px-space-md py-2.5 text-left transition-colors",
+                  actif ? cn(d.bord, "bg-canvas") : "border-surface-container hover:border-line",
+                )}
               >
                 <Icon name={d.icone} size="md" filled={actif} className={d.couleur} />
                 <span className="text-body-sm leading-tight font-semibold text-ink">{t(d.libelle)}</span>
@@ -860,7 +1014,18 @@ function FicheEvaluation({
         </span>
         <div className="flex flex-wrap items-center gap-space-sm">
           {etat.naEnAttente && etat.evaluationId && (
-            <Op op="na-decider" iconeFenetre="how_to_reg" titre={t("Décider de la non-applicabilité")} description={t("Une autre personne que le demandeur décide ; la décision est tracée.")} bouton={t("Décider NA")} envoi="Enregistrer la décision" petit action={action} caches={{ id: etat.evaluationId }} champs={CHAMPS_DECISION} />
+            <Op
+              op="na-decider"
+              iconeFenetre="how_to_reg"
+              titre={t("Décider de la non-applicabilité")}
+              description={t("Une autre personne que le demandeur décide ; la décision est tracée.")}
+              bouton={t("Décider NA")}
+              envoi="Enregistrer la décision"
+              petit
+              action={action}
+              caches={{ id: etat.evaluationId }}
+              champs={CHAMPS_DECISION}
+            />
           )}
           <Op
             op="derogation-demander"
@@ -879,7 +1044,11 @@ function FicheEvaluation({
               { nom: "reason", label: "Motif", type: "zone", motif: true, requis: true },
             ]}
           />
-          <button type="submit" disabled={enCours || statut === "not-assessed"} className="flex h-9 items-center gap-1.5 rounded-lg bg-primary-container px-space-md text-compact font-semibold text-on-primary transition-opacity hover:opacity-90 disabled:opacity-50">
+          <button
+            type="submit"
+            disabled={enCours || statut === "not-assessed"}
+            className="flex h-9 items-center gap-1.5 rounded-lg bg-primary-container px-space-md text-compact font-semibold text-on-primary transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
             <Icon name="check" size="md" />
             {enCours ? t("Envoi…") : aSuivante ? t("Enregistrer et suivante") : t("Enregistrer")}
           </button>
@@ -937,9 +1106,7 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
   const pos = (ms: number) => Math.min(100, Math.max(0, ((ms - d0) / (d1 - d0)) * 100));
   const ici = pos(maintenant);
   const titres = new Map(referentiels.flatMap((r) => r.chapitres.flatMap((c) => c.exigences)).map((x) => [x.code, x.titre]));
-  const toutes = derogations
-    .filter((d) => !d.entiteId || d.entiteId === entite.id)
-    .map((d) => ({ ...d, titre: titres.get(d.exigence) ?? "", etat: etatDerogation(d, maintenant) }));
+  const toutes = derogations.filter((d) => !d.entiteId || d.entiteId === entite.id).map((d) => ({ ...d, titre: titres.get(d.exigence) ?? "", etat: etatDerogation(d, maintenant) }));
   // Hors frise : refusées, et expirées avant le début de la période affichée (leur barre serait invisible).
   const archivee = (d: (typeof toutes)[number]) => d.etat === "refusee" || (d.etat === "expiree" && jourMs(d.au) < d0);
   const actives = toutes.filter((d) => !archivee(d)).sort((a, b) => RANG_DEROGATION[a.etat] - RANG_DEROGATION[b.etat] || (jourMs(a.au) || 0) - (jourMs(b.au) || 0));
@@ -981,7 +1148,10 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
                 type="button"
                 aria-pressed={filtre === f.cle}
                 onClick={() => choisirFiltre(f.cle)}
-                className={cn("inline-flex h-7.5 items-center gap-1.5 rounded-full border px-space-md text-body-sm font-semibold", filtre === f.cle ? "border-primary-container bg-primary-container text-on-primary" : "border-line bg-surface-container-lowest text-on-surface-variant hover:bg-canvas")}
+                className={cn(
+                  "inline-flex h-7.5 items-center gap-1.5 rounded-full border px-space-md text-body-sm font-semibold",
+                  filtre === f.cle ? "border-primary-container bg-primary-container text-on-primary" : "border-line bg-surface-container-lowest text-on-surface-variant hover:bg-canvas",
+                )}
               >
                 <span className={cn("size-1.75 rounded-full", filtre === f.cle ? "bg-on-primary" : f.point)} />
                 {f.libelle}
@@ -1015,7 +1185,13 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
               const passe = m.getTime() < new Date(auj.getFullYear(), auj.getMonth(), 1).getTime();
               const courant = m.getMonth() === auj.getMonth() && m.getFullYear() === auj.getFullYear();
               return (
-                <span key={i} className={cn("border-l border-surface-container pt-space-sm pb-1.5 pl-1.5 text-mini", courant ? "font-semibold text-primary-container" : passe ? "bg-canvas text-outline-variant" : "text-outline")}>
+                <span
+                  key={i}
+                  className={cn(
+                    "border-l border-surface-container pt-space-sm pb-1.5 pl-1.5 text-mini",
+                    courant ? "font-semibold text-primary-container" : passe ? "bg-canvas text-outline-variant" : "text-outline",
+                  )}
+                >
                   {MOIS.format(m)}
                   {(i === 0 || m.getMonth() === 0) && ` ${m.getFullYear()}`}
                 </span>
@@ -1054,7 +1230,18 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
                     </span>
                     {d.etat === "a-decider" && (
                       <span className="shrink-0">
-                        <Op op="derogation-decider" iconeFenetre="gavel" titre={t("Décider de la dérogation")} description={d.mesure ? t("Mesure compensatoire : {mesure}", { mesure: d.mesure }) : undefined} bouton={t("Décider")} envoi="Enregistrer la décision" petit action={action} caches={{ id: d.id }} champs={CHAMPS_DECISION} />
+                        <Op
+                          op="derogation-decider"
+                          iconeFenetre="gavel"
+                          titre={t("Décider de la dérogation")}
+                          description={d.mesure ? t("Mesure compensatoire : {mesure}", { mesure: d.mesure }) : undefined}
+                          bouton={t("Décider")}
+                          envoi="Enregistrer la décision"
+                          petit
+                          action={action}
+                          caches={{ id: d.id }}
+                          champs={CHAMPS_DECISION}
+                        />
                       </span>
                     )}
                   </div>
@@ -1068,7 +1255,12 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
                     {b > a && (
                       <div
                         title={d.mesure}
-                        className={cn("absolute top-1/2 flex h-7.5 -translate-y-1/2 items-center gap-space-sm overflow-hidden border px-2.5", st.barre, a > 0 ? "rounded-l-lg" : "border-l-0", b < 100 ? "rounded-r-lg" : "border-r-0")}
+                        className={cn(
+                          "absolute top-1/2 flex h-7.5 -translate-y-1/2 items-center gap-space-sm overflow-hidden border px-2.5",
+                          st.barre,
+                          a > 0 ? "rounded-l-lg" : "border-l-0",
+                          b < 100 ? "rounded-r-lg" : "border-r-0",
+                        )}
                         style={{ left: `${a}%`, width: `${b - a}%` }}
                       >
                         <Icon name={st.icone} size="sm" className="shrink-0" />
@@ -1087,7 +1279,11 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
       {(reste > 0 || archives.length > 0) && (
         <div className="flex flex-wrap items-center justify-between gap-space-md">
           {reste > 0 ? (
-            <button type="button" onClick={() => setDeplie(!deplie)} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface-container-lowest px-space-md text-body-sm font-semibold text-primary-container hover:bg-canvas">
+            <button
+              type="button"
+              onClick={() => setDeplie(!deplie)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface-container-lowest px-space-md text-body-sm font-semibold text-primary-container hover:bg-canvas"
+            >
               <Icon name={deplie ? "expand_less" : "expand_more"} size="sm" />
               {deplie ? t("Replier sur les {n} plus urgentes", { n: LIMITE_FRISE }) : t("Afficher les {n} autres", { n: reste })}
             </button>
@@ -1095,7 +1291,12 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
             <span />
           )}
           {archives.length > 0 && (
-            <button type="button" aria-expanded={archivesOuvertes} onClick={() => setArchivesOuvertes(!archivesOuvertes)} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-space-sm text-body-sm font-semibold text-on-surface-variant hover:bg-canvas">
+            <button
+              type="button"
+              aria-expanded={archivesOuvertes}
+              onClick={() => setArchivesOuvertes(!archivesOuvertes)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-space-sm text-body-sm font-semibold text-on-surface-variant hover:bg-canvas"
+            >
               <Icon name="inventory_2" size="sm" />
               {archivesOuvertes ? t("Masquer les archives ({n})", { n: archives.length }) : t("Archives ({n})", { n: archives.length })}
             </button>
@@ -1180,7 +1381,11 @@ export function VuePlanConformite({ donnees, date }: { donnees: PlanConformiteRe
               aller("exigences", "not-assessed");
             }}
             declencheur={(ouvrir) => (
-              <button type="button" onClick={ouvrir} className="flex h-9 items-center gap-space-xs rounded-lg border border-line bg-surface-container-lowest px-space-md text-compact font-semibold text-ink transition-colors hover:bg-canvas">
+              <button
+                type="button"
+                onClick={ouvrir}
+                className="flex h-9 items-center gap-space-xs rounded-lg border border-line bg-surface-container-lowest px-space-md text-compact font-semibold text-ink transition-colors hover:bg-canvas"
+              >
                 <Icon name="upload" size="md" />
                 {t("Importer un référentiel")}
               </button>
@@ -1197,7 +1402,14 @@ export function VuePlanConformite({ donnees, date }: { donnees: PlanConformiteRe
         </div>
       ) : (
         <>
-          <Synthese b={global} entite={entite.nom} aDecider={aDecider} onEvaluer={() => aller("exigences", "not-assessed")} onNa={() => aller("exigences", "not-applicable")} onDerogations={() => aller("derogations")} />
+          <Synthese
+            b={global}
+            entite={entite.nom}
+            aDecider={aDecider}
+            onEvaluer={() => aller("exigences", "not-assessed")}
+            onNa={() => aller("exigences", "not-applicable")}
+            onDerogations={() => aller("derogations")}
+          />
           <CartesReferentiels referentiels={referentiels} choisi={r.cle} onChoisir={setCle} bilanDe={(x) => bilanDe(entite.id, [x])} />
           <Exigences r={r} etat={etats[cleEtat(entite.id, r.cle)]?.items ?? {}} entite={entite} donnees={donnees} filtre={filtre} setFiltre={setFiltre} />
           <Derogations derogations={donnees.derogations} entite={entite} referentiels={referentiels} />

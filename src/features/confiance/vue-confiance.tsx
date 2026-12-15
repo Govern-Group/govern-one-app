@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
-import { Badge, Button, Field, Input, Textarea } from "@/components/ui";
+import { Badge, Button, ChampFichier, Field, Input, Textarea } from "@/components/ui";
 import { type Brut, dateHeure, jour, liste, objet, premier, texte } from "@/lib/api/brut";
 import { demanderDocuments, type EtatDemande, lienDocument } from "./actions-confiance";
 import { useT } from "@/i18n/client";
@@ -295,13 +295,13 @@ export function VerificationVue({ organisation, cles }: { organisation: string; 
       <Bloc titre={tr("Document à vérifier")}>
         <form action={verifier} className="flex flex-col gap-space-md">
           <Field label={tr("Fichier du manifeste")} htmlFor="vf-fichier-manifeste" hint={tr("Fichier .signature.json remis avec le document.")}>
-            <input id="vf-fichier-manifeste" name="fichierManifeste" type="file" accept="application/json,.json" className="text-body-sm" />
+            <ChampFichier id="vf-fichier-manifeste" name="fichierManifeste" accept=".json" />
           </Field>
           <Field label={tr("Ou manifeste collé")} htmlFor="vf-manifeste" hint={tr("JSON du manifeste, ou valeur base64 de l’en-tête X-Signature-Manifest.")}>
             <Textarea id="vf-manifeste" name="manifeste" rows={5} className="font-mono text-label-sm" />
           </Field>
           <Field label={tr("Document PDF (facultatif)")} htmlFor="vf-doc" hint={tr("25 Mo au plus ; il ne quitte Govern One qu’à des fins de contrôle de l’empreinte.")}>
-            <input id="vf-doc" name="document" type="file" accept="application/pdf" className="text-body-sm" />
+            <ChampFichier id="vf-doc" name="document" accept=".pdf" />
           </Field>
           <Button type="submit" icon="verified" disabled={enCours} className="self-start">
             {enCours ? tr("Vérification…") : tr("Vérifier")}

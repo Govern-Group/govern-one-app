@@ -107,7 +107,8 @@ async function CompteurEntree({ type, t }: { type: Compteur; t: Traducteur }) {
 }
 
 const LIEN = `relative flex h-9 items-center gap-space-sm rounded-lg px-2.5 text-compact transition-colors ${REPLI.centre}`;
-const LIEN_ACTIF = "bg-forest-tint font-semibold text-primary [&_.material-symbols-outlined]:text-primary-container [&_.material-symbols-outlined]:[font-variation-settings:'FILL'_1]";
+/** Entrée active : fond vert plein, icône (pleine) et libellé en blanc. */
+const LIEN_ACTIF = "bg-primary-container font-semibold text-on-primary shadow-xs [&_.material-symbols-outlined]:text-on-primary [&_.material-symbols-outlined]:[font-variation-settings:'FILL'_1]";
 const LIEN_INACTIF = "font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-ink [&_.material-symbols-outlined]:text-ink-muted";
 
 /** Entrée de navigation : lien si une route existe, sinon élément désactivé (module à venir). */

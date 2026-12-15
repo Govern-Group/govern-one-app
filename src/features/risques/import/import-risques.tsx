@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState } from "react";
-import { Badge, Button, Field, Input, Select, Textarea, useToast, WizardModal, type WizardStep } from "@/components/ui";
+import { Badge, Button, ChampFichier, Field, Select, Textarea, useToast, WizardModal, type WizardStep } from "@/components/ui";
 import { apercuImport, confirmerImport, type EtatImport, televerserImport } from "./actions-import";
 import { useT } from "@/i18n/client";
 
@@ -74,7 +74,7 @@ export function ImportRisques({ className }: { className: string }) {
             </span>
           </p>
           <Field label={t("Fichier")} required htmlFor="imp-fichier">
-            <Input id="imp-fichier" name="fichier" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required className="w-full" />
+            <ChampFichier id="imp-fichier" name="fichier" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required />
           </Field>
           {etat.dejaImporte && (
             <label className="flex items-center gap-space-sm text-body-sm text-on-surface">

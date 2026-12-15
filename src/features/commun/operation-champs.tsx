@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChoiceCard, Field, Input, Select, Textarea } from "@/components/ui";
+import { ChampFichier, ChoiceCard, Field, Input, Select, Textarea } from "@/components/ui";
 import { BOUTON_OPERATION, type EtatOperation, Operation, PETIT_BOUTON_OPERATION } from "@/features/risques/operation";
 import { BOUTON_PRINCIPAL } from "@/features/risques/vue-commune";
 import { useT } from "@/i18n/client";
@@ -105,7 +105,7 @@ export function ChampsOperation({ champs, prefixe }: { champs: ChampOp[]; prefix
             }))}
           />
         ) : c.type === "fichier" ? (
-          <input id={id} type="file" name={c.nom} className="text-body-sm" />
+          <ChampFichier id={id} name={c.nom} required={c.requis} />
         ) : (
           <Input id={id} name={c.nom} type={c.type === "nombre" ? "number" : c.type === "date" ? "date" : "text"} required={c.requis} defaultValue={c.defaut} />
         )}

@@ -1,4 +1,5 @@
 import { Icon } from "@/components/ui";
+import { SelecteurLangue } from "@/components/layout/selecteur-langue";
 import { getT } from "@/i18n/serveur";
 
 /** Cadre des pages d'authentification : formulaire sur fond blanc, globe centré sur l'Afrique à droite. */
@@ -8,11 +9,15 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <div className="flex min-h-screen gap-space-2xl bg-surface-container-lowest p-space-lg text-on-surface lg:h-dvh lg:min-h-[600px] lg:p-space-2xl">
       {/* Formulaire */}
       <div className="flex min-w-0 flex-1 basis-[520px] flex-col justify-between gap-space-3xl [@media(max-height:800px)]:gap-space-lg overflow-y-auto px-space-sm py-space-lg [@media(max-height:800px)]:py-space-xs sm:px-space-4xl xl:px-20">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-forest-darker text-secondary-container">
-            <Icon name="verified_user" size="sm" />
-          </span>
-          <span className="text-body-lg font-semibold tracking-tight text-forest-darker">Govern One</span>
+        <div className="flex items-center justify-between gap-space-md">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-forest-darker text-secondary-container">
+              <Icon name="verified_user" size="sm" />
+            </span>
+            <span className="text-body-lg font-semibold tracking-tight text-forest-darker">Govern One</span>
+          </div>
+          {/* Choix de la langue avant la connexion : mémorisé dans ce navigateur. */}
+          <SelecteurLangue />
         </div>
         <main className="my-auto w-full max-w-[380px]">{children}</main>
         <p className="flex items-center gap-space-sm text-caption text-on-surface-variant">
@@ -44,9 +49,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             <br />
             <span className="text-secondary">{t("sous contrôle.")}</span>
           </p>
-          <span className="rounded-full bg-surface-container-lowest/80 px-3.5 py-space-sm text-caption font-semibold text-secondary">
-            {t("Conçu pour les institutions africaines")}
-          </span>
+          <span className="rounded-full bg-surface-container-lowest/80 px-3.5 py-space-sm text-caption font-semibold text-secondary">{t("Conçu pour les institutions africaines")}</span>
         </div>
       </aside>
     </div>

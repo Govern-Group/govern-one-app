@@ -17,6 +17,7 @@ export { Tabs, type TabItem } from "./tabs";
 export { Drawer, Modal } from "./overlay";
 export { WizardModal, type WizardStep } from "./wizard-modal";
 export { ChoiceCard } from "./choice-card";
+export { ChampFichier } from "./champ-fichier";
 export { MenuActions, type ElementMenu } from "./menu-actions";
 export { Toast, ToastProvider, useToast } from "./toast";
 export { Heatmap, type HeatmapCell } from "./heatmap";

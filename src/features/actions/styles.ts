@@ -26,3 +26,6 @@ export const ECHEANCES: Record<TonEcheance, { icone: string; classes: string }> 
   normale: { icone: "event", classes: "px-2 py-0.5 bg-surface-container text-on-surface-variant" },
   retard: { icone: "error", classes: "px-2.5 py-1 bg-error text-on-error font-bold tracking-tight" },
 };
+
+/** Point de couleur de la priorité (liste et détail). */
+export const POINT_PRIORITE: Record<PrioriteFile, string> = { critique: "bg-danger", urgente: "bg-danger", haute: "bg-tertiary-container", moyenne: "bg-warning", basse: "bg-outline" };

@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, startTransition, useActionState, useState, type FormEvent } from "react";
-import { Badge, Button, Field, Input, Select, Textarea, useToast, WizardModal } from "@/components/ui";
+import { Badge, Button, ChampFichier, Field, Input, Select, Textarea, useToast, WizardModal } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { ChoixIncident } from "@/lib/api/risques-incidents-reels";
 import type { ExtraIncidentApi } from "@/types/risques-incidents";
@@ -534,17 +534,14 @@ export function PiecesIncident({ incident }: { incident: ExtraIncidentApi }) {
           );
         })}
         {!pleine && !close && (
-          <li className="rounded-xl border-2 border-dashed border-outline-variant">
-            <form key={etat.envoi ?? 0} onSubmit={soumettre} className="flex h-full min-h-44 flex-col items-center justify-center gap-space-xs p-space-md text-center">
+          <li>
+            <form key={etat.envoi ?? 0} onSubmit={soumettre} className="flex h-full flex-col gap-space-sm">
               <input type="hidden" name="incidentId" value={incident.id} />
-              <span aria-hidden className="material-symbols-outlined text-icon-xl text-primary-container">
-                upload_file
-              </span>
               <label htmlFor={`piece-${incident.id}`} className="text-body-sm font-semibold text-forest-darker">
                 {t("Joindre une pièce")}
               </label>
-              <Input id={`piece-${incident.id}`} name="fichier" type="file" accept="image/jpeg,image/png,application/pdf" required className="w-full text-caption" />
-              <Button type="submit" size="sm" variant="secondary" icon="attach_file" disabled={enCours}>
+              <ChampFichier id={`piece-${incident.id}`} name="fichier" accept=".pdf,.png,.jpg,.jpeg" required className="flex-1 [&>label]:flex-1" />
+              <Button type="submit" size="sm" variant="secondary" icon="attach_file" disabled={enCours} className="self-end">
                 {enCours ? t("Envoi…") : t("Joindre")}
               </Button>
             </form>

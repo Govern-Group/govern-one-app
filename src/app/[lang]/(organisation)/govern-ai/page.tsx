@@ -16,7 +16,7 @@ export default async function Page() {
   const auteur = utilisateur ? `${utilisateur.prenom} ${utilisateur.nom} (RCCI)` : "Utilisateur";
   return (
     <PageMain>
-      <PageBody>
+      <PageBody className="gap-space-md xl:h-[calc(100dvh-4.75rem)] xl:min-h-160">
         <BandeauNotice notice={espace.notice} usage={espace.usage} />
         <EspaceGovernAIVue espace={espace} auteur={auteur} initiales={utilisateur?.initiales ?? "?"} prenom={utilisateur?.prenom ?? ""} />
       </PageBody>

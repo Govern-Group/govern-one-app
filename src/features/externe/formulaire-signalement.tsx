@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Icon } from "@/components/ui";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Icon, ChampFichier } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { CanalSignalement } from "@/types/externe";
 import { useT } from "@/i18n/client";
@@ -33,7 +33,6 @@ export function FormulaireSignalement({ canal, onEmettre }: { canal: CanalSignal
   const [typologie, setTypologie] = useState(canal.typologies[0].valeur);
   const [description, setDescription] = useState("");
   const [fichiers, setFichiers] = useState<File[]>([]);
-  const fichierRef = useRef<HTMLInputElement>(null);
 
   const emettre = (e: FormEvent) => {
     e.preventDefault();
@@ -174,31 +173,17 @@ export function FormulaireSignalement({ canal, onEmettre }: { canal: CanalSignal
         <EnTeteEtape etape={5} rubrique={tr("Éléments matériels probants")} titre={tr("Pièces justificatives & Preuves")}>
           {tr("Joignez les documents attestant de vos déclarations (Contrats, e-mails, relevés, bordereaux).")}
         </EnTeteEtape>
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fichierRef.current?.click()}
-          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fichierRef.current?.click()}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            setFichiers(Array.from(e.dataTransfer.files));
-          }}
-          className="relative flex w-full cursor-pointer flex-col items-center justify-center gap-space-sm rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-low p-space-2xl text-center transition-all hover:bg-surface-container"
-        >
-          <input ref={fichierRef} className="hidden" multiple type="file" onChange={(e) => setFichiers(Array.from(e.target.files ?? []))} />
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-container text-secondary">
-            <Icon name="cloud_upload" size="3xl" />
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <span className="text-label-md font-semibold text-on-surface">{tr("Glissez-déposez vos fichiers ici, ou cliquez pour parcourir")}</span>
-            <span className="text-caption text-on-surface-variant">{tr("PDF, JPEG, PNG, EML, XLSX (Taille max cumulée : 40 Mo)")}</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 rounded-md bg-surface-container-lowest px-space-sm py-1 text-caption text-secondary shadow-xs">
-            <Icon name="verified_user" size="sm" />
-            {tr("Purge cryptographique automatique des métadonnées d'identification (EXIF / Auteur)")}
-          </div>
-        </div>
+        <ChampFichier
+          multiple
+          immediat
+          accept=".pdf,.jpg,.jpeg,.png,.eml,.xlsx"
+          aide={tr("40 Mo au plus au total")}
+          onFichiers={(nouveaux) => setFichiers((l) => [...l, ...nouveaux.filter((n) => !l.some((f) => f.name === n.name && f.size === n.size))])}
+        />
+        <p className="-mt-space-xs inline-flex items-center gap-1.5 self-start rounded-md bg-surface-container-low px-space-sm py-1 text-caption text-secondary">
+          <Icon name="verified_user" size="sm" />
+          {tr("Purge cryptographique automatique des métadonnées d'identification (EXIF / Auteur)")}
+        </p>
         {fichiers.length > 0 && (
           <ul className="flex flex-col gap-space-xs">
             {fichiers.map((f, i) => (

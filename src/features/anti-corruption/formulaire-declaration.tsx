@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useToast } from "@/components/ui";
+import { useToast, ChampFichier } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { BrouillonDeclaration, Devise, PieceJointe, SensOperation } from "@/types/anti-corruption";
 import { formatMontant, formatNombre, lireMontant } from "./format";
@@ -72,9 +72,9 @@ export function FormulaireDeclaration({ brouillon, seuils }: Props) {
     });
   }
 
-  function ajouterFichiers(fichiers: FileList | null) {
-    if (!fichiers?.length) return;
-    const nouveaux = Array.from(fichiers).map((f) => ({ nom: f.name, description: t("{v1} • Analyse antivirus en cours", { v1: tailleFichier(f.size) }) }));
+  function ajouterFichiers(fichiers: File[]) {
+    if (!fichiers.length) return;
+    const nouveaux = fichiers.map((f) => ({ nom: f.name, description: t("{v1} • Analyse antivirus en cours", { v1: tailleFichier(f.size) }) }));
     setPieces((l) => [...l, ...nouveaux]);
     toast({ title: nouveaux.length > 1 ? `${nouveaux.length} justificatifs ajoutés` : "Justificatif ajouté", description: nouveaux.map((n) => n.nom).join(", "), tone: "info" });
   }
@@ -223,27 +223,7 @@ export function FormulaireDeclaration({ brouillon, seuils }: Props) {
 
       <div className="flex flex-col gap-2">
         <span className={LIBELLE}>{t("Pièce jointe & Justificatifs probants")}</span>
-        <label className="p-space-lg rounded-xl bg-surface-container-low flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-surface-container transition-colors text-center focus-within:ring-2 focus-within:ring-primary-container">
-          <input
-            type="file"
-            multiple
-            accept=".pdf,.png,application/pdf,image/png"
-            className="sr-only"
-            onChange={(e) => {
-              ajouterFichiers(e.target.files);
-              e.target.value = "";
-            }}
-          />
-          <div className="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-icon-xl">cloud_upload</span>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <span className="font-label-md text-label-md font-semibold text-on-surface">
-              {t("Glissez vos fichiers ou")} <span className="text-primary underline">{t("parcourez votre poste")}</span>
-            </span>
-            <span className="font-caption text-caption text-on-surface-variant">{t("Facture proforma, photo du cadeau, carton d'invitation officiel (PDF, PNG, max 10 Mo)")}</span>
-          </div>
-        </label>
+        <ChampFichier multiple immediat accept=".pdf,.png" aide={t("Facture proforma, photo du cadeau, carton d'invitation officiel · 10 Mo au plus")} onFichiers={ajouterFichiers} />
         {pieces.map((piece, i) => (
           <div key={`${piece.nom}-${i}`} className="flex items-center justify-between px-space-md py-2.5 rounded-lg bg-surface-container text-on-surface">
             <div className="flex items-center gap-2.5 min-w-0">

@@ -254,7 +254,7 @@ export async function getMesActionsReelles(): Promise<MesActions> {
       detail: {
         executant: { initiales: initiales(responsable), libelle: responsable },
         validateur: { initiales: initiales(valideur), libelle: valideur },
-        description: description(a.description) || "Aucune description saisie.",
+        description: description(a.description),
         avancement: Math.max(0, Math.min(100, num(a.progress))),
         debut: dateFr(premier?.at ?? a.createdAt) || "–",
         referentielPreuves: num(a.postponed) ? `${num(a.postponed)} report(s) d’échéance` : "Échéance initiale tenue",
