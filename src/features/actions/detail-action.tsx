@@ -9,6 +9,7 @@ import { Recap, useConfirmation } from "@/features/commun/confirmation";
 import { OperationsActionApi } from "./operations-api";
 import { POINT_PRIORITE, PRIORITES } from "./styles";
 import { useLangue, useT } from "@/i18n/client";
+import { TEXTES_ACTIONS } from "./textes";
 
 function tailleMo(octets: number) {
   return `${(octets / (1024 * 1024)).toFixed(1)} Mo`;
@@ -29,7 +30,7 @@ function horodatage() {
 
 /** Panneau de détail de l'action sélectionnée : preuves, fil d'avancement et clôture. */
 export function DetailAction({ action, aujourdHui }: { action: ActionOperationnelle; aujourdHui?: string }) {
-  const t = useT();
+  const t = useT(TEXTES_ACTIONS);
   const langue = useLangue();
   const toast = useToast();
   const { confirmer, fenetre } = useConfirmation();
@@ -281,7 +282,7 @@ export function DetailAction({ action, aujourdHui }: { action: ActionOperationne
             <div>
               <div className="flex items-baseline justify-between">
                 <span className="text-caption text-on-surface-variant">{t("Avancement")}</span>
-                <span className="text-headline-sm font-semibold text-primary-container tabular">{detail.avancement} %</span>
+                <span className="text-headline-sm font-semibold text-primary-container tabular">{t("{n} %", { n: detail.avancement })}</span>
               </div>
               <div className="relative mt-1.5 h-1.5 rounded-full bg-surface-container-highest">
                 <div className="h-full rounded-full bg-secondary transition-all duration-500" style={{ width: `${detail.avancement}%` }} />

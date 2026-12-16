@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Field, Input, Select, Textarea, useToast, WizardModal } from "@/components/ui";
 import type { OptionsCreationRisque } from "@/lib/api/risques-reels";
 import { creerRisque, type EtatNouveauRisque } from "./actions";
@@ -17,11 +18,18 @@ export function NouveauRisque({ options }: { options: OptionsCreationRisque }) {
   const [ouvert, setOuvert] = useState(false);
   const [valeurs, setValeurs] = useState<FormData | null>(null);
   const toast = useToast();
+  const router = useRouter();
   const [etat, agir, enCours] = useActionState<EtatNouveauRisque, FormData>(async (precedent, form) => {
     const suivant = await creerRisque(precedent, form);
     if (suivant.cree) {
       setOuvert(false);
-      toast({ title: t("Risque {reference} créé", { reference: suivant.cree.reference }), description: suivant.cree.titre, tone: "success" });
+      const { id } = suivant.cree;
+      toast({
+        title: t("Risque {reference} créé", { reference: suivant.cree.reference }),
+        description: suivant.cree.titre,
+        tone: "success",
+        action: { label: "Ouvrir", onClick: () => router.push(`/risques/${encodeURIComponent(id)}`) },
+      });
     }
     return suivant;
   }, {});

@@ -114,7 +114,7 @@ function echanges(d: Brut, nom: (id: string) => string, tr: Traducteur): Echange
     e: {
       auteur: nom(texte(u.by ?? u.authorId ?? u.userId)),
       date: horodatageFr(u.at ?? u.createdAt ?? u.date),
-      message: [texte(u.text ?? u.message), typeof u.progress === "number" ? `(${u.progress} %)` : ""].filter(Boolean).join(" "),
+      message: [texte(u.text ?? u.message), typeof u.progress === "number" ? `(${tr("{n} %", { n: u.progress })})` : ""].filter(Boolean).join(" "),
     },
   }));
   const reports = liste(d.postponements).map((r) => ({
@@ -293,8 +293,8 @@ export async function getMesActionsReelles(): Promise<MesActions> {
     kpis: {
       aMaCharge: { valeur: actives.length, prioritaires: actives.filter((a) => a.priorite === "critique" || a.priorite === "haute").length },
       enAttenteVisa: { valeur: compte("a-valider"), circuit: "Visa de clôture (séparation des tâches)" },
-      echeancesImminentes: { valeur: imminentes, alerte: enRetard ? `${enRetard} action(s) déjà en retard` : "Aucune action en retard" },
-      completion: { valeur: taux, libelle: `${taux} %`, variation: `${cloturees} clôturée(s)` },
+      echeancesImminentes: { valeur: imminentes, alerte: enRetard ? tr("{n} action(s) déjà en retard", { n: enRetard }) : tr("Aucune action en retard") },
+      completion: { valeur: taux, libelle: tr("{n} %", { n: taux }), variation: tr("{n} clôturée(s)", { n: cloturees }) },
     },
     compteurs: { "a-faire": compte("a-faire"), "a-valider": compte("a-valider"), "en-retard": compte("en-retard"), cloturees },
     derniereSynchro: `${p2(maintenant.getHours())}:${p2(maintenant.getMinutes())}`,

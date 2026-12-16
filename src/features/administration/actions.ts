@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { api, ErreurApi, libelleErreur } from "@/lib/server/backend";
+import { type EntreeJournal, getActiviteUtilisateur } from "@/lib/api/journal-reel";
 
 export type EtatInvitation = { erreur?: string; ok?: string; envoi?: number };
 
@@ -127,5 +128,37 @@ export async function definirResponsable(etat: EtatCompte, form: FormData): Prom
     return { ok: managerId ? "Responsable hiérarchique enregistré." : "Responsable hiérarchique retiré.", envoi: (etat.envoi ?? 0) + 1 };
   } catch (e) {
     return echecCompte(e, etat.envoi);
+  }
+}
+
+/**
+ * Onglet « Accès » du profil : enregistre en une fois l’affectation (rôle, périmètre, héritage)
+ * et le responsable hiérarchique, en n’appelant l’API que pour ce qui a changé.
+ */
+export async function enregistrerAcces(precedent: EtatAffectation, form: FormData): Promise<EtatAffectation> {
+  const affectation = [champ(form, "roleId"), champ(form, "entityId"), form.get("inherit") === "on" ? "1" : "0"].join("|");
+  const changeAffectation = affectation !== champ(form, "affectationInitiale");
+  const changeResponsable = champ(form, "managerId") !== champ(form, "managerInitial");
+  if (!changeAffectation && !changeResponsable) return { ok: "Aucune modification à enregistrer." };
+  if (changeAffectation) {
+    const r = await changerAffectation(precedent, form);
+    if (r.erreur) return r;
+  }
+  if (changeResponsable) {
+    const r = await definirResponsable({}, form);
+    if (r.erreur) return { erreur: changeAffectation ? `Affectation mise à jour, mais pas le responsable : ${r.erreur}` : r.erreur };
+  }
+  return { ok: "Accès mis à jour et tracés au journal d’audit." };
+}
+
+export type ActiviteUtilisateur = { entrees?: EntreeJournal[]; partiel?: boolean; erreur?: string };
+
+/** Dernières actions d’une personne, lues dans le journal d’audit (droit de lecture du journal requis). */
+export async function lireActivite(userId: string): Promise<ActiviteUtilisateur> {
+  try {
+    return await getActiviteUtilisateur(userId);
+  } catch (e) {
+    unstable_rethrow(e);
+    return { erreur: message(e) };
   }
 }

@@ -11,6 +11,7 @@ import { NavLink } from "./nav-link";
 import { REPLI } from "./repli";
 import { getT } from "@/i18n/serveur";
 import { Tr } from "@/i18n/client";
+import { LogoSymbole, LogoTexte } from "./logo";
 
 type Lien = { href?: string; label: string; icon: string; badge?: ReactNode; match?: string[] };
 
@@ -85,12 +86,10 @@ export async function StartupShell({ children }: { children: ReactNode }) {
           <div className="flex flex-col">
             <div className="p-space-lg">
               <div className={`flex items-center gap-space-sm ${REPLI.centre}`}>
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-container">
-                  <Icon name="verified_user" className="text-on-primary" />
-                </div>
+                <LogoSymbole className="h-8.5" />
                 <div className={REPLI.masque}>
-                  <span className="text-headline-sm tracking-tight text-primary">{t("Govern One")}</span>
-                  <span className="block text-caption font-semibold tracking-wider text-secondary uppercase">{t("Startup Edition")}</span>
+                  <LogoTexte className="h-4" />
+                  <span className="mt-1 block text-caption font-semibold tracking-wider text-secondary uppercase">{t("Startup Edition")}</span>
                 </div>
               </div>
               <div className={`mt-space-md flex items-center justify-between rounded-lg bg-surface-container-low p-space-sm ${REPLI.masque}`}>

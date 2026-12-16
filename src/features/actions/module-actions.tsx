@@ -1,10 +1,5 @@
 import { type ReactNode, Suspense } from "react";
-import {
-  BOUTON_BANDEAU,
-  CadreSuivi,
-  ChargementOnglet,
-  type OngletSuivi,
-} from "@/features/commun/cadre-suivi";
+import { BOUTON_BANDEAU, CadreSuivi, ChargementOnglet, type OngletSuivi } from "@/features/commun/cadre-suivi";
 import { Action, RangeeIndicateurs } from "@/features/commun/elements-suivi";
 import { getMesActions, getSuiviActions } from "@/lib/api/actions";
 import { getChoixNouvelleAction } from "@/lib/api/actions-reelles";
@@ -25,11 +20,7 @@ type Props = { actif: string; children: (donnees: MesActions) => ReactNode };
 
 async function Cadre({ actif, children }: Props) {
   const reel = modeApi();
-  const [donnees, suivi, choix] = await Promise.all([
-    getMesActions(),
-    reel ? null : getSuiviActions(),
-    reel ? getChoixNouvelleAction() : null,
-  ]);
+  const [donnees, suivi, choix] = await Promise.all([getMesActions(), reel ? null : getSuiviActions(), reel ? getChoixNouvelleAction() : null]);
   const onglets: OngletSuivi[] = [
     {
       href: ONGLETS_ACTIONS.aFaire,
@@ -72,10 +63,7 @@ async function Cadre({ actif, children }: Props) {
       actif={actif}
       actions={
         choix ? (
-          <NouvelleActionApi
-            choix={choix}
-            className={BOUTON_BANDEAU.principal}
-          />
+          <NouvelleActionApi choix={choix} className={BOUTON_BANDEAU.principal} />
         ) : (
           <>
             <Action
@@ -200,26 +188,21 @@ async function Cadre({ actif, children }: Props) {
 export async function ModuleActions(props: Props) {
   const t = await getT();
   return (
-    <Suspense
-      fallback={<ChargementOnglet libelle={t("Chargement de vos actions")} />}
-    >
+    <Suspense fallback={<ChargementOnglet libelle={t("Chargement de vos actions")} />}>
       <Cadre {...props} />
     </Suspense>
   );
 }
 
 /** Rangée d’indicateurs commune aux onglets de file. */
-export function IndicateursActions({
-  donnees: { kpis, compteurs },
-}: {
-  donnees: MesActions;
-}) {
+export async function IndicateursActions({ donnees: { kpis, compteurs } }: { donnees: MesActions }) {
+  const t = await getT();
   return (
     <RangeeIndicateurs
       anneau={{
         pct: kpis.completion.valeur,
         titre: "Taux de complétion",
-        detail: kpis.completion.variation,
+        detail: t("{n} clôturée(s)", { n: compteurs.cloturees }),
       }}
       indicateurs={[
         {

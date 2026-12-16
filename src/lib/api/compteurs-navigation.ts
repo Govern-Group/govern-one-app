@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { cache } from "react";
 import { api, modeApi } from "@/lib/server/backend";
 import { getMesActionsReelles } from "./actions-reelles";
@@ -35,6 +36,8 @@ export const getTestsEnRevue = cache(async (): Promise<number> => {
 /** Mes actions en cours dont l’échéance tombe dans les 7 jours (ou est dépassée). */
 export const getActionsDeLaSemaine = cache(async (): Promise<number> => {
   if (!modeApi()) return 0;
+  // La date du jour se lit à la requête, pas au prérendu ; hors du try : l’interruption de Next.js ne doit pas être avalée.
+  await connection();
   try {
     const d = new Date(Date.now() + 7 * 86_400_000);
     const limite = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;

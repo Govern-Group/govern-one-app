@@ -9,22 +9,36 @@ export type EtatCanal = {
   erreur?: string;
   /** Identifiants de suivi remis une seule fois après le dépôt. */
   depot?: { code: string; secret: string };
-  suivi?: { statut: string; messages: { de: string; texte: string; date: string }[]; code: string; secret: string };
+  suivi?: {
+    statut: string;
+    messages: { de: string; texte: string; date: string }[];
+    code: string;
+    secret: string;
+    /** Renseignés si l’API les renvoie avec le suivi. */
+    categorie?: string;
+    depotLe?: string;
+    anonyme?: boolean;
+  };
   ok?: string;
 };
 
 /** Dépôt d’un signalement sur le canal public (sans compte). */
 export async function deposerSignalement(_: EtatCanal, form: FormData): Promise<EtatCanal> {
-  const description = v(form, "description");
-  if (description.length < 20) return { erreur: "Décrivez les faits en 20 caractères au moins." };
+  const recit = v(form, "description");
+  if (recit.length < 20) return { erreur: "Décrivez les faits en 20 caractères au moins." };
   const anonyme = form.get("anonymous") === "on";
+  const anglais = v(form, "lang") === "en";
+  // L’API n’a pas de champ « faits en cours » : la réponse est ajoutée au récit, lisible par le référent.
+  const enCours = v(form, "ongoing");
+  const REPONSES: Record<string, [string, string]> = { yes: ["Oui", "Yes"], no: ["Non", "No"], unknown: ["Je ne sais pas", "I don’t know"] };
+  const description = REPONSES[enCours] ? `${recit}\n\n${anglais ? "Is it still going on?" : "Les faits durent-ils encore ?"} ${REPONSES[enCours][anglais ? 1 : 0]}` : recit;
   const body = {
     category: v(form, "category"),
     description,
     anonymous: anonyme,
     ...(v(form, "factsDate") ? { factsDate: v(form, "factsDate") } : {}),
     ...(!anonyme && (v(form, "name") || v(form, "email")) ? { identity: { ...(v(form, "name") ? { name: v(form, "name") } : {}), ...(v(form, "email") ? { email: v(form, "email") } : {}) } } : {}),
-    lang: "fr",
+    lang: anglais ? "en" : "fr",
   };
   try {
     const r = (await api("POST /whistleblowing/{tenantId}/reports", { authentifie: false, params: { tenantId: v(form, "tenantId") }, body } as never)) as Record<string, unknown>;
@@ -43,6 +57,9 @@ async function suivre(tenantId: string, code: string, secret: string): Promise<E
       statut: String(r.status ?? ""),
       code,
       secret,
+      categorie: typeof r.category === "string" ? r.category : undefined,
+      depotLe: typeof (r.createdAt ?? r.receivedAt) === "string" ? String(r.createdAt ?? r.receivedAt) : undefined,
+      anonyme: typeof r.anonymous === "boolean" ? r.anonymous : undefined,
       messages: messages.map((m) => ({ de: String(m.from ?? m.author ?? ""), texte: String(m.body ?? ""), date: String(m.at ?? m.createdAt ?? "") })),
     },
   };

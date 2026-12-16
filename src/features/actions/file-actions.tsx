@@ -282,7 +282,7 @@ function LigneAction({ action: a, reference, selectionnee, onSelect }: { action:
   const langue = useLangue();
   const j = joursRestants(a, reference);
   const date = new Date(versDate(a.echeance)).toLocaleDateString(langue, { day: "numeric", month: "short", timeZone: "UTC" });
-  const echeance = j < 0 ? tr("Retard de {n} j", { n: -j }) : j === 0 ? tr("Aujourd’hui") : j <= 7 ? `${date} · J-${j}` : date;
+  const echeance = j < 0 ? tr("Retard de {n} j", { n: -j }) : j === 0 ? tr("Aujourd’hui") : j <= 7 ? tr("{date} · J-{n}", { date, n: j }) : date;
   return (
     <div onClick={onSelect} className={cn(GRILLE_LIGNE, "cursor-pointer rounded-lg py-3 transition-colors", selectionnee ? "bg-forest-tint" : "hover:bg-surface-container-low")}>
       <span title={tr("Priorité {p}", { p: tr(PRIORITES[a.priorite].libelle).toLowerCase() })} className={cn("h-2 w-2 rounded-full", POINT_PRIORITE[a.priorite])} />
@@ -321,7 +321,7 @@ function Suivi({ action: { suivi } }: { action: ActionOperationnelle }) {
         <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-container-highest">
           <div className="h-full rounded-full bg-primary-container" style={{ width: `${suivi.valeur}%` }} />
         </div>
-        <span className="w-8 text-right text-caption text-on-surface-variant tabular">{suivi.valeur} %</span>
+        <span className="w-8 text-right text-caption text-on-surface-variant tabular">{tr("{n} %", { n: suivi.valeur })}</span>
       </div>
     );
   return (

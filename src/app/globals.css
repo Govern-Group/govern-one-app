@@ -96,7 +96,7 @@
   --color-risk-critique-fg: #ffffff;
 
   /* Typographie : Inter auto-hébergée (@fontsource-variable/inter) */
-  --font-principale: 'Inter Variable', 'Inter';
+  --font-principale: "Inter Variable", "Inter";
   --font-sans: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
   --font-body-lg: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
   --font-body-md: var(--font-principale), ui-sans-serif, system-ui, sans-serif;
@@ -221,6 +221,18 @@
   --shadow-divider-top: 0 -1px 0 0 var(--color-outline-variant);
   --shadow-divider-inset: inset 0 -1px 0 0 var(--color-outline-variant);
   --shadow-outline: 0 0 0 1px var(--color-outline-variant);
+  /* Carte principale du canal de signalement externe */
+  --shadow-formulaire: 0 10px 30px -18px rgba(16, 40, 28, 0.25);
+  /* Notification toast : pilule sombre posée au-dessus de la page */
+  --shadow-toast: 0 14px 34px -12px rgba(16, 40, 28, 0.45);
+
+  --animate-toast-entree: toast-entree 180ms ease-out;
+  @keyframes toast-entree {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
 }
 
 @layer base {

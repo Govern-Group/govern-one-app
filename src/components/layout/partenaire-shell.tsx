@@ -9,6 +9,7 @@ import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
 import { REPLI } from "./repli";
 import { getT } from "@/i18n/serveur";
+import { LogoSymbole, LogoTexte } from "./logo";
 
 type Lien = { href?: string; label: string; icon: string };
 type Section = { titre: string; liens: Lien[] };
@@ -79,12 +80,10 @@ export async function PartenaireShell({ children }: { children: ReactNode }) {
           <div className="flex flex-col">
             <div className={`flex h-16 items-center justify-between border-b border-outline-variant/40 px-space-lg ${REPLI.centre}`}>
               <div className="flex items-center gap-space-sm">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-container">
-                  <Icon name="shield_with_house" size="lg" className="text-on-primary" />
-                </div>
+                <LogoSymbole className="h-8.5" />
                 <div className={REPLI.masque}>
-                  <span className="block text-headline-sm leading-tight tracking-tight text-primary">{t("Govern One")}</span>
-                  <span className="block text-caption font-semibold tracking-wider text-secondary uppercase">{t("Espace Partenaire")}</span>
+                  <LogoTexte className="h-4" />
+                  <span className="mt-1 block text-caption font-semibold tracking-wider text-secondary uppercase">{t("Espace Partenaire")}</span>
                 </div>
               </div>
               <span className={`rounded bg-secondary-fixed px-space-xs py-0.5 text-tiny font-semibold tracking-wider text-on-secondary-fixed-variant uppercase ${REPLI.masque}`}>

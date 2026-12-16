@@ -134,6 +134,8 @@ export function Op({
   desactive,
   apres,
   iconeFenetre,
+  ouvrirSi,
+  sansBouton,
   children,
 }: {
   op: string;
@@ -156,6 +158,10 @@ export function Op({
   apres?: () => void;
   /** Présentation dans la fenêtre partagée (voir `Operation`). */
   iconeFenetre?: string;
+  /** Clé d’ouverture à distance (`demanderOuverture(cle)`, depuis un menu « ⋯ » par exemple). */
+  ouvrirSi?: string;
+  /** Pas de bouton : la fenêtre ne s’ouvre que par `ouvrirSi`. */
+  sansBouton?: boolean;
   children?: ReactNode;
 }) {
   const t = useT();
@@ -175,6 +181,7 @@ export function Op({
       }))}
       apres={apres}
       iconeFenetre={iconeFenetre}
+      ouvrirSi={ouvrirSi}
       titre={titre}
       description={description}
       action={action}
@@ -182,12 +189,14 @@ export function Op({
       envoi={envoi}
       iconeEnvoi={icone ?? "check"}
       toast={toast ?? titre}
-      declencheur={(ouvrir) => (
-        <button type="button" onClick={ouvrir} disabled={desactive} className={principal ? BOUTON_PRINCIPAL : petit ? PETIT_BOUTON_OPERATION : BOUTON_OPERATION}>
-          {icone && !petit && <span className="material-symbols-outlined text-[18px]">{icone}</span>}
-          {t(bouton ?? titre)}
-        </button>
-      )}
+      declencheur={(ouvrir) =>
+        sansBouton ? null : (
+          <button type="button" onClick={ouvrir} disabled={desactive} className={principal ? BOUTON_PRINCIPAL : petit ? PETIT_BOUTON_OPERATION : BOUTON_OPERATION}>
+            {icone && !petit && <span className="material-symbols-outlined text-[18px]">{icone}</span>}
+            {t(bouton ?? titre)}
+          </button>
+        )
+      }
     >
       <ChampsOperation champs={champs} prefixe={prefixe} />
       {children}

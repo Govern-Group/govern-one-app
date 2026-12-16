@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Field, Input, Select, Textarea, useToast, WizardModal } from "@/components/ui";
 import { creerKri, type EtatKri } from "./actions-kri";
 import { useT } from "@/i18n/client";
@@ -32,6 +33,7 @@ const FREQUENCES = [
 export function NouveauKri({ choix, className }: { choix: ChoixNouveauKri; className: string }) {
   const t = useT();
   const toast = useToast();
+  const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const [riskId, setRiskId] = useState("");
   const [sens, setSens] = useState("higher-worse");
@@ -39,7 +41,13 @@ export function NouveauKri({ choix, className }: { choix: ChoixNouveauKri; class
     const suivant = await creerKri(precedent, form);
     if (suivant.ok) {
       setOuvert(false);
-      toast({ title: t("Indicateur créé"), description: suivant.ok, tone: "success" });
+      const code = suivant.cree;
+      toast({
+        title: t("Indicateur créé"),
+        description: suivant.ok,
+        tone: "success",
+        action: code ? { label: "Ouvrir", onClick: () => router.push(`/risques/kri/${encodeURIComponent(code)}`) } : undefined,
+      });
     }
     return suivant;
   }, {});

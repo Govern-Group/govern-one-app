@@ -4,6 +4,7 @@ import { type ReactNode, useMemo, useState, useSyncExternalStore } from "react";
 import { Drawer, Pagination } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { EntreeJournal } from "@/lib/api/journal-reel";
+import { LIBELLES_JOURNAL } from "./libelles-journal";
 import { useT } from "@/i18n/client";
 
 /** Familles d'actions, d'après le préfixe du code (`risk.create` → Risques). */
@@ -23,31 +24,6 @@ const famille = (action: string) => {
   return FAMILLES.find((f) => f.prefixes.includes(prefixe)) ?? AUTRES;
 };
 
-/** Libellés lisibles des actions les plus fréquentes ; les autres gardent leur code. */
-const LIBELLES: Record<string, string> = {
-  "access.denied": "Accès refusé",
-  "auth.password_changed": "Mot de passe changé",
-  "session.revoked": "Session fermée",
-  "user.invited": "Utilisateur invité",
-  "user.add": "Utilisateur ajouté",
-  "user.remove": "Utilisateur retiré",
-  "user.assignments.update": "Affectations modifiées",
-  "role.granted": "Rôle attribué",
-  "role.revoked": "Rôle retiré",
-  "sod.violation_blocked": "Cumul de droits bloqué",
-  "settings.update": "Réglages modifiés",
-  "entity.create": "Entité créée",
-  "i18n.language_changed": "Langue changée",
-  "regulatory.pack_activated": "Pack réglementaire activé",
-  "risk.create": "Risque créé",
-  "risk.scored": "Risque coté",
-  "risk.map_viewed": "Carte des risques consultée",
-  "action.created": "Action créée",
-  "evidence.uploaded": "Preuve déposée",
-  "evidence.downloaded": "Preuve téléchargée",
-  "report.generated": "Rapport généré",
-  "report.submitted": "Rapport transmis",
-};
 
 const PERIODES = [
   { id: "tout", libelle: "Tout", heures: 0 },
@@ -253,8 +229,8 @@ export function VueJournal({ entrees, tronque }: { entrees: EntreeJournal[]; tro
                       <span className="flex items-center gap-space-sm">
                         <span className={cn("material-symbols-outlined text-icon-md", e.refuse ? "text-error" : "text-primary-container")}>{f.icone}</span>
                         <span className="min-w-0">
-                          <span className="block font-medium text-on-surface">{LIBELLES[e.action] ? t(LIBELLES[e.action]) : e.action}</span>
-                          {LIBELLES[e.action] && <span className="block font-mono text-mini text-on-surface-variant">{e.action}</span>}
+                          <span className="block font-medium text-on-surface">{LIBELLES_JOURNAL[e.action] ? t(LIBELLES_JOURNAL[e.action]) : e.action}</span>
+                          {LIBELLES_JOURNAL[e.action] && <span className="block font-mono text-mini text-on-surface-variant">{e.action}</span>}
                         </span>
                       </span>
                     </td>
@@ -303,7 +279,7 @@ export function VueJournal({ entrees, tronque }: { entrees: EntreeJournal[]; tro
         open={ouverte !== null}
         onClose={() => setOuverte(null)}
         title={ouverte ? t("Entrée n° {seq}", { seq: ouverte.seq }) : ""}
-        description={ouverte ? (LIBELLES[ouverte.action] ?? ouverte.action) : undefined}
+        description={ouverte ? (LIBELLES_JOURNAL[ouverte.action] ?? ouverte.action) : undefined}
       >
         {ouverte && <DetailEntree entree={ouverte} />}
       </Drawer>

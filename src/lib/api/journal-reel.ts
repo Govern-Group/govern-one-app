@@ -85,3 +85,29 @@ export async function getJournalComplet(): Promise<{ entrees: EntreeJournal[]; t
   }
   return { entrees, tronque: true };
 }
+
+/** Nombre d’entrées parcourues au plus pour retrouver l’activité d’une personne (l’API ne filtre pas). */
+const MAX_PARCOURUES_ACTIVITE = 500;
+
+/**
+ * Dernières entrées du journal faites par une personne, ou qui la visent (changement de rôle, MFA…).
+ * Lit les pages les plus récentes jusqu’à en trouver `nombre`, sans dépasser `MAX_PARCOURUES_ACTIVITE`.
+ */
+export async function getActiviteUtilisateur(userId: string, nombre = 12): Promise<{ entrees: EntreeJournal[]; partiel: boolean }> {
+  const noms = await nomsUtilisateurs();
+  const trouvees: EntreeJournal[] = [];
+  let avant: number | undefined;
+  let parcourues = 0;
+  while (trouvees.length < nombre && parcourues < MAX_PARCOURUES_ACTIVITE) {
+    const lot = await api("GET /audit-logs", { query: { limit: TAILLE_PAGE_JOURNAL, ...(avant ? { beforeSeq: avant } : {}) } });
+    const brutes = Array.isArray(lot) ? lot : [];
+    parcourues += brutes.length;
+    for (const e of brutes) {
+      if (e.actor?.userId === userId || (e.target?.type === "user" && e.target?.id === userId)) trouvees.push(versEntree(e, (id) => noms.get(id) ?? null));
+    }
+    const plusPetit = brutes.length ? Math.min(...brutes.map((e) => e.seq)) : 0;
+    if (brutes.length < TAILLE_PAGE_JOURNAL || plusPetit <= 1) return { entrees: trouvees.slice(0, nombre), partiel: false };
+    avant = plusPetit;
+  }
+  return { entrees: trouvees.slice(0, nombre), partiel: trouvees.length < nombre };
+}

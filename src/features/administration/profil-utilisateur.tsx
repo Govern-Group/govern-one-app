@@ -1,37 +1,48 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type { CompteUtilisateur, DroitsModule, ReferentielsAdministration } from "@/types/administration";
-import { AffectationUtilisateur } from "./affectation-utilisateur";
-import { CompteSensibleApi } from "./compte-api";
+import type { CompteUtilisateur, DroitsModule, HabilitationModule, ReferentielsAdministration } from "@/types/administration";
+import { ChampsAcces, useAcces } from "./affectation-utilisateur";
+import { AssistanceCompteApi, ZoneSensibleApi } from "./compte-api";
+import { type ActiviteUtilisateur, lireActivite } from "./actions";
+import { LIBELLES_JOURNAL } from "./journal/libelles-journal";
 import { useT } from "@/i18n/client";
 
+type Onglet = "acces" | "securite" | "activite";
+const ONGLETS: { id: Onglet; libelle: string; icone: string }[] = [
+  { id: "acces", libelle: "Accès", icone: "badge" },
+  { id: "securite", libelle: "Sécurité", icone: "shield_lock" },
+  { id: "activite", libelle: "Activité", icone: "history" },
+];
 const DROITS: { cle: keyof DroitsModule; libelle: string }[] = [
-  { cle: "lecture", libelle: "Lect." },
-  { cle: "contribution", libelle: "Contr." },
-  { cle: "validation", libelle: "Valid." },
+  { cle: "lecture", libelle: "Lecture" },
+  { cle: "contribution", libelle: "Contribution" },
+  { cle: "validation", libelle: "Validation" },
   { cle: "admin", libelle: "Admin" },
 ];
-const CASE = "sr-only";
-/** Droit en pastille : remplie quand il est accordé (case masquée, toujours accessible au clavier). */
-const PASTILLE =
-  "flex cursor-pointer items-center gap-1 rounded-lg border border-line px-2 py-0.5 text-mini font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low has-checked:border-primary-container has-checked:bg-primary-container has-checked:text-on-primary has-focus-visible:ring-2 has-focus-visible:ring-primary-container/40";
-const TITRE = "flex items-center gap-2 font-label-md text-label-md font-semibold text-primary";
+const STATUTS: Record<string, string> = {
+  actif: "bg-success-tint text-success",
+  invite: "bg-surface-container-high text-on-surface",
+  suspendu: "bg-surface-container-high text-on-surface-variant",
+};
+const H2 = "text-body-lg font-semibold text-on-surface";
+const BOUTON = "flex h-11 items-center gap-2 rounded-lg px-space-md text-label-md font-semibold transition-colors disabled:opacity-60";
 
-/** Volet latéral : matrice RBAC, sessions et actions sensibles du compte sélectionné. */
+/** Tiroir d’un compte : identité en tête, puis onglets Accès, Sécurité et Activité. */
 export function ProfilUtilisateur({ compte, referentiels, onFermer }: { compte: CompteUtilisateur; referentiels?: ReferentielsAdministration; onFermer: () => void }) {
   const t = useT();
-  const toast = useToast();
-  const [version, setVersion] = useState(0);
-  const [revoquees, setRevoquees] = useState<string[]>([]);
-  const { profil } = compte;
-  const nom = `${compte.prenom} ${compte.nom}`;
-  const sessions = profil.sessions.filter((s) => !revoquees.includes(s.id));
+  const [onglet, setOnglet] = useState<Onglet>("acces");
+  const acces = useAcces();
+  const { profil, api } = compte;
+  const nom = `${compte.prenom} ${compte.nom}`.trim();
+  const formId = `acces-${compte.id}`;
+  const responsable = api ? referentiels?.utilisateurs?.find((u) => u.id === api.managerId)?.libelle : undefined;
 
-  // Panneau modal : Échap ferme, la page dessous ne défile plus.
+  // Tiroir modal : Échap ferme, la page dessous ne défile plus.
   useEffect(() => {
     const clavier = (e: KeyboardEvent) => e.key === "Escape" && onFermer();
     const debordement = document.body.style.overflow;
@@ -43,210 +54,286 @@ export function ProfilUtilisateur({ compte, referentiels, onFermer }: { compte: 
     };
   }, [onFermer]);
 
-  const revoquer = (id: string, appareil: string) => {
-    setRevoquees((r) => [...r, id]);
-    toast({ title: t("Session révoquée"), description: `${appareil} · ${nom}` });
-  };
+  // L’API ne donne ni dernière connexion ni MFA des autres comptes : on montre ce qu’elle fournit.
+  const reperes = api
+    ? [
+        { libelle: "Membre depuis", valeur: profil.membreDepuis },
+        { libelle: "Affectations", valeur: profil.conformite },
+        { libelle: "Responsable", valeur: responsable ?? t("Aucun") },
+      ]
+    : [
+        { libelle: "Dernière connexion", valeur: compte.derniereConnexion.libelle },
+        { libelle: "Second facteur", valeur: compte.mfa.libelle },
+        { libelle: "Membre depuis", valeur: profil.membreDepuis },
+      ];
 
   return createPortal(
     <div className="fixed inset-0 z-60">
       <div aria-hidden onClick={onFermer} className="absolute inset-0 bg-ink/50" />
-      <aside role="dialog" aria-modal="true" aria-label={t("Profil de {nom}", { nom })} className="absolute inset-y-0 right-0 flex w-full max-w-xl flex-col bg-surface-container-lowest shadow-modal">
-        <div className="relative flex items-start justify-between overflow-hidden bg-forest-darker p-space-xl text-on-primary">
-          <div aria-hidden className="pointer-events-none absolute -top-20 -right-10 h-48 w-72 rounded-full bg-primary-container/60 blur-3xl" />
-          <div className="flex items-center gap-space-md">
-            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[50%] bg-secondary-fixed text-headline-sm font-bold text-on-secondary-fixed">{compte.initiales}</div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-headline-sm font-semibold text-on-primary">{nom}</h2>
-                <span className="rounded bg-secondary-fixed px-2 py-0.5 text-mini font-bold text-on-secondary-fixed-variant">{profil.badge}</span>
+      <aside role="dialog" aria-modal="true" aria-label={t("Profil de {nom}", { nom })} className="absolute inset-y-0 right-0 flex w-full max-w-[600px] flex-col bg-surface-container-lowest shadow-modal">
+        <header className="flex flex-col gap-space-md border-b border-line px-space-xl pt-space-lg">
+          <div className="flex items-start gap-space-md">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[50%] bg-primary-container text-headline-sm font-semibold text-on-primary">{compte.initiales}</div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-space-sm">
+                <h2 className="text-headline-sm font-semibold text-on-surface">{nom}</h2>
+                <span className={cn("inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-caption font-semibold", STATUTS[compte.statut.code])}>
+                  {compte.statut.code === "actif" && <span className="material-symbols-outlined text-icon-sm">check_circle</span>}
+                  {t(compte.statut.libelle)}
+                </span>
+                {api?.moi && <span className="rounded-lg bg-secondary-fixed px-2 py-0.5 text-caption font-semibold text-on-secondary-fixed-variant">{t("Vous")}</span>}
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-caption text-primary-fixed-dim">
-                <span>{t("Membre depuis {membreDepuis}", { membreDepuis: profil.membreDepuis })}</span>
-                <span>•</span>
-                <span className="font-mono">{compte.matricule}</span>
-                <span>•</span>
-                <span className="font-medium text-secondary-fixed">{profil.conformite}</span>
-              </div>
+              <p className="truncate text-body-sm text-on-surface-variant">{compte.email}</p>
+              <p className="text-body-sm text-on-surface-variant">
+                {t(compte.rolePrincipal)}
+                {profil.perimetre.entite && ` · ${t(profil.perimetre.entite)}`}
+                {profil.perimetre.portee && profil.perimetre.portee !== profil.perimetre.entite && ` (${t(profil.perimetre.portee)})`}
+              </p>
             </div>
-          </div>
-          <div className="relative flex items-center gap-1">
             <button
               type="button"
-              title={t("Actions sur le profil")}
-              onClick={() => toast({ title: "Journal d'activité exporté", description: `Historique des accès de ${nom} (90 jours).`, tone: "info" })}
-              className="flex h-8 w-8 items-center justify-center rounded text-primary-fixed-dim transition-colors hover:bg-on-primary/10 hover:text-on-primary"
-            >
-              <span className="material-symbols-outlined text-icon-lg">more_vert</span>
-            </button>
-            <button
-              type="button"
-              title={t("Fermer le volet")}
+              aria-label={t("Fermer le volet")}
               onClick={onFermer}
-              className="flex h-8 w-8 items-center justify-center rounded text-primary-fixed-dim transition-colors hover:bg-on-primary/10 hover:text-on-primary"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container"
             >
               <span className="material-symbols-outlined text-icon-lg">close</span>
             </button>
           </div>
-        </div>
 
-        <div key={version} className="flex-1 space-y-space-lg overflow-y-auto p-space-xl">
-          <div className="space-y-space-sm">
-            <div className="flex items-center justify-between">
-              <h3 className={TITRE}>
-                <span className="material-symbols-outlined text-icon-md text-primary-container">verified_user</span>
-                <span>{t("Matrice des habilitations par module et entité")}</span>
-              </h3>
-              <span className="font-caption text-caption text-on-surface-variant">{t("RBAC Strict")}</span>
-            </div>
-            <div className="flex items-start gap-2 rounded bg-surface-container-low p-2.5 text-body-sm text-on-surface-variant">
-              <span className="material-symbols-outlined mt-0.5 shrink-0 text-icon-sm text-secondary">verified</span>
-              <p className="font-caption text-caption leading-tight">
-                {t("Principe de séparation des tâches (SoD) validé le")} <strong className="text-on-surface tabular">{profil.dateSod}</strong> {t("par le Comité des Risques et d'Audit.")}
-              </p>
-            </div>
-            <div className="space-y-2 rounded bg-surface-container-low/40 p-space-sm">
-              <div className="flex items-center justify-between border-b border-surface-container-high pb-1 font-label-md text-label-sm font-semibold text-primary">
-                <span>{profil.perimetre.entite}</span>
-                <span className="text-mini font-normal text-on-surface-variant">{profil.perimetre.portee}</span>
-              </div>
-              <div className="space-y-1.5 font-body-sm text-small">
-                {profil.perimetre.modules.map((m) => (
-                  <div key={m.module} className="flex items-center justify-between gap-space-sm rounded-lg bg-surface-container-lowest px-space-sm py-1.5">
-                    <span className="font-medium">{m.module}</span>
-                    <div className="flex items-center gap-1">
-                      {DROITS.map((droit) => (
-                        <label key={droit.cle} className={PASTILLE}>
-                          <input type="checkbox" defaultChecked={m.droits[droit.cle]} className={CASE} aria-label={`${m.module} · ${droit.libelle}`} />
-                          <span>{t(droit.libelle)}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {profil.mandats.map((mandat) => (
-              <div key={mandat.entite} className="space-y-2 rounded bg-surface-container-low/40 p-space-sm">
-                <div className="flex items-center justify-between border-b border-surface-container-high pb-1 font-label-md text-label-sm font-semibold text-primary">
-                  <span>{mandat.entite}</span>
-                  <span className="text-mini font-normal text-on-surface-variant">{mandat.portee}</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1 py-1">
-                  {mandat.droits.map((droit) => (
-                    <label key={droit.libelle} className={PASTILLE}>
-                      <input type="checkbox" defaultChecked={droit.accorde} className={CASE} />
-                      <span>{t(droit.libelle)}</span>
-                    </label>
-                  ))}
-                </div>
+          <dl className="grid grid-cols-3 gap-space-sm">
+            {reperes.map((r) => (
+              <div key={r.libelle} className="min-w-0 rounded-lg bg-surface-container-low px-space-sm py-2">
+                <dt className="text-caption text-on-surface-variant">{t(r.libelle)}</dt>
+                <dd className="truncate text-label-md font-semibold text-on-surface">{t(r.valeur)}</dd>
               </div>
             ))}
+          </dl>
+
+          <div role="tablist" aria-label={t("Sections du profil")} className="-mb-px flex gap-1">
+            {ONGLETS.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                role="tab"
+                id={`onglet-${o.id}`}
+                aria-selected={onglet === o.id}
+                aria-controls={`panneau-${o.id}`}
+                onClick={() => setOnglet(o.id)}
+                className={cn(
+                  "flex h-11 items-center gap-1.5 border-b-2 px-space-md text-label-md transition-colors",
+                  onglet === o.id ? "border-primary-container font-semibold text-primary-container" : "border-transparent font-medium text-on-surface-variant hover:text-on-surface",
+                )}
+              >
+                <span className="material-symbols-outlined text-icon-md">{o.icone}</span>
+                {t(o.libelle)}
+              </button>
+            ))}
           </div>
+        </header>
 
-          <div className="space-y-space-sm pt-2">
-            <div className="flex items-center justify-between">
-              <h3 className={TITRE}>
-                <span className="material-symbols-outlined text-icon-md text-primary-container">devices</span>
-                <span>{t("Sessions actives & Appareils de confiance")}</span>
-              </h3>
-              <span className="font-caption text-caption text-on-surface-variant tabular">
-                {sessions.length} poste{sessions.length > 1 ? "s" : ""}
-              </span>
-            </div>
-            <div className="space-y-2">
-              {sessions.map((s) => (
-                <div key={s.id} className="flex items-start justify-between gap-space-sm rounded bg-surface-container-low p-space-sm">
-                  <div className="flex items-start gap-2.5">
-                    <span className={cn("material-symbols-outlined mt-0.5 text-icon-lg", s.enCours ? "text-secondary" : "text-on-surface-variant")}>{s.icone}</span>
-                    <div>
-                      {s.enCours ? (
-                        <div className="flex items-center gap-2">
-                          <span className="font-label-md text-label-sm font-semibold text-on-surface">{s.appareil}</span>
-                          <span className="rounded bg-secondary-fixed px-1.5 py-0.5 text-tiny font-bold text-on-secondary-fixed-variant">{t("Session en cours")}</span>
-                        </div>
-                      ) : (
-                        <span className="font-label-md text-label-sm font-semibold text-on-surface">{s.appareil}</span>
-                      )}
-                      <div className="mt-0.5 font-caption font-mono text-caption text-on-surface-variant">{s.detail}</div>
-                    </div>
-                  </div>
-                  {!s.enCours && (
-                    <button
-                      type="button"
-                      onClick={() => revoquer(s.id, s.appareil)}
-                      className="shrink-0 rounded bg-surface-container-lowest px-2 py-1 font-caption text-mini font-semibold text-error shadow-xs transition-colors hover:bg-error-container"
-                    >
-                      {t("Révoquer la session")}
-                    </button>
-                  )}
-                </div>
-              ))}
-              {sessions.length === 0 && <p className="rounded bg-surface-container-low p-space-sm font-caption text-caption text-on-surface-variant">{t("Aucune session active sur ce compte.")}</p>}
-            </div>
-          </div>
-
-          {compte.api && referentiels && <AffectationUtilisateur compte={{ ...compte, api: compte.api }} referentiels={referentiels} />}
-
-          {compte.api ? (
-            <CompteSensibleApi compte={compte} api={compte.api} referentiels={referentiels} />
-          ) : (
-            <div className="space-y-space-sm pt-2">
-              <h3 className={TITRE}>
-                <span className="material-symbols-outlined text-icon-md text-primary-container">security</span>
-                <span>{t("Actions de compte sensibles")}</span>
-              </h3>
-              <div className="grid grid-cols-1 gap-2">
-                <button
-                  type="button"
-                  onClick={() => toast({ title: "Clé eIDAS régénérée", description: `Une nouvelle clé d'authentification a été émise pour ${nom}.` })}
-                  className="flex w-full items-center justify-between rounded bg-surface-container-lowest px-3 py-2 font-label-md text-label-sm font-medium text-on-surface shadow-xs transition-colors hover:bg-surface-container-low"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-icon-md text-primary-container">key_vertical</span>
-                    <span>{t("Régénérer clé d'authentification eIDAS")}</span>
-                  </span>
-                  <span className="material-symbols-outlined text-icon-sm text-on-surface-variant">sync</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toast({ title: "Habilitations gelées", description: `Les droits de ${nom} sont suspendus jusqu'à nouvel ordre.`, tone: "warning" })}
-                  className="flex w-full items-center justify-between rounded bg-error-container/50 px-3 py-2 font-label-md text-label-sm font-medium text-error transition-colors hover:bg-error-container"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-icon-md">lock_clock</span>
-                    <span>{t("Geler les habilitations du profil")}</span>
-                  </span>
-                  <span className="material-symbols-outlined text-icon-sm">warning</span>
-                </button>
-              </div>
-            </div>
+        <div role="tabpanel" id={`panneau-${onglet}`} aria-labelledby={`onglet-${onglet}`} className="flex flex-1 flex-col gap-space-lg overflow-y-auto px-space-xl py-space-lg">
+          {onglet === "acces" && (
+            <>
+              {api && referentiels && <ChampsAcces compte={{ ...compte, api }} referentiels={referentiels} formId={formId} acces={acces} />}
+              <DroitsEffectifs modules={profil.perimetre.modules} />
+              {profil.mandats.length > 0 && (
+                <section className="flex flex-col gap-space-sm">
+                  <h2 className={H2}>{t("Autres affectations")}</h2>
+                  <ul className="flex flex-col gap-1">
+                    {profil.mandats.map((m) => (
+                      <li key={`${m.entite}-${m.portee}`} className="flex items-center justify-between gap-space-sm rounded-lg bg-surface-container-low px-space-sm py-2 text-body-sm">
+                        <span className="font-medium text-on-surface">{t(m.entite)}</span>
+                        <span className="text-on-surface-variant">
+                          {t(m.portee)}
+                          {m.droits.map((d) => ` · ${t(d.libelle)}`).join("")}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </>
           )}
+          {onglet === "securite" && <OngletSecurite compte={compte} />}
+          {onglet === "activite" && <OngletActivite compte={compte} />}
         </div>
 
-        <div className="flex items-center justify-end gap-space-sm border-t border-line bg-surface-container-lowest px-space-xl py-space-md">
-          <button
-            type="button"
-            onClick={() => {
-              setVersion((v) => v + 1);
-              setRevoquees([]);
-              toast({ title: "Modifications annulées", description: `Habilitations de ${nom} rétablies.`, tone: "info" });
-            }}
-            className="rounded bg-surface-container-lowest px-4 py-2 font-label-md text-label-sm font-semibold text-on-surface shadow-xs transition-colors hover:bg-surface-container"
-          >
-            {t("Annuler")}
-          </button>
-          <button
-            type="button"
-            onClick={() => toast({ title: "Habilitations enregistrées", description: `Profil de ${nom} mis à jour et tracé au journal d'audit.` })}
-            className="flex items-center gap-1.5 rounded bg-primary-container px-4 py-2 font-label-md text-label-sm font-semibold text-on-primary shadow-xs transition-colors hover:bg-primary"
-          >
-            <span className="material-symbols-outlined text-icon-sm">save</span>
-            <span>{t("Enregistrer les modifications")}</span>
-          </button>
-        </div>
+        {onglet === "acces" && api && referentiels && (
+          <footer className="flex items-center gap-space-sm border-t border-line bg-surface-container-lowest px-space-xl py-space-md">
+            <span className="flex-1 text-caption text-on-surface-variant">{t("Modification tracée au journal d’audit.")}</span>
+            <button type="reset" form={formId} className={cn(BOUTON, "border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container")}>
+              {t("Annuler")}
+            </button>
+            <button type="submit" form={formId} disabled={acces.enCours} className={cn(BOUTON, "bg-primary-container text-on-primary hover:bg-primary")}>
+              <span className="material-symbols-outlined text-icon-md">save</span>
+              {acces.enCours ? t("Enregistrement…") : t("Enregistrer")}
+            </button>
+          </footer>
+        )}
       </aside>
     </div>,
     document.body,
+  );
+}
+
+/** Droits effectifs, déduits du rôle : on change le rôle, pas des cases une à une. */
+function DroitsEffectifs({ modules }: { modules: HabilitationModule[] }) {
+  const t = useT();
+  return (
+    <section className="flex flex-col gap-space-sm">
+      <div className="flex items-baseline justify-between gap-space-sm">
+        <h2 className="text-body-lg font-semibold text-on-surface">{t("Droits effectifs")}</h2>
+        <span className="text-caption text-on-surface-variant">{t("Hérités du rôle")}</span>
+      </div>
+      {modules.length ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-body-sm">
+            <thead>
+              <tr className="text-caption text-on-surface-variant">
+                <th scope="col" className="px-space-sm py-2 text-left font-medium">
+                  {t("Module")}
+                </th>
+                {DROITS.map((d) => (
+                  <th key={d.cle} scope="col" className="px-1 py-2 text-center font-medium">
+                    {t(d.libelle)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {modules.map((m) => (
+                <tr key={m.module} className="border-t border-line">
+                  <th scope="row" className="px-space-sm py-2.5 text-left font-medium text-on-surface">
+                    {t(m.module)}
+                  </th>
+                  {DROITS.map((d) => (
+                    <td key={d.cle} className="px-1 py-2.5 text-center">
+                      {m.droits[d.cle] ? (
+                        <span role="img" aria-label={t("{droit} : accordé", { droit: t(d.libelle) })} className="material-symbols-outlined text-icon-md font-semibold text-secondary">
+                          check
+                        </span>
+                      ) : (
+                        <span role="img" aria-label={t("{droit} : non accordé", { droit: t(d.libelle) })} className="material-symbols-outlined text-icon-sm text-outline-variant">
+                          remove
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="rounded-lg bg-surface-container-low p-space-sm text-body-sm text-on-surface-variant">{t("Aucun droit : attribuez un rôle à cette personne.")}</p>
+      )}
+      <p className="flex items-start gap-1.5 text-caption text-on-surface-variant">
+        <span className="material-symbols-outlined text-icon-sm text-secondary">info</span>
+        {t("Pour changer ces droits, choisissez un autre rôle, ou modifiez le rôle dans Rôles et permissions.")}
+      </p>
+    </section>
+  );
+}
+
+function OngletSecurite({ compte }: { compte: CompteUtilisateur }) {
+  const t = useT();
+  const toast = useToast();
+  const [revoquees, setRevoquees] = useState<string[]>([]);
+  const { api } = compte;
+  const sessions = compte.profil.sessions.filter((s) => !revoquees.includes(s.id));
+  return (
+    <>
+      <section className="flex flex-col gap-space-sm">
+        <h2 className={H2}>{t("Sessions actives")}</h2>
+        {api ? (
+          <p className="rounded-lg bg-surface-container-low p-space-sm text-body-sm text-on-surface-variant">
+            {api.moi
+              ? t("Vos propres sessions et votre second facteur se gèrent depuis votre profil.")
+              : t("Les sessions des autres comptes ne sont pas consultables. Pour couper tous les accès d’un coup, utilisez « Fermer toutes les sessions » ci-dessous.")}
+          </p>
+        ) : sessions.length ? (
+          sessions.map((s) => (
+            <div key={s.id} className="flex items-center gap-space-sm rounded-lg bg-surface-container-low px-space-md py-space-sm">
+              <span className="material-symbols-outlined text-icon-lg text-on-surface-variant">{s.icone}</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-label-md font-semibold text-on-surface">{s.appareil}</p>
+                <p className="text-caption text-on-surface-variant">{s.detail}</p>
+              </div>
+              {s.enCours ? (
+                <span className="rounded-lg bg-secondary-fixed px-2 py-0.5 text-caption font-semibold text-on-secondary-fixed-variant">{t("En cours")}</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRevoquees((r) => [...r, s.id]);
+                    toast({ title: t("Session révoquée"), description: s.appareil });
+                  }}
+                  className="h-9 rounded-lg border border-outline-variant bg-surface-container-lowest px-space-sm text-label-sm font-semibold text-error transition-colors hover:bg-error-container"
+                >
+                  {t("Révoquer")}
+                </button>
+              )}
+            </div>
+          ))
+        ) : (
+          <p className="rounded-lg bg-surface-container-low p-space-sm text-body-sm text-on-surface-variant">{t("Aucune session active sur ce compte.")}</p>
+        )}
+      </section>
+      {api && !api.moi && (
+        <>
+          <AssistanceCompteApi compte={compte} />
+          <ZoneSensibleApi compte={compte} api={api} />
+        </>
+      )}
+    </>
+  );
+}
+
+const iconeAction = (action: string, refuse: boolean) => {
+  if (refuse) return "block";
+  const famille = action.split(".")[0];
+  if (famille === "auth" || famille === "session") return "login";
+  if (famille === "user" || famille === "users" || famille === "role" || famille === "roles") return "manage_accounts";
+  return "task_alt";
+};
+
+function OngletActivite({ compte }: { compte: CompteUtilisateur }) {
+  const t = useT();
+  const [activite, setActivite] = useState<ActiviteUtilisateur | null>(null);
+  const [, lire] = useTransition();
+  const id = compte.api ? compte.id : "";
+  useEffect(() => {
+    if (id) lire(async () => setActivite(await lireActivite(id)));
+  }, [id]);
+  const entrees = activite?.entrees ?? [];
+  return (
+    <section className="flex flex-col gap-1">
+      <div className="mb-space-sm flex items-baseline justify-between gap-space-sm">
+        <h2 className={H2}>{t("Activité récente")}</h2>
+        <Link href="/administration/journal" className="text-label-sm font-semibold text-secondary hover:underline">
+          {t("Voir le journal complet")}
+        </Link>
+      </div>
+      {!compte.api && <p className="text-body-sm text-on-surface-variant">{t("Disponible avec les données réelles de l’organisation.")}</p>}
+      {compte.api && !activite && <p className="text-body-sm text-on-surface-variant">{t("Lecture du journal…")}</p>}
+      {activite?.erreur && <p className="rounded-lg bg-surface-container-low p-space-sm text-body-sm text-on-surface-variant">{t(activite.erreur)}</p>}
+      {activite && !activite.erreur && !entrees.length && <p className="text-body-sm text-on-surface-variant">{t("Aucune action récente au journal.")}</p>}
+      {entrees.map((e) => (
+        <div key={e.seq} className="flex gap-space-sm border-t border-line py-2.5">
+          <span className={cn("material-symbols-outlined mt-0.5 text-icon-md", e.refuse ? "text-error" : "text-secondary")}>{iconeAction(e.action, e.refuse)}</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-body-sm text-on-surface">
+              {LIBELLES_JOURNAL[e.action] ? t(LIBELLES_JOURNAL[e.action]) : e.action}
+              {e.reference && <span className="text-on-surface-variant"> · {e.reference}</span>}
+            </p>
+            <p className="text-caption text-on-surface-variant tabular">
+              {new Date(e.date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
+              {e.acteur && e.acteur !== `${compte.prenom} ${compte.nom}`.trim() && ` · ${t("par {acteur}", { acteur: e.acteur })}`}
+            </p>
+          </div>
+        </div>
+      ))}
+      {activite?.partiel && <p className="pt-space-sm text-caption text-on-surface-variant">{t("Seules les 500 dernières entrées du journal ont été parcourues.")}</p>}
+    </section>
   );
 }

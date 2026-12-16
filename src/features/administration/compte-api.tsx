@@ -1,94 +1,116 @@
 "use client";
 
-import { Field, Select } from "@/components/ui";
-import type { CompteUtilisateur, ReferentielsAdministration } from "@/types/administration";
+import { useActionState } from "react";
+import type { CompteUtilisateur } from "@/types/administration";
 import { Operation } from "@/features/risques/operation";
-import { definirResponsable, operationCompte } from "./actions";
+import { type EtatRetrait, operationCompte, retirerUtilisateur } from "./actions";
 import { useT } from "@/i18n/client";
-
-const LIGNE = "flex w-full items-center justify-between rounded px-3 py-2 font-label-md text-label-sm font-medium shadow-xs transition-colors";
-const NORMAL = `${LIGNE} bg-surface-container-lowest text-on-surface hover:bg-surface-container-low`;
-const DANGER = `${LIGNE} bg-error-container/50 text-error hover:bg-error-container`;
-const TITRE = "flex items-center gap-2 font-label-md text-label-md font-semibold text-primary";
 
 type Api = NonNullable<CompteUtilisateur["api"]>;
 
-/** Actions de compte réelles : responsable hiérarchique, invitation, MFA, sessions. */
-export function CompteSensibleApi({ compte, api, referentiels }: { compte: CompteUtilisateur; api: Api; referentiels?: ReferentielsAdministration }) {
-  const t = useT();
-  const nom = `${compte.prenom} ${compte.nom}`;
-  const responsables = (referentiels?.utilisateurs ?? []).filter((u) => u.id !== compte.id);
-  const responsable = responsables.find((u) => u.id === api.managerId)?.libelle;
-  const bouton = (icone: string, libelle: string, danger = false) =>
-    function Declencheur(ouvrir: () => void) {
-      return (
-        <button type="button" onClick={ouvrir} className={danger ? DANGER : NORMAL}>
-          <span className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-icon-md">{icone}</span>
-            <span>{libelle}</span>
-          </span>
-          <span className="material-symbols-outlined text-icon-sm">chevron_right</span>
-        </button>
-      );
-    };
-  const operation = (cle: string, icone: string, libelle: string, description: string, danger = false) => (
+const RANGEE =
+  "flex min-h-14 w-full items-center gap-space-sm rounded-lg border border-line bg-surface-container-lowest px-space-md py-space-sm text-left transition-colors hover:bg-surface-container-low";
+const BOUTON_DANGER = "flex h-11 items-center gap-1.5 rounded-lg px-space-md text-label-md font-semibold transition-colors disabled:opacity-60";
+
+/** Opération de compte (`POST /users/{id}/invitation`, `/mfa/reset`, `DELETE /users/{id}/sessions`) derrière une confirmation. */
+function OperationCompte({ compte, cle, libelle, description, declencheur }: { compte: CompteUtilisateur; cle: string; libelle: string; description: string; declencheur: (ouvrir: () => void) => React.ReactNode }) {
+  return (
     <Operation
-      declencheur={bouton(icone, libelle, danger)}
+      declencheur={declencheur}
       titre={libelle}
       description={description}
       action={operationCompte}
       caches={{ userId: compte.id, operation: cle }}
       envoi={libelle}
-      iconeEnvoi={icone}
+      iconeEnvoi="check"
       toast={libelle}
     />
   );
+}
+
+/** Assistance au compte : renvoyer l’invitation, réinitialiser le second facteur. */
+export function AssistanceCompteApi({ compte }: { compte: CompteUtilisateur }) {
+  const t = useT();
+  const nom = `${compte.prenom} ${compte.nom}`.trim();
+  const rangee = (icone: string, titre: string, detail: string) =>
+    function Declencheur(ouvrir: () => void) {
+      return (
+        <button type="button" onClick={ouvrir} className={RANGEE}>
+          <span className="material-symbols-outlined text-icon-lg text-primary-container">{icone}</span>
+          <span className="flex-1">
+            <span className="block text-label-md font-semibold text-on-surface">{titre}</span>
+            <span className="block text-caption text-on-surface-variant">{detail}</span>
+          </span>
+          <span className="material-symbols-outlined text-icon-md text-on-surface-variant">chevron_right</span>
+        </button>
+      );
+    };
   return (
-    <div className="space-y-space-sm pt-2">
-      <h3 className={TITRE}>
-        <span className="material-symbols-outlined text-icon-md text-primary-container">security</span>
-        <span>{t("Actions de compte sensibles")}</span>
-      </h3>
-      <div className="grid grid-cols-1 gap-2">
-        <Operation
-          declencheur={bouton("supervisor_account", responsable ? `Responsable hiérarchique : ${responsable}` : "Définir le responsable hiérarchique")}
-          titre={t("Responsable hiérarchique")}
-          description={t("Destinataire des escalades concernant {nom} (par exemple les attestations de politiques non faites). Personne active, distincte de {nom_}.", { nom, nom_: nom })}
-          action={definirResponsable}
-          caches={{ userId: compte.id }}
-          envoi={t("Enregistrer")}
-          iconeEnvoi="save"
-          toast={t("Responsable hiérarchique")}
-        >
-          <Field label={t("Responsable")} htmlFor={`manager-${compte.id}`}>
-            <Select
-              id={`manager-${compte.id}`}
-              name="managerId"
-              defaultValue={api.managerId}
-              options={[{ value: "", label: t("Aucun") }, ...responsables.map((u) => ({ value: u.id, label: u.libelle }))]}
-              className="w-full"
-            />
-          </Field>
-        </Operation>
+    <section className="flex flex-col gap-space-sm">
+      <h2 className="text-body-lg font-semibold text-on-surface">{t("Assistance au compte")}</h2>
+      <OperationCompte
+        compte={compte}
+        cle="invitation"
+        libelle={t("Renvoyer l’invitation")}
+        description={t("Un nouveau lien d’activation valable 72 heures est envoyé à {email} ; le précédent est annulé. Sans effet si le compte est déjà activé.", { email: compte.email })}
+        declencheur={rangee("forward_to_inbox", t("Renvoyer l’invitation"), t("Nouveau lien valable 72 heures ; le précédent est annulé."))}
+      />
+      <OperationCompte
+        compte={compte}
+        cle="mfa"
+        libelle={t("Réinitialiser le second facteur")}
+        description={t("Téléphone perdu : {nom} devra réactiver son second facteur à sa prochaine connexion. Action journalisée.", { nom })}
+        declencheur={rangee("phonelink_erase", t("Réinitialiser le second facteur"), t("Téléphone perdu : réactivation à la prochaine connexion."))}
+      />
+    </section>
+  );
+}
+
+/** Zone sensible : actions à effet immédiat, regroupées et signalées. */
+export function ZoneSensibleApi({ compte, api }: { compte: CompteUtilisateur; api: Api }) {
+  const t = useT();
+  const nom = `${compte.prenom} ${compte.nom}`.trim();
+  const [retrait, retirer, retraitEnCours] = useActionState<EtatRetrait, FormData>(retirerUtilisateur, {});
+  return (
+    <section className="flex flex-col gap-space-sm rounded-xl border border-error-container bg-error-container/20 p-space-md">
+      <h2 className="flex items-center gap-2 text-body-lg font-semibold text-error">
+        <span className="material-symbols-outlined text-icon-lg">warning</span>
+        {t("Zone sensible")}
+      </h2>
+      <p className="text-body-sm text-on-surface-variant">{t("Ces actions prennent effet immédiatement, peuvent demander votre second facteur et sont journalisées.")}</p>
+      <div className="flex flex-wrap gap-space-sm">
+        <OperationCompte
+          compte={compte}
+          cle="sessions"
+          libelle={t("Fermer toutes les sessions")}
+          description={t("Compte compromis ou départ : toutes les sessions de {nom} sont refusées immédiatement. Action journalisée.", { nom })}
+          declencheur={(ouvrir) => (
+            <button type="button" onClick={ouvrir} className={`${BOUTON_DANGER} border border-error bg-surface-container-lowest text-error hover:bg-error-container`}>
+              <span className="material-symbols-outlined text-icon-md">logout</span>
+              {t("Fermer toutes les sessions")}
+            </button>
+          )}
+        />
         {!api.moi && (
-          <>
-            {operation(
-              "invitation",
-              "forward_to_inbox",
-              t("Renvoyer l’invitation"),
-              t("Un nouveau lien d’activation valable 72 heures est envoyé à {email} ; le précédent est annulé. Sans effet si le compte est déjà activé.", { email: compte.email }),
-            )}
-            {operation("mfa", "phonelink_erase", t("Réinitialiser le MFA"), t("Téléphone perdu : {nom} devra réactiver son second facteur à sa prochaine connexion. Action journalisée.", { nom }))}
-            {operation(
-              "sessions",
-              "logout",
-              t("Fermer toutes les sessions"),
-              t("Compte compromis ou départ : toutes les sessions de {nom} sont refusées immédiatement. Action journalisée.", { nom }),
-              true,
-            )}
-          </>
+          <form
+            action={retirer}
+            onSubmit={(e) => {
+              if (!confirm(t("Retirer {nom} de l’organisation ? Ses accès sont coupés immédiatement (ses autres clients Govern One ne sont pas touchés).", { nom }))) e.preventDefault();
+            }}
+          >
+            <input type="hidden" name="userId" value={compte.id} />
+            <button type="submit" disabled={retraitEnCours} className={`${BOUTON_DANGER} bg-error text-on-primary hover:bg-error/90`}>
+              <span className="material-symbols-outlined text-icon-md">person_remove</span>
+              {retraitEnCours ? t("Retrait…") : t("Retirer de l’organisation")}
+            </button>
+          </form>
         )}
       </div>
-    </div>
+      {retrait.erreur && (
+        <p role="alert" className="text-body-sm text-error">
+          {t(retrait.erreur)}
+        </p>
+      )}
+    </section>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ExterneShell } from "@/components/layout/externe-shell";
 import { PageBody, PageMain } from "@/components/layout/page";
 import { modeApi } from "@/lib/server/backend";
 import { CanalSignalementApi } from "@/features/externe/canal-signalement-api";
@@ -22,21 +23,25 @@ export async function generateStaticParams() {
 /** Contenu propre à l'organisation (lecture des paramètres d'URL derrière Suspense). */
 async function Canal({ params }: { params: Promise<{ organisation: string }> }) {
   const { organisation } = await params;
-  /* Mode API : l’adresse du canal porte l’identifiant du client (tenant). */
+  /* Mode API : l’adresse du canal porte l’identifiant du client (tenant) ; la page a son propre en-tête. */
   if (modeApi()) return <CanalSignalementApi tenantId={organisation} />;
   const canal = await getCanalSignalement(organisation);
   if (!canal) notFound();
-  return <CanalSignalementVues canal={canal} garanties={<GarantiesSignalement canal={canal} />} session={<SessionSignalement canal={canal} />} />;
+  return (
+    <ExterneShell>
+      <PageMain variant="externe">
+        <PageBody variant="externe">
+          <CanalSignalementVues canal={canal} garanties={<GarantiesSignalement canal={canal} />} session={<SessionSignalement canal={canal} />} />
+        </PageBody>
+      </PageMain>
+    </ExterneShell>
+  );
 }
 
 export default function Page({ params }: PageProps<"/[lang]/externe/signalement/[organisation]">) {
   return (
-    <PageMain variant="externe">
-      <PageBody variant="externe">
-        <Suspense>
-          <Canal params={params} />
-        </Suspense>
-      </PageBody>
-    </PageMain>
+    <Suspense>
+      <Canal params={params} />
+    </Suspense>
   );
 }

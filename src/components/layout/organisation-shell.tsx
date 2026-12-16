@@ -11,6 +11,7 @@ import { MenuUtilisateur, type EntreeMenu } from "./menu-utilisateur";
 import { NavLink } from "./nav-link";
 import { RechercheGlobale } from "./recherche-globale";
 import { REPLI } from "./repli";
+import { LogoSymbole, LogoTexte } from "./logo";
 import { CADRE } from "@/i18n/en/cadre";
 import type { Traducteur } from "@/i18n/langues";
 import { getT } from "@/i18n/serveur";
@@ -152,12 +153,10 @@ async function BarreLaterale() {
       <BulleNavigation />
       {/* En-tête : marque, périmètre et bouton de repli */}
       <div className={`flex items-center gap-space-sm px-space-md pt-space-md pb-space-sm ${REPLI.centre}`}>
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-forest-secondary to-forest-darker">
-          <Icon name="verified_user" size="md" className="text-primary-fixed" filled />
-        </div>
+        <LogoSymbole className="h-8.5" />
         <div className={`min-w-0 flex-1 ${REPLI.masque}`}>
-          <p className="truncate text-regular leading-tight font-bold tracking-tight text-primary">Govern One</p>
-          <p className="truncate text-mini text-ink-muted" title={moi.perimetre || undefined}>
+          <LogoTexte className="h-4" />
+          <p className="mt-1 truncate text-mini text-ink-muted" title={moi.perimetre || undefined}>
             {perimetre || t("Prudentiel GRC")}
           </p>
         </div>

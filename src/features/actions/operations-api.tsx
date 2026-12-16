@@ -21,6 +21,7 @@ import {
   type EtatOperation,
 } from "./operations-action";
 import { useT } from "@/i18n/client";
+import { TEXTES_ACTIONS } from "./textes";
 
 type Operation = (e: EtatOperation, f: FormData) => Promise<EtatOperation>;
 
@@ -102,7 +103,7 @@ function Reponse({ api, operation, titre, texte, accepter, refuser }: { api: Ext
 
 /** Point d’avancement : bouton « Point » du pied du panneau. */
 function Avancement({ api, avancement }: { api: ExtraActionApi; avancement: number }) {
-  const t = useT();
+  const t = useT(TEXTES_ACTIONS);
   return (
     <OperationModale
       libelle={t("Point")}

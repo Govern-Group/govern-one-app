@@ -221,6 +221,7 @@ export function SignalementsApi({ donnees }: { donnees: EthiqueApi }) {
         signalement={ouvert ? ({ id: ouvert.id, reference: ouvert.reference, status: ouvert.statut } as Brut) : null}
         dossier={dossier}
         personnes={personnes}
+        aujourdhui={aujourdhui}
         onClose={() => setOuvert(null)}
         relire={relire}
       />

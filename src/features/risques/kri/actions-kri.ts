@@ -4,7 +4,14 @@ import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { api, ErreurApi, libelleErreur } from "@/lib/server/backend";
 
-export type EtatKri = { erreur?: string; ok?: string; envoi?: number; ton?: "success" | "warning" | "danger"; horsPlage?: boolean };
+export type EtatKri = {
+  erreur?: string;
+  ok?: string;
+  envoi?: number;
+  ton?: "success" | "warning" | "danger";
+  horsPlage?: boolean;
+  /** Code (ou identifiant) de l’indicateur tout juste créé, pour l’ouvrir. */ cree?: string;
+};
 
 const champ = (form: FormData, nom: string) => String(form.get(nom) ?? "").trim();
 const nombre = (texte: string) => Number(texte.replace(/\s/g, "").replace(",", "."));
@@ -57,7 +64,7 @@ export async function creerKri(etat: EtatKri, form: FormData): Promise<EtatKri> 
   const min = champ(form, "min");
   const max = champ(form, "max");
   try {
-    await api("POST /kris", {
+    const cree = (await api("POST /kris", {
       body: {
         entityId: champ(form, "entityId"),
         name,
@@ -72,9 +79,9 @@ export async function creerKri(etat: EtatKri, form: FormData): Promise<EtatKri> 
         range: min !== "" || max !== "" ? { min: min === "" ? undefined : nombre(min), max: max === "" ? undefined : nombre(max) } : undefined,
         thresholds: { orange, red },
       },
-    });
+    })) as { _id?: string; id?: string; code?: string } | null;
     rafraichir();
-    return { ok: `Indicateur « ${name} » créé en Brouillon : ses seuils attendent l’approbation d’une autre personne.`, envoi: (etat.envoi ?? 0) + 1 };
+    return { ok: `Indicateur « ${name} » créé en Brouillon : ses seuils attendent l’approbation d’une autre personne.`, cree: cree?.code ?? cree?._id ?? cree?.id, envoi: (etat.envoi ?? 0) + 1 };
   } catch (e) {
     return echec(e, etat.envoi);
   }

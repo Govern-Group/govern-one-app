@@ -1,4 +1,5 @@
 import { Icon } from "@/components/ui";
+import { LogoComplet } from "@/components/layout/logo";
 import { SelecteurLangue } from "@/components/layout/selecteur-langue";
 import { getT } from "@/i18n/serveur";
 
@@ -10,12 +11,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       {/* Formulaire */}
       <div className="flex min-w-0 flex-1 basis-[520px] flex-col justify-between gap-space-3xl [@media(max-height:800px)]:gap-space-lg overflow-y-auto px-space-sm py-space-lg [@media(max-height:800px)]:py-space-xs sm:px-space-4xl xl:px-20">
         <div className="flex items-center justify-between gap-space-md">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-forest-darker text-secondary-container">
-              <Icon name="verified_user" size="sm" />
-            </span>
-            <span className="text-body-lg font-semibold tracking-tight text-forest-darker">Govern One</span>
-          </div>
+          <LogoComplet className="w-52 sm:w-70" />
           {/* Choix de la langue avant la connexion : mémorisé dans ce navigateur. */}
           <SelecteurLangue />
         </div>

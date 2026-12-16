@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
 import { getT } from "@/i18n/serveur";
+import { LogoHorizontal } from "./logo";
+import { SelecteurLangue } from "./selecteur-langue";
 
 /** Cadre des pages externes sécurisées (accès par lien, sans navigation applicative). */
 export async function ExterneShell({ children }: { children: ReactNode }) {
@@ -12,9 +14,7 @@ export async function ExterneShell({ children }: { children: ReactNode }) {
           <div className="mx-auto flex h-20 w-full max-w-content items-center justify-between gap-space-md px-gutter-desktop">
             <div className="flex items-center gap-space-lg">
               <div className="flex items-center gap-space-md">
-                <div className="flex h-10 items-center justify-center rounded bg-primary px-space-md">
-                  <span className="text-headline-sm tracking-wide text-on-primary">Govern One</span>
-                </div>
+                <LogoHorizontal />
                 <div className="hidden h-8 w-px bg-outline-variant sm:block" />
                 <div className="flex flex-col">
                   <div className="flex items-center gap-space-xs">
@@ -26,24 +26,14 @@ export async function ExterneShell({ children }: { children: ReactNode }) {
                 </div>
               </div>
             </div>
+            {/* Pas d’icône de compte : les pages externes s’utilisent sans compte. */}
             <div className="flex items-center gap-space-md">
-              <div className="hidden items-center gap-space-sm rounded bg-surface-container-low px-space-md py-1.5 md:flex">
-                <div className="h-2 w-2 animate-pulse rounded-full bg-secondary" />
-                <div className="flex flex-col text-left">
-                  <div className="flex items-center gap-1">
-                    <Icon name="verified_user" size="sm" className="text-secondary" />
-                    <span className="text-caption font-semibold text-on-surface">{t("TLS 1.3 Chiffré E2E")}</span>
-                  </div>
-                  <span className="font-mono text-caption text-on-surface-variant">{t("CERT-UEMOA-9942B")}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-space-xs rounded bg-surface-container px-space-sm py-1">
-                <span className="text-label-sm font-semibold text-on-surface">FR</span>
-                <Icon name="lock" size="sm" className="text-on-surface-variant" />
-              </div>
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
-                <Icon name="person" className="text-on-primary" />
-              </div>
+              <span className="hidden items-center gap-space-xs text-body-sm text-on-surface-variant md:flex">
+                <Icon name="lock" size="sm" className="text-forest-secondary" />
+                {t("Connexion chiffrée")}
+              </span>
+              <span aria-hidden className="hidden h-6 w-px bg-outline-variant md:block" />
+              <SelecteurLangue />
             </div>
           </div>
         </header>
