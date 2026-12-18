@@ -205,7 +205,7 @@ export function DispositifApi({ donnees }: { donnees: EthiqueApi }) {
                   ) : (
                     <td colSpan={5} className="px-space-md py-space-sm">
                       <span className="inline-flex items-center gap-1 rounded-full bg-warning-tint px-2 py-0.5 text-label-sm font-semibold text-warning">
-                        <span className="material-symbols-outlined text-[14px]">warning</span>
+                        <span className="material-symbols-outlined text-regular">warning</span>
                         {t("Seuils non fixés")}
                       </span>
                     </td>

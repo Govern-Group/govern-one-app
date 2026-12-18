@@ -166,7 +166,7 @@ function CarteTest({ test, retard }: { test: TestApi; retard: boolean }) {
       )}
       {conclusion && (
         <span className={cn("inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-label-sm font-semibold", conclusion.classe)}>
-          <span className="material-symbols-outlined text-[14px]">{conclusion.icone}</span>
+          <span className="material-symbols-outlined text-regular">{conclusion.icone}</span>
           {t(conclusion.libelle)}
         </span>
       )}

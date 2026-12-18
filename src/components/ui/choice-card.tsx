@@ -12,7 +12,7 @@ export function ChoiceCard({ title, description, icon, className, ...rest }: Pro
   return (
     <label
       className={cn(
-        "flex cursor-pointer gap-space-sm rounded-xl border-[1.5px] border-line p-space-md transition-colors hover:bg-canvas has-checked:border-primary-container has-checked:bg-forest-tint/40 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest",
+        "flex cursor-pointer gap-space-sm rounded-xl border-(length:--bordure-appuyee) border-line p-space-md transition-colors hover:bg-canvas has-checked:border-primary-container has-checked:bg-forest-tint/40 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest",
         className,
       )}
     >

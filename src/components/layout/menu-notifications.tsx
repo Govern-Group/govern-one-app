@@ -4,17 +4,12 @@ import Link from "next/link";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type { Notification, TonNotification } from "@/types/notifications";
+import type { Notification } from "@/types/notifications";
 import { useMenuDeroulant } from "./use-menu-deroulant";
-import { useT } from "@/i18n/client";
+import { useLangue, useT } from "@/i18n/client";
+import { LOCALES } from "@/i18n/langues";
 import { CADRE } from "@/i18n/en/cadre";
 
-const TONS: Record<TonNotification, string> = {
-  critique: "bg-danger-tint text-danger",
-  alerte: "bg-warning-tint text-warning",
-  info: "bg-info-tint text-info",
-  succes: "bg-success-tint text-success",
-};
 
 /** Présentation de la cloche selon le cadre (reprend le dessin de chaque maquette). */
 const VARIANTES = {
@@ -91,15 +86,29 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
     }
     return memoire.map((n) => (lues.has(n.id) ? { ...n, lue: true } : n));
   }, [memoire, brut]);
-  const [filtre, setFiltre] = useState<"toutes" | "non-lues">("toutes");
   const nonLues = liste.filter((n) => !n.lue).length;
+  // « Non lues » d’abord quand il y en a ; le choix de l’utilisateur l’emporte ensuite.
+  const [choix, setFiltre] = useState<"toutes" | "non-lues" | null>(null);
+  const filtre = choix ?? (nonLues > 0 ? "non-lues" : "toutes");
   const affichees = filtre === "non-lues" ? liste.filter((n) => !n.lue) : liste;
   const v = VARIANTES[variante];
   const t = useT(CADRE);
+  const langue = useLangue();
+  const groupes = useMemo(() => grouper(affichees), [affichees]);
+  const jourCourt = useMemo(() => new Intl.DateTimeFormat(LOCALES[langue], { day: "numeric", month: "short" }), [langue]);
+  // Titres et groupes viennent du serveur en français : traduits ici, dans la langue de l’interface.
+  const intitule = (n: Notification) => n.objet ?? t(n.titre);
 
   const marquer = (id: string, lue: boolean) => {
     setListe((l) => l.map((n) => (n.id === id ? { ...n, lue } : n)));
     memoriserLues([id], lue);
+  };
+  const toutLire = () => {
+    setListe((l) => l.map((n) => ({ ...n, lue: true })));
+    memoriserLues(
+      liste.map((n) => n.id),
+      true,
+    );
   };
 
   return (
@@ -123,36 +132,46 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
           role="menu"
           aria-label={t("Notifications")}
           onKeyDown={surToucheMenu}
-          className="absolute top-full right-0 z-50 mt-space-sm flex w-96 flex-col rounded-xl border border-line bg-surface-container-lowest shadow-popover"
+          className="absolute top-full right-0 z-50 mt-space-sm flex w-100 flex-col overflow-hidden rounded-xl border border-line bg-surface-container-lowest shadow-popover"
         >
-          <div className="flex items-center justify-between gap-space-sm border-b border-line px-space-lg py-space-md">
-            <div className="flex items-center gap-space-sm">
-              <p className="text-label-md text-on-surface">{t("Notifications")}</p>
-              {nonLues > 0 && <span className="rounded bg-error-container px-1.5 py-0.5 text-tiny font-bold text-on-error-container tabular">{t("{n} non lues", { n: nonLues })}</span>}
+          <div className="flex items-center justify-between gap-space-sm px-space-lg pt-space-md pb-space-sm">
+            <p className="flex items-baseline gap-space-sm">
+              <span className="text-medium font-bold text-on-surface">{t("Notifications")}</span>
+              {nonLues > 0 && <span className="text-body-sm text-outline tabular">{t("{n} non lues", { n: nonLues })}</span>}
+            </p>
+            <div className="flex gap-0.5">
+              <button
+                type="button"
+                disabled={nonLues === 0}
+                onClick={toutLire}
+                aria-label={t("Tout marquer comme lu")}
+                title={t("Tout marquer comme lu")}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high disabled:pointer-events-none disabled:text-outline-variant"
+              >
+                <Icon name="done_all" size="md" />
+              </button>
+              {parametresHref && (
+                <Link
+                  href={parametresHref}
+                  role="menuitem"
+                  onClick={() => setOuvert(false)}
+                  aria-label={t("Paramètres de notification")}
+                  title={t("Paramètres de notification")}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high"
+                >
+                  <Icon name="settings" size="md" />
+                </Link>
+              )}
             </div>
-            <button
-              type="button"
-              disabled={nonLues === 0}
-              onClick={() => {
-                setListe((l) => l.map((n) => ({ ...n, lue: true })));
-                memoriserLues(
-                  liste.map((n) => n.id),
-                  true,
-                );
-              }}
-              className="text-body-sm font-semibold text-secondary hover:text-primary disabled:pointer-events-none disabled:text-outline"
-            >
-              {t("Tout marquer comme lu")}
-            </button>
           </div>
 
-          <div role="tablist" aria-label={t("Filtrer les notifications")} className="flex gap-1 border-b border-line px-space-lg py-space-sm">
+          <div role="tablist" aria-label={t("Filtrer les notifications")} className="flex gap-space-lg border-b border-line px-space-lg">
             {(
               [
-                ["toutes", t("Toutes ({n})", { n: liste.length })],
-                ["non-lues", t("Non lues ({n})", { n: nonLues })],
+                ["non-lues", t("Non lues"), nonLues],
+                ["toutes", t("Toutes"), liste.length],
               ] as const
-            ).map(([id, libelle]) => (
+            ).map(([id, libelle, n]) => (
               <button
                 key={id}
                 type="button"
@@ -160,68 +179,113 @@ export function MenuNotifications({ notifications, variante, parametresHref }: P
                 aria-selected={filtre === id}
                 onClick={() => setFiltre(id)}
                 className={cn(
-                  "rounded-lg px-space-md py-1 text-body-sm font-medium transition-colors",
-                  filtre === id ? "bg-primary-container text-on-primary" : "text-on-surface-variant hover:bg-surface-container-low",
+                  "-mb-px border-b-2 py-space-sm text-body-sm transition-colors",
+                  filtre === id ? "border-primary-container font-semibold text-primary" : "border-transparent font-medium text-on-surface-variant hover:text-on-surface",
                 )}
               >
-                {libelle}
+                {libelle} <span className="font-medium text-outline tabular">{n}</span>
               </button>
             ))}
           </div>
 
-          <ul className="max-h-105 overflow-y-auto">
-            {affichees.length === 0 ? (
-              <li className="flex flex-col items-center gap-space-xs px-space-lg py-space-3xl text-center">
+          <div className="max-h-130 overflow-y-auto">
+            {groupes.length === 0 ? (
+              <div className="flex flex-col items-center gap-space-xs px-space-lg py-space-3xl text-center">
                 <Icon name="notifications_off" size="2xl" className="text-outline" />
-                <p className="text-body-sm text-on-surface-variant">{t("Aucune notification non lue.")}</p>
-              </li>
+                <p className="text-body-sm text-on-surface-variant">{filtre === "non-lues" ? t("Aucune notification non lue.") : t("Aucune notification.")}</p>
+              </div>
             ) : (
-              affichees.map((n) => (
-                <li key={n.id} className={cn("group relative border-b border-line last:border-b-0", !n.lue && "bg-forest-tint/40")}>
-                  <Link
-                    href={n.href}
-                    role="menuitem"
-                    onClick={() => {
-                      marquer(n.id, true);
-                      setOuvert(false);
-                    }}
-                    className="flex gap-space-md px-space-lg py-space-md pr-space-3xl transition-colors hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-hidden"
-                  >
-                    <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full", TONS[n.ton])}>
-                      <Icon name={n.icone} size="sm" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className={cn("block text-body-sm text-on-surface", !n.lue && "font-semibold")}>{n.titre}</span>
-                      <span className="line-clamp-2 block text-mini text-on-surface-variant">{n.description}</span>
-                      <span className="mt-1 block text-mini text-outline">
-                        {n.categorie} • {n.date}
-                      </span>
-                    </span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => marquer(n.id, !n.lue)}
-                    aria-label={n.lue ? t("Marquer « {titre} » comme non lue", { titre: n.titre }) : t("Marquer « {titre} » comme lue", { titre: n.titre })}
-                    title={n.lue ? t("Marquer comme non lue") : t("Marquer comme lue")}
-                    className="absolute top-space-md right-space-lg flex h-5 w-5 items-center justify-center rounded-full hover:bg-surface-container-high"
-                  >
-                    <span className={cn("h-2 w-2 rounded-full", n.lue ? "border border-outline-variant" : "bg-secondary")} />
-                  </button>
-                </li>
+              groupes.map((g, i) => (
+                <section key={g.libelle} aria-label={t(g.libelle)} className={cn(i > 0 && "border-t border-surface-container")}>
+                  <div className="flex items-center justify-between gap-space-sm px-space-lg pt-space-md pb-1">
+                    <p className={cn("text-mini font-bold tracking-wider uppercase", g.critique ? "text-on-error-container" : "text-outline")}>
+                      {t(g.libelle)} · <span className="tabular">{g.items.length}</span>
+                    </p>
+                    {g.href && (
+                      <Link href={g.href} role="menuitem" onClick={() => setOuvert(false)} className="text-body-sm font-semibold text-secondary hover:text-primary">
+                        {t("Tout voir ›")}
+                      </Link>
+                    )}
+                  </div>
+                  <ul className="flex flex-col gap-0.5 px-space-sm pb-space-sm">
+                    {g.items.map((n) => (
+                      <li key={n.id} className="relative">
+                        <Link
+                          href={n.href}
+                          role="menuitem"
+                          onClick={() => {
+                            marquer(n.id, true);
+                            setOuvert(false);
+                          }}
+                          className="flex items-start gap-2.5 rounded-lg py-2.5 pr-space-sm pl-7 transition-colors hover:bg-surface-container-low focus:bg-surface-container-low focus:outline-hidden"
+                        >
+                          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                            <span className={cn("text-body-sm leading-snug", n.lue ? "font-medium text-on-surface-variant" : "font-semibold text-on-surface")}>{intitule(n)}</span>
+                            <span className="text-mini text-outline tabular">{meta(n, t, jourCourt)}</span>
+                          </span>
+                          {n.retardJours !== undefined && n.retardJours > 0 ? (
+                            <span
+                              className={cn(
+                                "shrink-0 rounded-full px-2 py-0.5 text-mini font-bold whitespace-nowrap tabular",
+                                n.lue ? "bg-surface-container text-on-surface-variant" : "bg-error-container text-on-error-container",
+                              )}
+                            >
+                              {t("{n} j de retard", { n: n.retardJours })}
+                            </span>
+                          ) : (
+                            n.date && <span className="shrink-0 text-mini whitespace-nowrap text-outline">{n.date}</span>
+                          )}
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => marquer(n.id, !n.lue)}
+                          aria-label={n.lue ? t("Marquer « {titre} » comme non lue", { titre: intitule(n) }) : t("Marquer « {titre} » comme lue", { titre: intitule(n) })}
+                          title={n.lue ? t("Marquer comme non lue") : t("Marquer comme lue")}
+                          className="absolute top-2.5 left-1 flex h-5 w-5 items-center justify-center rounded-full hover:bg-surface-container-high"
+                        >
+                          <span className={cn("h-2 w-2 rounded-full", n.lue ? "border border-outline-variant" : n.ton === "critique" ? "bg-error" : "bg-secondary")} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))
             )}
-          </ul>
-
-          {parametresHref && (
-            <div className="border-t border-line px-space-lg py-space-sm">
-              <Link href={parametresHref} role="menuitem" onClick={() => setOuvert(false)} className="flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
-                <Icon name="tune" size="sm" />
-                {t("Paramètres de notification")}
-              </Link>
-            </div>
-          )}
+          </div>
         </div>
       )}
     </div>
   );
+}
+
+/** Ligne secondaire : référence et échéance, sinon la description. */
+function meta(n: Notification, t: ReturnType<typeof useT>, jourCourt: Intl.DateTimeFormat) {
+  if (!n.objet) return n.description;
+  const date = n.echeance ? new Date(n.echeance) : null;
+  const morceaux = [n.reference, date && !Number.isNaN(date.getTime()) && t("échéance {date}", { date: jourCourt.format(date) }), n.lue && t("lue")].filter(Boolean);
+  return morceaux.join(" · ");
+}
+
+type Groupe = { libelle: string; items: Notification[]; rang: number; critique: boolean; href?: string };
+
+/** Regroupe par type, groupes les plus urgents en haut, plus gros retard en tête de groupe. */
+function grouper(liste: Notification[]): Groupe[] {
+  const parLibelle = new Map<string, Groupe>();
+  for (const n of liste) {
+    const libelle = n.groupe ?? n.titre;
+    const g = parLibelle.get(libelle) ?? { libelle, items: [], rang: n.rang ?? 99, critique: false };
+    g.items.push(n);
+    g.critique ||= n.ton === "critique";
+    parLibelle.set(libelle, g);
+  }
+  return [...parLibelle.values()]
+    .map((g) => {
+      const hrefs = new Set(g.items.map((n) => n.href));
+      return {
+        ...g,
+        href: g.items.length > 1 && hrefs.size === 1 ? g.items[0].href : undefined,
+        items: [...g.items].sort((a, b) => (b.retardJours ?? -1) - (a.retardJours ?? -1)),
+      };
+    })
+    .sort((a, b) => a.rang - b.rang);
 }

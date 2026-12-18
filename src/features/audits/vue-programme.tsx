@@ -187,7 +187,7 @@ export function ProgrammeApi({ donnees }: { donnees: AuditApi }) {
                     fait ? "bg-primary-container text-on-primary" : courant ? "bg-info-tint text-info" : "bg-surface-container-high text-outline",
                   )}
                 >
-                  <span className="material-symbols-outlined text-[16px]">{fait ? "check" : c.icone}</span>
+                  <span className="material-symbols-outlined text-icon-sm">{fait ? "check" : c.icone}</span>
                 </span>
                 <span>
                   <span className={cn("block text-body-sm font-semibold", fait || courant ? "text-ink" : "text-on-surface-variant")}>{t(c.libelle)}</span>
@@ -223,7 +223,7 @@ export function ProgrammeApi({ donnees }: { donnees: AuditApi }) {
                 </span>
               ))}
             </div>
-            <div className="mt-space-md flex pl-[230px]">
+            <div className="mt-space-md flex pl-57.5">
               {parTrimestre.map((j, i) => (
                 <div key={i} className="flex flex-1 items-baseline gap-1.5 border-l border-outline-variant pb-1 pl-space-xs">
                   <span className="text-body-sm font-bold text-ink">T{i + 1}</span>
@@ -231,9 +231,9 @@ export function ProgrammeApi({ donnees }: { donnees: AuditApi }) {
                 </div>
               ))}
             </div>
-            <div className="flex pl-[230px]">
+            <div className="flex pl-57.5">
               {MOIS.map((m, i) => (
-                <div key={m} className={cn("flex-1 pb-space-xs pl-space-xs text-[10.5px] text-on-surface-variant", i % 3 ? "border-l border-line/60" : "border-l border-transparent")}>
+                <div key={m} className={cn("flex-1 pb-space-xs pl-space-xs text-tiny text-on-surface-variant", i % 3 ? "border-l border-line/60" : "border-l border-transparent")}>
                   {t(m)}
                 </div>
               ))}
@@ -243,7 +243,7 @@ export function ProgrammeApi({ donnees }: { donnees: AuditApi }) {
               const risque = s.risques.map((r) => r.reference).join(", ");
               return (
                 <div key={s.cle || s.titre} className="flex h-[46px] items-center border-t border-line/60">
-                  <div className="w-[230px] shrink-0 pr-space-sm">
+                  <div className="w-57.5 shrink-0 pr-space-sm">
                     <p className="truncate text-body-sm font-semibold text-ink" title={s.titre}>
                       {s.titre}
                     </p>
@@ -272,7 +272,7 @@ export function ProgrammeApi({ donnees }: { donnees: AuditApi }) {
               );
             })}
             {!sujets.length && <p className="border-t border-line/60 py-space-lg text-center text-body-sm text-on-surface-variant">{t("Le programme ne contient aucun sujet.")}</p>}
-            <p className="flex items-center gap-space-sm pl-[230px] pt-space-sm text-label-sm text-on-surface-variant">{t("Cliquer une barre ouvre la fiche du sujet.")}</p>
+            <p className="flex items-center gap-space-sm pl-57.5 pt-space-sm text-label-sm text-on-surface-variant">{t("Cliquer une barre ouvre la fiche du sujet.")}</p>
           </div>
         </section>
 

@@ -57,7 +57,7 @@ export function Cycle({ etape }: { etape: number }) {
               i < etape - 1 ? "bg-forest-secondary text-on-primary" : i === etape - 1 ? "bg-forest text-on-primary ring-4 ring-forest-tint" : "bg-surface-container-high text-outline",
             )}
           >
-            {i < etape - 1 ? <span className="material-symbols-outlined text-[14px]">check</span> : i + 1}
+            {i < etape - 1 ? <span className="material-symbols-outlined text-regular">check</span> : i + 1}
           </span>
           <span className={cn("truncate text-label-sm", i === etape - 1 ? "font-semibold text-ink" : "text-on-surface-variant")}>{t(e)}</span>
           {i < 3 && <span className={cn("h-0.5 min-w-3 flex-1 rounded-full", i < etape - 1 ? "bg-forest-secondary" : "bg-surface-container-high")} />}

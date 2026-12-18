@@ -1,5 +1,5 @@
 /** Rubriques de l'administration, partagées entre la navigation latérale (client) et l'en-tête de rubrique (serveur). */
-export type IdOnglet = "utilisateurs" | "roles" | "separation" | "entites" | "securite" | "journal" | "ia" | "offre" | "export";
+export type IdOnglet = "utilisateurs" | "roles" | "separation" | "entites" | "securite" | "journal" | "ia" | "offre" | "export" | "retention";
 
 export type Onglet = { id: IdOnglet; libelle: string; href: string; icone: string; description: string };
 
@@ -75,6 +75,13 @@ export const GROUPES_ADMINISTRATION: GroupeOnglets[] = [
         href: "/administration/export",
         icone: "cloud_sync",
         description: "Récupérez vos données à tout moment, dans un format ouvert et vérifiable.",
+      },
+      {
+        id: "retention",
+        libelle: "Rétention & purge",
+        href: "/administration/retention",
+        icone: "auto_delete",
+        description: "Combien de temps chaque type de donnée est conservé, à partir de quel événement et sur quel avis. Une politique proposée n’agit qu’après l’approbation d’une autre personne.",
       },
     ],
   },

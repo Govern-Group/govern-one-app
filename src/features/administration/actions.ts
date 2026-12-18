@@ -117,6 +117,84 @@ export async function operationCompte(etat: EtatCompte, form: FormData): Promise
   }
 }
 
+const MESSAGES_SUSPENSION: Record<string, string> = {
+  SELF_SUSPENSION: "Vous ne pouvez pas suspendre votre propre compte.",
+  LAST_ORG_ADMIN: "C’est le dernier Admin organisation actif : il ne peut pas être suspendu.",
+  USER_ALREADY_SUSPENDED: "Cette personne est déjà suspendue.",
+  USER_NOT_SUSPENDED: "Cette personne n’est pas suspendue.",
+  QUOTA_EXCEEDED: "Le quota d’utilisateurs de votre Édition est atteint : réactivation impossible.",
+  RECENT_MFA_REQUIRED: "Confirmez d’abord votre second facteur (action sensible).",
+};
+const raisonSuspension = (e: unknown) => {
+  unstable_rethrow(e);
+  const code = e instanceof ErreurApi ? e.code : undefined;
+  return (code && MESSAGES_SUSPENSION[code]) || message(e);
+};
+
+/**
+ * Suspend une ou plusieurs personnes (`POST /users/{id}/suspension`, un appel par personne) :
+ * accès gelé à cette organisation, réversible ; le motif reste visible des seuls administrateurs.
+ */
+export async function suspendreUtilisateurs(etat: EtatCompte, form: FormData): Promise<EtatCompte> {
+  const ids = champ(form, "userIds").split(",").filter(Boolean);
+  const noms = champ(form, "noms").split("|");
+  const reason = champ(form, "reason");
+  if (!ids.length) return { erreur: "Aucune personne à suspendre.", envoi: etat.envoi };
+  const echecs: string[] = [];
+  let faites = 0;
+  for (const [i, id] of ids.entries()) {
+    try {
+      await api("POST /users/{id}/suspension", { params: { id }, body: reason ? { reason } : {} });
+      faites++;
+    } catch (e) {
+      echecs.push(ids.length > 1 ? `${noms[i] ?? id} : ${raisonSuspension(e)}` : raisonSuspension(e));
+      // Second facteur à confirmer : les suivantes échoueraient de même (la boîte relance tout après le code).
+      if (e instanceof ErreurApi && e.code === "RECENT_MFA_REQUIRED") {
+        if (!faites) return { erreur: raisonSuspension(e), envoi: etat.envoi };
+        break;
+      }
+    }
+  }
+  if (faites) revalidatePath("/administration/utilisateurs");
+  if (echecs.length) return { erreur: (faites ? `${faites} suspension(s) faite(s). ` : "") + echecs.join(" "), envoi: etat.envoi };
+  return { ok: ids.length > 1 ? `${faites} personnes suspendues : elles sont prévenues par courriel.` : "Accès suspendu : la personne est prévenue par courriel.", envoi: (etat.envoi ?? 0) + 1 };
+}
+
+/** Réactive une personne suspendue avec ses affectations d’avant (`DELETE /users/{id}/suspension`). */
+export async function reactiverUtilisateur(etat: EtatCompte, form: FormData): Promise<EtatCompte> {
+  const id = champ(form, "userId");
+  try {
+    await api("DELETE /users/{id}/suspension", { params: { id } });
+    revalidatePath("/administration/utilisateurs");
+    return { ok: "Accès rétabli : la personne est prévenue par courriel.", envoi: (etat.envoi ?? 0) + 1 };
+  } catch (e) {
+    return { erreur: raisonSuspension(e), envoi: etat.envoi };
+  }
+}
+
+/** Réactive plusieurs personnes suspendues (un `DELETE /users/{id}/suspension` par personne) ; s’arrête au premier quota atteint. */
+export async function reactiverUtilisateurs(etat: EtatCompte, form: FormData): Promise<EtatCompte> {
+  const ids = champ(form, "userIds").split(",").filter(Boolean);
+  const noms = champ(form, "noms").split("|");
+  if (!ids.length) return { erreur: "Aucune personne à réactiver.", envoi: etat.envoi };
+  const echecs: string[] = [];
+  let faites = 0;
+  for (const [i, id] of ids.entries()) {
+    try {
+      await api("DELETE /users/{id}/suspension", { params: { id } });
+      faites++;
+    } catch (e) {
+      const raison = raisonSuspension(e);
+      echecs.push(`${noms[i] ?? id} : ${raison}`);
+      // Quota atteint ou second facteur à confirmer : les suivantes échoueraient de même.
+      if (e instanceof ErreurApi && (e.code === "QUOTA_EXCEEDED" || e.code === "RECENT_MFA_REQUIRED")) break;
+    }
+  }
+  if (faites) revalidatePath("/administration/utilisateurs");
+  if (echecs.length) return { erreur: (faites ? `${faites} réactivation(s) faite(s). ` : "") + echecs.join(" "), envoi: etat.envoi };
+  return { ok: `${faites} personne(s) réactivée(s) : elles sont prévenues par courriel.`, envoi: (etat.envoi ?? 0) + 1 };
+}
+
 /** Responsable hiérarchique (destinataire des escalades), actif et distinct de la personne ; vide pour retirer. */
 export async function definirResponsable(etat: EtatCompte, form: FormData): Promise<EtatCompte> {
   const id = champ(form, "userId");

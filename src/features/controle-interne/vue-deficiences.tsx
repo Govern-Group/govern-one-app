@@ -180,7 +180,7 @@ export function DeficiencesApi({ donnees }: { donnees: ControleInterneApi }) {
                           </button>
                         </div>
                         <p className="mt-0.5 flex items-center gap-1 text-label-sm text-on-surface-variant">
-                          <span className="material-symbols-outlined text-[14px]">{s.icone}</span>
+                          <span className="material-symbols-outlined text-regular">{s.icone}</span>
                           {t(s.libelle)}
                           {d.reference && <span className="tabular">· {d.reference}</span>}
                         </p>

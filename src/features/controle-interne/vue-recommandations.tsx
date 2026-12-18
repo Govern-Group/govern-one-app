@@ -23,7 +23,7 @@ export function ActionsRecommandations() {
   const t = useT();
   return (
     <Link href="/packs" className={BOUTON_SECONDAIRE}>
-      <span className="material-symbols-outlined text-[18px]">inventory_2</span>
+      <span className="material-symbols-outlined text-icon-md">inventory_2</span>
       {t("Voir les packs")}
     </Link>
   );
@@ -143,7 +143,7 @@ export function RecommandationsApi({ donnees }: { donnees: ControleInterneApi })
                 </div>
                 {d ? (
                   <span className={cn("inline-flex h-fit items-center gap-1 self-start rounded-full px-2.5 py-0.5 text-label-sm font-semibold", d.classe)}>
-                    <span className="material-symbols-outlined text-[14px]">{d.icone}</span>
+                    <span className="material-symbols-outlined text-regular">{d.icone}</span>
                     {t(d.libelle)}
                   </span>
                 ) : (

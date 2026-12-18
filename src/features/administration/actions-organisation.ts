@@ -135,7 +135,8 @@ export async function accuserExport(etat: EtatOperation, form: FormData): Promis
   const waiver = champ(form, "waiver");
   if (!exportId && waiver.length < 20) return { erreur: "Pour renoncer à l’export, écrivez votre renonciation (20 caractères au moins).", envoi: etat.envoi };
   try {
-    await api("POST /exit/acknowledge", { body: exportId ? { exportId } : { waiver } });
+    // L’OpenAPI donne à cette route le corps homonyme du moteur réglementaire (AckDto) ; l’API attend { exportId } ou { waiver }.
+    await api("POST /exit/acknowledge", { body: (exportId ? { exportId } : { waiver }) as never });
     return reussite(etat, exportId ? "Réception de l’export accusée." : "Renonciation à l’export enregistrée.", "/administration/offre");
   } catch (e) {
     return echec(e, etat);

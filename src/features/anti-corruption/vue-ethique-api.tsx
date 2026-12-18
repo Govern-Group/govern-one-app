@@ -252,13 +252,13 @@ export function DossierSignalement({
                 <span className="rounded-full bg-surface-container-high px-2 py-0.5 font-semibold text-on-surface-variant">{t(libelleDe(CATEGORIES_SIGNALEMENT, texte(d.category)))}</span>
                 {d.anonymous === true && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-info-tint px-2 py-0.5 font-semibold text-info">
-                    <span className="material-symbols-outlined text-[13px]">visibility_off</span>
+                    <span className="material-symbols-outlined text-compact">visibility_off</span>
                     {t("Anonyme")}
                   </span>
                 )}
                 {represailles && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-danger-tint px-2 py-0.5 font-semibold text-danger">
-                    <span className="material-symbols-outlined text-[13px]">report</span>
+                    <span className="material-symbols-outlined text-compact">report</span>
                     {t("Représailles signalées")}
                   </span>
                 )}
@@ -316,7 +316,7 @@ export function DossierSignalement({
                 </div>
                 {!fini && (
                   <button type="button" onClick={ecrire} className={BOUTON_OPERATION}>
-                    <span className="material-symbols-outlined text-[18px]">chat</span>
+                    <span className="material-symbols-outlined text-icon-md">chat</span>
                     {t("Écrire")}
                   </button>
                 )}
@@ -383,7 +383,7 @@ export function DossierSignalement({
                               <span className="tabular">{dateHeure(m.at ?? m.createdAt)}</span>
                               {m.retaliation === true && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-danger-tint px-2 py-0.5 font-semibold text-danger">
-                                  <span className="material-symbols-outlined text-[13px]">report</span>
+                                  <span className="material-symbols-outlined text-compact">report</span>
                                   {t("Représailles")}
                                 </span>
                               )}
@@ -478,7 +478,7 @@ export function DossierSignalement({
               {t("Annuler")}
             </button>
             <button type="submit" className={BOUTON_PRINCIPAL}>
-              <span className="material-symbols-outlined text-[18px]">download</span>
+              <span className="material-symbols-outlined text-icon-md">download</span>
               {t("Exporter")}
             </button>
           </div>
@@ -560,7 +560,7 @@ function Reponse({ sid, apres }: { sid: string; apres: () => void }) {
         </label>
         <Textarea id={`rep-${sid}`} name="body" required compact placeholder={t("Écrire au lanceur d’alerte…")} className="flex-1 resize-none" />
         <button type="submit" disabled={enCours} className={BOUTON_PRINCIPAL}>
-          <span className="material-symbols-outlined text-[18px]">send</span>
+          <span className="material-symbols-outlined text-icon-md">send</span>
           {t("Envoyer")}
         </button>
       </div>

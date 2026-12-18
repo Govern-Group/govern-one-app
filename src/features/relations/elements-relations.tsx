@@ -22,7 +22,7 @@ export function PuceType({ type, className }: { type: string; className?: string
   const d = typeDe(type);
   return (
     <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-label-sm font-semibold", d.puce, className)}>
-      <span className="material-symbols-outlined text-[14px]">{d.icone}</span>
+      <span className="material-symbols-outlined text-regular">{d.icone}</span>
       {t(d.libelle)}
     </span>
   );
@@ -45,7 +45,7 @@ export function Chaine({ types, present, manquant }: { types: string[]; present?
                 ty === present && "ring-2 ring-ink/20",
               )}
             >
-              <span className="material-symbols-outlined text-[14px]">{absent ? "link_off" : d.icone}</span>
+              <span className="material-symbols-outlined text-regular">{absent ? "link_off" : d.icone}</span>
               {t(d.libelle)}
             </span>
             {i < types.length - 1 && (

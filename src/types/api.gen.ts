@@ -12,61 +12,7 @@ export type ErrorResponse = {
   message: string | Array<string>;
   error?: string;
   /** Code métier stable, à utiliser côté front plutôt que le message. */
-  code?:
-    | "PERMISSION_DENIED"
-    | "NOT_IN_EDITION"
-    | "QUOTA_EXCEEDED"
-    | "PRIVILEGE_ESCALATION"
-    | "SELF_GRANT_FORBIDDEN"
-    | "RECENT_MFA_REQUIRED"
-    | "MFA_CODE_INVALID"
-    | "MFA_LOCKED"
-    | "MFA_ALREADY_ENABLED"
-    | "MFA_NOT_ENROLLING"
-    | "MFA_RESET_MULTI_TENANT"
-    | "FLOW_TOKEN_INVALID"
-    | "PASSWORD_TOO_SHORT"
-    | "PASSWORD_REUSED"
-    | "SESSION_EXPIRED"
-    | "SESSION_REVOKED"
-    | "DOMAIN_CONFLICT"
-    | "RISK_INVALID"
-    | "RISK_DUPLICATE"
-    | "RISK_CLOSED"
-    | "STATUS_TRANSITION_FORBIDDEN"
-    | "COTATION_MISSING"
-    | "CATEGORY_IN_USE"
-    | "CATEGORY_NOT_SELECTABLE"
-    | "CATEGORIES_MAX"
-    | "CATEGORIE_EXISTANTE"
-    | "REGLE_INVALIDE"
-    | "REGLE_IMPOSSIBLE"
-    | "REGLE_ABSENTE"
-    | "VERSION_FIGEE"
-    | "DEUXIEME_APPROBATEUR_ABSENT"
-    | "PRESET_INTERDIT_EN_PRODUCTION"
-    | "NOMINATIVE_SESSION_REQUIRED"
-    | "ACCESS_REQUEST_INVALID"
-    | "ACCESS_REQUEST_CLOSED"
-    | "ACCESS_GRANT_NOT_ACTIVE"
-    | "ACCESS_GRANT_ENDED"
-    | "STAFF_ROUTE_FORBIDDEN"
-    | "PLATFORM_ROLE_REQUIRED"
-    | "PLATFORM_TOKEN_LEGACY"
-    | "LAST_PLATFORM_ADMIN"
-    | "TOKEN_INVALID"
-    | "INVITATION_NOT_PENDING"
-    | "SOD_VIOLATION"
-    | "LAST_ORG_ADMIN"
-    | "ROLE_IN_USE"
-    | "PARAMSET_UNKNOWN"
-    | "PARAMSET_INVALID"
-    | "PARAMSET_NOT_ACTIVE"
-    | "DRAFT_EXISTS"
-    | "ALREADY_APPROVED"
-    | "EFFECTIVE_DATE_PAST"
-    | "VERSION_IMMUTABLE"
-    | "VERSION_CHANGED";
+  code?: "PERMISSION_DENIED" | "NOT_IN_EDITION" | "QUOTA_EXCEEDED" | "PRIVILEGE_ESCALATION" | "SELF_GRANT_FORBIDDEN" | "RECENT_MFA_REQUIRED" | "MFA_CODE_INVALID" | "MFA_LOCKED" | "MFA_ALREADY_ENABLED" | "MFA_NOT_ENROLLING" | "MFA_RESET_MULTI_TENANT" | "FLOW_TOKEN_INVALID" | "PASSWORD_TOO_SHORT" | "PASSWORD_REUSED" | "SESSION_EXPIRED" | "SESSION_REVOKED" | "DOMAIN_CONFLICT" | "RISK_INVALID" | "RISK_DUPLICATE" | "RISK_CLOSED" | "STATUS_TRANSITION_FORBIDDEN" | "COTATION_MISSING" | "CATEGORY_IN_USE" | "CATEGORY_NOT_SELECTABLE" | "CATEGORIES_MAX" | "CATEGORIE_EXISTANTE" | "REGLE_INVALIDE" | "REGLE_IMPOSSIBLE" | "REGLE_ABSENTE" | "VERSION_FIGEE" | "DEUXIEME_APPROBATEUR_ABSENT" | "PRESET_INTERDIT_EN_PRODUCTION" | "NOMINATIVE_SESSION_REQUIRED" | "ACCESS_REQUEST_INVALID" | "ACCESS_REQUEST_CLOSED" | "ACCESS_GRANT_NOT_ACTIVE" | "ACCESS_GRANT_ENDED" | "STAFF_ROUTE_FORBIDDEN" | "PLATFORM_ROLE_REQUIRED" | "PLATFORM_TOKEN_LEGACY" | "LAST_PLATFORM_ADMIN" | "TOKEN_INVALID" | "INVITATION_NOT_PENDING" | "SOD_VIOLATION" | "LAST_ORG_ADMIN" | "ROLE_IN_USE" | "PARAMSET_UNKNOWN" | "PARAMSET_INVALID" | "PARAMSET_NOT_ACTIVE" | "DRAFT_EXISTS" | "ALREADY_APPROVED" | "EFFECTIVE_DATE_PAST" | "VERSION_IMMUTABLE" | "VERSION_CHANGED";
 };
 
 export type CapabilityPermissionView = {
@@ -140,9 +86,7 @@ export type RootLocationDto = {
 };
 
 export type UserDto = {
-  name: string;
-  email: string;
-  password: string;
+  userId: string;
 };
 
 export type CreateCompanyDto = {
@@ -179,7 +123,15 @@ export type UserView = {
   email: string;
   name: string;
   assignments: Array<AssignmentView>;
-  status: "active" | "disabled";
+  status: "active" | "suspended" | "disabled";
+  /** Début de la suspension en cours. */
+  suspendedAt?: {
+    [cle: string]: unknown;
+  } | null;
+  /** Motif de la suspension (administrateurs). */
+  suspensionReason?: {
+    [cle: string]: unknown;
+  } | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -195,6 +147,15 @@ export type CreateCompanyResponse = {
 export type UpdateTenantStatusDto = {
   /** `suspended` coupe l’accès et révoque les jetons en cours ; `active` le rétablit (nouvelle connexion nécessaire). */
   status: "active" | "suspended";
+};
+
+export type ChangeEditionDto = {
+  /** Clé de l’Édition cible (`GET /platform/editions`). */
+  edition: string;
+  /** Motif, obligatoire (20 caractères) pour une Édition inférieure. */
+  reason?: string;
+  /** true : aperçu d’impact sans rien modifier. */
+  dryRun?: boolean;
 };
 
 export type LoginTokenResponse = {
@@ -388,6 +349,11 @@ export type SetManagerDto = {
   managerId: {
     [cle: string]: unknown;
   } | null;
+};
+
+export type SuspendUserDto = {
+  /** Motif, visible des administrateurs sur la fiche ; ni envoyé à la personne ni écrit dans le journal. */
+  reason?: string;
 };
 
 export type CatalogEditionView = {
@@ -983,18 +949,10 @@ export type ReassignDto = {
 };
 
 export type ScenarioDto = {
-  entityId?: string;
-  /** 5 à 200 caractères. */
-  title?: string;
-  event?: string;
-  causes?: string;
-  consequences?: string;
-  assumptions?: string;
-  /** 1 à 120 mois. */
-  horizonMonths?: number;
-  ownerId?: string;
-  riskIds?: Array<string>;
-  controlIds?: Array<string>;
+  processId?: string;
+  /** Code ISO 3166 à deux lettres. */
+  country?: string;
+  thirdPartyType?: "supplier" | "partner" | "intermediary" | "subcontractor";
 };
 
 export type AiDraftDto = {
@@ -1137,11 +1095,11 @@ export type PlatformLoginDto = {
 export type CreatePlatformAccountDto = {
   email: string;
   /** Rôles du catalogue plateforme (au moins un). */
-  roles: Array<"platform-admin" | "platform-security" | "platform-cto" | "platform-content" | "platform-support">;
+  roles: Array<"platform-admin" | "platform-security" | "platform-cto" | "platform-content" | "platform-privacy" | "platform-support">;
 };
 
 export type UpdatePlatformAccountDto = {
-  roles?: Array<"platform-admin" | "platform-security" | "platform-cto" | "platform-content" | "platform-support">;
+  roles?: Array<"platform-admin" | "platform-security" | "platform-cto" | "platform-content" | "platform-privacy" | "platform-support">;
   /** `locked` ferme aussitôt toutes ses sessions. */
   status?: "active" | "locked";
 };
@@ -1229,14 +1187,12 @@ export type SimulationVoterDto = {
 };
 
 export type SimulateDto = {
-  /** Version à simuler (brouillon compris) ; absente : version en vigueur. */
-  version?: number;
-  /** Appliquer le quorum de seconde convocation. */
-  useSecondCall?: boolean;
-  /** Comptes en têtes (1 à 200 votants). */
-  counts?: SimulationCountsDto;
-  /** Ou membres un par un (voix pondérées). */
-  voters?: Array<SimulationVoterDto>;
+  /** Attributs du registre (subjectType, sector, regulated, authority, activities, employees). */
+  attributes?: {
+    [cle: string]: unknown;
+  };
+  /** Juridictions d’exercice, 5 au plus. */
+  exerciseJurisdictions?: Array<string>;
 };
 
 export type InstanceSettingsDto = {
@@ -1311,7 +1267,9 @@ export type AgendaItemDto = {
 };
 
 export type MoveDto = {
-  direction: "up" | "down";
+  folderId?: {
+    [cle: string]: unknown;
+  } | null;
 };
 
 export type PostponeDto = {
@@ -1457,10 +1415,15 @@ export type LevelDto = {
 
 export type TemplateDto = {
   key: string;
-  title: string;
+  /** Titre dans les deux langues (US-E01-18) ; une chaîne seule est du français. */
+  title: {
+    [cle: string]: unknown;
+  };
   kind: "management" | "board" | "compliance" | "audit-synthesis";
-  /** Sections : text, kpis, compliance, audit-synthesis, risks-top, actions-overdue. */
+  /** Sections : text, kpis, compliance, audit-synthesis, risks-top, actions-overdue. `title` (et `text` d’une section texte) en { fr, en }. */
   sections: Array<string>;
+  /** Défaut true : publiée d’emblée, refus 422 LANGUAGE_VERSION_MISSING sans les deux langues. false : brouillon, la version active ne change pas. */
+  publish?: boolean;
 };
 
 export type ImportMinutesItemDto = {
@@ -1730,20 +1693,11 @@ export type TrustReasonDto = {
 };
 
 export type VersionDto = {
-  title?: string;
-  statement?: string;
-  article?: string;
-  actor?: string;
-  frequency?: "event" | "once" | "monthly" | "quarterly" | "semiannual" | "annual" | "continuous";
-  criticality?: "low" | "medium" | "high" | "critical";
-  type?: "do" | "dont" | "declare" | "keep" | "publish" | "designate" | "train" | "assess";
-  controls?: Array<ControlRef>;
-  evidence?: Array<string>;
-  risks?: Array<string>;
-  indicators?: Array<string>;
-  /** Politique attendue (E03-06). */
-  expectsPolicy?: boolean;
-  reason: string;
+  contents?: {
+    [cle: string]: unknown;
+  };
+  quiz?: Array<string>;
+  minScore?: number;
 };
 
 export type DocumentDto = {
@@ -1759,12 +1713,10 @@ export type NdaDto = {
 };
 
 export type DecideDto = {
-  entityId: string;
-  obligationKey: string;
-  controlKey: string;
-  decision: "accepted" | "adapted" | "refused";
-  reason?: string;
-  fields?: ControlFieldsDto;
+  outcome: "accepted" | "partial" | "rejected";
+  occurrences: Array<OccurrenceDto>;
+  /** Motif de refus : valeur du profil, ou texte de 100 caractères au moins (« non confirmé »). */
+  refusalGround?: string;
 };
 
 export type RequestDto = {
@@ -1809,9 +1761,10 @@ export type RolesDto = {
 };
 
 export type EntryDto = {
-  kind: "action" | "cause" | "impact" | "decision" | "severity" | "correction";
+  kind?: string;
   text: string;
-  severity?: "S1" | "S2" | "S3" | "S4";
+  /** Index de l’entrée rectifiée (la chronologie n’est jamais modifiée). */
+  rectifies?: number;
 };
 
 export type ClientImpactDto = {
@@ -1823,10 +1776,13 @@ export type ClientImpactDto = {
 };
 
 export type DecisionDto = {
-  approve: boolean;
-  reason?: string;
-  /** Instance qui a statué (comité d’audit…). */
-  instance?: string;
+  packKey: string;
+  obligationKey: string;
+  kind: "not-applicable" | "partial" | "derogation";
+  justification: string;
+  /** Périmètre restreint (applicable partiellement). */
+  scope?: string;
+  derogation?: DerogationDto;
 };
 
 export type ResolveDto = {
@@ -1860,10 +1816,8 @@ export type PersonDto = {
 };
 
 export type PeriodDto = {
-  /** Lundi de la semaine. */
-  weekStart: string;
-  primary: PersonDto;
-  backup: PersonDto;
+  from: string;
+  to: string;
 };
 
 export type AlertDto = {
@@ -1917,10 +1871,7 @@ export type OpenExitDto = {
 };
 
 export type AckDto = {
-  /** Export livré dont la réception est accusée. */
-  exportId?: string;
-  /** Renonciation écrite à l’export (20 caractères). */
-  waiver?: string;
+  comment?: string;
 };
 
 export type ConfirmDto = {
@@ -1976,30 +1927,19 @@ export type HoldDto = {
 };
 
 export type LiftDto = {
-  /** Requis pour la demande de levée (20 caractères). */
-  reason?: string;
+  /** Référence de la décision de levée. */
+  decisionRef: string;
 };
 
 export type QualifyDto = {
-  /** Type de preuve (rapport, capture, extrait, attestation…). */
-  type?: string;
-  periodFrom?: {
-    [cle: string]: unknown;
-  };
-  periodTo?: {
-    [cle: string]: unknown;
-  };
-  source?: {
-    [cle: string]: unknown;
-  };
-  /** Date de production ou de capture ; pas dans le futur. */
-  capturedAt?: {
-    [cle: string]: unknown;
-  };
-  classification?: "internal" | "confidential";
-  description?: {
-    [cle: string]: unknown;
-  };
+  nature: Array<"confidentiality" | "integrity" | "availability">;
+  dataCategories: Array<string>;
+  personCategories: Array<string>;
+  persons: PersonsDto;
+  consequences: string;
+  measures: string;
+  likelihood: number;
+  impact: number;
 };
 
 export type EvidenceLinkDto = {
@@ -2016,6 +1956,58 @@ export type ValidityDto = {
   };
   /** « Sans échéance » explicite (Q8.3). */
   noExpiry?: boolean;
+};
+
+export type ExportDto = {
+  entityId?: string;
+  from?: string;
+  to?: string;
+  /** Types de preuve (qualification). */
+  types?: Array<string>;
+  /** Date d’arrêté pour la validité des preuves. */
+  cutoff: string;
+};
+
+export type RequirementRefDto = {
+  frameworkKey: string;
+  code: string;
+};
+
+export type SelectionDto = {
+  entityId?: string;
+  requirements?: Array<RequirementRefDto>;
+  controlIds?: Array<string>;
+  missionId?: string;
+};
+
+export type AuditPackDto = {
+  selection: SelectionDto;
+  /** 20 caractères au moins. */
+  reason: string;
+};
+
+export type CreateRequestDto = {
+  entityId: string;
+  targets?: Array<TargetDto>;
+  /** Contributeur interne. */
+  contributorId?: string;
+  /** Contributeur externe : un lien de dépôt lui est envoyé. */
+  externalEmail?: string;
+  dueDate: string;
+  message: string;
+};
+
+export type LinkTargetDto = {
+  type: string;
+  id: string;
+};
+
+export type AcceptDto = {
+  type?: string;
+  periodFrom?: string;
+  periodTo?: string;
+  classification?: "internal" | "confidential";
+  link?: LinkTargetDto;
 };
 
 export type LinkDto = {
@@ -2064,8 +2056,182 @@ export type CancelDto = {
   reason: string;
 };
 
+export type OfficialTranslationDto = {
+  reference: string;
+  url: string;
+  /** Empreinte SHA-256 de la capture. */
+  sha256: string;
+};
+
+export type TranslationDto = {
+  language: "fr" | "en";
+};
+
+export type TranslationReviewDto = {
+  outcome: "accepted" | "changes-requested";
+  comment?: string;
+};
+
+export type RelationSourceDto = {
+  reference: string;
+  sourceKey?: string;
+};
+
+export type RelationDto = {
+  from: string;
+  to: string;
+  type: "prevails" | "complements" | "equivalent" | "conflicts";
+  source: RelationSourceDto;
+};
+
+export type RelationRevisionDto = {
+  type?: "prevails" | "complements" | "equivalent" | "conflicts";
+  withdraw?: boolean;
+  source?: RelationSourceDto;
+  reason: string;
+};
+
+export type TemplateFieldsDto = {
+  fields: {
+    [cle: string]: unknown;
+  };
+};
+
+export type TemplateReasonDto = {
+  reason: string;
+};
+
+export type PackRightDto = {
+  /** Éditions qui incluent le pack (clés du registre des Éditions). */
+  editions: Array<string>;
+  /** Option premium nécessaire hors de ces Éditions (nommée dans les refus). */
+  option?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type PackGrantDto = {
+  tenantId: string;
+  packKey: string;
+  /** Référence contractuelle ou motif. */
+  reason: string;
+  effectiveFrom?: string;
+  until?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type GrantDecisionDto = {
+  approve: boolean;
+};
+
+export type GrantRevokeDto = {
+  reason: string;
+};
+
+export type WatchEntryDto = {
+  key: string;
+  jurisdiction: "CI" | "SN" | "CM" | "BJ" | "TG" | "BF" | "ML" | "NE" | "GA" | "GH" | "OHADA" | "UEMOA" | "CEMAC" | "CIMA" | "INTL" | "UNIVERSAL";
+  legalOrder: "national" | "regional" | "international" | "universal";
+  name: string;
+  url: string;
+  cadenceDays?: number;
+  /** SLA de détection en jours ouvrés (P-REG-03). */
+  detectionSlaDays?: number;
+  /** Compte plateforme actif responsable de la veille. */
+  ownerSub: string;
+  /** Jours fériés (AAAA-MM-JJ), qualifiés après seconde approbation. */
+  holidays?: Array<string>;
+  /** Contrôle automatique d’empreinte (D10.5, QE10-1). */
+  autoCheck?: boolean;
+};
+
+export type WatchParamDto = {
+  param: "cadenceDays" | "detectionSlaDays";
+  value: number;
+  /** Date d’effet. */
+  from: string;
+};
+
+export type WatchApproveDto = {
+  approve: boolean;
+};
+
+export type WatchCalendarDto = {
+  holidays: Array<string>;
+};
+
+export type WatchOwnerDto = {
+  ownerSub: string;
+};
+
+export type WatchStatusDto = {
+  status: "active" | "suspended";
+  reason: string;
+};
+
+export type WatchConsultDto = {
+  /** Date et heure UTC, non futures. */
+  at: string;
+  result: "nothing-new" | "new-text" | "modified" | "inaccessible";
+  comment?: {
+    [cle: string]: unknown;
+  };
+  /** Capture (texte), dont seule l’empreinte SHA-256 est conservée ici. */
+  capture?: {
+    [cle: string]: unknown;
+  };
+  /** Date de publication officielle du texte détecté (résultat new-text). */
+  publishedAt?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type WatchDetectionDto = {
+  /** Texte source enregistré (E10-01.1). */
+  sourceKey: string;
+};
+
+export type WatchQualifyDto = {
+  outcome: "no-effect" | "new-text" | "modification";
+  justification?: {
+    [cle: string]: unknown;
+  };
+  publishedAt?: {
+    [cle: string]: unknown;
+  };
+  sourceKey?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type PackReviewSettingsDto = {
+  /** Owner du pack (compte plateforme actif). */
+  ownerSub?: string;
+  /** SLA de mise à jour en jours calendaires (P-REG-04). */
+  updateSlaDays?: number;
+};
+
+export type PackAttestDto = {
+  comment?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type KpiFormulaDto = {
+  /** Règles de calcul par indicateur (texte), seules les règles modifiées. */
+  rules: {
+    [cle: string]: unknown;
+  };
+  reason: string;
+};
+
+export type KpiFormulaDecisionDto = {
+  approve: boolean;
+};
+
 export type Habilitation = {
-  code: "CI" | "SN" | "CM" | "BJ" | "TG" | "BF" | "ML" | "NE" | "GA" | "OHADA" | "UEMOA" | "CEMAC" | "CIMA" | "INTL" | "UNIVERSAL";
+  code: "CI" | "SN" | "CM" | "BJ" | "TG" | "BF" | "ML" | "NE" | "GA" | "GH" | "OHADA" | "UEMOA" | "CEMAC" | "CIMA" | "INTL" | "UNIVERSAL";
   from: string;
   until?: {
     [cle: string]: unknown;
@@ -2088,7 +2254,7 @@ export type ConflictDto = {
 export type SourceDto = {
   key: string;
   title: string;
-  jurisdiction: "CI" | "SN" | "CM" | "BJ" | "TG" | "BF" | "ML" | "NE" | "GA" | "OHADA" | "UEMOA" | "CEMAC" | "CIMA" | "INTL" | "UNIVERSAL";
+  jurisdiction: "CI" | "SN" | "CM" | "BJ" | "TG" | "BF" | "ML" | "NE" | "GA" | "GH" | "OHADA" | "UEMOA" | "CEMAC" | "CIMA" | "INTL" | "UNIVERSAL";
   legalOrder: "national" | "regional" | "international" | "universal";
   level: "constitution" | "treaty" | "law" | "ordinance" | "decree" | "order" | "regulation" | "circular" | "instruction" | "standard" | "guidance";
   language: "fr" | "en" | "pt" | "es" | "ar";
@@ -2142,8 +2308,21 @@ export type ObligationDto = {
   indicators?: Array<string>;
   /** Politique attendue (E03-06). */
   expectsPolicy?: boolean;
+  /** Expression d’applicabilité (E11-11) : { attr, op, values } ou { and | or : [...] } ou { not }. */
+  applicability?: {
+    [cle: string]: unknown;
+  };
+  /** Types d’assujettis visés (repli d’applicabilité). */
+  subjectTypes?: Array<string>;
+  effectiveFrom?: string;
+  effectiveUntil?: string;
+  theme?: string;
+  /** Justification de l’expert : aucun élément type publié (E11-03.1). */
+  unmappableReason?: string;
   sourceKey: string;
   key?: string;
+  /** Langue du libellé (E10-18), ISO 639-1 acceptée (fr, en) ; par défaut celle de la source si acceptée. */
+  language?: string;
 };
 
 export type ImportDto = {
@@ -2151,6 +2330,70 @@ export type ImportDto = {
   dryRun: boolean;
   batch: string;
   items: Array<ObligationDto>;
+};
+
+export type LegacyFileDto = {
+  name: string;
+  /** SHA-256 du fichier d’origine. */
+  sha256: string;
+};
+
+export type LegacySourceDto = {
+  title: string;
+  jurisdiction: string;
+  legalOrder: string;
+  level: string;
+  language: string;
+  officialReference: string;
+  adoptedAt?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type LegacyItemDto = {
+  title?: string;
+  statement?: string;
+  article?: string;
+  actor?: string;
+  frequency?: "event" | "once" | "monthly" | "quarterly" | "semiannual" | "annual" | "continuous";
+  criticality?: "low" | "medium" | "high" | "critical";
+  type?: "do" | "dont" | "declare" | "keep" | "publish" | "designate" | "train" | "assess";
+  controls?: Array<ControlRef>;
+  evidence?: Array<string>;
+  risks?: Array<string>;
+  indicators?: Array<string>;
+  /** Politique attendue (E03-06). */
+  expectsPolicy?: boolean;
+  /** Expression d’applicabilité (E11-11) : { attr, op, values } ou { and | or : [...] } ou { not }. */
+  applicability?: {
+    [cle: string]: unknown;
+  };
+  /** Types d’assujettis visés (repli d’applicabilité). */
+  subjectTypes?: Array<string>;
+  effectiveFrom?: string;
+  effectiveUntil?: string;
+  theme?: string;
+  /** Justification de l’expert : aucun élément type publié (E11-03.1). */
+  unmappableReason?: string;
+  sourceKey: string;
+  key?: string;
+  /** Langue du libellé (E10-18), ISO 639-1 acceptée (fr, en) ; par défaut celle de la source si acceptée. */
+  language?: string;
+  /** Numéro de ligne du fichier. */
+  row?: number;
+  /** Texte source à créer s’il est inconnu. */
+  source?: LegacySourceDto;
+};
+
+export type LegacyImportDto = {
+  file: LegacyFileDto;
+  /** Analyse à blanc, sans écriture. */
+  dryRun?: boolean;
+  items: Array<LegacyItemDto>;
+};
+
+export type ImportCancelDto = {
+  reason: string;
 };
 
 export type ContentDto = {
@@ -2167,6 +2410,17 @@ export type ContentDto = {
   indicators?: Array<string>;
   /** Politique attendue (E03-06). */
   expectsPolicy?: boolean;
+  /** Expression d’applicabilité (E11-11) : { attr, op, values } ou { and | or : [...] } ou { not }. */
+  applicability?: {
+    [cle: string]: unknown;
+  };
+  /** Types d’assujettis visés (repli d’applicabilité). */
+  subjectTypes?: Array<string>;
+  effectiveFrom?: string;
+  effectiveUntil?: string;
+  theme?: string;
+  /** Justification de l’expert : aucun élément type publié (E11-03.1). */
+  unmappableReason?: string;
 };
 
 export type ReviewDto = {
@@ -2177,7 +2431,19 @@ export type ReviewDto = {
 export type PackDto = {
   key: string;
   title: string;
-  jurisdiction: "CI" | "SN" | "CM" | "BJ" | "TG" | "BF" | "ML" | "NE" | "GA" | "OHADA" | "UEMOA" | "CEMAC" | "CIMA" | "INTL" | "UNIVERSAL";
+  jurisdiction: "CI" | "SN" | "CM" | "BJ" | "TG" | "BF" | "ML" | "NE" | "GA" | "GH" | "OHADA" | "UEMOA" | "CEMAC" | "CIMA" | "INTL" | "UNIVERSAL";
+  scope: string;
+  /** Langue de la fiche (E11-18). */
+  language?: "fr" | "en" | "pt" | "es" | "ar";
+  /** Domaines couverts par la version. */
+  domainsCovered?: Array<string>;
+  /** Domaines non couverts, affichés sur la fiche. */
+  domainsNotCovered?: Array<string>;
+};
+
+export type PackTranslationDto = {
+  language: "fr";
+  title: string;
   scope: string;
 };
 
@@ -2194,11 +2460,15 @@ export type PublishDto = {
 };
 
 export type ActivateDto = {
+  /** 1 à 5 entités en synchrone ; au-delà, traitement par lots. */
   entityIds: Array<string>;
+  /** Version épinglée ; par défaut, la version en vigueur. */
+  version?: number;
 };
 
 export type DeactivateDto = {
   reason: string;
+  date?: string;
 };
 
 export type ObligationLinkDto = {
@@ -2207,6 +2477,116 @@ export type ObligationLinkDto = {
   entityId: string;
   remove?: boolean;
   reason?: string;
+};
+
+export type AnnotationDto = {
+  entityId: string;
+  kind: "note" | "interpretation" | "procedure";
+  /** 2 000 caractères au plus (P-MOT-23) ; 422 au-delà. */
+  text: string;
+  tags?: Array<string>;
+  procedureRef?: string;
+};
+
+export type OverlayReasonDto = {
+  /** Motif (20 caractères). */
+  reason: string;
+};
+
+export type RequirementDto = {
+  entityId: string;
+  title: string;
+  description: string;
+  theme: string;
+  criticality: "low" | "medium" | "high" | "critical";
+  ownerId: string;
+  dueDate: string;
+  /** Obligations précisées (R5) ; vide : exigence autonome. */
+  refines?: Array<string>;
+};
+
+export type RequirementStatusDto = {
+  status: "open" | "done";
+};
+
+export type ArbitrationDto = {
+  option: "apply-a" | "apply-b" | "apply-both" | "undecided";
+  /** 20 caractères au moins (P-MOT-10). */
+  reason: string;
+};
+
+export type InstantiateDto = {
+  entityId: string;
+  /** Seconde instance (R6) : confirmation explicite. */
+  confirmDuplicate?: boolean;
+  /** Motif de 20 caractères (P-MOT-10) pour une seconde instance. */
+  reason?: string;
+};
+
+export type UpgradeBatchDto = {
+  instanceIds: Array<string>;
+};
+
+export type UpgradeDto = {
+  /** Choix par champ en conflit : template ou instance. */
+  resolutions?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type ImportConfirmDto = {
+  mode: "all-or-nothing" | "valid-only";
+  /** Version de l’avis de droits acceptée (P-CTL-34). */
+  rightsNoticeVersion?: number;
+  /** Décision par ligne pour les doublons probables : skip ou create. */
+  duplicates?: {
+    [cle: string]: unknown;
+  };
+  /** Confirmation explicite d’un fichier déjà importé. */
+  confirmReimport?: boolean;
+};
+
+export type ActivateBatchDto = {
+  controlIds: Array<string>;
+  /** false : récapitulatif ; true : activation. */
+  confirm?: boolean;
+};
+
+export type PieceDto = {
+  index: number;
+  /** SHA-256 du fichier envoyé. */
+  sha256: string;
+  /** Session d’envoi par blocs (E08-10) finalisée. */
+  uploadId?: string;
+  evidenceId?: string;
+  /** Date de prise de vue (information). */
+  deviceCapturedAt?: {
+    [cle: string]: unknown;
+  };
+  /** Horloge de l’appareil à l’envoi (écart signalé au-delà de 5 min). */
+  deviceSentAt?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type SyncResultDto = {
+  index: number;
+  label: string;
+  outcome: "pass" | "fail" | "na";
+  comment?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type SyncSubmitDto = {
+  conclusion: "effective" | "partially-effective" | "ineffective";
+  summary: string;
+};
+
+export type SyncDto = {
+  pieces?: Array<PieceDto>;
+  results?: Array<SyncResultDto>;
+  submit?: SyncSubmitDto;
 };
 
 export type CreateControlDto = {
@@ -2275,12 +2655,8 @@ export type ReassignControlDto = {
 };
 
 export type PlanDto = {
-  population: string;
-  sampleSize: number;
-  frequency: "monthly" | "quarterly" | "semiannual" | "annual";
-  /** Testeur indépendant du propriétaire. */
-  testerId: string;
-  firstDue: string;
+  entityId: string;
+  packKey: string;
 };
 
 export type StartDto = {
@@ -2334,6 +2710,51 @@ export type RetestDto = {
   dueDate: string;
 };
 
+export type LaunchCsaDto = {
+  name: string;
+  entityId: string;
+  /** Inclure les entités filles. */
+  includeChildren?: boolean;
+  /** Catégories de contrôles ; vide = toutes. */
+  categories?: Array<"preventive" | "detective" | "corrective">;
+  /** Début de la période attestée. */
+  periodFrom: string;
+  periodTo: string;
+  /** Échéance des réponses (défaut : dans 21 jours, P-CTL-25). */
+  dueDate?: string;
+  /** Clôture automatique en fin de journée (défaut : échéance + 7 jours, après l’escalade). */
+  endDate?: string;
+};
+
+export type CsaCloseDto = {
+  reason?: string;
+};
+
+export type CsaAnswerDto = {
+  value: "works" | "not-working" | "not-applicable";
+  /** Obligatoire (20 caractères) pour « ne fonctionne pas » (commentaire) et « non applicable » (motif). */
+  comment?: {
+    [cle: string]: unknown;
+  };
+  /** Preuves disponibles (E08-05) ; au moins une pour « fonctionne comme prévu ». */
+  evidenceIds?: Array<string>;
+};
+
+export type CsaReassignDto = {
+  ownerId: string;
+  /** Motif de 20 caractères au moins (journalisé). */
+  reason: string;
+};
+
+export type OpenUploadDto = {
+  entityId: string;
+  name: string;
+  contentType: string;
+  size: number;
+  /** SHA-256 du fichier entier (hexadécimal). */
+  sha256: string;
+};
+
 export type RetentionDto = {
   /** Motif (20 caractères). */
   reason: string;
@@ -2352,11 +2773,8 @@ export type SettingsDto = {
 };
 
 export type DesignationDto = {
-  holderId: string;
-  deputyId?: {
-    [cle: string]: unknown;
-  };
-  referents: Array<string>;
+  candidateId: string;
+  role: "resp" | "deputy";
 };
 
 export type ThirdPartyDto = {
@@ -2409,6 +2827,68 @@ export type EndCoiDto = {
   endedAt: string;
 };
 
+export type LaunchDeclarationCampaignDto = {
+  name: string;
+  type: "gifts" | "conflicts" | "both";
+  /** Population : { entities: [{ id, includeChildren }], groups: [id], roles: [id] }. */
+  target: {
+    [cle: string]: unknown;
+  };
+  startDate: string;
+  /** Au moins 1 jour après le début et après le jour du lancement. */
+  endDate: string;
+  /** Modèle de relance { fr, en } ajouté aux messages. */
+  reminderMessage?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type TrainingDto = {
+  title: string;
+  /** Liens https par langue : { fr: { url }, en: { url } } ; le français est exigé (P-SIG-11). */
+  contents: {
+    [cle: string]: unknown;
+  };
+  /** Questions à choix : { text, choices[], answer } ; la bonne réponse reste côté serveur. */
+  quiz?: Array<string>;
+  /** Score minimal (1 à 100), exigé avec un questionnaire ; aucune valeur par défaut. */
+  minScore?: number;
+};
+
+export type AssignDto = {
+  userId: string;
+};
+
+export type AddRecipientsDto = {
+  userIds: Array<string>;
+  dueDate: string;
+};
+
+export type AnswerDto = {
+  body: string;
+  channel: string;
+  sentAt: string;
+  signer: string;
+};
+
+export type SubmitDto = {
+  /** Réponses { questionId: index } ; complètent celles déjà validées une à une. */
+  answers?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type ControlLinkDto = {
+  controlId: string;
+};
+
+export type CountryDto = {
+  /** Niveau saisi par l’organisation ; aucun indice fourni. */
+  level: string;
+  /** Source citée, 3 caractères au moins. */
+  source: string;
+};
+
 export type QualifyReportDto = {
   admissible: boolean;
   reason: string;
@@ -2427,9 +2907,20 @@ export type ConcludeDto = {
   summary: string;
 };
 
+export type WbUploadDto = {
+  name: string;
+  contentType: string;
+  size: number;
+  /** SHA-256 du fichier. */
+  sha256: string;
+};
+
 export type IdentityDto = {
-  name?: string;
-  email?: string;
+  method: "identity-document" | "known-channel" | "control-questions" | "other";
+  date: string;
+  conclusive: boolean;
+  reason?: string;
+  mandate?: MandateDto;
 };
 
 export type FileReportDto = {
@@ -2439,6 +2930,12 @@ export type FileReportDto = {
     [cle: string]: unknown;
   };
   anonymous: boolean;
+  /** Jeton d’idempotence à usage unique obtenu avec le formulaire. */
+  idempotencyToken?: string;
+  /** Langue du texte, déclarée par le déposant (information du référent). */
+  textLanguage?: string;
+  /** Jetons d’envoi des pièces (5 au plus). */
+  attachments?: Array<string>;
   identity?: IdentityDto;
   lang?: "fr" | "en" | "pt";
 };
@@ -2486,6 +2983,147 @@ export type DerogationDto = {
   compensatingMeasure: string;
   from: string;
   until: string;
+};
+
+export type ElementDto = {
+  type: "requirement" | "obligation";
+  /** Exigence : clé du référentiel. */
+  frameworkKey?: string;
+  /** Exigence : version (défaut : la dernière). */
+  version?: number;
+  /** Code de l’exigence ou clé de l’obligation. */
+  code: string;
+};
+
+export type ProposeMappingDto = {
+  entityId: string;
+  a: ElementDto;
+  b: ElementDto;
+  kind: "equivalent" | "partial";
+  /** 20 caractères au moins. */
+  justification: string;
+};
+
+export type RevokeMappingDto = {
+  /** 20 caractères au moins. */
+  reason: string;
+};
+
+export type OpenInspectionDto = {
+  entityId: string;
+  /** Autorité, texte libre (1 à 200 caractères) : aucune liste d’autorités. */
+  authority: string;
+  authorityReference?: string;
+  startDate: string;
+  endDate: string;
+  /** 20 à 2 000 caractères. */
+  subject: string;
+};
+
+export type FindingDto = {
+  title: string;
+  entityId?: string;
+  /** Référence attendue (norme, procédure). */
+  criterion: string;
+  /** Situation constatée. */
+  condition: string;
+  cause: string;
+  effect: string;
+  severity: "low" | "medium" | "high" | "critical";
+  recommendation: string;
+  auditeeId: string;
+  workpaperIds: Array<string>;
+};
+
+export type NoteDto = {
+  text: string;
+};
+
+export type CreateChecklistDto = {
+  /** Toute valeur autre que « human » : 403 AI_WRITE_FORBIDDEN. */
+  generatedBy?: string;
+  /** Toujours refusé : 422 NO_CERTIFICATION_STATUS (aucun statut de certification). */
+  certificationStatus?: {
+    [cle: string]: unknown;
+  };
+  entityId: string;
+  /** Référentiel actif de l’organisation. */
+  frameworkKey: string;
+  /** 1 à 100 caractères. */
+  name: string;
+  /** Échéance visée en texte libre (audit externe, certification, inspection) : 1 à 100 caractères. */
+  targetLabel: string;
+  targetDate: string;
+};
+
+export type ManualItemDto = {
+  /** Toute valeur autre que « human » : 403 AI_WRITE_FORBIDDEN. */
+  generatedBy?: string;
+  /** Toujours refusé : 422 NO_CERTIFICATION_STATUS (aucun statut de certification). */
+  certificationStatus?: {
+    [cle: string]: unknown;
+  };
+  /** 1 à 200 caractères. */
+  title: string;
+  ownerId: string;
+  dueDate: string;
+};
+
+export type DeclareReadyDto = {
+  /** Toute valeur autre que « human » : 403 AI_WRITE_FORBIDDEN. */
+  generatedBy?: string;
+  /** Toujours refusé : 422 NO_CERTIFICATION_STATUS (aucun statut de certification). */
+  certificationStatus?: {
+    [cle: string]: unknown;
+  };
+  /** Pièce déposée (E08-05). */
+  evidenceId?: string;
+  /** Note de 20 caractères au moins, à défaut de pièce. */
+  note?: string;
+};
+
+export type FreezeDto = {
+  /** 20 caractères au moins. */
+  reason: string;
+};
+
+export type OpenSessionDto = {
+  /** Calendrier de revue (E06-07.1). */
+  scheduleId: string;
+};
+
+export type SkipDto = {
+  /** 20 caractères au moins. */
+  reason: string;
+};
+
+export type DecisionRefDto = {
+  /** Référence d’une décision d’E03-03. */
+  reference: string;
+};
+
+export type CreateReviewDto = {
+  type: "assessments" | "management" | "policy";
+  entityId: string;
+  /** Revue d’évaluations : { kind: "framework" | "pack", key }. Revue de direction et revue des politiques : sans objet (l’entité ; { kind: "policy" } est refusé 409 DUPLICATE_WITH_POLICY_REVIEW). */
+  object?: {
+    [cle: string]: unknown;
+  };
+  /** P-CNF-30 : 1 à 36 mois, 12 par défaut. */
+  periodMonths?: number;
+  /** Date calendaire du fuseau de l’entité, au plus tôt le jour même. */
+  firstDue: string;
+  /** Responsable actif ayant l’entité dans son périmètre de conformité. */
+  ownerId: string;
+  /** Préalerte en jours avant l’échéance (30 par défaut). */
+  prealertDays?: number;
+};
+
+export type RescheduleReviewDto = {
+  periodMonths?: number;
+  nextDue?: string;
+  /** 20 caractères au moins. */
+  reason: string;
 };
 
 export type LanguageDto = {
@@ -2569,14 +3207,6 @@ export type AuditeesDto = {
   auditees: Array<string>;
 };
 
-export type AssignDto = {
-  userId: string;
-  role: "lead" | "auditor" | "supervisor";
-  allocatedDays: number;
-  /** Motif si la charge annuelle dépasse la capacité. */
-  overloadReason?: string;
-};
-
 export type IndependenceDto = {
   independent: boolean;
   statement: string;
@@ -2600,21 +3230,6 @@ export type WorkpaperUpdateDto = {
 
 export type CommentDto = {
   comment?: string;
-};
-
-export type FindingDto = {
-  title: string;
-  entityId?: string;
-  /** Référence attendue (norme, procédure). */
-  criterion: string;
-  /** Situation constatée. */
-  condition: string;
-  cause: string;
-  effect: string;
-  severity: "low" | "medium" | "high" | "critical";
-  recommendation: string;
-  auditeeId: string;
-  workpaperIds: Array<string>;
 };
 
 export type FindingUpdateDto = {
@@ -2649,11 +3264,6 @@ export type ActionDto = {
   title: string;
   ownerId: string;
   dueDate: string;
-};
-
-export type AnswerDto = {
-  text: string;
-  evidenceIds?: Array<string>;
 };
 
 export type ResponseDto = {
@@ -2738,10 +3348,6 @@ export type GenerateDto = {
   language?: "fr" | "en";
 };
 
-export type TranslationDto = {
-  language: "fr" | "en";
-};
-
 export type ScopeDto = {
   entityIds: Array<string>;
   includeChildren: boolean;
@@ -2785,27 +3391,766 @@ export type NewTargetDto = {
 };
 
 export type ProposeDto = {
-  type: "merge" | "split" | "exit";
-  sourceIds: Array<string>;
-  /** Fusion : cible existante. */
-  targetId?: string;
-  /** Fusion : cible à créer à la date d’effet. */
-  newTarget?: NewTargetDto;
-  /** Scission : 2 à 10 cibles. */
-  targetIds?: Array<string>;
-  effectiveDate: string;
-  reason: string;
-  /** Fusion : transférer les objets ouverts vers la cible. */
-  transferOpen?: boolean;
-  /** Scission : affectation explicite des objets ouverts. */
-  assignments?: Array<AssignmentDto>;
+  duration: DurationDto;
+  startEvent: "creation" | "closure" | "end-of-validity" | "last-modification";
+  /** Sans avis : « non confirmée par un conseil », aucune purge possible. */
+  advice?: AdviceDto;
 };
 
 export type RuleDto = {
   key: string;
-  label?: string;
-  types: Array<string>;
+  title: string;
+  kind: "threshold" | "structuring" | "country" | "unusual";
+  /** Seuils saisis par l’organisation (aucune valeur légale par défaut). */
+  params: {
+    [cle: string]: unknown;
+  };
+};
+
+export type DurationDto = {
+  value: number;
+  unit: "days" | "months" | "years";
+};
+
+export type AdviceDto = {
+  kind: "counsel" | "internal-decision";
+  label: string;
+  date: string;
+};
+
+export type ApproveDto = {
+  /** Au moins 30 jours après l’approbation. */
+  effectiveDate: string;
+  /** Motif (20 caractères) si des objets deviennent éligibles. */
+  reason?: string;
+};
+
+export type ExcludeDto = {
   reason: string;
+  objectId: string;
+};
+
+export type RestoreDto = {
+  from: string;
+  comment: string;
+  kind?: "minor" | "major";
+};
+
+export type ReferenceDto = {
+  objectType: string;
+  objectId: string;
+  frozen?: boolean;
+  retentionUntil?: string;
+};
+
+export type EntityDto = {
+  entityId: string;
+};
+
+export type FolderDto = {
+  entityId: string;
+  name: string;
+  parentId?: {
+    [cle: string]: unknown;
+  } | null;
+  /** Restreindre la lecture à ces rôles (jamais au-delà de la matrice). */
+  readRoles?: Array<string>;
+  /** Restreindre l’édition à ces rôles. */
+  editRoles?: Array<string>;
+};
+
+export type QualificationDto = {
+  /** Attributs du registre (subjectType, sector, regulated, authority, activities, employees). */
+  attributes?: {
+    [cle: string]: unknown;
+  };
+  /** Juridictions d’exercice, 5 au plus. */
+  exerciseJurisdictions?: Array<string>;
+};
+
+export type PlanDecisionItemDto = {
+  itemId: string;
+  decision: "accepted" | "adapted" | "refused" | "linked" | "skipped";
+  /** Motif de refus (20 caractères). */
+  reason?: string;
+  title?: string;
+  objective?: string;
+};
+
+export type PlanDecisionsDto = {
+  decisions: Array<PlanDecisionItemDto>;
+};
+
+export type PlanConfirmDto = {
+  /** Empreinte des entrées affichée dans l’aperçu. */
+  hash: string;
+};
+
+export type PlanAssignDto = {
+  /** 500 éléments au plus. */
+  itemIds: Array<string>;
+  ownerId: string;
+  dueDate?: string;
+};
+
+export type AdoptDto = {
+  /** Version cible publiée. */
+  version: number;
+};
+
+export type AdoptManyDto = {
+  /** Version cible publiée. */
+  version: number;
+  /** 1 à 5 entités en synchrone. */
+  entityIds: Array<string>;
+};
+
+export type DiscardDto = {
+  /** Version cible publiée. */
+  version: number;
+  reason: string;
+};
+
+export type BatchDto = {
+  op: "activate" | "adopt" | "coverage";
+  packKey: string;
+  /** Version épinglée (activation) ou cible (adoption). */
+  version?: number;
+  /** 200 entités au plus. */
+  entityIds: Array<string>;
+  /** Clé d’idempotence (24 h). */
+  idempotencyKey: string;
+};
+
+export type BundleDto = {
+  /** 50 entités au plus. */
+  entityIds: Array<string>;
+  pack: string;
+  at: string;
+  mode?: "known" | "retrospective";
+  format?: "pdf" | "xlsx";
+};
+
+export type ActivateLcbftDto = {
+  /** Catégorie d’assujetti déclarée par l’organisation (P-LCB-01). */
+  category: string;
+  /** Référence du texte cité par le pack. */
+  legalReference: string;
+};
+
+export type WithdrawDto = {
+  /** Date du retrait (ISO 8601) ; défaut : maintenant. */
+  at?: string;
+};
+
+export type AnalystDto = {
+  userId: string;
+  entityIds?: Array<string>;
+};
+
+export type LcbftParamsDto = {
+  /** Valeurs P-LCB-01 à 05 saisies par l’organisation avec son conseil. */
+  values: {
+    [cle: string]: unknown;
+  };
+};
+
+export type AssessmentLinesDto = {
+  /** Facteurs : famille (customers, products, channels, geography), libellé, risque du registre E04. */
+  lines: Array<string>;
+};
+
+export type AssessmentApprovalDto = {
+  /** Instance désignée (E03) qui approuve. */
+  instance: string;
+  /** Référence de la décision d’instance. */
+  decisionRef?: string;
+};
+
+export type ListDto = {
+  key: string;
+  kind: "sanctions" | "freeze" | "pep";
+  title: string;
+};
+
+export type ListImportDto = {
+  /** Source choisie par l’organisation (fichier, fournisseur). */
+  source: string;
+  /** Date de publication déclarée. */
+  publishedOn: string;
+  /** Contenu CSV (virgule ou point-virgule), avec en-tête. */
+  content: string;
+  /** Mapping champ → colonne : name (requis), aliases, birthDate, nationality, reference. */
+  mapping?: {
+    [cle: string]: unknown;
+  };
+};
+
+export type ListVersionDto = {
+  /** Source choisie par l’organisation (fichier, fournisseur). */
+  source: string;
+  /** Date de publication déclarée. */
+  publishedOn: string;
+  /** Contenu CSV (virgule ou point-virgule), avec en-tête. */
+  content: string;
+  /** Mapping champ → colonne : name (requis), aliases, birthDate, nationality, reference. */
+  mapping?: {
+    [cle: string]: unknown;
+  };
+  /** Empreinte renvoyée par l’aperçu (aperçu obligatoire). */
+  previewSha256: string;
+};
+
+export type KycCreateDto = {
+  /** Juridiction (code pays) du profil d’identification P-LCB-08. */
+  jurisdiction: string;
+  /** Champs : lastName, firstName, birthDate, birthPlace, nationality, address, occupation, fundsOrigin, wealthOrigin, idNumber. */
+  identity: {
+    [cle: string]: unknown;
+  };
+  /** Niveau de risque (calculé par US-E26-04 ; déclaré en attendant). */
+  riskLevel?: string;
+  /** Référence du client dans le système de l’organisation. */
+  externalRef?: string;
+};
+
+export type KycImportDto = {
+  source: "import" | "api";
+  rows: Array<KycCreateDto>;
+};
+
+export type KycUpdateDto = {
+  identity?: {
+    [cle: string]: unknown;
+  };
+  riskLevel?: string;
+};
+
+export type KybCreateDto = {
+  /** Champs : name, registrationNumber, country, legalForm, address, activity (name, registrationNumber, country requis). */
+  identity: {
+    [cle: string]: unknown;
+  };
+};
+
+export type OwnershipEntityDto = {
+  /** Clé libre de la personne morale intermédiaire. */
+  key: string;
+  name: string;
+};
+
+export type OwnershipLinkDto = {
+  /** Détenteur : clé d’intermédiaire ou « pp:<id du dossier KYC> ». */
+  owner: string;
+  /** Détenu : « self » ou clé d’intermédiaire. */
+  owned: string;
+  /** Part directe en %. */
+  share: number;
+  /** Source (registre RCCM, déclaration, statuts). */
+  source: string;
+  sourceDate: string;
+};
+
+export type OwnershipDto = {
+  entities: Array<OwnershipEntityDto>;
+  links: Array<OwnershipLinkDto>;
+};
+
+export type KybValidateDto = {
+  /** Sans bénéficiaire identifié : « dirigeant retenu à défaut ». */
+  reason?: string;
+  /** Dossier KYC du dirigeant retenu. */
+  managerClientId?: string;
+  justification?: string;
+};
+
+export type ScoreModelDto = {
+  /** Règles déclaratives (id, label, family, field, op eq|in|gte|lte|true, value, points), seuils {standard, enhanced}, planchers [{field, level}]. */
+  model: {
+    [cle: string]: unknown;
+  };
+};
+
+export type FactorsDto = {
+  /** Facteurs du client (pays, produit, canal, PPE…). */
+  factors: {
+    [cle: string]: unknown;
+  };
+};
+
+export type OverrideDto = {
+  level: "simplified" | "standard" | "enhanced";
+  /** Motif obligatoire (R3 : 422 REASON_REQUIRED). */
+  reason?: string;
+};
+
+export type PepFlagDto = {
+  /** Catégorie du profil de juridiction (P-LCB-13). */
+  category: string;
+  source: "declaration" | "list-match" | "analyst";
+  /** Fonction exercée. */
+  position: string;
+};
+
+export type PepEndDto = {
+  endedOn: string;
+};
+
+export type PepApprovalDto = {
+  justification: string;
+};
+
+export type MatchDecisionDto = {
+  decision: "false_positive" | "confirmed" | "investigate";
+  /** Motif obligatoire (R2 : 422 REASON_REQUIRED). */
+  reason?: string;
+};
+
+export type ReviewRunDto = {
+  /** Date de référence (horloge simulée), aujourd’hui par défaut. */
+  asOf?: string;
+};
+
+export type RuleParamsDto = {
+  params: {
+    [cle: string]: unknown;
+  };
+};
+
+export type CloseAlertDto = {
+  decision: "no_action" | "enhanced_monitoring" | "report";
+  /** Motif obligatoire (R1 : 422 REASON_REQUIRED). */
+  reason?: string;
+};
+
+export type StrContentDto = {
+  summary: string;
+  facts: string;
+  operations?: Array<string>;
+};
+
+export type StrDesignateDto = {
+  userId: string;
+};
+
+export type StrTransmissionDto = {
+  date: string;
+  mode: string;
+  reference: string;
+};
+
+export type FreezeBasisDto = {
+  /** Base de la mesure (décision, liste et version). */
+  basis: string;
+};
+
+export type ProduceReportDto = {
+  from: string;
+  to: string;
+  /** Gabarit : sections retenues (toutes par défaut). */
+  sections?: Array<"clients" | "peps" | "screening" | "alerts" | "reviews" | "freezes" | "assessment" | "declarations" | "training">;
+};
+
+export type EndRelationshipDto = {
+  endedOn: string;
+};
+
+export type PurgeDto = {
+  type: "client" | "transaction";
+  id: string;
+};
+
+export type InspectorGrantDto = {
+  /** Utilisateur inspecteur. */
+  userId: string;
+  /** Échéance (90 jours au plus). */
+  until: string;
+  scopes?: Array<"clients" | "alerts">;
+};
+
+export type DpdDto = {
+  userId: string;
+  entityIds?: Array<string>;
+};
+
+export type PrivacyDesignationDto = {
+  dpds: Array<DpdDto>;
+};
+
+export type CreateProfileDto = {
+  jurisdiction: string;
+};
+
+export type DeadlineDto = {
+  jurisdictions: Array<string>;
+  kind: "rights" | "breach-authority" | "breach-persons";
+  /** Événement de départ (ISO 8601). */
+  start: string;
+};
+
+export type BlockDto = {
+  values: {
+    [cle: string]: unknown;
+  };
+  source?: SourceDto;
+};
+
+export type SubmitProfileDto = {
+  effectiveDate: string;
+};
+
+export type CounselDto = {
+  name: string;
+  reference: string;
+  date: string;
+};
+
+export type RecordDto = {
+  /** Fiche : entityId, title, jurisdictions, role, purposes, legalBasis, personCategories, dataCategories, source, recipients, transfer, retention, security, ownerId, controller, volume, dpiaTriggers, dpiaAttestation, formality. */
+  data: {
+    [cle: string]: unknown;
+  };
+  /** Confirme la présence volontaire de données personnelles dans un champ libre (T3). */
+  confirmPersonalData?: boolean;
+};
+
+export type ArchiveDto = {
+  /** Motif (20 caractères au moins) si une fiche En service référence le transfert. */
+  reason?: string;
+};
+
+export type EnterRequestDto = {
+  entityId: string;
+  /** Droit invoqué (accès, rectification…) ; hors profil : « hors catalogue ». */
+  type: string;
+  channel: "form" | "email" | "mail" | "phone" | "oral" | "messaging" | "in-person" | "govern-relay";
+  /** Date réelle de réception (ISO 8601), jamais future. */
+  receivedAt: string;
+  /** Demandeur : name, replyChannel {kind, value}, description, representative {name, capacity}. */
+  requester: {
+    [cle: string]: unknown;
+  };
+  recordIds?: Array<string>;
+};
+
+export type MandateDto = {
+  valid: boolean;
+  reason: string;
+};
+
+export type OccurrenceDto = {
+  /** Type d’objet (US-E15-10). */
+  type: string;
+  id: string;
+  label: string;
+  decision: "accepted" | "refused" | "blocked-hold";
+  reason?: string;
+};
+
+export type ExecutionDto = {
+  note: string;
+};
+
+export type CloseDto = {
+  lateReason?: string;
+};
+
+export type PlanLineDto = {
+  /** Type d’objet (collection du catalogue US-E15-10). */
+  type: string;
+  id: string;
+  action: "erase-field" | "pseudonymize" | "delete-object" | "restrict";
+};
+
+export type ErasurePlanDto = {
+  lines: Array<PlanLineDto>;
+};
+
+export type ErasureTaskDto = {
+  status: "done" | "not-applicable";
+  /** « Non applicable » : 20 caractères au moins. */
+  reason?: string;
+};
+
+export type LiftRestrictionDto = {
+  /** 100 caractères au moins (P-PRI-26). */
+  reason: string;
+};
+
+export type ReportBreachDto = {
+  entityId: string;
+  /** Date de survenance, si connue. */
+  occurredAt?: string;
+  detectedAt: string;
+  /** Prise de connaissance : point de départ des délais. */
+  knownAt: string;
+  description: string;
+};
+
+export type PersonsDto = {
+  value?: number;
+  band?: string;
+  unknownReason?: string;
+};
+
+export type NotifyChoiceDto = {
+  notify: boolean;
+  /** Motif de non-notification, 100 caractères au moins. */
+  reason?: string;
+};
+
+export type BreachDecisionDto = {
+  authority: NotifyChoiceDto;
+  persons: NotifyChoiceDto;
+};
+
+export type AuthorityNotificationDto = {
+  jurisdiction: string;
+  authority: string;
+  channel: string;
+  at: string;
+  /** Accusé ou référence de dépôt. */
+  reference: string;
+  signer: string;
+  lateReason?: string;
+  /** Index de la notification initiale complétée. */
+  complementOf?: number;
+};
+
+export type PersonsNotificationDto = {
+  channel: string;
+  at: string;
+  count: number;
+  proof: string;
+};
+
+export type CloseBreachDto = {
+  rootCause: string;
+  actions: Array<string>;
+  overdueReason?: string;
+};
+
+export type PersonalSearchDto = {
+  type: "email" | "phone" | "name";
+  /** Critère ; jamais journalisé en clair. */
+  value: string;
+  /** Demande identifiée (US-E15-03.1). */
+  requestId?: string;
+  /** Vérification interne : motif de 20 caractères au moins. */
+  reason?: string;
+};
+
+export type GenerateCopyDto = {
+  requestId: string;
+  /** Occurrences cochées « type:id » ; toutes les occurrences acceptées sinon. */
+  selected?: Array<string>;
+};
+
+export type ReviewCopyDto = {
+  /** Case « relecture du DPD ». */
+  confirmed: boolean;
+};
+
+export type CriterionDto = {
+  key: string;
+  enabled: boolean;
+  source?: "profile" | "local";
+  sourceRef?: string;
+};
+
+export type CriteriaDto = {
+  criteria: Array<CriterionDto>;
+  /** P-PRI-19 : nombre de critères déclenchant l’analyse. */
+  minCriteria?: number;
+};
+
+export type CreateDpiaDto = {
+  recordId: string;
+};
+
+export type ConsultationDto = {
+  date: string;
+  party: string;
+  summary: string;
+};
+
+export type DpiaSectionsDto = {
+  necessity?: string;
+  proportionality?: string;
+  consultations?: Array<ConsultationDto>;
+  noConsultationReason?: string;
+};
+
+export type DpiaRiskDto = {
+  scenario: string;
+  likelihood: number;
+  impact: number;
+  measures?: Array<string>;
+  residualLikelihood?: number;
+  residualImpact?: number;
+  /** Justification d’acceptation, à défaut de mesure. */
+  acceptance?: string;
+};
+
+export type OpinionDto = {
+  opinion: "favorable" | "reserved" | "unfavorable";
+  /** 100 caractères au moins (P-PRI-26). */
+  reason: string;
+};
+
+export type ConsultationChoiceDto = {
+  value: "yes" | "no" | "not-required";
+  reason: string;
+};
+
+export type DpiaDecisionDto = {
+  outcome: "accept" | "accept-with-measures" | "refuse";
+  reason?: string;
+  /** Fin d’acceptation d’un risque résiduel élevé ou critique (≤ 12 mois). */
+  acceptanceUntil?: string;
+  /** Décision d’instance (identifiant ou référence), exigée pour un risque critique. */
+  instanceDecision?: string;
+  authorityConsultation?: ConsultationChoiceDto;
+};
+
+export type MaintainDto = {
+  reason: string;
+};
+
+export type TransferDto = {
+  entityId: string;
+  /** Code pays ISO à deux lettres. */
+  originCountry: string;
+  /** Code pays ISO à deux lettres. */
+  destinationCountry: string;
+  recipient: string;
+  dataCategories: Array<string>;
+  purpose: string;
+  /** AAAA-MM-JJ */
+  startDate: string;
+  mechanism?: string;
+  reference?: string;
+  /** Référence de l’autorisation préalable, si le profil l’exige pour le pays. */
+  authorizationRef?: string;
+  /** AAAA-MM-JJ */
+  reviewDate?: string;
+  /** Fiches du registre concernées. */
+  recordIds?: Array<string>;
+};
+
+export type TransferPatchDto = {
+  entityId?: string;
+  /** Code pays ISO à deux lettres. */
+  originCountry?: string;
+  /** Code pays ISO à deux lettres. */
+  destinationCountry?: string;
+  recipient?: string;
+  dataCategories?: Array<string>;
+  purpose?: string;
+  /** AAAA-MM-JJ */
+  startDate?: string;
+  mechanism?: string;
+  reference?: string;
+  /** Référence de l’autorisation préalable, si le profil l’exige pour le pays. */
+  authorizationRef?: string;
+  /** AAAA-MM-JJ */
+  reviewDate?: string;
+  /** Fiches du registre concernées. */
+  recordIds?: Array<string>;
+};
+
+export type NoticeDto = {
+  entityId: string;
+  title: string;
+  /** AAAA-MM-JJ */
+  publishedOn: string;
+  /** Fiches (finalités) couvertes. */
+  recordIds: Array<string>;
+  channels: Array<"website" | "form" | "display" | "oral" | "contract" | "mobile-app">;
+  languages: Array<string>;
+  link?: string;
+  documentId?: string;
+  text?: string;
+};
+
+export type NoticePatchDto = {
+  entityId?: string;
+  title?: string;
+  /** AAAA-MM-JJ */
+  publishedOn?: string;
+  /** Fiches (finalités) couvertes. */
+  recordIds?: Array<string>;
+  channels?: Array<"website" | "form" | "display" | "oral" | "contract" | "mobile-app">;
+  languages?: Array<string>;
+  link?: string;
+  documentId?: string;
+  text?: string;
+};
+
+export type ConsentDto = {
+  /** Horodatage UTC ISO 8601 (Z ou décalage). */
+  timestamp: string;
+  recordId: string;
+  purpose: string;
+  /** Référence de la mention (MEN-…). */
+  notice: string;
+  version: number;
+  channel: "website" | "form" | "display" | "oral" | "contract" | "mobile-app";
+  mode: "checkbox" | "signature" | "oral" | "paper";
+  /** Identifiant de la personne : chiffré, jamais journalisé en clair. */
+  person: string;
+  collector?: string;
+  witness?: string;
+  scanDocumentId?: string;
+  /** AAAA-MM-JJ */
+  collectedOn?: string;
+};
+
+export type SearchDto = {
+  person: string;
+};
+
+export type PublicRequestDto = {
+  idempotencyKey: string;
+  name: string;
+  type: string;
+  replyKind: "email" | "phone" | "postal";
+  replyValue: string;
+  description?: string;
+};
+
+export type CopyCodeDto = {
+  /** Code reçu par un second canal. */
+  code: string;
+};
+
+export type ReceiveRelayDto = {
+  channel: string;
+  /** Date de réception chez Govern One (UTC). */
+  receivedAt: string;
+  /** Responsable (flux 03.1), sous-traitant (relais) ou indéterminé. */
+  role: "controller" | "processor" | "undetermined";
+  name: string;
+  email: string;
+  message: string;
+};
+
+export type ForwardRelayDto = {
+  tenantId: string;
+  /** Entité du client destinataire. */
+  entityId: string;
+  type?: "access" | "rectification" | "erasure" | "objection" | "portability" | "restriction";
+};
+
+export type InternalOrgDto = {
+  tenantId: string;
+};
+
+export type ClientDpaDto = {
+  reference: string;
+  version: string;
+  /** AAAA-MM-JJ */
+  date: string;
 };
 
 export interface Routes {
@@ -2821,6 +4166,8 @@ export interface Routes {
   "POST /tenants/create-company": { body: CreateCompanyDto; response: CreateCompanyResponse };
   /** Suspendre ou réactiver un client */
   "PATCH /tenants/{tenantId}/status": { body: UpdateTenantStatusDto; response: unknown };
+  /** Changer l’Édition d’un client */
+  "PUT /tenants/{tenantId}/edition": { body: ChangeEditionDto; response: unknown };
   /** Se connecter */
   "POST /auth/login": { body: CredentialsDto; response: LoginTokenResponse | LoginSelectionResponse | LoginPasswordChangeResponse | LoginMfaRequiredResponse | LoginEnrollmentRequiredResponse };
   /** Changer un mot de passe fixé par un tiers */
@@ -2867,6 +4214,10 @@ export interface Routes {
   "PUT /users/{id}/assignments": { body: SetAssignmentsDto; response: UserView };
   /** Définir le responsable hiérarchique */
   "PUT /users/{id}/manager": { body: SetManagerDto; response: UserView };
+  /** Suspendre une personne */
+  "POST /users/{id}/suspension": { body: SuspendUserDto; response: UserView };
+  /** Réactiver une personne suspendue */
+  "DELETE /users/{id}/suspension": { body: never; response: UserView };
   /** Retirer une personne */
   "DELETE /users/{id}": { body: never; response: unknown };
   /** Catalogue des permissions */
@@ -2905,8 +4256,10 @@ export interface Routes {
   "DELETE /settings/mail": { body: never; response: unknown };
   /** Envoyer un courriel d’essai par la messagerie de l’organisation (`{ ok, error }`) */
   "POST /settings/mail/test": { body: MailTestDto; response: unknown };
-  /** Lire le journal */
+  /** Lire et rechercher dans le journal */
   "GET /audit-logs": { body: never; response: Array<AuditLogView> };
+  /** Exporter le journal d’une période (CSV signé) */
+  "GET /audit-logs/export": { body: never; response: unknown };
   /** Vérifier l’intégrité du journal */
   "GET /audit-logs/verify": { body: never; response: AuditVerifyView };
   /** Lister les risques */
@@ -3679,6 +5032,8 @@ export interface Routes {
   "GET /evidence/expected": { body: never; response: unknown };
   /** Déclarer une preuve attendue (US-E08-11) */
   "POST /evidence/expected": { body: ExpectedDto; response: unknown };
+  /** Activer une preuve attendue Brouillon née d’un plan de conformité (D11.9) */
+  "POST /evidence/expected/{id}/activate": { body: never; response: unknown };
   /** Poser un gel de conservation (US-E08-09.2) */
   "POST /legal-holds": { body: HoldDto; response: unknown };
   /** Gels de conservation actifs (US-E08-09.2) */
@@ -3701,6 +5056,54 @@ export interface Routes {
   "POST /evidence/{id}/links": { body: EvidenceLinkDto; response: unknown };
   /** Fixer la validité d’une preuve (US-E08-06) */
   "POST /evidence/{id}/validity": { body: ValidityDto; response: unknown };
+  /** Générer un lot de preuves signé (archive tar : fichiers, manifeste, signature, clé publique, instructions) */
+  "POST /evidence-exports": { body: ExportDto; response: unknown };
+  /** Mes lots de preuves (conservés 7 jours) */
+  "GET /evidence-exports": { body: never; response: unknown };
+  /** Détail d’un lot : statut, fichiers, exclus, empreinte de l’archive */
+  "GET /evidence-exports/{id}": { body: never; response: unknown };
+  /** Lien de téléchargement signé de 15 minutes, réservé au demandeur (EVIDENCE.EXPORT_DOWNLOADED) */
+  "POST /evidence-exports/{id}/link": { body: never; response: unknown };
+  /** Envoyer le lot à un tiers : toujours refusé (403 EXTERNAL_SHARE_FORBIDDEN) */
+  "POST /evidence-exports/{id}/send": { body: never; response: unknown };
+  /** Couverture de la vérification d’intégrité (7 jours glissants) et écarts */
+  "GET /evidence-integrity": { body: never; response: unknown };
+  /** Lancer tout de suite la tranche de vérification du jour */
+  "POST /evidence-integrity/run": { body: never; response: unknown };
+  /** Demander un dossier de preuves (R1, R2, R5, R10) */
+  "POST /audit-packs": { body: AuditPackDto; response: unknown };
+  /** Mes dossiers */
+  "GET /audit-packs": { body: never; response: unknown };
+  /** Suivi d’un dossier (demandeur seul) */
+  "GET /audit-packs/{id}": { body: never; response: unknown };
+  /** Lien de téléchargement de 15 minutes (R8, R9 : 410 LINK_EXPIRED après 7 jours) */
+  "POST /audit-packs/{id}/link": { body: never; response: unknown };
+  /** Envoi à un tiers : toujours refusé (R10) */
+  "POST /audit-packs/{id}/send": { body: never; response: unknown };
+  /** Demander une preuve à un contributeur interne ou externe */
+  "POST /evidence-requests": { body: CreateRequestDto; response: unknown };
+  /** Mes demandes (envoyées ou reçues) */
+  "GET /evidence-requests": { body: never; response: unknown };
+  /** Demande et dépôts en zone d’attente (visibles du demandeur ; le contributeur ne voit que les siens) */
+  "GET /evidence-requests/{id}": { body: never; response: unknown };
+  /** Déposer (contributeur interne désigné) : corps binaire, en-têtes Content-Type et X-File-Name */
+  "POST /evidence-requests/{id}/deposits": { body: never; response: unknown };
+  /** Accepter un dépôt : la preuve entre dans la bibliothèque (source IMPORT), liée si demandé */
+  "POST /evidence-requests/{id}/deposits/{depositId}/accept": { body: AcceptDto; response: unknown };
+  /** Refuser un dépôt (motif de 20 caractères, contributeur informé) */
+  "POST /evidence-requests/{id}/deposits/{depositId}/refuse": { body: ReasonDto; response: unknown };
+  /** Prolonger le lien externe de 14 jours (2 fois au plus, motif) */
+  "POST /evidence-requests/{id}/extend": { body: ReasonDto; response: unknown };
+  /** Révoquer le lien externe (refus 410 immédiat) */
+  "POST /evidence-requests/{id}/revoke-link": { body: never; response: unknown };
+  /** Clôturer la demande (dépôts non acceptés supprimés 30 jours après) */
+  "POST /evidence-requests/{id}/close": { body: never; response: unknown };
+  /** Annuler la demande */
+  "POST /evidence-requests/{id}/cancel": { body: never; response: unknown };
+  /** Échéance, message et limites restantes du lien (aucune donnée de la bibliothèque) */
+  "GET /evidence-drop/{tenantId}/{token}": { body: never; response: unknown };
+  /** Déposer un fichier (corps binaire, en-têtes Content-Type et X-File-Name) */
+  "POST /evidence-drop/{tenantId}/{token}": { body: never; response: unknown };
   /** Créer et affecter une action (US-E08-01.1) */
   "POST /actions": { body: CreateActionDto; response: unknown };
   /** Lister les actions */
@@ -3725,6 +5128,124 @@ export interface Routes {
   "POST /actions/{id}/validate": { body: ValidateDto; response: unknown };
   /** Annuler une action */
   "POST /actions/{id}/cancel": { body: CancelDto; response: unknown };
+  /** Traduire une version publiée (R3) : Draft */
+  "POST /platform/regulatory/obligations/{key}/versions/{v}/translations": { body: TranslationDto; response: unknown };
+  /** Traductions d’une obligation, par version et langue */
+  "GET /platform/regulatory/obligations/{key}/translations": { body: never; response: unknown };
+  /** Soumettre une traduction à la validation */
+  "POST /platform/regulatory/translations/{id}/submit": { body: never; response: unknown };
+  /** Validation experte, QA et publication (REG.TRANSLATION_PUBLISHED) */
+  "POST /platform/regulatory/translations/{id}/review": { body: TranslationReviewDto; response: unknown };
+  /** Relations et leurs versions */
+  "GET /platform/regulatory/relations": { body: never; response: unknown };
+  /** Brouillon de relation (prévaut sur, complète, équivalente à, en conflit avec) */
+  "POST /platform/regulatory/relations": { body: RelationDto; response: unknown };
+  /** Modifier ou retirer une relation : nouvelle version à valider */
+  "POST /platform/regulatory/relations/{key}/versions": { body: RelationRevisionDto; response: unknown };
+  /** Validation experte et publication (expert habilité, distinct de l’auteur) */
+  "POST /platform/regulatory/relations/{key}/validate": { body: never; response: unknown };
+  /** Modèles et versions */
+  "GET /platform/regulatory/templates": { body: never; response: unknown };
+  /** Créer un modèle (Draft) */
+  "POST /platform/regulatory/templates": { body: TemplateDto; response: unknown };
+  /** Nouvelle version (Draft) */
+  "POST /platform/regulatory/templates/{key}/versions": { body: TemplateFieldsDto; response: unknown };
+  /** Soumettre à la validation (In Review) */
+  "POST /platform/regulatory/templates/{key}/submit": { body: never; response: unknown };
+  /** Validation experte et publication (Published) */
+  "POST /platform/regulatory/templates/{key}/validate": { body: never; response: unknown };
+  /** Archiver un modèle (instances conservées) */
+  "POST /platform/regulatory/templates/{key}/archive": { body: TemplateReasonDto; response: unknown };
+  /** Demandes de pack (accusé en retard en tête) */
+  "GET /platform/pack-requests": { body: never; response: unknown };
+  /** Accuser réception d’une demande (P-MOT-19 : 2 jours ouvrés) */
+  "POST /platform/pack-requests/{id}/acknowledge": { body: never; response: unknown };
+  /** Registre des droits : Éditions qui incluent chaque pack, option premium */
+  "GET /platform/pack-rights": { body: never; response: unknown };
+  /** Ouvrir ou fermer un pack par Édition (R2, R4, R5) */
+  "PUT /platform/pack-rights/{packKey}": { body: PackRightDto; response: unknown };
+  /** Options octroyées par le pont de droits (D11.11) */
+  "GET /platform/pack-rights/grants": { body: never; response: unknown };
+  /** Proposer l’octroi d’une option à une organisation */
+  "POST /platform/pack-rights/grants": { body: PackGrantDto; response: unknown };
+  /** Seconde approbation de l’octroi (ENTL.PACK_GRANTED) */
+  "POST /platform/pack-rights/grants/{id}/decision": { body: GrantDecisionDto; response: unknown };
+  /** Proposer le retrait d’une option */
+  "POST /platform/pack-rights/grants/{id}/revoke": { body: GrantRevokeDto; response: unknown };
+  /** Seconde approbation du retrait (ENTL.PACK_REVOKED) */
+  "POST /platform/pack-rights/grants/{id}/revoke/decision": { body: GrantDecisionDto; response: unknown };
+  /** Registre de veille (hors cadence en tête) */
+  "GET /platform/regulatory/watch": { body: never; response: unknown };
+  /** Créer une entrée (R1, R2) */
+  "POST /platform/regulatory/watch": { body: WatchEntryDto; response: unknown };
+  /** Entrée, consultations et signaux */
+  "GET /platform/regulatory/watch/{key}": { body: never; response: unknown };
+  /** Demander un changement de cadence ou de SLA (R3, DE11) */
+  "POST /platform/regulatory/watch/{key}/params": { body: WatchParamDto; response: unknown };
+  /** Seconde approbation d’un changement (R3) */
+  "POST /platform/regulatory/watch/{key}/params/approve": { body: WatchApproveDto; response: unknown };
+  /** Proposer le calendrier de jours ouvrés (R11) */
+  "POST /platform/regulatory/watch/{key}/calendar": { body: WatchCalendarDto; response: unknown };
+  /** Approuver le calendrier (R11) */
+  "POST /platform/regulatory/watch/{key}/calendar/approve": { body: never; response: unknown };
+  /** Changer le responsable de veille (R10) */
+  "PATCH /platform/regulatory/watch/{key}/owner": { body: WatchOwnerDto; response: unknown };
+  /** Suspendre ou réactiver une entrée */
+  "PATCH /platform/regulatory/watch/{key}/status": { body: WatchStatusDto; response: unknown };
+  /** Enregistrer une consultation (R4, R6) */
+  "POST /platform/regulatory/watch/{key}/consultations": { body: WatchConsultDto; response: unknown };
+  /** Rattacher le texte enregistré à une détection (R6) */
+  "POST /platform/regulatory/watch/{key}/detections/{id}/source": { body: WatchDetectionDto; response: unknown };
+  /** Qualifier un signal de veille (R9) */
+  "POST /platform/regulatory/watch/signals/{id}/qualify": { body: WatchQualifyDto; response: unknown };
+  /** Tableau de suivi des revues (R8) */
+  "GET /platform/regulatory/reviews": { body: never; response: unknown };
+  /** Export CSV du suivi (R8, cellules neutralisées) */
+  "GET /platform/regulatory/reviews/export": { body: never; response: unknown };
+  /** Owner et SLA de mise à jour du pack */
+  "PATCH /platform/regulatory/packs/{key}/review-settings": { body: PackReviewSettingsDto; response: unknown };
+  /** Attester une revue sans modification (R6, R7) */
+  "POST /platform/regulatory/packs/{key}/reviews/attest": { body: PackAttestDto; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "GET /platform/regulatory/kpis": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "POST /platform/regulatory/kpis": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "PUT /platform/regulatory/kpis": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "DELETE /platform/regulatory/kpis": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "PATCH /platform/regulatory/kpis": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "OPTIONS /platform/regulatory/kpis": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "HEAD /platform/regulatory/kpis": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "SEARCH /platform/regulatory/kpis": { body: never; response: unknown };
+  /** Export CSV des valeurs et règles (cellules neutralisées) ; REG.KPI_EXPORTED */
+  "GET /platform/regulatory/kpis/export": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "GET /platform/regulatory/kpis/{path}": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "POST /platform/regulatory/kpis/{path}": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "PUT /platform/regulatory/kpis/{path}": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "DELETE /platform/regulatory/kpis/{path}": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "PATCH /platform/regulatory/kpis/{path}": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "OPTIONS /platform/regulatory/kpis/{path}": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "HEAD /platform/regulatory/kpis/{path}": { body: never; response: unknown };
+  /** Écriture refusée (405) : valeurs calculées depuis le circuit */
+  "SEARCH /platform/regulatory/kpis/{path}": { body: never; response: unknown };
+  /** Formules versionnées (R8) */
+  "GET /platform/regulatory/kpi-formulas": { body: never; response: unknown };
+  /** Proposer une nouvelle version des formules (R8) */
+  "POST /platform/regulatory/kpi-formulas": { body: KpiFormulaDto; response: unknown };
+  /** Seconde approbation d’une version des formules (DE11) */
+  "POST /platform/regulatory/kpi-formulas/{version}/decision": { body: KpiFormulaDecisionDto; response: unknown };
   /** Experts valideurs (E10-14) */
   "GET /platform/regulatory/experts": { body: never; response: unknown };
   /** Habiliter un expert par juridiction et période (E10-14) */
@@ -3747,6 +5268,12 @@ export interface Routes {
   "POST /platform/regulatory/obligations": { body: ObligationDto; response: unknown };
   /** Analyse à blanc ou reprise par lot (E10-10.1, 10.2) */
   "POST /platform/regulatory/obligations/import": { body: ImportDto; response: unknown };
+  /** Reprise de l’existant par lot (E10-10.2) : obligations Draft « hérité, non validé » */
+  "POST /platform/regulatory/imports": { body: LegacyImportDto; response: unknown };
+  /** Rapport d’un lot de reprise et captures à compléter */
+  "GET /platform/regulatory/imports/{batch}": { body: never; response: unknown };
+  /** Annuler un lot (motif) : retrait logique tant que tout est Draft et non modifié */
+  "POST /platform/regulatory/imports/{batch}/cancel": { body: ImportCancelDto; response: unknown };
   /** Détail d’une obligation et de ses versions */
   "GET /platform/regulatory/obligations/{key}": { body: never; response: unknown };
   /** Modifier le brouillon (auteur seul) */
@@ -3763,6 +5290,8 @@ export interface Routes {
   "GET /platform/regulatory/packs": { body: never; response: unknown };
   /** Créer un pack (E10-07) */
   "POST /platform/regulatory/packs": { body: PackDto; response: unknown };
+  /** Traduction française non officielle de la fiche (E11-18) */
+  "POST /platform/regulatory/packs/{key}/translation": { body: PackTranslationDto; response: unknown };
   /** Détail d’un pack et de ses versions publiées */
   "GET /platform/regulatory/packs/{key}": { body: never; response: unknown };
   /** Composer le pack et déclarer sa maturité (E10-07) */
@@ -3773,6 +5302,26 @@ export interface Routes {
   "POST /platform/regulatory/packs/{key}/publish": { body: PublishDto; response: unknown };
   /** Vérifier l’intégrité d’une version publiée (E10-09) */
   "GET /platform/regulatory/packs/{key}/versions/{v}/verify": { body: never; response: unknown };
+  /** Exporter le contenu applicable à une date (E10-12.2) */
+  "GET /regulatory/packs/{key}/export": { body: never; response: unknown };
+  /** Écriture refusée (405) : consultation en lecture seule */
+  "GET /regulatory/packs/{key}/asof": { body: never; response: unknown };
+  /** Écriture refusée (405) : consultation en lecture seule */
+  "POST /regulatory/packs/{key}/asof": { body: never; response: unknown };
+  /** Écriture refusée (405) : consultation en lecture seule */
+  "PUT /regulatory/packs/{key}/asof": { body: never; response: unknown };
+  /** Écriture refusée (405) : consultation en lecture seule */
+  "DELETE /regulatory/packs/{key}/asof": { body: never; response: unknown };
+  /** Écriture refusée (405) : consultation en lecture seule */
+  "PATCH /regulatory/packs/{key}/asof": { body: never; response: unknown };
+  /** Écriture refusée (405) : consultation en lecture seule */
+  "OPTIONS /regulatory/packs/{key}/asof": { body: never; response: unknown };
+  /** Écriture refusée (405) : consultation en lecture seule */
+  "HEAD /regulatory/packs/{key}/asof": { body: never; response: unknown };
+  /** Écriture refusée (405) : consultation en lecture seule */
+  "SEARCH /regulatory/packs/{key}/asof": { body: never; response: unknown };
+  /** État d’un export à date en arrière-plan (E10-12.2 R4) */
+  "GET /regulatory/exports/{id}": { body: never; response: unknown };
   /** Catalogue des packs publiés */
   "GET /regulatory/packs": { body: never; response: unknown };
   /** Activer un pack pour des entités */
@@ -3785,6 +5334,94 @@ export interface Routes {
   "GET /regulatory/expected-policies": { body: never; response: unknown };
   /** Lier un objet à une obligation applicable (E03-06) */
   "POST /regulatory/obligations/{key}/links": { body: ObligationLinkDto; response: unknown };
+  /** Annoter une obligation (R1) */
+  "POST /regulatory/obligations/{key}/annotations": { body: AnnotationDto; response: unknown };
+  /** Annotations (« à relire » après changement de version) et exigences qui précisent l’obligation (R5, R6) */
+  "GET /regulatory/obligations/{key}/overlay": { body: never; response: unknown };
+  /** Relecture faite après changement de version (R6) */
+  "POST /regulatory/annotations/{id}/reviewed": { body: never; response: unknown };
+  /** Retirer une annotation : archivage avec historique (R9) */
+  "POST /regulatory/annotations/{id}/archive": { body: OverlayReasonDto; response: unknown };
+  /** Créer une exigence interne INT- (R3, R5) */
+  "POST /regulatory/internal-requirements": { body: RequirementDto; response: unknown };
+  /** Exigences internes d’une entité */
+  "GET /regulatory/internal-requirements": { body: never; response: unknown };
+  /** Indicateur distinct « exigences internes traitées » (R4) */
+  "GET /regulatory/internal-requirements/indicator": { body: never; response: unknown };
+  /** Export : texte source et ajouts de l’organisation en rubriques distinctes (R7) */
+  "GET /regulatory/overlay/export": { body: never; response: unknown };
+  /** Marquer une exigence interne traitée ou ouverte */
+  "POST /regulatory/internal-requirements/{key}/status": { body: RequirementStatusDto; response: unknown };
+  /** Retirer une exigence interne : archivage avec historique (R9) */
+  "POST /regulatory/internal-requirements/{key}/archive": { body: OverlayReasonDto; response: unknown };
+  /** Modification du contenu source refusée (403, AUTHZ.DENIED) */
+  "PUT /regulatory/obligations/{key}": { body: never; response: unknown };
+  /** Modification du contenu source refusée (403, AUTHZ.DENIED) */
+  "PATCH /regulatory/obligations/{key}": { body: never; response: unknown };
+  /** Modification du contenu source refusée (403, AUTHZ.DENIED) */
+  "PUT /regulatory/obligations/{key}/{path}": { body: never; response: unknown };
+  /** Modification du contenu source refusée (403, AUTHZ.DENIED) */
+  "PATCH /regulatory/obligations/{key}/{path}": { body: never; response: unknown };
+  /** Suppression refusée (409) : archivage seulement */
+  "DELETE /regulatory/annotations/{id}": { body: never; response: unknown };
+  /** Suppression refusée (409) : archivage seulement */
+  "DELETE /regulatory/internal-requirements/{key}": { body: never; response: unknown };
+  /** Points de vigilance (R1, R2, R6) */
+  "GET /regulatory/entities/{id}/vigilance": { body: never; response: unknown };
+  /** Export des arbitrages avec la mention « déclaré par l’organisation » (R10) */
+  "GET /regulatory/entities/{id}/arbitrations/export": { body: never; response: unknown };
+  /** Versions de l’arbitrage (R7) */
+  "GET /regulatory/entities/{id}/vigilance/{relation}/arbitrations": { body: never; response: unknown };
+  /** Arbitrer (R3, R4, R5, R7) */
+  "POST /regulatory/entities/{id}/vigilance/{relation}/arbitration": { body: ArbitrationDto; response: unknown };
+  /** Approuver un arbitrage (R5) */
+  "POST /regulatory/entities/{id}/vigilance/{relation}/arbitration/approve": { body: never; response: unknown };
+  /** Bibliothèque : modèles publiés des packs activés (R1) */
+  "GET /regulatory/templates": { body: never; response: unknown };
+  /** Modèle et ses instances dans le périmètre (R7) */
+  "GET /regulatory/templates/{key}": { body: never; response: unknown };
+  /** Instancier en Brouillon dans le module cible (R2, R4, R5, R6) */
+  "POST /regulatory/templates/{key}/instantiate": { body: InstantiateDto; response: unknown };
+  /** Mise à niveau groupée, 100 instances au plus (08.2 R6) */
+  "POST /regulatory/template-instances/upgrade-batch": { body: UpgradeBatchDto; response: unknown };
+  /** Instance : modèle source, version, écart au modèle, mise à niveau disponible */
+  "GET /regulatory/template-instances/{id}": { body: never; response: unknown };
+  /** Adapter la copie (R3) */
+  "POST /regulatory/template-instances/{id}/adapt": { body: TemplateFieldsDto; response: unknown };
+  /** Comparaison à trois voies (08.2 R2, R7) */
+  "GET /regulatory/template-instances/{id}/upgrade": { body: never; response: unknown };
+  /** Appliquer la mise à niveau (08.2 R3, R4, R8) */
+  "POST /regulatory/template-instances/{id}/upgrade": { body: UpgradeDto; response: unknown };
+  /** Refuser la mise à niveau avec motif (08.2 R5) */
+  "POST /regulatory/template-instances/{id}/upgrade/decline": { body: TemplateReasonDto; response: unknown };
+  /** Mes packs : inclus, option premium, non inclus (R1) */
+  "GET /regulatory/my-packs": { body: never; response: unknown };
+  /** Demander un pack complémentaire (R2, R3) */
+  "POST /regulatory/packs/{key}/request": { body: never; response: unknown };
+  /** Suppression refusée (409) : archivage seulement */
+  "DELETE /regulatory/packs/{key}": { body: never; response: unknown };
+  /** Suppression refusée (409) : archivage seulement */
+  "DELETE /regulatory/packs/{key}/{path}": { body: never; response: unknown };
+  /** Modèle d’import de contrôles (E05-01.3) : 10 champs obligatoires et valeurs admises */
+  "GET /controls/import/template": { body: never; response: unknown };
+  /** Aperçu d’un import (corps binaire, en-tête X-File-Name) : CSV ou XLSX, sans écriture */
+  "POST /controls/imports": { body: never; response: unknown };
+  /** État d’un import (aperçu, confirmation, annulation) */
+  "GET /controls/imports/{id}": { body: never; response: unknown };
+  /** Rapport CSV des erreurs (ligne, colonne, code) */
+  "GET /controls/imports/{id}/report": { body: never; response: unknown };
+  /** Confirmer l’import : avis de droits, tout ou rien ou lignes valides, contrôles au statut Brouillon */
+  "POST /controls/imports/{id}/confirm": { body: ImportConfirmDto; response: unknown };
+  /** Annuler un import sous 24 h (aucun contrôle modifié, activé, lié ou testé) */
+  "POST /controls/imports/{id}/rollback": { body: never; response: unknown };
+  /** Activer des contrôles Brouillon en lot : récapitulatif, puis résultat par contrôle (OWNER_INVALID) */
+  "POST /controls/activate-batch": { body: ActivateBatchDto; response: unknown };
+  /** Mes tests, charge utile légère pour le téléphone (E05-09) */
+  "GET /control-tests/mine/mobile": { body: never; response: unknown };
+  /** Rattacher une pièce de terrain à un élément (idempotent par test, élément, empreinte) */
+  "POST /control-tests/{id}/pieces": { body: PieceDto; response: unknown };
+  /** Synchroniser une file hors ligne : pièces, puis résultats, puis soumission */
+  "POST /control-tests/{id}/sync": { body: SyncDto; response: unknown };
   /** Créer un contrôle (E05-01.1) */
   "POST /controls": { body: CreateControlDto; response: unknown };
   /** Bibliothèque des contrôles */
@@ -3803,6 +5440,8 @@ export interface Routes {
   "POST /controls/{id}/versions": { body: UpdateControlDto; response: unknown };
   /** Réaffecter un contrôle (E05-01.2) */
   "POST /controls/{id}/reassign": { body: ReassignControlDto; response: unknown };
+  /** Activer un contrôle Brouillon né d’un plan de conformité (D11.9) */
+  "POST /controls/{id}/activate": { body: ControlFieldsDto; response: unknown };
   /** Désactiver un contrôle (E05-01.2) */
   "POST /controls/{id}/deactivate": { body: ReasonDto; response: unknown };
   /** Lever le signal « à réexaminer » (E05-02.2) */
@@ -3835,6 +5474,36 @@ export interface Routes {
   "POST /deficiencies/{id}/retest": { body: RetestDto; response: unknown };
   /** Accepter une déficience (E05-06.2) */
   "POST /deficiencies/{id}/accept": { body: ReasonDto; response: unknown };
+  /** Lancer une campagne (R1) */
+  "POST /csa-campaigns": { body: LaunchCsaDto; response: unknown };
+  /** Campagnes du périmètre */
+  "GET /csa-campaigns": { body: never; response: unknown };
+  /** Campagne et taux de réponse */
+  "GET /csa-campaigns/{id}": { body: never; response: unknown };
+  /** Tâches de la campagne (suivi des réponses) */
+  "GET /csa-campaigns/{id}/tasks": { body: never; response: unknown };
+  /** Écarts auto-évaluation et test (R7) */
+  "GET /csa-campaigns/{id}/gaps": { body: never; response: unknown };
+  /** Clôturer avant la date de fin (R9) */
+  "POST /csa-campaigns/{id}/close": { body: CsaCloseDto; response: unknown };
+  /** Mes tâches d’auto-évaluation */
+  "GET /csa-tasks/mine": { body: never; response: unknown };
+  /** Tâche (propriétaire ou lecteur du périmètre) */
+  "GET /csa-tasks/{id}": { body: never; response: unknown };
+  /** Répondre (R2 à R4, R8) */
+  "POST /csa-tasks/{id}/answer": { body: CsaAnswerDto; response: unknown };
+  /** Réaffecter une tâche (R6) */
+  "POST /csa-tasks/{id}/reassign": { body: CsaReassignDto; response: unknown };
+  /** Ouvrir un envoi par fragments (taille, format, empreinte contrôlés avant tout octet) */
+  "POST /uploads": { body: OpenUploadDto; response: unknown };
+  /** État d’un envoi : blocs reçus et manquants, taille de fragment conseillée */
+  "GET /uploads/{id}": { body: never; response: unknown };
+  /** Annuler un envoi (fragments supprimés) */
+  "DELETE /uploads/{id}": { body: never; response: unknown };
+  /** Envoyer un fragment (application/octet-stream, en-tête X-Fragment-SHA256) */
+  "PUT /uploads/{id}/fragments/{start}": { body: never; response: unknown };
+  /** Finaliser : empreinte recalculée, fichier confié au dépôt des preuves */
+  "POST /uploads/{id}/complete": { body: never; response: unknown };
   /** Durée de conservation des signalements clos (US-E01-16 R8) */
   "GET /ethics/whistleblowing-retention": { body: never; response: unknown };
   /** Fixer la durée de conservation des signalements clos (US-E01-16 R8) */
@@ -3865,6 +5534,68 @@ export interface Routes {
   "POST /ethics/conflicts/{id}/qualify": { body: QualifyCoiDto; response: unknown };
   /** Mettre fin à une situation de conflit */
   "POST /ethics/conflicts/{id}/end": { body: EndCoiDto; response: unknown };
+  /** Lancer une campagne (R1, R2) */
+  "POST /ethics/campaigns": { body: LaunchDeclarationCampaignDto; response: unknown };
+  /** Campagnes (Responsable éthique et lecteurs anticorruption) */
+  "GET /ethics/campaigns": { body: never; response: unknown };
+  /** Mes tâches de campagne */
+  "GET /ethics/campaign-tasks/mine": { body: never; response: unknown };
+  /** Répondre « rien à déclarer » (R3) */
+  "POST /ethics/campaign-tasks/{id}/nothing-to-declare": { body: never; response: unknown };
+  /** Campagne et taux de complétion (R6) */
+  "GET /ethics/campaigns/{id}": { body: never; response: unknown };
+  /** Suivi nominatif des réponses (Responsable éthique, R9) */
+  "GET /ethics/campaigns/{id}/responses": { body: never; response: unknown };
+  /** Clôturer (R8) */
+  "POST /ethics/campaigns/{id}/close": { body: never; response: unknown };
+  /** Tableau des indicateurs (R1) */
+  "GET /ethics/reporting": { body: never; response: unknown };
+  /** Export signé des compteurs affichés (R7, E09-06) */
+  "GET /ethics/reporting/export": { body: never; response: unknown };
+  /** Formations (réponses attendues visibles du seul Responsable éthique) */
+  "GET /trainings": { body: never; response: unknown };
+  /** Créer une formation : lien https par langue, questionnaire optionnel (05.1 R1, R2) */
+  "POST /trainings": { body: TrainingDto; response: unknown };
+  /** Formation et ses versions */
+  "GET /trainings/{id}": { body: never; response: unknown };
+  /** Nouvelle version (les affectations existantes gardent la leur) */
+  "POST /trainings/{id}/versions": { body: VersionDto; response: unknown };
+  /** Déposer un fichier de contenu (25 Mo au plus, antivirus, empreinte) : nouvelle version */
+  "POST /trainings/{id}/files": { body: never; response: unknown };
+  /** Affecter à une population figée avec échéance (05.1 R3, R4, R10) */
+  "POST /trainings/{id}/assignments": { body: AssignDto; response: unknown };
+  /** Suivi : taux de réalisation, masqué sous P-REP-01 hors Responsable éthique (05.1 R6, R8) */
+  "GET /training-assignments/{id}": { body: never; response: unknown };
+  /** Affectation additionnelle après le lancement, avec sa propre échéance (05.1 R3) */
+  "POST /training-assignments/{id}/recipients": { body: AddRecipientsDto; response: unknown };
+  /** Mes formations */
+  "GET /training-tasks": { body: never; response: unknown };
+  /** Mon équipe : statut et date, jamais réponses ni score (05.2 R7) */
+  "GET /training-tasks/team": { body: never; response: unknown };
+  /** Ma formation : contenu dans ma langue, questionnaire sans réponses attendues */
+  "GET /training-tasks/{id}": { body: never; response: unknown };
+  /** Contenu fichier, reprise par plage (Range) (05.1 R9) */
+  "GET /training-tasks/{id}/content": { body: never; response: unknown };
+  /** Valider une réponse, conservée après coupure (05.2 R8) */
+  "PUT /training-tasks/{id}/answers/{qid}": { body: AnswerDto; response: unknown };
+  /** Déclarer la formation terminée ou soumettre le questionnaire (05.2 R1 à R4) */
+  "POST /training-tasks/{id}/submit": { body: SubmitDto; response: unknown };
+  /** Exporter l’attestation : empreinte recalculée identique à la génération (05.2 R9) */
+  "GET /training-tasks/{id}/attestation": { body: never; response: unknown };
+  /** Synthèse par pays et par processus : pire niveau résiduel et distribution, jamais une moyenne (R6) */
+  "GET /corruption-map/synthesis": { body: never; response: unknown };
+  /** Export CSV daté, avec périmètre et filtres, journalisé (R9) */
+  "GET /corruption-map/synthesis/export": { body: never; response: unknown };
+  /** Risque de corruption : cotation (méthode active), scénarios, contrôles */
+  "GET /corruption-map/risks/{riskId}": { body: never; response: unknown };
+  /** Ajouter un scénario : processus, pays, type de tiers (R1, R2) */
+  "POST /corruption-map/risks/{riskId}/scenarios": { body: ScenarioDto; response: unknown };
+  /** Lier un contrôle de la bibliothèque (R5) */
+  "POST /corruption-map/scenarios/{id}/controls": { body: ControlLinkDto; response: unknown };
+  /** Exposition d’un pays saisie par l’organisation ; aucun indice fourni (R4) */
+  "GET /corruption-map/countries/{code}": { body: never; response: unknown };
+  /** Saisir le niveau d’exposition d’un pays et sa source (R4) */
+  "PUT /corruption-map/countries/{code}": { body: CountryDto; response: unknown };
   /** Signalements (référents : tous ; enquêteur : les siens ; jamais ceux qui vous visent) */
   "GET /whistleblowing/reports": { body: never; response: unknown };
   /** Lire un signalement (contenu déchiffré, lecture journalisée) */
@@ -3881,12 +5612,22 @@ export interface Routes {
   "POST /whistleblowing/reports/{id}/close": { body: MessageDto; response: unknown };
   /** Déclarer un conflit et se récuser (US-E01-16 R5) */
   "POST /whistleblowing/reports/{id}/recuse": { body: ReasonDto; response: unknown };
+  /** Télécharger une pièce jointe (instructeur habilité ; lecture journalisée sans contenu) */
+  "GET /whistleblowing/reports/{id}/attachments/{n}": { body: never; response: unknown };
   /** Piste des accès au dossier (US-E01-16 R4) */
   "GET /whistleblowing/reports/{id}/access-trail": { body: never; response: unknown };
   /** Exporter un signalement (US-E01-16 R6) */
   "POST /whistleblowing/reports/{id}/export": { body: ReasonDto; response: unknown };
   /** Certificat de destruction signé (US-E01-16 R8) */
   "GET /whistleblowing/reports/{id}/certificate": { body: never; response: unknown };
+  /** Formulaire léger (E07-12) : libellés dans la langue demandée, limites, jeton d’idempotence */
+  "GET /whistleblowing/{tenantId}/form": { body: never; response: unknown };
+  /** Ouvrir l’envoi d’une pièce par blocs de 256 Ko (jeton aléatoire, 24 h) */
+  "POST /whistleblowing/{tenantId}/uploads": { body: WbUploadDto; response: unknown };
+  /** Blocs reçus et manquants (reprise après coupure) */
+  "GET /whistleblowing/{tenantId}/uploads/{token}": { body: never; response: unknown };
+  /** Envoyer un fragment (1 à 4 blocs, en-tête X-Fragment-SHA256), idempotent */
+  "PUT /whistleblowing/{tenantId}/uploads/{token}/fragments/{start}": { body: never; response: unknown };
   /** Déposer un signalement, anonyme ou nominatif (E07-06.1) */
   "POST /whistleblowing/{tenantId}/reports": { body: FileReportDto; response: unknown };
   /** Suivre son signalement (E07-06.2) */
@@ -3915,6 +5656,84 @@ export interface Routes {
   "POST /compliance/derogations": { body: DerogationDto; response: unknown };
   /** Approuver ou refuser une dérogation (E06-09) */
   "POST /compliance/derogations/{id}/decision": { body: DecisionDto; response: unknown };
+  /** Matrice d’équivalences (R9, R12) */
+  "GET /compliance/mappings": { body: never; response: unknown };
+  /** Proposer une équivalence (R1, R5, R10) */
+  "POST /compliance/mappings": { body: ProposeMappingDto; response: unknown };
+  /** Équivalences validées d’un élément (R6, R7) */
+  "GET /compliance/mappings/for-element": { body: never; response: unknown };
+  /** Valider (RESP_CONF distinct, 14 jours, R2 à R4) */
+  "POST /compliance/mappings/{id}/validate": { body: never; response: unknown };
+  /** Retirer avec motif (R12) */
+  "POST /compliance/mappings/{id}/revoke": { body: RevokeMappingDto; response: unknown };
+  /** Inspections du périmètre */
+  "GET /inspections": { body: never; response: unknown };
+  /** Enregistrer une inspection « Annoncée » (R1, R2) */
+  "POST /inspections": { body: OpenInspectionDto; response: unknown };
+  /** Fiche : constats, actions liées, « sans réponse planifiée » */
+  "GET /inspections/{id}": { body: never; response: unknown };
+  /** Passer « En cours » */
+  "POST /inspections/{id}/start": { body: never; response: unknown };
+  /** Ajouter un constat de l’autorité (R3) */
+  "POST /inspections/{id}/findings": { body: FindingDto; response: unknown };
+  /** Rattacher une action d’E08-01 au constat (R4) */
+  "POST /inspections/{id}/findings/{fid}/actions": { body: LinkActionDto; response: unknown };
+  /** Constat « sans suite » motivé (R6) */
+  "POST /inspections/{id}/findings/{fid}/no-follow-up": { body: ReasonDto; response: unknown };
+  /** Clôturer (RESP_CONF, R6, R9) */
+  "POST /inspections/{id}/close": { body: NoteDto; response: unknown };
+  /** Addendum daté après clôture (R9) */
+  "POST /inspections/{id}/addenda": { body: NoteDto; response: unknown };
+  /** Transmission à l’autorité : toujours refusée hors diffusion approuvée (R8) */
+  "POST /inspections/{id}/transmit": { body: never; response: unknown };
+  /** Checklists du périmètre, résumé « x sur y éléments prêts » */
+  "GET /readiness-checklists": { body: never; response: unknown };
+  /** Générer la checklist depuis un référentiel actif (R1, R2) */
+  "POST /readiness-checklists": { body: CreateChecklistDto; response: unknown };
+  /** Checklist recalculée : éléments, causes, dernière vérification, résumé en effectifs (R3, R4, R7) */
+  "GET /readiness-checklists/{id}": { body: never; response: unknown };
+  /** Ajouter un élément manuel, 200 au plus (R5, R6) */
+  "POST /readiness-checklists/{id}/items": { body: ManualItemDto; response: unknown };
+  /** Déclaration « Prêt » d’un élément manuel par son responsable (R5) */
+  "POST /readiness-checklists/{id}/items/{itemId}/ready": { body: DeclareReadyDto; response: unknown };
+  /** Figer un instantané en lecture seule, avec empreinte SHA-256 (R11) */
+  "POST /readiness-checklists/{id}/snapshots": { body: FreezeDto; response: unknown };
+  /** Instantanés figés */
+  "GET /readiness-checklists/{id}/snapshots": { body: never; response: unknown };
+  /** Export CSV d’un instantané avec la mention « outil d’aide » (R11) */
+  "GET /readiness-checklists/{id}/snapshots/{sid}/export": { body: never; response: unknown };
+  /** Revues menées pour un calendrier */
+  "GET /review-sessions": { body: never; response: unknown };
+  /** Ouvrir une revue : dossier daté en lecture seule (R1, R10) */
+  "POST /review-sessions": { body: OpenSessionDto; response: unknown };
+  /** Revue : éléments, « non revus », décisions référencées, signature */
+  "GET /review-sessions/{id}": { body: never; response: unknown };
+  /** Reconfirmer avec rejeu des conditions d’E06-02.2 (R2, R3) */
+  "POST /review-sessions/{id}/items/{code}/reconfirm": { body: never; response: unknown };
+  /** Relier la nouvelle évaluation saisie par E06-02.1 (R4) */
+  "POST /review-sessions/{id}/items/{code}/modified": { body: never; response: unknown };
+  /** Marquer « non revu » avec un motif (R5) */
+  "POST /review-sessions/{id}/items/{code}/skip": { body: SkipDto; response: unknown };
+  /** Référencer une décision d’E03-03 (revue de direction, R9) */
+  "POST /review-sessions/{id}/decisions": { body: DecisionRefDto; response: unknown };
+  /** Signer par un RESP_CONF distinct du préparateur et figer l’instantané (R6 à R8) */
+  "POST /review-sessions/{id}/sign": { body: never; response: unknown };
+  /** Vérifier l’intégrité de l’instantané (R12) */
+  "POST /review-sessions/{id}/verify": { body: never; response: unknown };
+  /** Export CSV de l’instantané signé (R12) */
+  "GET /review-sessions/{id}/export": { body: never; response: unknown };
+  /** Programmer une revue (R1 à R3) */
+  "POST /compliance/reviews": { body: CreateReviewDto; response: unknown };
+  /** Calendrier des revues (R8) */
+  "GET /compliance/reviews": { body: never; response: unknown };
+  /** Revues en retard et évaluations périmées (R6) */
+  "GET /compliance/reviews/indicators": { body: never; response: unknown };
+  /** Export signé du calendrier (R9, E09-06) */
+  "GET /compliance/reviews/export": { body: never; response: unknown };
+  /** Revue */
+  "GET /compliance/reviews/{id}": { body: never; response: unknown };
+  /** Replanifier (R7) */
+  "PATCH /compliance/reviews/{id}": { body: RescheduleReviewDto; response: unknown };
   /** Ma langue (US-E01-17) */
   "GET /preferences/language": { body: never; response: unknown };
   /** Changer ma langue (US-E01-17 R2, R7) */
@@ -4087,6 +5906,8 @@ export interface Routes {
   "GET /report-templates": { body: never; response: unknown };
   /** Créer ou versionner un gabarit (E09-05.1) */
   "PUT /report-templates": { body: TemplateDto; response: unknown };
+  /** Publier une version en brouillon (US-E01-18 R2) */
+  "POST /report-templates/{key}/versions/{version}/publish": { body: never; response: unknown };
   /** Rapports du périmètre */
   "GET /reports": { body: never; response: unknown };
   /** Générer un rapport (E09-05.1, 05.2) */
@@ -4109,6 +5930,12 @@ export interface Routes {
   "GET /reports/{id}/export": { body: never; response: unknown };
   /** Manifeste de signature détachée (E09-06) */
   "GET /reports/{id}/signature": { body: never; response: unknown };
+  /** Huit indicateurs du programme de tests et des déficiences (R1 à R6) */
+  "GET /control-indicators": { body: never; response: unknown };
+  /** Export CSV journalisé (R8) */
+  "GET /control-indicators/export": { body: never; response: unknown };
+  /** Liste filtrée d’un indicateur (R2), de même nombre que la tuile */
+  "GET /control-indicators/{key}": { body: never; response: unknown };
   /** Modèles de consolidation et leurs versions */
   "GET /consolidation/models": { body: never; response: unknown };
   /** Créer un modèle (Brouillon v1, CONSOL.MODEL_CREATED) */
@@ -4147,6 +5974,10 @@ export interface Routes {
   "GET /relations-map": { body: never; response: unknown };
   /** Exporter la liste de relations affichée (CSV) */
   "GET /relations-map/export": { body: never; response: unknown };
+  /** Exporter la carte affichée en image (PNG, 10.4 R1, R6) */
+  "GET /relations-map/export.png": { body: never; response: unknown };
+  /** État d’un export asynchrone (10.4 R4) */
+  "GET /relations-map/exports/{id}": { body: never; response: unknown };
   /** Objets orphelins et chaînes rompues selon les règles en vigueur */
   "GET /relations-map/breaks": { body: never; response: unknown };
   /** Règles de chaîne (versions, date d’effet) */
@@ -4155,4 +5986,574 @@ export interface Routes {
   "POST /chain-rules": { body: RuleDto; response: unknown };
   /** Approuver (personne distincte ; CHAIN.RULE_CHANGED en écriture fermée) */
   "POST /chain-rules/{key}/approve": { body: never; response: unknown };
+  /** Registre des types de rétention et politique de chacun */
+  "GET /retention/types": { body: never; response: unknown };
+  /** Proposer une politique (durée de 1 jour à 50 ans, événement de départ, référence d’avis) */
+  "POST /retention/types/{key}/policies": { body: ProposeDto; response: unknown };
+  /** Aperçu d’impact de la politique en attente à la date d’effet (aucune suppression) */
+  "GET /retention/types/{key}/preview": { body: never; response: unknown };
+  /** Approuver la politique en attente (personne distincte, MFA, date d’effet ≥ 30 jours) */
+  "POST /retention/types/{key}/approve": { body: ApproveDto; response: unknown };
+  /** Produire maintenant les listes de purge (sinon le 1er du mois) */
+  "POST /retention/purge-lists": { body: never; response: unknown };
+  /** Listes de purge et leur statut */
+  "GET /retention/purge-lists": { body: never; response: unknown };
+  /** Liste de purge : objets, compteurs, empreinte, validation, délai de grâce */
+  "GET /retention/purge-lists/{id}": { body: never; response: unknown };
+  /** Valider une liste (personne distincte, MFA) : grâce de 48 h puis purge */
+  "POST /retention/purge-lists/{id}/validate": { body: never; response: unknown };
+  /** Exclure un objet pendant le délai de grâce (motif de 20 caractères) */
+  "POST /retention/purge-lists/{id}/exclude": { body: ExcludeDto; response: unknown };
+  /** Annuler le lot avant l’exécution (motif de 20 caractères) */
+  "POST /retention/purge-lists/{id}/cancel": { body: ReasonDto; response: unknown };
+  /** Certificat de purge signé (compteurs, validateurs, politique, avis ; sans contenu) */
+  "GET /retention/purge-lists/{id}/certificate": { body: never; response: unknown };
+  /** Créer un document (version 1.0) : corps binaire */
+  "POST /documents": { body: never; response: unknown };
+  /** Documents lisibles (listes et recherche filtrées par les droits ; corbeille exclue) */
+  "GET /documents": { body: never; response: unknown };
+  /** Document, versions, références ; 404 uniforme s’il n’est pas lisible */
+  "GET /documents/{id}": { body: never; response: unknown };
+  /** Mettre en corbeille (motif de 20 caractères ; aucune destruction) */
+  "DELETE /documents/{id}": { body: ReasonDto; response: unknown };
+  /** Nouvelle version (mineure 2.3 → 2.4, majeure → 3.0) : corps binaire, en-tête X-Comment */
+  "POST /documents/{id}/versions": { body: never; response: unknown };
+  /** Restaurer une ancienne version : crée une nouvelle version (même empreinte, « restaurée depuis ») */
+  "POST /documents/{id}/restore": { body: RestoreDto; response: unknown };
+  /** Télécharger une version */
+  "GET /documents/{id}/versions/{number}/content": { body: never; response: unknown };
+  /** Modifier une version : toujours refusé (409 IMMUTABLE) */
+  "PUT /documents/{id}/versions/{number}": { body: never; response: unknown };
+  /** Modifier une version : toujours refusé (409 IMMUTABLE) */
+  "PATCH /documents/{id}/versions/{number}": { body: never; response: unknown };
+  /** Supprimer une version : 409 REFERENCED si un objet figé la cite, sinon 409 IMMUTABLE */
+  "DELETE /documents/{id}/versions/{number}": { body: never; response: unknown };
+  /** Référencer une version précise depuis un objet (contrôle, audit, politique…) */
+  "POST /documents/{id}/versions/{number}/references": { body: ReferenceDto; response: unknown };
+  /** Ajouter une personne à la liste d’accès nominative (20 au plus) */
+  "POST /documents/{id}/access": { body: UserDto; response: unknown };
+  /** Retirer une personne de la liste d’accès (effet immédiat) */
+  "DELETE /documents/{id}/access/{userId}": { body: never; response: unknown };
+  /** Accorder la lecture à une autre entité de l’organisation (droit de validation dans les deux entités) */
+  "POST /documents/{id}/shares": { body: EntityDto; response: unknown };
+  /** Révoquer le partage avec une entité */
+  "DELETE /documents/{id}/shares/{entityId}": { body: never; response: unknown };
+  /** Ranger le document dans un dossier de son entité (null : racine) */
+  "POST /documents/{id}/move": { body: MoveDto; response: unknown };
+  /** Poser ou renouveler le verrou d’édition (30 min, 8 h au plus) */
+  "POST /documents/{id}/lock": { body: never; response: unknown };
+  /** Relâcher mon verrou */
+  "DELETE /documents/{id}/lock": { body: never; response: unknown };
+  /** Lever le verrou d’un autre (motif de 20 caractères, journalisé) */
+  "POST /documents/{id}/lock/break": { body: ReasonDto; response: unknown };
+  /** Restaurer depuis la corbeille (dossier d’origine ou racine) */
+  "POST /documents/{id}/restore-from-trash": { body: ReasonDto; response: unknown };
+  /** Destruction définitive : toujours refusée (403) ; seule la purge selon la rétention détruit */
+  "DELETE /documents/{id}/permanent": { body: never; response: unknown };
+  /** Partager hors de l’organisation : refusé sans consentement actif (403 EXTERNAL_SHARE_FORBIDDEN) */
+  "POST /documents/{id}/external-share": { body: never; response: unknown };
+  /** Créer un dossier (6 niveaux, nom de 1 à 100 caractères, restrictions dans la matrice) */
+  "POST /document-folders": { body: FolderDto; response: unknown };
+  /** Arbre des dossiers lisibles d’une entité */
+  "GET /document-folders": { body: never; response: unknown };
+  /** Recherche plein texte (titre et contenu, toutes versions), documents lisibles seulement */
+  "GET /document-search": { body: never; response: unknown };
+  /** Corbeille (documents lisibles), avec motif */
+  "GET /document-trash": { body: never; response: unknown };
+  /** Catalogue des packs publiés (maturité, juridictions, version, nombre d’obligations) */
+  "GET /engine/packs": { body: never; response: unknown };
+  /** Fiche d’un pack publié */
+  "GET /engine/packs/{key}": { body: never; response: unknown };
+  /** « Me prévenir » à la disponibilité d’un pack (une demande par organisation) */
+  "POST /engine/packs/{key}/interest": { body: never; response: unknown };
+  /** Activer un pack à version épinglée pour 1 à 5 entités */
+  "POST /engine/packs/{key}/activate": { body: ActivateDto; response: unknown };
+  /** Activations (entité, pack, version épinglée, statut) */
+  "GET /engine/subscriptions": { body: never; response: unknown };
+  /** Désactiver une activation (motif de 20 caractères, MFA) */
+  "POST /engine/subscriptions/{id}/deactivate": { body: DeactivateDto; response: unknown };
+  /** Fiche de qualification de l’entité et registre des attributs */
+  "GET /engine/entities/{id}/qualification": { body: never; response: unknown };
+  /** Qualifier l’entité (attributs du registre, juridictions d’exercice) */
+  "PUT /engine/entities/{id}/qualification": { body: QualificationDto; response: unknown };
+  /** Simulation de qualification, sans écriture */
+  "POST /engine/entities/{id}/simulate": { body: SimulateDto; response: unknown };
+  /** Obligations de l’entité à une date : applicabilité expliquée, dates d’effet, source citée */
+  "GET /engine/entities/{id}/obligations": { body: never; response: unknown };
+  /** Décisions d’applicabilité de l’entité */
+  "GET /engine/entities/{id}/decisions": { body: never; response: unknown };
+  /** Demander une décision : non applicable, partiellement applicable ou dérogation */
+  "POST /engine/entities/{id}/decisions": { body: DecisionDto; response: unknown };
+  /** Approuver une décision (personne distincte ; MFA pour une obligation critique) */
+  "POST /engine/decisions/{id}/approve": { body: never; response: unknown };
+  /** Rejeter une décision (motif de 20 caractères) ; l’obligation reste applicable */
+  "POST /engine/decisions/{id}/reject": { body: ReasonDto; response: unknown };
+  /** Couverture d’un pack : états dérivés, taux par pack et par thème, formule versionnée */
+  "GET /engine/entities/{id}/coverage": { body: never; response: unknown };
+  /** Aperçu du plan de conformité d’une activation (aucune création) */
+  "POST /engine/plans": { body: PlanDto; response: unknown };
+  /** Aperçu ou plan généré, avec compteurs (à décider, sans propriétaire) */
+  "GET /engine/plans/{id}": { body: never; response: unknown };
+  /** Décider des propositions : accepter, adapter, refuser (motif), relier à l’existant */
+  "PUT /engine/plans/{id}/decisions": { body: PlanDecisionsDto; response: unknown };
+  /** Créer le plan : tout au statut Brouillon en une transaction, ou rien */
+  "POST /engine/plans/{id}/confirm": { body: PlanConfirmDto; response: unknown };
+  /** Affecter propriétaire et échéance en masse (500 au plus), résultat par élément */
+  "POST /engine/plans/{id}/assign": { body: PlanAssignDto; response: unknown };
+  /** Indicateur de couverture du tableau de bord (E11-17 R2) */
+  "GET /engine/entities/{id}/coverage-status": { body: never; response: unknown };
+  /** Écarts de couverture : filtres, tri déterministe (critique, date d’effet, identifiant), pagination */
+  "GET /engine/entities/{id}/coverage/table": { body: never; response: unknown };
+  /** Objets liés à une obligation (contrôles, preuves, actions) avec lien retour */
+  "GET /engine/entities/{id}/obligations/{key}/links": { body: never; response: unknown };
+  /** Exporter la couverture (Excel ou PDF) : date de calcul, formule, version de pack, taux, détail cité */
+  "GET /engine/entities/{id}/coverage/export": { body: never; response: unknown };
+  /** État d’un export asynchrone et lien signé de 15 minutes */
+  "GET /engine/coverage-exports/{id}": { body: never; response: unknown };
+  /** Comparer la version épinglée à une version cible (lecture seule) */
+  "GET /engine/subscriptions/{id}/compare": { body: never; response: unknown };
+  /** Adopter une version (MFA récent) : atomique pour l’entité */
+  "POST /engine/subscriptions/{id}/adopt": { body: AdoptDto; response: unknown };
+  /** Adopter une version pour 1 à 5 entités, résultat par entité */
+  "POST /engine/packs/{key}/adopt": { body: AdoptManyDto; response: unknown };
+  /** Écarter une version avec un motif de 20 caractères ; l’état « non alignée » demeure */
+  "POST /engine/subscriptions/{id}/discard": { body: DiscardDto; response: unknown };
+  /** Chronologie des versions : publication, effet, adoption, écart */
+  "GET /engine/subscriptions/{id}/timeline": { body: never; response: unknown };
+  /** Mes notifications de changement réglementaire (envoyée, lue, prise en compte ; urgente) */
+  "GET /engine/regulatory-changes": { body: never; response: unknown };
+  /** Ouvrir une notification (statut « Lue ») : journal d’impact et contrôles touchés par entité */
+  "GET /engine/regulatory-changes/{id}": { body: never; response: unknown };
+  /** Indiquer la prise en compte (commentaire facultatif) ; arrête les rappels */
+  "POST /engine/regulatory-changes/{id}/acknowledge": { body: AckDto; response: unknown };
+  /** Lancer une opération par lot (activation, adoption, recalcul de couverture) jusqu’à 200 entités */
+  "POST /engine/batches": { body: BatchDto; response: unknown };
+  /** Mes lots (progression et résultat par entité) */
+  "GET /engine/batches": { body: never; response: unknown };
+  /** État d’un lot : en file, en cours, terminé, terminé avec échecs, annulé */
+  "GET /engine/batches/{id}": { body: never; response: unknown };
+  /** Annuler un lot ; les entités déjà traitées sont conservées */
+  "POST /engine/batches/{id}/cancel": { body: never; response: unknown };
+  /** Relancer uniquement les entités en échec, dans un nouveau lot lié */
+  "POST /engine/batches/{id}/retry-failures": { body: never; response: unknown };
+  /** Rapport de conformité à une date d’arrêté (extrait non validé) */
+  "GET /engine/entities/{id}/report": { body: never; response: unknown };
+  /** Rapports de plusieurs entités dans une archive ZIP avec index des taux par entité */
+  "POST /engine/reports/bundle": { body: BundleDto; response: unknown };
+  /** Dispositif de l’entité : mode, paramètres manquants, titulaires, alertes */
+  "GET /lcbft/entities/{id}": { body: never; response: unknown };
+  /** Activer le dispositif (R1, R2) */
+  "POST /lcbft/entities/{id}/activate": { body: ActivateLcbftDto; response: unknown };
+  /** Proposer un responsable LCB-FT ou un suppléant */
+  "POST /lcbft/entities/{id}/designations": { body: DesignationDto; response: unknown };
+  /** Approuver une désignation (R3) */
+  "POST /lcbft/entities/{id}/designations/{did}/approve": { body: never; response: unknown };
+  /** Retirer un titulaire (R4) */
+  "POST /lcbft/entities/{id}/holders/{userId}/withdraw": { body: WithdrawDto; response: unknown };
+  /** Désigner un analyste LCB-FT (responsable seulement) */
+  "POST /lcbft/entities/{id}/analysts": { body: AnalystDto; response: unknown };
+  /** Proposer les paramètres P-LCB-01 à 05 */
+  "POST /lcbft/entities/{id}/params": { body: LcbftParamsDto; response: unknown };
+  /** Approuver les paramètres (second titulaire) */
+  "POST /lcbft/entities/{id}/params/approve": { body: never; response: unknown };
+  /** Activer la détection (R5) */
+  "POST /lcbft/entities/{id}/detection/enable": { body: never; response: unknown };
+  /** Versions de l’évaluation */
+  "GET /lcbft/entities/{id}/assessments": { body: never; response: unknown };
+  /** Nouvelle version (brouillon), à partir de la dernière approuvée */
+  "POST /lcbft/entities/{id}/assessments": { body: never; response: unknown };
+  /** Comparer deux versions approuvées (R3) */
+  "GET /lcbft/entities/{id}/assessments/compare": { body: never; response: unknown };
+  /** Facteurs et risques E04 (R2 : 409 FROZEN après soumission) */
+  "PUT /lcbft/entities/{id}/assessments/{v}/lines": { body: AssessmentLinesDto; response: unknown };
+  /** Soumettre (R1 : 422 FACTOR_MISSING) */
+  "POST /lcbft/entities/{id}/assessments/{v}/submit": { body: never; response: unknown };
+  /** Approuver au nom de l’instance et figer */
+  "POST /lcbft/entities/{id}/assessments/{v}/approve": { body: AssessmentApprovalDto; response: unknown };
+  /** Tableau de bord des listes (R3 : « périmée » au-delà de P-LCB-15) */
+  "GET /lcbft/lists": { body: never; response: unknown };
+  /** Déclarer une liste (sanctions, gel, PPE) */
+  "POST /lcbft/lists": { body: ListDto; response: unknown };
+  /** Versions importées */
+  "GET /lcbft/lists/{key}/versions": { body: never; response: unknown };
+  /** Importer une version immuable (R4 : 409 DOUBLON) */
+  "POST /lcbft/lists/{key}/versions": { body: ListVersionDto; response: unknown };
+  /** Aperçu sans écriture (R1 : 422 MAPPING_REQUIRED) */
+  "POST /lcbft/lists/{key}/preview": { body: ListImportDto; response: unknown };
+  /** Activer une version (R2 : filtrage de rattrapage planifié) */
+  "POST /lcbft/lists/{key}/versions/{v}/activate": { body: never; response: unknown };
+  /** Dossiers clients personnes physiques de l’entité */
+  "GET /lcbft/entities/{id}/clients": { body: never; response: unknown };
+  /** Créer un dossier KYC (identité chiffrée) */
+  "POST /lcbft/entities/{id}/clients": { body: KycCreateDto; response: unknown };
+  /** Import (E16) ou API (R5 : « à vérifier ») */
+  "POST /lcbft/entities/{id}/clients/import": { body: KycImportDto; response: unknown };
+  /** Dossier (R4 : 403 journalisé sans rôle LCB-FT) */
+  "GET /lcbft/entities/{id}/clients/{cid}": { body: never; response: unknown };
+  /** Modifier le dossier (la vérification tombe) */
+  "PATCH /lcbft/entities/{id}/clients/{cid}": { body: KycUpdateDto; response: unknown };
+  /** Déposer une pièce (corps binaire) */
+  "POST /lcbft/entities/{id}/clients/{cid}/documents": { body: never; response: unknown };
+  /** Valider le dossier (R1 422 DOSSIER_INCOMPLET, R2 409 DOCUMENT_EXPIRED, R3 403 SOD_VIOLATION) */
+  "POST /lcbft/entities/{id}/clients/{cid}/validate": { body: never; response: unknown };
+  /** Créer un dossier de personne morale (KYB) */
+  "POST /lcbft/entities/{id}/legal-clients": { body: KybCreateDto; response: unknown };
+  /** Dossier KYB */
+  "GET /lcbft/entities/{id}/legal-clients/{cid}": { body: never; response: unknown };
+  /** Arbre de détention (R1 OWNERSHIP_OVER_100, R4 OWNERSHIP_CYCLE ; R2 bénéficiaires proposés au-delà de P-LCB-10) */
+  "PUT /lcbft/entities/{id}/legal-clients/{cid}/ownership": { body: OwnershipDto; response: unknown };
+  /** Confirmer un bénéficiaire effectif proposé */
+  "POST /lcbft/entities/{id}/legal-clients/{cid}/ubos/{ppId}/confirm": { body: never; response: unknown };
+  /** Valider (R3 : sans bénéficiaire, dirigeant retenu à défaut puis approbation du responsable) */
+  "POST /lcbft/entities/{id}/legal-clients/{cid}/validate": { body: KybValidateDto; response: unknown };
+  /** Approbation du responsable LCB-FT (dirigeant retenu à défaut) */
+  "POST /lcbft/entities/{id}/legal-clients/{cid}/fallback/approve": { body: never; response: unknown };
+  /** Proposer une version du modèle de score (P-LCB-11) */
+  "POST /lcbft/entities/{id}/score-models": { body: ScoreModelDto; response: unknown };
+  /** Activer une version (second titulaire ; R2 : recalcul en lot, tâches de revue) */
+  "POST /lcbft/entities/{id}/score-models/{v}/approve": { body: never; response: unknown };
+  /** Fiche de score avec explication */
+  "GET /lcbft/entities/{id}/clients/{cid}/risk": { body: never; response: unknown };
+  /** Saisir les facteurs et calculer le score (R1 plancher PPE) */
+  "PUT /lcbft/entities/{id}/clients/{cid}/risk/factors": { body: FactorsDto; response: unknown };
+  /** Revue : appliquer le niveau recalculé */
+  "POST /lcbft/entities/{id}/clients/{cid}/risk/review": { body: never; response: unknown };
+  /** Demander une dérogation motivée (R3) */
+  "POST /lcbft/entities/{id}/clients/{cid}/risk/override": { body: OverrideDto; response: unknown };
+  /** Approuver la dérogation (responsable ; abaissement : deux approbations distinctes) */
+  "POST /lcbft/entities/{id}/clients/{cid}/risk/override/approve": { body: never; response: unknown };
+  /** Qualité de PPE du client */
+  "GET /lcbft/entities/{id}/clients/{cid}/pep": { body: never; response: unknown };
+  /** Qualifier PPE (déclaration, correspondance de liste, décision) */
+  "POST /lcbft/entities/{id}/clients/{cid}/pep": { body: PepFlagDto; response: unknown };
+  /** Fin de fonction (R2 : « ancienne PPE », revue après P-LCB-14) */
+  "POST /lcbft/entities/{id}/clients/{cid}/pep/end": { body: PepEndDto; response: unknown };
+  /** Approbation d’un membre de la direction désigné (E03), figée */
+  "POST /lcbft/entities/{id}/clients/{cid}/pep/senior-approval": { body: PepApprovalDto; response: unknown };
+  /** Exécuter le filtrage de rattrapage planifié (R4) */
+  "POST /lcbft/screenings/{sid}/run": { body: never; response: unknown };
+  /** Filtrer un client contre les listes actives */
+  "POST /lcbft/entities/{id}/clients/{cid}/screen": { body: never; response: unknown };
+  /** File des correspondances (R5 : escalade E08 passé P-LCB-18) */
+  "GET /lcbft/entities/{id}/matches": { body: never; response: unknown };
+  /** Décider : faux positif, confirmée (gel proposé sur liste de gel), à approfondir */
+  "POST /lcbft/entities/{id}/matches/{mid}/decide": { body: MatchDecisionDto; response: unknown };
+  /** Revues de l’entité */
+  "GET /lcbft/entities/{id}/reviews": { body: never; response: unknown };
+  /** Calcul quotidien des revues dues (R1) */
+  "POST /lcbft/entities/{id}/reviews/run": { body: ReviewRunDto; response: unknown };
+  /** Clôturer (R2 : 409 REVIEW_INCOMPLETE sans validation du dossier) */
+  "POST /lcbft/entities/{id}/reviews/{rid}/complete": { body: never; response: unknown };
+  /** Importer un lot (CSV en corps binaire) */
+  "POST /lcbft/entities/{id}/transactions/batches": { body: never; response: unknown };
+  /** Lots importés et rejetés */
+  "GET /lcbft/entities/{id}/transactions/batches": { body: never; response: unknown };
+  /** Règles et versions */
+  "GET /lcbft/entities/{id}/rules": { body: never; response: unknown };
+  /** Définir une règle (brouillon) */
+  "POST /lcbft/entities/{id}/rules": { body: RuleDto; response: unknown };
+  /** Modifier les seuils (R2 : nouvelle version si active) */
+  "PUT /lcbft/entities/{id}/rules/{key}": { body: RuleParamsDto; response: unknown };
+  /** Simuler sur l’historique (R3 : sans écriture d’alerte) */
+  "POST /lcbft/entities/{id}/rules/{key}/versions/{v}/simulate": { body: PeriodDto; response: unknown };
+  /** Activer (R1 : 409 SIMULATION_REQUIRED) */
+  "POST /lcbft/entities/{id}/rules/{key}/versions/{v}/activate": { body: never; response: unknown };
+  /** Exécuter les règles actives sur une période (alertes) */
+  "POST /lcbft/entities/{id}/detection/run": { body: PeriodDto; response: unknown };
+  /** Alertes (escalade E08 passé P-LCB-04) */
+  "GET /lcbft/entities/{id}/alerts": { body: never; response: unknown };
+  /** Alerte (récusation : RECUSED) */
+  "GET /lcbft/entities/{id}/alerts/{aid}": { body: never; response: unknown };
+  /** Assigner (R2 : 409 RECUSED en cas de conflit déclaré) */
+  "POST /lcbft/entities/{id}/alerts/{aid}/assign": { body: AssignDto; response: unknown };
+  /** Documenter une vérification */
+  "POST /lcbft/entities/{id}/alerts/{aid}/notes": { body: NoteDto; response: unknown };
+  /** Joindre une pièce (corps binaire, X-File-Name) */
+  "POST /lcbft/entities/{id}/alerts/{aid}/documents": { body: never; response: unknown };
+  /** Clore (sans suite, surveillance renforcée, préparer une déclaration) */
+  "POST /lcbft/entities/{id}/alerts/{aid}/close": { body: CloseAlertDto; response: unknown };
+  /** Déclarations visibles par l’utilisateur */
+  "GET /lcbft/entities/{id}/reports": { body: never; response: unknown };
+  /** Déclaration (404 pour toute autre personne) */
+  "GET /lcbft/entities/{id}/reports/{rid}": { body: never; response: unknown };
+  /** Rédiger (chiffré) */
+  "PUT /lcbft/entities/{id}/reports/{rid}": { body: StrContentDto; response: unknown };
+  /** Piste confidentielle du dossier (titulaires) */
+  "GET /lcbft/entities/{id}/reports/{rid}/trail": { body: never; response: unknown };
+  /** Désigner nominativement une personne */
+  "POST /lcbft/entities/{id}/reports/{rid}/designate": { body: StrDesignateDto; response: unknown };
+  /** Valider (R2 : second valideur P-LCB-22) */
+  "POST /lcbft/entities/{id}/reports/{rid}/validate": { body: never; response: unknown };
+  /** Exporter (R3 : filigrane, empreinte, lien de 15 minutes) */
+  "POST /lcbft/entities/{id}/reports/{rid}/export": { body: never; response: unknown };
+  /** Télécharger un export (lien valable 15 minutes) */
+  "GET /lcbft/reports/download/{token}": { body: never; response: unknown };
+  /** Consigner la transmission (date, mode, référence) */
+  "POST /lcbft/entities/{id}/reports/{rid}/transmission": { body: StrTransmissionDto; response: unknown };
+  /** Mesures de gel (délai confirmation → exécution mesuré) */
+  "GET /lcbft/entities/{id}/freezes": { body: never; response: unknown };
+  /** Enregistrer la mesure et sa base */
+  "POST /lcbft/entities/{id}/freezes/{fid}/record": { body: FreezeBasisDto; response: unknown };
+  /** Déposer la preuve d’exécution (corps binaire, X-File-Name) */
+  "POST /lcbft/entities/{id}/freezes/{fid}/documents": { body: never; response: unknown };
+  /** Marquer exécutée (R1 : 422 EVIDENCE_REQUIRED) */
+  "POST /lcbft/entities/{id}/freezes/{fid}/execute": { body: never; response: unknown };
+  /** Demander la levée (référence de décision) */
+  "POST /lcbft/entities/{id}/freezes/{fid}/lift": { body: LiftDto; response: unknown };
+  /** Approuver la levée (R2 : deux approbations distinctes) */
+  "POST /lcbft/entities/{id}/freezes/{fid}/lift/approve": { body: never; response: unknown };
+  /** Versions des rapports périodiques */
+  "GET /lcbft/entities/{id}/reports-periodic": { body: never; response: unknown };
+  /** Produire une version du rapport (R1 : « < seuil » sous P-LCB-24) */
+  "POST /lcbft/entities/{id}/reports-periodic": { body: ProduceReportDto; response: unknown };
+  /** Rapport (R2 : sourceChanged si les données ont changé) */
+  "GET /lcbft/entities/{id}/reports-periodic/{rid}": { body: never; response: unknown };
+  /** Valider et figer (titulaire distinct, signature, empreinte) */
+  "POST /lcbft/entities/{id}/reports-periodic/{rid}/freeze": { body: never; response: unknown };
+  /** Consigner la fin de relation (départ de la conservation P-LCB-25) */
+  "POST /lcbft/entities/{id}/clients/{cid}/end-relationship": { body: EndRelationshipDto; response: unknown };
+  /** Demander la purge d’un dossier échu */
+  "POST /lcbft/entities/{id}/retention/purges": { body: PurgeDto; response: unknown };
+  /** Valider et exécuter la purge (titulaire distinct, certificat signé) */
+  "POST /lcbft/entities/{id}/retention/purges/{pid}/validate": { body: never; response: unknown };
+  /** Accès inspecteurs ouverts */
+  "GET /lcbft/entities/{id}/inspectors": { body: never; response: unknown };
+  /** Ouvrir un accès inspecteur en lecture seule, borné (responsable) */
+  "POST /lcbft/entities/{id}/inspectors": { body: InspectorGrantDto; response: unknown };
+  /** Ouvrir une déclaration à l’inspecteur, dossier par dossier (responsable) */
+  "POST /lcbft/entities/{id}/inspectors/{gid}/reports/{rid}": { body: never; response: unknown };
+  /** Inspecteur : dossiers clients (lecture seule) */
+  "GET /lcbft/entities/{id}/inspection/clients": { body: never; response: unknown };
+  /** Inspecteur : alertes (lecture seule) */
+  "GET /lcbft/entities/{id}/inspection/alerts": { body: never; response: unknown };
+  /** Inspecteur : déclaration ouverte par le responsable */
+  "GET /lcbft/entities/{id}/inspection/reports/{rid}": { body: never; response: unknown };
+  /** DPD désignés */
+  "GET /privacy/designation": { body: never; response: unknown };
+  /** Désigner les DPD (DPD_VIE_PRIVEE), sans accès aux données pour l’administrateur */
+  "PUT /privacy/designation": { body: PrivacyDesignationDto; response: unknown };
+  /** Profils par juridiction et état de validation */
+  "GET /privacy/profiles": { body: never; response: unknown };
+  /** Créer un profil vierge (R1 : aucun champ prérempli) */
+  "POST /privacy/profiles": { body: CreateProfileDto; response: unknown };
+  /** Créer les profils vierges des pays du réseau (P-PRV-40) */
+  "POST /privacy/profiles/network": { body: never; response: unknown };
+  /** Calculer une échéance (R5, R8, A1, A2) */
+  "POST /privacy/deadlines": { body: DeadlineDto; response: unknown };
+  /** Profil, versions et état */
+  "GET /privacy/profiles/{j}": { body: never; response: unknown };
+  /** Enregistrer un bloc avec sa source (R2 : 422 SOURCE_REQUISE) */
+  "PUT /privacy/profiles/{j}/blocks/{block}": { body: BlockDto; response: unknown };
+  /** Soumettre la version (date d’effet ≥ soumission) */
+  "POST /privacy/profiles/{j}/submit": { body: SubmitProfileDto; response: unknown };
+  /** Approuver (RESP_CONF distinct de l’auteur, R6, R11) */
+  "POST /privacy/profiles/{j}/approve": { body: never; response: unknown };
+  /** Enregistrer l’attestation d’un conseil local (R4) */
+  "POST /privacy/profiles/{j}/counsel": { body: CounselDto; response: unknown };
+  /** Export PDF (R9 : version, état, avertissement) */
+  "GET /privacy/profiles/{j}/export": { body: never; response: unknown };
+  /** Questionnaire PDF pour le conseil local (R10) */
+  "GET /privacy/profiles/{j}/questionnaire": { body: never; response: unknown };
+  /** Registre : fiches en vigueur (filtre entité, statut, finalité) */
+  "GET /privacy/register": { body: never; response: unknown };
+  /** Créer une fiche (R1 entité, R2 finalité) */
+  "POST /privacy/register": { body: RecordDto; response: unknown };
+  /** Fiche et versions (différence champ par champ) */
+  "GET /privacy/register/{rid}": { body: never; response: unknown };
+  /** Modifier (R8 : nouvelle version si validée) */
+  "PUT /privacy/register/{rid}": { body: RecordDto; response: unknown };
+  /** Supprimer un brouillon jamais validé ; sinon archiver avec motif (R11) */
+  "DELETE /privacy/register/{rid}": { body: ArchiveDto; response: unknown };
+  /** Version consultable */
+  "GET /privacy/register/{rid}/versions/{v}": { body: never; response: unknown };
+  /** Soumettre à validation (R3 champs obligatoires, R10 transferts) */
+  "POST /privacy/register/{rid}/submit": { body: never; response: unknown };
+  /** Valider (DPD distinct de l’auteur et du propriétaire, R6, R7) */
+  "POST /privacy/register/{rid}/validate": { body: never; response: unknown };
+  /** Mettre en service (R5 : attestation d’analyse d’impact si marqueur) */
+  "POST /privacy/register/{rid}/in-service": { body: never; response: unknown };
+  /** Demandes (filtre statut ; « à paramétrer » : échéance non calculée) */
+  "GET /privacy/requests": { body: never; response: unknown };
+  /** Saisir une demande reçue hors formulaire (R5 : date réelle, jamais future) */
+  "POST /privacy/requests": { body: EnterRequestDto; response: unknown };
+  /** Ouvrir une demande (PRIV.REQUEST.VIEWED) */
+  "GET /privacy/requests/{id}": { body: never; response: unknown };
+  /** Joindre une preuve, une pièce d’identité ou un mandat (corps binaire, X-File-Name, X-Document-Kind) */
+  "POST /privacy/requests/{id}/documents": { body: never; response: unknown };
+  /** Demander l’identification (départ des relances J+7, J+30) */
+  "POST /privacy/requests/{id}/identification-request": { body: never; response: unknown };
+  /** Enregistrer la vérification d’identité (R6, R9) */
+  "POST /privacy/requests/{id}/identity": { body: IdentityDto; response: unknown };
+  /** Passer en instruction (R7 : identification concluante requise) */
+  "POST /privacy/requests/{id}/instruction": { body: never; response: unknown };
+  /** Clore sans suite (R8, motif) */
+  "POST /privacy/requests/{id}/close-no-followup": { body: ReasonDto; response: unknown };
+  /** Personne citée dans un signalement : données exclues de la vue du DPD (R7) */
+  "POST /privacy/requests/{id}/exclude-whistleblowing": { body: never; response: unknown };
+  /** Décider par occurrence (R1 à R3, R6) */
+  "POST /privacy/requests/{id}/decision": { body: DecideDto; response: unknown };
+  /** Contre-signer un rejet (second utilisateur, D15.7) */
+  "POST /privacy/requests/{id}/countersign": { body: never; response: unknown };
+  /** Joindre la réponse envoyée (R8 ; preuve d’envoi : pièce « response-proof ») */
+  "POST /privacy/requests/{id}/answer": { body: AnswerDto; response: unknown };
+  /** Confirmation ou compte rendu d’exécution (R4, R5) */
+  "POST /privacy/requests/{id}/execution": { body: ExecutionDto; response: unknown };
+  /** Contre-signer le compte rendu d’exécution (R5) */
+  "POST /privacy/requests/{id}/execution/countersign": { body: never; response: unknown };
+  /** Clore (R9 : 409 éléments manquants ; R10 : motif si hors délai) */
+  "POST /privacy/requests/{id}/close": { body: CloseDto; response: unknown };
+  /** Plan d’exécution : proposé depuis les occurrences acceptées, ou enregistré (R1) */
+  "GET /privacy/requests/{id}/erasure": { body: never; response: unknown };
+  /** Enregistrer le plan : une action par occurrence acceptée (R1) */
+  "PUT /privacy/requests/{id}/erasure": { body: ErasurePlanDto; response: unknown };
+  /** Contre-valider la suppression d’objets (RESP_CONF distinct de l’auteur) */
+  "POST /privacy/requests/{id}/erasure/countervalidate": { body: never; response: unknown };
+  /** Exécuter le plan (R2, R5, R7, R9, R11, R12) */
+  "POST /privacy/requests/{id}/erasure/execute": { body: never; response: unknown };
+  /** Clore une tâche « informer le destinataire » (R7) */
+  "POST /privacy/requests/{id}/erasure/tasks/{index}": { body: ErasureTaskDto; response: unknown };
+  /** Lever une limitation (DPD, motif de 100 caractères, R8) */
+  "POST /privacy/requests/{id}/erasure/lift": { body: LiftRestrictionDto; response: unknown };
+  /** Violations (DPD) */
+  "GET /privacy/breaches": { body: never; response: unknown };
+  /** Enregistrer une violation potentielle (04.1 R2) */
+  "POST /privacy/breaches": { body: ReportBreachDto; response: unknown };
+  /** Fiche (PRIV.BREACH.VIEWED) */
+  "GET /privacy/breaches/{id}": { body: never; response: unknown };
+  /** Ajouter une entrée (ou rectifier) à la chronologie (R9) */
+  "POST /privacy/breaches/{id}/timeline": { body: EntryDto; response: unknown };
+  /** Qualifier et signer (R6) */
+  "POST /privacy/breaches/{id}/qualification": { body: QualifyDto; response: unknown };
+  /** Décider de notifier (R7, R8) */
+  "POST /privacy/breaches/{id}/decision": { body: BreachDecisionDto; response: unknown };
+  /** Contre-signer une non-notification (second utilisateur) */
+  "POST /privacy/breaches/{id}/countersign": { body: never; response: unknown };
+  /** Décision motivée : échéance non calculable (R4) */
+  "POST /privacy/breaches/{id}/profile-decision": { body: ReasonDto; response: unknown };
+  /** Gabarit PDF de notification (04.2 R1) ; Govern One n’envoie rien */
+  "GET /privacy/breaches/{id}/template": { body: never; response: unknown };
+  /** Enregistrer la notification faite à l’autorité (04.2 R3 à R5, R7) */
+  "POST /privacy/breaches/{id}/authority-notifications": { body: AuthorityNotificationDto; response: unknown };
+  /** Notification non requise pour une juridiction (motif) */
+  "POST /privacy/breaches/{id}/authority-not-required/{jurisdiction}": { body: ReasonDto; response: unknown };
+  /** Enregistrer l’information des personnes (04.2 R6) */
+  "POST /privacy/breaches/{id}/persons-notifications": { body: PersonsNotificationDto; response: unknown };
+  /** Clore avec retour d’expérience (validation par un tiers) */
+  "POST /privacy/breaches/{id}/close": { body: CloseBreachDto; response: unknown };
+  /** Exporter le registre d’une entité (R1 à R6) */
+  "GET /privacy/register-checks/export": { body: never; response: unknown };
+  /** État d’un export en arrière-plan (R6) */
+  "GET /privacy/register-checks/exports/{id}": { body: never; response: unknown };
+  /** Télécharger un export prêt : demandeur seul, 15 minutes (P-ISO-02), 410 ensuite */
+  "GET /privacy/register-checks/exports/{id}/download": { body: never; response: unknown };
+  /** Revues dues ou à 30 jours (R7) */
+  "GET /privacy/register-checks/reviews": { body: never; response: unknown };
+  /** Écarts du registre (R8, R9) */
+  "GET /privacy/register-checks/gaps": { body: never; response: unknown };
+  /** Retrouver les occurrences d’une personne (R3 à R8, R10) */
+  "POST /privacy/search": { body: PersonalSearchDto; response: unknown };
+  /** Générer le dossier (R1, R2, R4) */
+  "POST /privacy/copies": { body: GenerateCopyDto; response: unknown };
+  /** Relecture du DPD (R2) */
+  "POST /privacy/copies/{id}/review": { body: ReviewCopyDto; response: unknown };
+  /** Livrer par lien à usage unique (R3, R5) */
+  "POST /privacy/copies/{id}/deliver": { body: never; response: unknown };
+  /** Critères de déclenchement (R1) */
+  "GET /privacy/dpia/criteria": { body: never; response: unknown };
+  /** Activer les critères avec leur source (R1) */
+  "PUT /privacy/dpia/criteria": { body: CriteriaDto; response: unknown };
+  /** Évaluer une fiche validée (R2, R3) */
+  "GET /privacy/dpia/evaluate/{recordId}": { body: never; response: unknown };
+  /** Créer une analyse depuis la fiche (R5) */
+  "POST /privacy/dpia/analyses": { body: CreateDpiaDto; response: unknown };
+  /** Analyse */
+  "GET /privacy/dpia/analyses/{id}": { body: never; response: unknown };
+  /** Nécessité, proportionnalité, parties consultées (R5, R9) */
+  "PUT /privacy/dpia/analyses/{id}": { body: DpiaSectionsDto; response: unknown };
+  /** Coter un risque pour les personnes (R6, R7) */
+  "POST /privacy/dpia/analyses/{id}/risks": { body: DpiaRiskDto; response: unknown };
+  /** Soumettre pour avis (R8) */
+  "POST /privacy/dpia/analyses/{id}/submit": { body: never; response: unknown };
+  /** Avis du DPD (R1, R2) */
+  "POST /privacy/dpia/analyses/{id}/opinion": { body: OpinionDto; response: unknown };
+  /** Décision de la direction (R3 à R5) */
+  "POST /privacy/dpia/analyses/{id}/decision": { body: DpiaDecisionDto; response: unknown };
+  /** Nouvelle version (R6) ; la version validée reste consultable */
+  "POST /privacy/dpia/analyses/{id}/revise": { body: never; response: unknown };
+  /** Décision motivée « analyse maintenue » (R7) */
+  "POST /privacy/dpia/analyses/{id}/maintain": { body: MaintainDto; response: unknown };
+  /** Transferts actifs (DPD, responsable conformité, auditeur) */
+  "GET /privacy/transfers": { body: never; response: unknown };
+  /** Déclarer un transfert (DPD) */
+  "POST /privacy/transfers": { body: TransferDto; response: unknown };
+  /** Écarts : concordance avec les fiches et transferts sans mécanisme (R2, R4) */
+  "GET /privacy/transfers/gaps": { body: never; response: unknown };
+  /** Modifier un transfert (DPD) */
+  "PATCH /privacy/transfers/{id}": { body: TransferPatchDto; response: unknown };
+  /** Supprimer, ou archiver avec motif si une fiche En service le référence (R7) */
+  "DELETE /privacy/transfers/{id}": { body: ArchiveDto; response: unknown };
+  /** Indicateurs (nombre et date de calcul UTC) et taux de réponse dans le délai (R1, R4) */
+  "GET /privacy/dashboard": { body: never; response: unknown };
+  /** Export CSV : nombres et références, sans donnée nominative (R8) */
+  "GET /privacy/dashboard/export": { body: never; response: unknown };
+  /** Liste filtrée d’un indicateur, de même nombre que l’indicateur (R2) */
+  "GET /privacy/dashboard/lists/{key}": { body: never; response: unknown };
+  /** Mentions et leurs versions */
+  "GET /privacy/notices": { body: never; response: unknown };
+  /** Enregistrer une mention (brouillon, R1) */
+  "POST /privacy/notices": { body: NoticeDto; response: unknown };
+  /** Fiches sur base « consentement » sans mention publiée (R2) */
+  "GET /privacy/notices/gaps": { body: never; response: unknown };
+  /** Modifier : brouillon modifié, ou nouvelle version si publiée (R1) */
+  "PATCH /privacy/notices/{ref}": { body: NoticePatchDto; response: unknown };
+  /** Publier : version figée avec empreinte du texte */
+  "POST /privacy/notices/{ref}/publish": { body: never; response: unknown };
+  /** Saisir une preuve de consentement (R3, R5) */
+  "POST /privacy/consents": { body: ConsentDto; response: unknown };
+  /** Import CSV : aperçu et rapport d’erreurs (R4, 50 000 lignes au plus) */
+  "POST /privacy/consents/imports": { body: never; response: unknown };
+  /** Valider l’import après aperçu */
+  "POST /privacy/consents/imports/{id}/confirm": { body: never; response: unknown };
+  /** Recherche par identifiant, dans le périmètre d’entités (R7) */
+  "POST /privacy/consents/search": { body: SearchDto; response: unknown };
+  /** Retrait : preuve conservée, tâche d’arrêt pour le propriétaire (R6) */
+  "POST /privacy/consents/{id}/withdraw": { body: WithdrawDto; response: unknown };
+  /** Consentements actifs et retirés d’une fiche (R6) */
+  "GET /privacy/consents/stats": { body: never; response: unknown };
+  /** PDF figé et signé : versions, avis, décision, durée d’acceptation, empreinte (R9) */
+  "GET /privacy/dpia/analyses/{id}/export": { body: never; response: unknown };
+  /** Aperçu : objets ouverts calculés avec une version antérieure, échéance avant et après */
+  "GET /privacy/profiles/{jurisdiction}/recalculation": { body: never; response: unknown };
+  /** Recalcul confirmé par le DPD (jamais en silence) */
+  "POST /privacy/profiles/{jurisdiction}/recalculation": { body: never; response: unknown };
+  /** Page du formulaire (rendu serveur, ≤ 300 Ko) */
+  "GET /privacy-form/{tenantId}/{entityId}": { body: never; response: unknown };
+  /** Envoyer une demande (idempotent ; 429 au-delà de 5 par heure) */
+  "POST /privacy-form/{tenantId}/{entityId}": { body: PublicRequestDto; response: unknown };
+  /** Page de saisie du code (sans JavaScript) */
+  "GET /privacy-copy/{tenantId}/{token}": { body: never; response: unknown };
+  /** Télécharger (un seul usage ; 403 PRIV.COPY.DENIED sinon) */
+  "POST /privacy-copy/{tenantId}/{token}": { body: CopyCodeDto; response: unknown };
+  /** Demandes reçues (relais en retard en tête) */
+  "GET /platform/privacy/relays": { body: never; response: unknown };
+  /** Enregistrer un message reçu et envoyer la réponse standard (R4, R8) */
+  "POST /platform/privacy/relays": { body: ReceiveRelayDto; response: unknown };
+  /** Message reçu (consultation journalisée) */
+  "GET /platform/privacy/relays/{id}": { body: never; response: unknown };
+  /** Relayer au DPD du client (R5, R9) */
+  "POST /platform/privacy/relays/{id}/forward": { body: ForwardRelayDto; response: unknown };
+  /** Désigner l’organisation interne isolée (R1) */
+  "PUT /platform/privacy/internal": { body: InternalOrgDto; response: unknown };
+  /** Charger le gabarit des six fiches propres, en brouillon (R2) */
+  "POST /platform/privacy/internal/template": { body: never; response: unknown };
+  /** Cohérence fiches propres ↔ registre des sous-traitants (R3) */
+  "GET /platform/privacy/internal/consistency": { body: never; response: unknown };
+  /** Accords de traitement par client ; « accord non enregistré » sans blocage (R10) */
+  "GET /platform/privacy/clients": { body: never; response: unknown };
+  /** Enregistrer l’accord de traitement d’un client (référence, version, date) */
+  "PUT /platform/privacy/clients/{tenantId}/dpa": { body: ClientDpaDto; response: unknown };
+  /** Aperçu : finalités, catégories et sous-traitants des seules fiches propres validées */
+  "GET /platform/privacy/internal/trust-summary": { body: never; response: unknown };
+  /** Préparer l’affirmation « vie privée » du Trust Center (publiée ensuite par la version validée du Trust Center) */
+  "POST /platform/privacy/internal/trust-summary": { body: never; response: unknown };
 }

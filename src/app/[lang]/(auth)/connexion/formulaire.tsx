@@ -29,7 +29,7 @@ function Erreur({ message }: { message?: string }) {
 function Titre({ titre, sousTitre }: { titre: string; sousTitre?: string }) {
   return (
     <div className="mb-space-2xl space-y-space-sm [@media(max-height:800px)]:mb-space-lg">
-      <h1 className="text-[2.75rem] leading-[1.05] font-bold tracking-[-0.035em] text-forest-darker [@media(max-height:800px)]:text-headline-xl">
+      <h1 className="text-display leading-display font-bold tracking-display text-forest-darker [@media(max-height:800px)]:text-headline-xl">
         {titre}
       </h1>
       {sousTitre && (
@@ -188,7 +188,7 @@ export function FormulaireConnexion({
               autoComplete="one-time-code"
               autoFocus
               required
-              className="h-14! rounded-full! text-center text-headline-sm! tabular tracking-[0.4em]"
+              className="h-14! rounded-full! text-center text-headline-sm! tabular tracking-code"
             />
           </Field>
         </>,
@@ -251,7 +251,7 @@ export function FormulaireConnexion({
               inputMode="numeric"
               autoComplete="one-time-code"
               required
-              className="h-14! rounded-full! text-center text-headline-sm! tabular tracking-[0.4em]"
+              className="h-14! rounded-full! text-center text-headline-sm! tabular tracking-code"
             />
           </Field>
         </>,

@@ -132,9 +132,9 @@ export function MatriceApi({ donnees }: { donnees: ControleInterneApi }) {
                                 <span
                                   key={x.id}
                                   title={t(EFFICACITE[x.efficacite].libelle)}
-                                  className={cn("tabular inline-flex items-center gap-1 rounded-md border-l-[3px] px-2 py-0.5 text-label-sm font-semibold text-ink", EFFICACITE[x.efficacite].puce)}
+                                  className={cn("tabular inline-flex items-center gap-1 rounded-md border-l-3 px-2 py-0.5 text-label-sm font-semibold text-ink", EFFICACITE[x.efficacite].puce)}
                                 >
-                                  {x.estCle && <span className="material-symbols-outlined text-[13px]">key</span>}
+                                  {x.estCle && <span className="material-symbols-outlined text-compact">key</span>}
                                   {x.reference}
                                 </span>
                               ))}
@@ -145,7 +145,7 @@ export function MatriceApi({ donnees }: { donnees: ControleInterneApi }) {
                         </td>
                         <td className="px-space-md py-space-sm">
                           <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-label-sm font-semibold", c.classe)}>
-                            <span className="material-symbols-outlined text-[14px]">{c.icone}</span>
+                            <span className="material-symbols-outlined text-regular">{c.icone}</span>
                             {t(c.libelle)}
                           </span>
                         </td>

@@ -45,13 +45,18 @@ export async function getNotificationsReelles(): Promise<Notification[]> {
     const moiId = texte(utilisateur?.id);
     const notifications: Notification[] = [];
     const action = (a: Brut) => `${texte(a.reference)} · ${texte(a.title)}`;
+    const objet = (a: Brut) => ({ reference: texte(a.reference) || undefined, objet: texte(a.title) || undefined });
+    const echeance = (v: unknown) => {
+      const d = new Date(texte(v));
+      if (Number.isNaN(d.getTime())) return {};
+      return { echeance: texte(v), retardJours: Math.max(0, Math.floor((maintenant - d.getTime()) / 86_400_000)) };
+    };
 
     if (mfa && mfa.enabled === false) {
       const limite = new Date(texte(mfa.enrollBefore));
       const depasse = !Number.isNaN(limite.getTime()) && limite.getTime() < maintenant;
       notifications.push({
         id: "mfa-a-activer",
-        titre: depasse ? "Double authentification : délai dépassé" : "Activez la double authentification",
         description: Number.isNaN(limite.getTime()) ? "Obligatoire pour votre organisation." : tr("Obligatoire pour votre organisation, avant le {d}.", { d: limite.toLocaleDateString(locale) }),
         date: relative(mfa.enrollBefore, maintenant),
         icone: "gpp_maybe",
@@ -59,6 +64,9 @@ export async function getNotificationsReelles(): Promise<Notification[]> {
         href: "/profil#securite",
         lue: false,
         categorie: "Sécurité",
+        titre: depasse ? "Double authentification : délai dépassé" : "Activez la double authentification",
+        groupe: "Sécurité du compte",
+        rang: 0,
       });
     }
     for (const a of liste(file?.toAccept)) {
@@ -66,6 +74,9 @@ export async function getNotificationsReelles(): Promise<Notification[]> {
         id: `action-accepter-${texte(a.id)}`,
         titre: "Action à accepter",
         description: action(a),
+        ...objet(a),
+        groupe: "Actions à accepter",
+        rang: 3,
         date: relative(a.createdAt ?? a.updatedAt, maintenant),
         icone: "assignment_ind",
         ton: "info",
@@ -79,6 +90,10 @@ export async function getNotificationsReelles(): Promise<Notification[]> {
         id: `action-retard-${texte(a.id)}-${texte(a.dueDate)}`,
         titre: "Action en retard",
         description: `${action(a)} (échéance ${texte(a.dueDate).split("-").reverse().join("/")})`,
+        ...objet(a),
+        ...echeance(a.dueDate),
+        groupe: "Actions en retard",
+        rang: 1,
         date: relative(a.dueDate, maintenant),
         icone: "event_busy",
         ton: "critique",
@@ -92,6 +107,9 @@ export async function getNotificationsReelles(): Promise<Notification[]> {
         id: `action-viser-${texte(a.id)}`,
         titre: "Clôture à viser",
         description: action(a),
+        ...objet(a),
+        groupe: "Clôtures à viser",
+        rang: 2,
         date: relative(a.updatedAt, maintenant),
         icone: "fact_check",
         ton: "alerte",
@@ -105,6 +123,10 @@ export async function getNotificationsReelles(): Promise<Notification[]> {
         id: `rapport-valider-${texte(r.id ?? r._id)}`,
         titre: "Rapport à valider",
         description: `${texte(r.reference)} · ${texte(r.title)}`,
+        reference: texte(r.reference) || undefined,
+        objet: texte(r.title) || undefined,
+        groupe: "Rapports à valider",
+        rang: 4,
         date: relative(r.updatedAt, maintenant),
         icone: "summarize",
         ton: "alerte",

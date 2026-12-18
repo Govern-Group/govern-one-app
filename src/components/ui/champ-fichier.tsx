@@ -111,7 +111,7 @@ export function ChampFichier({
         onDragLeave={() => setSurvol(false)}
         onDrop={deposer}
         className={cn(
-          "group relative flex cursor-pointer rounded-xl border-[1.5px] border-dashed transition-colors",
+          "group relative flex cursor-pointer rounded-xl border-(length:--bordure-appuyee) border-dashed transition-colors",
           "focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/20",
           compact ? "items-center gap-space-md px-space-md py-space-sm text-left" : "flex-col items-center justify-center gap-1.5 px-space-lg py-space-lg text-center",
           survol ? "border-primary-container bg-forest-tint" : "border-outline-variant bg-surface-container-low/50 hover:border-primary-container/60 hover:bg-forest-tint/60",

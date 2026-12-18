@@ -32,12 +32,12 @@ export async function IdentiteProfil({ profil }: { profil: ProfilUtilisateur }) 
       pastilles={
         <>
           <PastilleSombre accent>
-            <span aria-hidden className="h-1.5 w-1.5 rounded-[50%] bg-secondary" />
+            <span aria-hidden className="h-1.5 w-1.5 rounded-cercle bg-secondary" />
             {t(compte.statut.libelle)}
           </PastilleSombre>
           <PastilleSombre>{compte.profil.badge}</PastilleSombre>
           <PastilleSombre>
-            <Icon name="workspace_premium" size="sm" className="text-secondary-fixed" />
+            <Icon name="workspace_premium" size="sm" />
             {compte.profil.conformite}
           </PastilleSombre>
           <PastilleSombre>
@@ -58,6 +58,19 @@ const DROITS: { cle: keyof DroitsModule; libelle: string }[] = [
   { cle: "admin", libelle: "Administration" },
 ];
 
+/** Regroupement des modules de la matrice des droits (les modules inconnus vont dans « Autres modules »). */
+const GROUPES_MODULES: [string, string[]][] = [
+  ["Pilotage GRC", ["Risques", "Contrôle interne", "Conformité", "Réglementaire", "Gouvernance", "Politiques", "Audit interne", "Consolidation", "Tiers", "Éthique et alertes"]],
+  ["Suivi", ["Actions", "Preuves", "Rapports"]],
+  ["Administration", ["Utilisateurs", "Rôles", "Entités", "Paramètres", "Stockage", "Accès du support", "Journal d’audit"]],
+];
+function groupesModules<M extends { module: string }>(modules: M[]): [string, M[]][] {
+  const connus = new Set(GROUPES_MODULES.flatMap(([, noms]) => noms));
+  const groupes: [string, M[]][] = GROUPES_MODULES.map(([g, noms]) => [g, noms.flatMap((n) => modules.filter((m) => m.module === n))]);
+  groupes.push(["Autres modules", modules.filter((m) => !connus.has(m.module))]);
+  return groupes.filter(([, ms]) => ms.length > 0);
+}
+
 /** Rôles, matrice RBAC et mandats territoriaux (lecture seule : gérés par l'administration). */
 export async function Habilitations({ compte }: { compte: CompteUtilisateur }) {
   const trad = await getT();
@@ -70,7 +83,7 @@ export async function Habilitations({ compte }: { compte: CompteUtilisateur }) {
       titre={t("Rôles & habilitations")}
       sousTitre={t("Ce que votre rôle vous permet de faire, module par module.")}
       actions={
-        <Link href="/administration/utilisateurs" className="flex items-center gap-1 text-body-md font-semibold text-secondary hover:text-primary">
+        <Link href="/administration/utilisateurs" className="flex items-center gap-1 text-body-sm font-semibold text-secondary hover:text-primary">
           {trad("Gérer dans l'administration")}
           <Icon name="chevron_right" size="sm" />
         </Link>
@@ -79,46 +92,82 @@ export async function Habilitations({ compte }: { compte: CompteUtilisateur }) {
       <div className="mb-space-lg flex flex-wrap gap-space-xs">
         {[...new Set([perimetre.entite, perimetre.portee])].filter(Boolean).map((x) => (
           <span key={x} className="rounded-full bg-forest-tint px-space-sm py-1 text-body-sm font-semibold text-secondary">
-            {x}
+            {t(x)}
           </span>
         ))}
         {dateSod && (
           <span className="rounded-full border border-line px-space-sm py-1 text-body-sm font-semibold text-on-surface-variant">{t("Revue de séparation des tâches : {dateSod}", { dateSod })}</span>
         )}
       </div>
-      <div className="overflow-x-auto rounded-xl border border-line">
-        <table className="w-full text-left text-body-sm">
-          <thead>
-            <tr className="bg-canvas text-caption font-bold tracking-wider text-on-surface-variant uppercase">
-              <th scope="col" className="px-space-md py-space-sm">
-                {t("Module")}
-              </th>
-              {DROITS.map((d) => (
-                <th key={d.cle} scope="col" className="px-space-md py-space-sm text-center">
-                  {t(d.libelle)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {perimetre.modules.map((m) => (
-              <tr key={m.module} className="border-t border-line">
-                <td className="px-space-md py-space-sm text-body-md font-semibold text-on-surface">{m.module}</td>
-                {DROITS.map((d) => (
-                  <td key={d.cle} className="px-space-md py-space-sm text-center">
-                    {m.droits[d.cle] ? (
-                      <span role="img" aria-label={t("Accordé")} className="inline-flex h-7 w-7 items-center justify-center rounded-[50%] bg-forest-tint text-secondary">
-                        <Icon name="check" size="sm" />
-                      </span>
-                    ) : (
-                      <span role="img" aria-label={t("Non accordé")} className="inline-block h-0.5 w-2.5 rounded-full bg-outline-variant align-middle" />
-                    )}
-                  </td>
+      <div className="mb-space-xl grid grid-cols-2 gap-space-sm lg:grid-cols-4">
+        {DROITS.map((d) => {
+          const n = perimetre.modules.filter((m) => m.droits[d.cle]).length;
+          return (
+            <div key={d.cle} className="flex flex-col gap-space-sm rounded-xl bg-canvas p-space-md">
+              <span className="text-caption font-bold tracking-wider text-on-surface-variant uppercase">{t(d.libelle)}</span>
+              <span className="text-headline-sm font-bold text-primary tabular">
+                {n}
+                <span className="text-body-sm font-semibold text-outline">{` / ${perimetre.modules.length}`}</span>
+              </span>
+              <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-surface-container-high">
+                <span className="block h-full rounded-full bg-secondary" style={{ width: `${perimetre.modules.length ? (n / perimetre.modules.length) * 100 : 0}%` }} />
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mb-space-sm flex flex-wrap items-center justify-end gap-space-lg text-body-sm text-on-surface-variant">
+        <span className="flex items-center gap-space-xs">
+          <span aria-hidden className="h-4 w-4 rounded-cercle bg-forest-tint" />
+          {t("Accordé")}
+        </span>
+        <span className="flex items-center gap-space-xs">
+          <span aria-hidden className="h-0.5 w-3 rounded-full bg-outline-variant" />
+          {t("Non accordé")}
+        </span>
+      </div>
+      <div className="flex flex-col gap-space-lg overflow-x-auto">
+        {groupesModules(perimetre.modules).map(([groupe, modules]) => (
+          <div key={groupe} className="flex flex-col gap-space-sm">
+            <p className="text-caption font-bold tracking-wider text-on-surface-variant uppercase">
+              {t(groupe)} <span className="text-outline">{t("· {n} modules", { n: modules.length })}</span>
+            </p>
+            <table className="w-full min-w-xl border-separate border-spacing-0 overflow-clip rounded-xl border border-line text-left text-body-sm">
+              <thead>
+                <tr className="bg-canvas text-caption font-bold tracking-wider text-on-surface-variant uppercase">
+                  <th scope="col" className="w-[36%] border-b border-line px-space-md py-space-sm">
+                    {t("Module")}
+                  </th>
+                  {DROITS.map((d) => (
+                    <th key={d.cle} scope="col" className="w-[16%] border-b border-line px-space-md py-space-sm text-center">
+                      {t(d.libelle)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {modules.map((m) => (
+                  <tr key={m.module} className="group">
+                    <th scope="row" className="border-line px-space-md py-space-sm font-semibold text-on-surface group-hover:bg-canvas group-not-last:border-b">
+                      {t(m.module)}
+                    </th>
+                    {DROITS.map((d) => (
+                      <td key={d.cle} className="border-line px-space-md py-space-xs text-center group-hover:bg-canvas group-not-last:border-b">
+                        {m.droits[d.cle] ? (
+                          <span role="img" aria-label={t("Accordé")} className="inline-flex h-7 w-7 items-center justify-center rounded-cercle bg-forest-tint text-secondary">
+                            <Icon name="check" size="sm" />
+                          </span>
+                        ) : (
+                          <span role="img" aria-label={t("Non accordé")} className="inline-block h-0.5 w-3 rounded-full bg-outline-variant align-middle" />
+                        )}
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+              </tbody>
+            </table>
+          </div>
+        ))}
       </div>
       {mandats.length > 0 && (
         <div className="mt-space-lg flex flex-col gap-space-sm">
@@ -126,7 +175,7 @@ export async function Habilitations({ compte }: { compte: CompteUtilisateur }) {
           {mandats.map((m) => (
             <div key={m.entite} className="flex flex-wrap items-center justify-between gap-space-sm rounded-xl border border-line px-space-md py-space-md">
               <span className="flex flex-col">
-                <span className="text-body-md font-semibold text-primary">{m.entite}</span>
+                <span className="text-body-sm font-semibold text-primary">{t(m.entite)}</span>
                 <span className="text-body-sm text-on-surface-variant">{m.portee}</span>
               </span>
               <span className="flex flex-wrap gap-space-xs">

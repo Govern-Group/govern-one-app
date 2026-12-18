@@ -151,7 +151,8 @@ export async function leverGel(etat: EtatPreuve, form: FormData): Promise<EtatPr
   const confirmation = champ(form, "operation") === "confirmer";
   if (!confirmation && reason.length < 20) return refus(etat, "Motif de la levée : 20 caractères au moins.");
   try {
-    await api("POST /legal-holds/{id}/lift", { params: { id }, body: confirmation ? {} : { reason } });
+    // L’OpenAPI donne à cette route le corps homonyme du gel des avoirs LCB-FT ({ decisionRef }) ; l’API attend { reason } ou rien.
+    await api("POST /legal-holds/{id}/lift", { params: { id }, body: (confirmation ? {} : { reason }) as never });
     return reussite(etat, confirmation ? "Levée confirmée : le gel est levé." : "Levée demandée : une autre personne doit la confirmer.");
   } catch (e) {
     return echec(e, etat.envoi);

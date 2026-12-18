@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageBody, PageMain } from "@/components/layout/page";
-import { Button, PageHeader, ToastButton } from "@/components/ui";
+import { Breadcrumb, Button, PageHeader, ToastButton } from "@/components/ui";
 import { getProfilCourant } from "@/lib/api/profil";
 import { getProfilReel } from "@/lib/api/profil-reel";
 import { modeApi } from "@/lib/server/backend";
-import { ActiviteApi, IdentiteProfilApi, InformationsApi, SecuriteApi } from "@/features/profil/profil-api";
+import { ActiviteApi, ApercuApi, IdentiteProfilApi, SecuriteApi } from "@/features/profil/profil-api";
+import { OngletsProfil } from "@/features/profil/onglets-profil";
 import { InformationsPersonnelles } from "@/features/profil/informations";
 import { Preferences } from "@/features/profil/preferences";
 import { ActiviteRecente, Delegations, Habilitations, IdentiteProfil, SecuriteCompte } from "@/features/profil/sections";
@@ -66,22 +67,23 @@ async function PageMaquette() {
   );
 }
 
-/** API réelle : identité et habilitations, double authentification, sessions et activité. */
+/** API réelle : bandeau d’identité puis onglets (vue d’ensemble, informations, habilitations, sécurité, activité). */
 async function ProfilApi() {
   const profil = await getProfilReel();
+  const modules = profil.compte?.profil.perimetre.modules.length;
   return (
     <>
       <IdentiteProfilApi profil={profil} />
-      <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-12">
-        <div className="flex flex-col gap-space-xl lg:col-span-8">
-          <InformationsApi profil={profil} />
-          {profil.compte && <Habilitations compte={profil.compte} />}
-        </div>
-        <div className="flex flex-col gap-space-xl lg:col-span-4">
-          <SecuriteApi profil={profil} />
-          <ActiviteApi profil={profil} />
-        </div>
-      </div>
+      <OngletsProfil
+        onglets={[
+          { id: "apercu", libelle: "Vue d’ensemble", icone: "dashboard", contenu: <ApercuApi profil={profil} /> },
+          ...(profil.compte
+            ? [{ id: "habilitations", libelle: "Rôles & habilitations", icone: "admin_panel_settings", compteur: modules, contenu: <Habilitations compte={profil.compte} /> }]
+            : []),
+          { id: "securite", libelle: "Sécurité", icone: "shield_lock", compteur: profil.sessions.length, contenu: <SecuriteApi profil={profil} /> },
+          { id: "activite", libelle: "Activité", icone: "history", compteur: profil.journal?.jours.reduce((n, j) => n + j.operations.reduce((m, o) => m + o.nombre, 0), 0), contenu: <ActiviteApi profil={profil} /> },
+        ]}
+      />
     </>
   );
 }
@@ -93,16 +95,10 @@ export default async function Page() {
   return (
     <PageMain>
       <PageBody>
-        <PageHeader
-          breadcrumb={[{ label: "Accueil", href: "/accueil" }, { label: "Mon profil" }]}
-          title={t("Mon profil")}
-          description={t("Vos informations, vos habilitations et la sécurité de votre compte.")}
-          actions={
-            <Button href="/actions" icon="task_alt">
-              {tr("Mes actions")}
-            </Button>
-          }
-        />
+        <header>
+          <Breadcrumb items={[{ label: tr("Accueil"), href: "/accueil" }, { label: t("Mon profil") }]} />
+          <h1 className="sr-only">{t("Mon profil")}</h1>
+        </header>
         <Suspense fallback={<div aria-busy="true" aria-label={tr("Chargement du profil")} className="h-96 animate-pulse rounded-full bg-surface-container" />}>
           <ProfilApi />
         </Suspense>

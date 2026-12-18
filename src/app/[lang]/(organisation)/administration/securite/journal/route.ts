@@ -1,65 +1,37 @@
-import { NextResponse } from "next/server";
-import { api, ErreurApi, libelleErreur } from "@/lib/server/backend";
-import type { UserView } from "@/types/api.gen";
+import { type NextRequest, NextResponse } from "next/server";
+import { appelBrut, ErreurApi, libelleErreur } from "@/lib/server/backend";
 
-type Brut = Record<string, unknown>;
-const texte = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
-const MAX_ENTREES = 10_000;
+/** Filtres acceptés par l’API et transmis tels quels depuis l’adresse de téléchargement. */
+const FILTRES = ["from", "to", "actor", "event", "action", "targetType", "targetId", "outcome", "entityId"] as const;
 
-/** Cellule CSV (séparateur « ; », guillemets doublés, neutralisation des formules). */
-function cellule(v: unknown) {
-  let s = texte(v);
-  if (/^[=+\-@]/.test(s)) s = `'${s}`;
-  return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+/** En-têtes de preuve renvoyés par l’API, conservés sur le fichier téléchargé. */
+const PREUVES = ["X-Content-SHA256", "X-Signature-Manifest", "X-Audit-Checkpoint"];
 
-/** Export CSV du journal d’audit (`GET /audit-logs`, paginé par `beforeSeq`) : le jeton reste côté serveur. */
-export async function GET() {
+/**
+ * Export du journal d’audit signé par l’API (`GET /audit-logs/export`) : CSV dans l’ordre de la chaîne,
+ * avec empreinte et hash de chaque entrée, manifeste de signature et point de contrôle signé.
+ * 50 000 entrées au plus (au-delà : 422 EXPORT_TROP_VOLUMINEUX, réduire la période). Le jeton reste côté serveur.
+ */
+export async function GET(requete: NextRequest) {
+  const query = Object.fromEntries(FILTRES.map((k) => [k, requete.nextUrl.searchParams.get(k) ?? undefined]));
   try {
-    const utilisateurs = await api("GET /users").catch(() => [] as UserView[]);
-    const nom = (id: string) => utilisateurs.find((u) => u._id === id)?.name ?? id;
-    const entrees: Brut[] = [];
-    let avant: number | undefined;
-    while (entrees.length < MAX_ENTREES) {
-      const page = (await api("GET /audit-logs", { query: { limit: 200, ...(avant ? { beforeSeq: avant } : {}) } })) as unknown;
-      const lot = (Array.isArray(page) ? page : []) as Brut[];
-      if (!lot.length) break;
-      entrees.push(...lot);
-      const plusPetit = Math.min(...lot.map((e) => Number(e.seq)).filter(Number.isFinite));
-      if (!Number.isFinite(plusPetit) || plusPetit <= 1 || plusPetit === avant) break;
-      avant = plusPetit;
-    }
-    const entete = ["N°", "Date (UTC)", "Acteur", "Action", "Objet", "Référence", "Résultat", "Motif", "Adresse IP", "Empreinte"];
-    const lignes = entrees.map((e) => {
-      const acteur = (e.actor ?? {}) as Brut;
-      const cible = (e.target ?? {}) as Brut;
-      return [
-        e.seq,
-        e.at,
-        acteur.userId ? nom(texte(acteur.userId)) : texte(acteur.type),
-        e.action,
-        cible.type,
-        cible.reference ?? cible.id,
-        e.outcome === "denied" ? "refusé" : "réussi",
-        e.reason,
-        texte(e.sourceIp).replace(/^::ffff:/, ""),
-        e.hash,
-      ]
-        .map(cellule)
-        .join(";");
-    });
-    // BOM UTF-8 : accents corrects à l’ouverture dans Excel.
-    const corps = `﻿${[entete.join(";"), ...lignes].join("\r\n")}\r\n`;
+    const reponse = await appelBrut("GET /audit-logs/export", { query, headers: { Accept: "text/csv" } });
     const date = new Date().toISOString().slice(0, 10);
-    return new NextResponse(corps, {
-      headers: {
-        "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="journal-audit-${date}.csv"`,
-        "Cache-Control": "no-store",
-      },
+    const entetes = new Headers({
+      "Content-Type": reponse.headers.get("content-type") ?? "text/csv; charset=utf-8",
+      "Content-Disposition": reponse.headers.get("content-disposition") ?? `attachment; filename="journal-audit-signe-${date}.csv"`,
+      "Cache-Control": "no-store",
     });
+    for (const nom of PREUVES) {
+      const v = reponse.headers.get(nom);
+      if (v) entetes.set(nom, v);
+    }
+    return new NextResponse(reponse.body, { headers: entetes });
   } catch (e) {
-    if (e instanceof ErreurApi) return NextResponse.json({ erreur: libelleErreur(e) }, { status: e.statut });
+    if (e instanceof ErreurApi) {
+      const erreur = e.code === "EXPORT_TROP_VOLUMINEUX" ? "Plus de 50 000 entrées : réduisez la période de l’export." : libelleErreur(e);
+      return NextResponse.json({ erreur }, { status: e.statut });
+    }
     throw e;
   }
 }

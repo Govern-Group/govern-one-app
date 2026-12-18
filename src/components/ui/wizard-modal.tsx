@@ -162,7 +162,7 @@ export function WizardModal({ open, onClose, title, description, icon, steps, on
                     <button type="button" disabled={!accessible} onClick={() => aller(i)} className={cn("flex min-w-0 items-center gap-space-sm", accessible ? "cursor-pointer" : "cursor-default")}>
                       <span
                         className={cn(
-                          "flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full border-[1.5px] text-mini font-bold tabular",
+                          "flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full border-(length:--bordure-appuyee) text-mini font-bold tabular",
                           fait
                             ? "border-forest-secondary bg-forest-secondary text-on-primary"
                             : ici

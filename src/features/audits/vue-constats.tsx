@@ -141,12 +141,12 @@ export function ConstatsApi({ donnees }: { donnees: AuditApi }) {
                       <td className="px-space-md py-space-sm">
                         {r ? (
                           <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-label-sm font-semibold", r.classe)}>
-                            <span className="material-symbols-outlined text-[14px]">{r.icone}</span>
+                            <span className="material-symbols-outlined text-regular">{r.icone}</span>
                             {t(r.libelle)}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm font-semibold text-on-surface-variant">
-                            <span className="material-symbols-outlined text-[14px]">{brouillon(c) ? "edit_note" : "hourglass_top"}</span>
+                            <span className="material-symbols-outlined text-regular">{brouillon(c) ? "edit_note" : "hourglass_top"}</span>
                             {t(brouillon(c) ? "Non envoyé" : "En attente")}
                           </span>
                         )}

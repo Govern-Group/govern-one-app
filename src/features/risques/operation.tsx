@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, startTransition, useActionState, useState } from "react";
+import { type ReactNode, startTransition, useActionState, useRef, useState } from "react";
 import { Field, Textarea, useToast, WizardModal } from "@/components/ui";
 import { ConfirmationMfa, demandeMfa } from "@/features/commun/confirmation-mfa";
 import { useT } from "@/i18n/client";
@@ -34,6 +34,7 @@ export function Operation({
   iconeFenetre,
   ouvrirSi,
   etapes,
+  controle,
   children,
 }: {
   declencheur: (ouvrir: () => void) => ReactNode;
@@ -52,11 +53,15 @@ export function Operation({
   ouvrirSi?: string;
   /** Plusieurs étapes au lieu de `children` : l’envoi se fait depuis la dernière. */
   etapes?: { id: string; label: string; description?: string; content: ReactNode }[];
+  /** Ouverture pilotée de l’extérieur (ex. depuis un menu de ligne) au lieu du déclencheur. */
+  controle?: { ouvert: boolean; changer: (ouvert: boolean) => void };
   children?: ReactNode;
 }) {
   const t = useT();
   const toast = useToast();
-  const [ouvert, setOuvert] = useState(false);
+  const [ouvertLocal, setOuvertLocal] = useState(false);
+  const ouvert = controle?.ouvert ?? ouvertLocal;
+  const setOuvert = controle?.changer ?? setOuvertLocal;
   useOuvertureDemandee(ouvrirSi, () => setOuvert(true));
   const [etat, agir, enCours] = useActionState<EtatOperation, FormData>(async (precedent, form) => {
     const suivant = await action(precedent, form);
@@ -71,6 +76,12 @@ export function Operation({
     }
     return suivant;
   }, {});
+  // Dernier envoi, relancé tel quel une fois le second facteur confirmé.
+  const dernierEnvoi = useRef<FormData | null>(null);
+  const envoyer = (form: FormData) => {
+    dernierEnvoi.current = form;
+    startTransition(() => agir(form));
+  };
   const id = `op-${titre.replace(/\W+/g, "-")}-${Object.values(caches).join("-")}`;
   return (
     <>
@@ -81,7 +92,7 @@ export function Operation({
         title={titre}
         description={description}
         icon={iconeFenetre ?? iconeEnvoi}
-        onSubmit={(form) => startTransition(() => agir(form))}
+        onSubmit={envoyer}
         submitting={enCours}
         error={
           etat.erreur && (
@@ -89,7 +100,7 @@ export function Operation({
               <p role="alert" className="rounded-lg bg-error-container p-space-sm text-body-sm text-on-error-container">
                 {t(etat.erreur)}
               </p>
-              {demandeMfa(etat.erreur) && <ConfirmationMfa key={etat.erreur} id={id} />}
+              {demandeMfa(etat.erreur) && <ConfirmationMfa key={etat.erreur} id={id} relancer={() => dernierEnvoi.current && envoyer(dernierEnvoi.current)} />}
             </div>
           )
         }

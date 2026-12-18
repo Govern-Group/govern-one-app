@@ -89,7 +89,7 @@ export function PremiersPas({ icone, titre, texte, etapes, action }: { icone: st
   return (
     <section className={cn(CARTE_G, "flex flex-col items-center px-space-xl py-space-2xl text-center")}>
       <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-forest-tint text-forest">
-        <span className="material-symbols-outlined text-[32px]">{icone}</span>
+        <span className="material-symbols-outlined text-icon-4xl">{icone}</span>
       </span>
       <h2 className="mt-space-md text-headline-sm font-semibold text-ink">{t(titre)}</h2>
       <p className="mt-space-xs max-w-xl text-body-md text-on-surface-variant">{t(texte)}</p>

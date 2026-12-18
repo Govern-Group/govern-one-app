@@ -177,7 +177,7 @@ export function MissionsApi({ donnees }: { donnees: AuditApi }) {
                           <span className="tabular">{x.reference}</span>
                           {retard && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-danger-tint px-2 py-0.5 font-semibold text-danger">
-                              <span className="material-symbols-outlined text-[13px]">schedule</span>
+                              <span className="material-symbols-outlined text-compact">schedule</span>
                               {t("Échéance dépassée")}
                             </span>
                           )}
@@ -291,7 +291,7 @@ function Apercu({ mission: x, ouvrir }: { mission: MissionAudit; ouvrir: () => v
                     e.independant === true ? "bg-success-tint text-success" : e.independant === false ? "bg-danger-tint text-danger" : "bg-warning-tint text-warning",
                   )}
                 >
-                  <span className="material-symbols-outlined text-[13px]">{e.independant === true ? "verified_user" : e.independant === false ? "block" : "hourglass_top"}</span>
+                  <span className="material-symbols-outlined text-compact">{e.independant === true ? "verified_user" : e.independant === false ? "block" : "hourglass_top"}</span>
                   {t(e.independant === true ? "Indépendant" : e.independant === false ? "Conflit" : "À déclarer")}
                 </span>
               </li>

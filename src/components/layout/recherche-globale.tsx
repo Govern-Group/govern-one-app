@@ -285,7 +285,7 @@ function FenetreRecherche({ onClose }: { onClose: () => void }) {
 
   let index = -1;
   return createPortal(
-    <div className="fixed inset-0 z-60 flex items-start justify-center overflow-y-auto p-space-md pt-[10vh]">
+    <div className="fixed inset-0 z-60 flex items-start justify-center overflow-y-auto p-space-md pt-haut-flottant">
       <div onClick={onClose} className="absolute inset-0 bg-ink/40" />
       <div
         role="dialog"

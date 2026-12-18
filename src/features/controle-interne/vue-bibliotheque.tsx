@@ -211,7 +211,7 @@ export function BibliothequeApi({ donnees }: { donnees: ControleInterneApi }) {
                         </button>
                         {c.estCle && (
                           <Badge tone="success">
-                            <span className="material-symbols-outlined text-[13px]">key</span>
+                            <span className="material-symbols-outlined text-compact">key</span>
                             {t("Clé")}
                           </Badge>
                         )}

@@ -76,7 +76,7 @@ function CarteConflit({ c }: { c: Conflit }) {
         </p>
         {nature && (
           <span className="inline-flex items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 text-label-sm font-semibold text-on-surface-variant">
-            <span className="material-symbols-outlined text-[14px]">{nature.icone}</span>
+            <span className="material-symbols-outlined text-regular">{nature.icone}</span>
             {t(nature.label)}
           </span>
         )}
@@ -103,7 +103,7 @@ function CarteConflit({ c }: { c: Conflit }) {
             {recusation.length ? (
               recusation.map(([i, l]) => (
                 <span key={`${i}-${l}`} className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-container-lowest px-2 py-0.5 text-label-sm text-on-surface-variant">
-                  <span className="material-symbols-outlined text-[13px]">{i}</span>
+                  <span className="material-symbols-outlined text-compact">{i}</span>
                   {l}
                 </span>
               ))

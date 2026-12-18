@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { Icon, ToastProvider } from "@/components/ui";
 import { getNotifications } from "@/lib/api/notifications";
@@ -80,7 +81,6 @@ function menuCompte(reelle: boolean, administrateur: boolean): EntreeMenu[][] {
   return [
     [
       { href: "/profil", label: "Mon profil", icon: "account_circle", description: "Identité, rôles et habilitations" },
-      { href: "/profil#securite", label: "Sécurité du compte", icon: "shield_lock", description: "Double authentification, sessions" },
     ],
     [{ href: "/actions", label: "Mes actions", icon: "task_alt" }, ...(administrateur ? [{ href: "/administration/utilisateurs", label: "Administration", icon: "settings" }] : [])],
   ];
@@ -144,6 +144,9 @@ function Entree({ lien, t }: { lien: Lien; t: Traducteur }) {
 
 /** Barre latérale flottante : carte détachée du bord, repliable (240 px / 72 px). */
 async function BarreLaterale() {
+  // Barre propre à l’utilisateur (identité, compteurs) : rendue à la requête, jamais au prérendu,
+  // pour que les dates lues par ses enfants (compteurs, appels API) ne déclenchent pas « Date.now() while prerendering ».
+  await connection();
   const [t, moi] = await Promise.all([getT(CADRE), getIdentiteConnectee()]);
   const perimetre = [moi.perimetre.split(" › ").at(-1), moi.zone].filter(Boolean).join(" · ");
   return (

@@ -14,7 +14,7 @@ export async function ModuleIndisponible({
   const t = await getT();
   return (
     <section className="flex flex-col items-center gap-space-md rounded-xl bg-surface-container-lowest p-space-2xl text-center shadow-xs">
-      <span className="material-symbols-outlined text-[48px] text-outline">
+      <span className="material-symbols-outlined text-display text-outline">
         {horsEdition ? "workspace_premium" : "lock"}
       </span>
       <h2 className="font-headline-sm text-headline-sm text-on-surface">

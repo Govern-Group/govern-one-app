@@ -157,6 +157,11 @@
   --text-medium: 15px;
   --text-display: 42px;
 
+  /* Interlignes et espacements de lettres propres au design system (en plus de l’échelle Tailwind) */
+  --leading-display: 1.05;
+  --tracking-display: -0.035em;
+  --tracking-code: 0.4em;
+
   /* Tailles d'icônes Material Symbols */
   --text-icon-2xs: 12px;
   --text-icon-2xs--line-height: 1;
@@ -202,6 +207,8 @@
   --spacing-space-sm: 0.5rem;
   --spacing-space-xl: 1.25rem;
   --spacing-space-xs: 0.25rem;
+  /* Retrait haut des fenêtres flottantes (recherche globale) */
+  --spacing-haut-flottant: 10vh;
 
   /* Rayons : valeurs reprises des exports Stitch (rounded = 2px, rounded-lg = 4px,
      rounded-xl = 8px, rounded-full = 12px). Les pilules sont proscrites. */
@@ -209,6 +216,11 @@
   --radius-lg: 0.25rem;
   --radius-xl: 0.5rem;
   --radius-full: 0.75rem;
+  /* Cercle parfait (pastilles, avatars) : rounded-full vaut ici le rayon des cartes */
+  --radius-cercle: 50%;
+
+  /* Bordure appuyée des cartes sélectionnables et zones de dépôt */
+  --bordure-appuyee: 1.5px;
 
   /* Élévations (éléments transitoires uniquement) */
   --shadow-popover: 0px 4px 12px rgba(27, 67, 50, 0.08);

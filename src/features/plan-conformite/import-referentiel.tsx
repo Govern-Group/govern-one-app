@@ -6,7 +6,7 @@ import { Button, ChoiceCard, Field, Icon, Input, WizardModal, type WizardStep, C
 import { ConfirmationMfa, demandeMfa } from "@/features/commun/confirmation-mfa";
 import type { ReferentielPlan } from "@/lib/api/plan-conformite-reel";
 import { cn } from "@/lib/cn";
-import { useT } from "@/i18n/client";
+import { useLangue, useT } from "@/i18n/client";
 import { importerReferentiel, type ResultatImport } from "./actions-conformite";
 
 /*
@@ -16,7 +16,11 @@ import { importerReferentiel, type ResultatImport } from "./actions-conformite";
 
 const TAILLE_MAX = 5 * 1024 * 1024;
 const LBL = "text-mini font-semibold tracking-wide text-outline uppercase";
-const MODELE = "code;title;text;parent\nA;Gouvernance;;\nA.1;Politique de sécurité;Une politique de sécurité est approuvée et publiée.;A\nA.2;Revue annuelle;La politique est revue chaque année.;A\n";
+/** Modèle CSV d’exemple, dans la langue de l’interface (les en-têtes de colonnes restent ceux attendus par l’import). */
+const MODELES = {
+  fr: "code;title;text;parent\nA;Gouvernance;;\nA.1;Politique de sécurité;Une politique de sécurité est approuvée et publiée.;A\nA.2;Revue annuelle;La politique est revue chaque année.;A\n",
+  en: "code;title;text;parent\nA;Governance;;\nA.1;Security policy;A security policy is approved and published.;A\nA.2;Annual review;The policy is reviewed every year.;A\n",
+};
 
 type LigneCsv = { code: string; titre: string; texte: string; parent: string };
 type Apercu = { nom: string; taille: number; lignes: LigneCsv[]; separateur: string; erreur?: string };
@@ -90,6 +94,7 @@ function telecharger(nom: string, contenu: string) {
 
 export function ImporterReferentiel({ declencheur, referentiels, onEvaluer }: { declencheur: (ouvrir: () => void) => ReactNode; referentiels: ReferentielPlan[]; onEvaluer?: (cle: string) => void }) {
   const t = useT();
+  const MODELE = MODELES[useLangue() === "en" ? "en" : "fr"];
   const [ouvert, setOuvert] = useState(false);
   const [source, setSource] = useState<"csv" | "pack">("csv");
   const [apercu, setApercu] = useState<Apercu | null>(null);

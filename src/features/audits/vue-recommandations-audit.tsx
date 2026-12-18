@@ -176,7 +176,7 @@ export function RecommandationsAuditApi({ donnees }: { donnees: AuditApi }) {
                       )}
                       {r.relancee && !close(r) && (
                         <p className="mt-space-xs flex items-center gap-1 text-label-sm text-danger">
-                          <span className="material-symbols-outlined text-[15px]">replay</span>
+                          <span className="material-symbols-outlined text-medium">replay</span>
                           {t("Relancée : mise en œuvre jugée insuffisante")}
                         </p>
                       )}

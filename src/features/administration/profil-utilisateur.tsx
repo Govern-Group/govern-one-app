@@ -7,12 +7,12 @@ import { useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { CompteUtilisateur, DroitsModule, HabilitationModule, ReferentielsAdministration } from "@/types/administration";
 import { ChampsAcces, useAcces } from "./affectation-utilisateur";
-import { AssistanceCompteApi, ZoneSensibleApi } from "./compte-api";
+import { AssistanceCompteApi, EncadreSuspension, ZoneSensibleApi } from "./compte-api";
 import { type ActiviteUtilisateur, lireActivite } from "./actions";
 import { LIBELLES_JOURNAL } from "./journal/libelles-journal";
 import { useT } from "@/i18n/client";
 
-type Onglet = "acces" | "securite" | "activite";
+export type Onglet = "acces" | "securite" | "activite";
 const ONGLETS: { id: Onglet; libelle: string; icone: string }[] = [
   { id: "acces", libelle: "Accès", icone: "badge" },
   { id: "securite", libelle: "Sécurité", icone: "shield_lock" },
@@ -33,13 +33,25 @@ const H2 = "text-body-lg font-semibold text-on-surface";
 const BOUTON = "flex h-11 items-center gap-2 rounded-lg px-space-md text-label-md font-semibold transition-colors disabled:opacity-60";
 
 /** Tiroir d’un compte : identité en tête, puis onglets Accès, Sécurité et Activité. */
-export function ProfilUtilisateur({ compte, referentiels, onFermer }: { compte: CompteUtilisateur; referentiels?: ReferentielsAdministration; onFermer: () => void }) {
+export function ProfilUtilisateur({
+  compte,
+  referentiels,
+  ongletInitial = "acces",
+  onFermer,
+}: {
+  compte: CompteUtilisateur;
+  referentiels?: ReferentielsAdministration;
+  ongletInitial?: Onglet;
+  onFermer: () => void;
+}) {
   const t = useT();
-  const [onglet, setOnglet] = useState<Onglet>("acces");
+  const [onglet, setOnglet] = useState<Onglet>(ongletInitial);
   const acces = useAcces();
   const { profil, api } = compte;
   const nom = `${compte.prenom} ${compte.nom}`.trim();
   const formId = `acces-${compte.id}`;
+  // Suspendu : droits en lecture seule jusqu’à la réactivation (l’API garde les affectations).
+  const suspendu = Boolean(api?.suspension);
   const responsable = api ? referentiels?.utilisateurs?.find((u) => u.id === api.managerId)?.libelle : undefined;
 
   // Tiroir modal : Échap ferme, la page dessous ne défile plus.
@@ -73,7 +85,7 @@ export function ProfilUtilisateur({ compte, referentiels, onFermer }: { compte: 
       <aside role="dialog" aria-modal="true" aria-label={t("Profil de {nom}", { nom })} className="absolute inset-y-0 right-0 flex w-full max-w-[600px] flex-col bg-surface-container-lowest shadow-modal">
         <header className="flex flex-col gap-space-md border-b border-line px-space-xl pt-space-lg">
           <div className="flex items-start gap-space-md">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[50%] bg-primary-container text-headline-sm font-semibold text-on-primary">{compte.initiales}</div>
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-cercle bg-primary-container text-headline-sm font-semibold text-on-primary">{compte.initiales}</div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-space-sm">
                 <h2 className="text-headline-sm font-semibold text-on-surface">{nom}</h2>
@@ -99,6 +111,8 @@ export function ProfilUtilisateur({ compte, referentiels, onFermer }: { compte: 
               <span className="material-symbols-outlined text-icon-lg">close</span>
             </button>
           </div>
+
+          {suspendu && <EncadreSuspension compte={compte} />}
 
           <dl className="grid grid-cols-3 gap-space-sm">
             {reperes.map((r) => (
@@ -134,7 +148,12 @@ export function ProfilUtilisateur({ compte, referentiels, onFermer }: { compte: 
         <div role="tabpanel" id={`panneau-${onglet}`} aria-labelledby={`onglet-${onglet}`} className="flex flex-1 flex-col gap-space-lg overflow-y-auto px-space-xl py-space-lg">
           {onglet === "acces" && (
             <>
-              {api && referentiels && <ChampsAcces compte={{ ...compte, api }} referentiels={referentiels} formId={formId} acces={acces} />}
+              {api && referentiels && !suspendu && <ChampsAcces compte={{ ...compte, api }} referentiels={referentiels} formId={formId} acces={acces} />}
+              {suspendu && (
+                <p className="rounded-lg bg-surface-container-low p-space-sm text-body-sm text-on-surface-variant">
+                  {t("Lecture seule pendant la suspension : réactivez la personne pour modifier ses droits.")}
+                </p>
+              )}
               <DroitsEffectifs modules={profil.perimetre.modules} />
               {profil.mandats.length > 0 && (
                 <section className="flex flex-col gap-space-sm">
@@ -158,7 +177,7 @@ export function ProfilUtilisateur({ compte, referentiels, onFermer }: { compte: 
           {onglet === "activite" && <OngletActivite compte={compte} />}
         </div>
 
-        {onglet === "acces" && api && referentiels && (
+        {onglet === "acces" && api && referentiels && !suspendu && (
           <footer className="flex items-center gap-space-sm border-t border-line bg-surface-container-lowest px-space-xl py-space-md">
             <span className="flex-1 text-caption text-on-surface-variant">{t("Modification tracée au journal d’audit.")}</span>
             <button type="reset" form={formId} className={cn(BOUTON, "border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container")}>
@@ -249,7 +268,9 @@ function OngletSecurite({ compte }: { compte: CompteUtilisateur }) {
           <p className="rounded-lg bg-surface-container-low p-space-sm text-body-sm text-on-surface-variant">
             {api.moi
               ? t("Vos propres sessions et votre second facteur se gèrent depuis votre profil.")
-              : t("Les sessions des autres comptes ne sont pas consultables. Pour couper tous les accès d’un coup, utilisez « Fermer toutes les sessions » ci-dessous.")}
+              : api.suspension
+                ? t("Compte suspendu : ses sessions ont été fermées et toute nouvelle connexion est refusée.")
+                : t("Les sessions des autres comptes ne sont pas consultables. Pour couper tous les accès d’un coup, utilisez « Fermer toutes les sessions » ci-dessous.")}
           </p>
         ) : sessions.length ? (
           sessions.map((s) => (
@@ -281,7 +302,7 @@ function OngletSecurite({ compte }: { compte: CompteUtilisateur }) {
       </section>
       {api && !api.moi && (
         <>
-          <AssistanceCompteApi compte={compte} />
+          {!api.suspension && <AssistanceCompteApi compte={compte} />}
           <ZoneSensibleApi compte={compte} api={api} />
         </>
       )}

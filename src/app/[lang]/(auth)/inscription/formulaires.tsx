@@ -32,7 +32,7 @@ export function FormulaireInscription() {
   return (
     <form action={action} className="space-y-space-md [@media(max-height:800px)]:space-y-space-sm">
       <div className="mb-space-xl space-y-space-sm [@media(max-height:800px)]:mb-space-md">
-        <h1 className="text-[2.75rem] leading-[1.05] font-bold tracking-[-0.035em] text-forest-darker [@media(max-height:800px)]:text-headline-xl">{t("Créer un espace Startup")}</h1>
+        <h1 className="text-display leading-display font-bold tracking-display text-forest-darker [@media(max-height:800px)]:text-headline-xl">{t("Créer un espace Startup")}</h1>
         <p className="text-body-lg text-on-surface-variant [@media(max-height:800px)]:text-body-sm">{t("Rien n’est créé avant la confirmation par le lien reçu par courriel.")}</p>
       </div>
       <ChampIcone id="companyName" name="companyName" icone="apartment" label={t("Organisation")} autoComplete="organization" required minLength={2} />
@@ -87,7 +87,7 @@ export function ConfirmationInscription({ jeton }: { jeton: string }) {
   return (
     <form action={action} className="space-y-space-md [@media(max-height:800px)]:space-y-space-sm">
       <div className="mb-space-xl space-y-space-sm [@media(max-height:800px)]:mb-space-md">
-        <h1 className="text-[2.75rem] leading-[1.05] font-bold tracking-[-0.035em] text-forest-darker [@media(max-height:800px)]:text-headline-xl">{t("Confirmer la création de l’espace")}</h1>
+        <h1 className="text-display leading-display font-bold tracking-display text-forest-darker [@media(max-height:800px)]:text-headline-xl">{t("Confirmer la création de l’espace")}</h1>
         <p className="text-body-md text-on-surface-variant">{t("Nouveau compte : le mot de passe choisi ici est définitif. Compte Govern One existant : saisissez votre mot de passe actuel.")}</p>
       </div>
       <input type="hidden" name="jeton" value={jeton} />

@@ -22,7 +22,7 @@ function Echeance({ iso, aujourdhui }: { iso: string; aujourdhui: string }) {
   const classe = n < 0 ? "bg-danger-tint text-danger" : n <= 7 ? "bg-warning-tint text-warning" : "bg-surface-container-high text-on-surface-variant";
   return (
     <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-label-sm font-semibold", classe)}>
-      <span className="material-symbols-outlined text-[13px]">{n < 0 ? "warning" : "schedule"}</span>
+      <span className="material-symbols-outlined text-compact">{n < 0 ? "warning" : "schedule"}</span>
       {n < 0 ? t("En retard de {n} j", { n: -n }) : t("Avant le {d}", { d: jourFr(iso) })}
     </span>
   );
@@ -102,7 +102,7 @@ export function AuditeApi({ donnees }: { donnees: AuditApi }) {
     <>
       <section className="flex flex-wrap items-center gap-space-lg rounded-2xl bg-primary-container px-space-xl py-space-lg text-on-primary">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-on-primary/15">
-          <span className="material-symbols-outlined text-[28px]">inbox</span>
+          <span className="material-symbols-outlined text-icon-3xl">inbox</span>
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-headline-sm font-semibold">{aRepondre ? t("{n} élément(s) attendent votre réponse", { n: aRepondre }) : t("Vous êtes à jour")}</p>
@@ -181,7 +181,7 @@ export function AuditeApi({ donnees }: { donnees: AuditApi }) {
                   )}
                   {c.accord ? (
                     <p className="mt-space-sm flex items-center gap-1 text-label-sm text-success">
-                      <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                      <span className="material-symbols-outlined text-icon-sm">check_circle</span>
                       {t(ACCORDS.find((a) => a.value === c.accord)?.label ?? c.accord)}
                       {c.reponse && <span className="truncate text-on-surface-variant"> · {c.reponse}</span>}
                     </p>

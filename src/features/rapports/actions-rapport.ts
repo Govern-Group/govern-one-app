@@ -91,7 +91,7 @@ export async function enregistrerModele(etat: EtatRapport, form: FormData): Prom
   }));
   try {
     // L’OpenAPI type les sections en chaînes ; l’API attend des objets { type, title, … }.
-    await api("PUT /report-templates", { body: { key, title, kind, sections: sections as unknown as string[] } });
+    await api("PUT /report-templates", { body: { key, title: title as unknown as Record<string, unknown>, kind, sections: sections as unknown as string[] } });
     return reussite(etat, "Modèle enregistré (nouvelle version si la clé existait déjà).");
   } catch (e) {
     return echec(e, etat.envoi);

@@ -156,7 +156,7 @@ export function ScenariosRisqueApi({ donnees }: { donnees: ScenariosApi }) {
                   aria-current={actif}
                   onClick={() => choisir(cle)}
                   className={cn(
-                    "w-full border-l-[3px] px-space-md py-space-sm text-left transition-colors",
+                    "w-full border-l-3 px-space-md py-space-sm text-left transition-colors",
                     actif ? "border-l-primary-container bg-forest-tint" : "border-l-transparent hover:bg-surface-container-low",
                   )}
                 >
@@ -361,7 +361,7 @@ function DetailScenario({ id, ligne, d, donnees }: { id: string; ligne: Brut; d:
                   <span>{t(label)}</span>
                   {e ? (
                     <span className="relative block h-4" aria-hidden>
-                      <span className="absolute inset-x-0 top-[7px] h-0.5 bg-surface-container" />
+                      <span className="absolute inset-x-0 top-1.75 h-0.5 bg-surface-container" />
                       <span className="absolute top-1 h-2 rounded-full bg-secondary/40" style={{ left: `${(e.bas / echelle) * 100}%`, width: `${((e.haut - e.bas) / echelle) * 100}%` }} />
                       <span className="absolute top-0 h-4 w-[3px] rounded-full bg-primary-container" style={{ left: `${(e.probable / echelle) * 100}%` }} />
                     </span>

@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { api } from "@/lib/server/backend";
 import type { EntityView, RoleView, UserView } from "@/types/api.gen";
 import type { AnnuaireUtilisateurs, CompteUtilisateur, HabilitationModule, ReferentielsAdministration } from "@/types/administration";
@@ -108,7 +109,7 @@ function versCompte(u: UserView, roles: RoleView[], entites: EntityView[], moiId
     perimetres: [],
     mfa: { methode: "totp", libelle: "Selon la politique" },
     derniereConnexion: { libelle: "–" },
-    statut: actif ? { code: "actif", libelle: "Actif" } : { code: "suspendu", libelle: "Désactivé" },
+    statut: actif ? { code: "actif", libelle: "Actif" } : { code: "suspendu", libelle: u.status === "suspended" ? "Suspendu" : "Désactivé" },
     avatar: !actif ? "inactif" : admin ? "primaire" : "neutre",
     api: {
       roleId: premiere?.roleId ?? "",
@@ -119,10 +120,13 @@ function versCompte(u: UserView, roles: RoleView[], entites: EntityView[], moiId
       entityIds: u.assignments.map((a) => a.entityId),
       managerId: String((u as unknown as { managerId?: string }).managerId ?? ""),
       actif,
+      // `suspendedAt` et `suspensionReason` sont typés « object » par l’OpenAPI (date et texte facultatifs).
+      ...(u.status === "suspended" ? { suspension: { depuis: String(u.suspendedAt ?? u.updatedAt), motif: String(u.suspensionReason ?? "").trim() || null } } : {}),
     },
     profil: {
       badge: premiere ? (role(premiere.roleId)?.name ?? "") : "Sans rôle",
       membreDepuis: dateLongue(u.createdAt),
+      creeLe: u.createdAt,
       conformite: u.assignments.length ? `${u.assignments.length} affectation${u.assignments.length > 1 ? "s" : ""}` : "Aucun droit",
       dateSod: new Date(u.updatedAt).toLocaleDateString("fr-FR"),
       perimetre: {
@@ -142,18 +146,31 @@ function versCompte(u: UserView, roles: RoleView[], entites: EntityView[], moiId
 
 export async function getAnnuaireReel(): Promise<AnnuaireUtilisateurs> {
   const tr = await getTRequete();
-  const [utilisateurs, roles, entites, moi, referentiels] = await Promise.all([api("GET /users"), api("GET /roles"), api("GET /entities"), api("GET /users/me"), getReferentielsAdministration()]);
+  const [utilisateurs, suspendus, roles, entites, moi, referentiels] = await Promise.all([
+    api("GET /users"),
+    // Suspendus : réservés à `users.manage` (403 sinon) ; sans ce droit, l’onglet reste vide.
+    api("GET /users", { query: { status: "suspended" } }).catch((e) => {
+      unstable_rethrow(e);
+      return [] as UserView[];
+    }),
+    api("GET /roles"),
+    api("GET /entities"),
+    api("GET /users/me"),
+    getReferentielsAdministration(),
+  ]);
   referentiels.utilisateurs = utilisateurs.filter((u) => u.status === "active").map((u) => ({ id: u._id, libelle: u.name }));
-  const comptes = utilisateurs.map((u) => versCompte(u, roles, entites, moi.id));
-  const avecRole = comptes.filter((c) => c.rolePrincipal !== "Aucun rôle").length;
+  const comptes = [...utilisateurs, ...suspendus.filter((s) => !utilisateurs.some((u) => u._id === s._id))].map((u) => versCompte(u, roles, entites, moi.id));
+  // Effectif et mise en place : membres actifs seulement (les suspendus ont leur onglet).
+  const membres = comptes.filter((c) => c.statut.code !== "suspendu");
+  const avecRole = membres.filter((c) => c.rolePrincipal !== "Aucun rôle").length;
   return {
-    totalMembres: comptes.length,
+    totalMembres: membres.length,
     onboarding: {
-      etapesFaites: Math.min(3, 1 + (comptes.length > 1 ? 1 : 0) + (entites.length > 1 ? 1 : 0)),
+      etapesFaites: Math.min(3, 1 + (membres.length > 1 ? 1 : 0) + (entites.length > 1 ? 1 : 0)),
       etapesTotal: 3,
-      statut: comptes.length > 1 ? "Équipe constituée" : "À démarrer",
-      detail: tr("{m} membre(s), {r} avec un rôle, {e} entité(s).", { m: comptes.length, r: avecRole, e: entites.length }),
-      avancement: Math.round((Math.min(3, 1 + (comptes.length > 1 ? 1 : 0) + (entites.length > 1 ? 1 : 0)) / 3) * 100),
+      statut: membres.length > 1 ? "Équipe constituée" : "À démarrer",
+      detail: tr("{m} membre(s), {r} avec un rôle, {e} entité(s).", { m: membres.length, r: avecRole, e: entites.length }),
+      avancement: Math.round((Math.min(3, 1 + (membres.length > 1 ? 1 : 0) + (entites.length > 1 ? 1 : 0)) / 3) * 100),
     },
     comptes,
     referentiels,

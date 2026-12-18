@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, startTransition, useActionState } from "react";
+import { type FormEvent, startTransition, useActionState, useEffect, useRef } from "react";
 import { Button, Input } from "@/components/ui";
 import { confirmerMfaRecente, type EtatMfa } from "./actions-mfa";
 import { useT } from "@/i18n/client";
@@ -9,12 +9,21 @@ import { useT } from "@/i18n/client";
 export const demandeMfa = (erreur?: string) => !!erreur && /second facteur|MFA|authentification forte/i.test(erreur);
 
 /**
- * Confirmation du second facteur dans une fenêtre d’opération : code à 6 chiffres, puis on renvoie l’opération.
+ * Confirmation du second facteur dans une fenêtre d’opération : code à 6 chiffres, puis l’opération est renvoyée
+ * d’elle-même si `relancer` est fourni (sinon, la personne la renvoie).
  * Rendu hors de tout `<form>` (formulaires imbriqués interdits) ; le code est envoyé par un formulaire associé.
  */
-export function ConfirmationMfa({ id }: { id: string }) {
+export function ConfirmationMfa({ id, relancer }: { id: string; relancer?: () => void }) {
   const t = useT();
   const [etat, agir, enCours] = useActionState<EtatMfa, FormData>(confirmerMfaRecente, {});
+  // Une seule relance par confirmation réussie.
+  const relance = useRef(false);
+  useEffect(() => {
+    if (etat.ok && relancer && !relance.current) {
+      relance.current = true;
+      relancer();
+    }
+  }, [etat.ok, relancer]);
   const soumettre = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -23,7 +32,7 @@ export function ConfirmationMfa({ id }: { id: string }) {
   if (etat.ok)
     return (
       <p role="status" className="rounded-lg bg-success-tint p-space-sm text-body-sm text-success">
-        {t("Second facteur confirmé pour 10 minutes : renvoyez l’opération.")}
+        {relancer ? t("Second facteur confirmé : envoi de l’opération…") : t("Second facteur confirmé pour 10 minutes : renvoyez l’opération.")}
       </p>
     );
   return (

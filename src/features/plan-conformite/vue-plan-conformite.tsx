@@ -1,19 +1,36 @@
 "use client";
 
 import { type FormEvent, type ReactNode, startTransition, useActionState, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button, Icon, Modal, useToast, ChampFichier } from "@/components/ui";
+import { BarreOnglets, classeOnglet, IconeOnglet, PastilleOnglet } from "@/components/layout/barre-onglets";
 import { ConfirmationMfa, demandeMfa } from "@/features/commun/confirmation-mfa";
 import { type ChampOp, Op } from "@/features/commun/operation-champs";
 import type { EtatOperation } from "@/features/risques/operation";
 import type { DerogationPlan, EntitePlan, EtatExigence, ExigencePlan, ObjetLie, PlanConformiteReel, ReferentielPlan, StatutExigence } from "@/lib/api/plan-conformite-reel";
 import { cn } from "@/lib/cn";
-import { useT } from "@/i18n/client";
+import { useLangue, useT } from "@/i18n/client";
+
+/** Pourcentage à la typographie de la langue : « 4 % » en français, « 4% » en anglais. */
+function usePct() {
+  const langue = useLangue();
+  return (n: number | null) => (n === null ? "—" : langue === "en" ? `${n}%` : `${n} %`);
+}
+/** Formats de date dans la langue de l’interface. */
+function useFormats() {
+  const loc = useLangue() === "en" ? "en-GB" : "fr-FR";
+  return {
+    mois: new Intl.DateTimeFormat(loc, { month: "short" }),
+    jour: new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", year: "numeric" }),
+  };
+}
 import { operationConformite as action, televerserPreuves } from "./actions-conformite";
 import { ImporterReferentiel } from "./import-referentiel";
 
 /*
- * Plan de conformité (mode API), refonte : entité évaluée, synthèse et prochaines étapes,
- * référentiels en cartes, exigences par chapitre avec fiche d’évaluation, dérogations sur une frise de 12 mois.
+ * Plan de conformité (mode API), en trois onglets : Programme (synthèse, prochaines étapes, cartes des référentiels),
+ * Exigences (référentiel, exigences par chapitre et fiche d’évaluation), Dérogations (états et frise sur 12 mois).
  */
 
 /** Même clé que le chargement serveur : . */
@@ -110,7 +127,7 @@ const DECISION = [
 /** Décision à quatre yeux (non-applicabilité, dérogation) : cartes de choix, instance et motif. */
 const CHAMPS_DECISION: ChampOp[] = [
   { nom: "approve", label: "Décision", type: "cartes", options: DECISION, requis: true },
-  { nom: "instance", label: "Instance", aide: "Ex. : Comité des risques du 12 mars." },
+  { nom: "instance", label: "Instance de décision", aide: "Ex. : Comité des risques du 12 mars." },
   { nom: "reason", label: "Motif", type: "zone" },
 ];
 /** Compte des statuts et taux de conformité (conformes / exigences hors non-applicables). */
@@ -129,6 +146,9 @@ function bilan(paires: { r: ReferentielPlan; etat?: { items: Record<string, Etat
   const base = total - comptes["not-applicable"];
   return { total, comptes, taux: base > 0 ? Math.round((comptes.compliant / base) * 100) : null, perimees, naEnAttente };
 }
+
+/** Libellé au singulier ou au pluriel selon le nombre. */
+const nombre = (t: (s: string, v?: Record<string, string | number>) => string, n: number, un: string, plusieurs: string) => t(n > 1 ? plusieurs : un, { n });
 
 function Pastille({ className, children }: { className: string; children: ReactNode }) {
   return <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-mini font-semibold whitespace-nowrap", className)}>{children}</span>;
@@ -149,6 +169,7 @@ function BarreStatuts({ comptes, total, className }: { comptes: Record<StatutExi
 /** Anneau des cinq statuts, taux au centre. */
 function AnneauStatuts({ b }: { b: Bilan }) {
   const t = useT();
+  const pct = usePct();
   const r = 72;
   const c = 2 * Math.PI * r;
   const presents = DEFS.filter((d) => b.comptes[d.cle]);
@@ -165,10 +186,10 @@ function AnneauStatuts({ b }: { b: Bilan }) {
       {arcs.map((a) => (
         <circle key={a.cle} cx="88" cy="88" r={r} fill="none" strokeWidth="16" strokeDasharray={a.dash} strokeDashoffset={a.offset} transform="rotate(-90 88 88)" className={a.trait} />
       ))}
-      <text x="88" y="86" textAnchor="middle" className="fill-primary text-[34px] font-bold tabular">
-        {b.taux === null ? "—" : `${b.taux} %`}
+      <text x="88" y="86" textAnchor="middle" className="fill-primary text-headline-xl font-bold tabular">
+        {pct(b.taux)}
       </text>
-      <text x="88" y="106" textAnchor="middle" className="fill-ink-muted text-[11px]">
+      <text x="88" y="106" textAnchor="middle" className="fill-ink-muted text-mini">
         {t("conformité")}
       </text>
     </svg>
@@ -181,6 +202,7 @@ function AnneauStatuts({ b }: { b: Bilan }) {
 
 function MenuEntites({ entites, choisie, onChoisir, taux }: { entites: EntitePlan[]; choisie: EntitePlan | undefined; onChoisir: (id: string) => void; taux: (id: string) => number | null }) {
   const t = useT();
+  const pct = usePct();
   const [ouvert, setOuvert] = useState(false);
   const [q, setQ] = useState("");
   const boite = useRef<HTMLDivElement>(null);
@@ -260,7 +282,7 @@ function MenuEntites({ entites, choisie, onChoisir, taux }: { entites: EntitePla
                           <span className={cn("block h-full", (tx ?? 0) >= 60 ? "bg-success" : "bg-warning")} style={{ width: `${tx ?? 0}%` }} />
                         </span>
                         <span className="text-mini text-ink-muted tabular">
-                          {tx === null ? "—" : `${tx} %`}
+                          {pct(tx)}
                           {e.juridiction && ` · ${e.juridiction}`}
                         </span>
                       </span>
@@ -285,6 +307,7 @@ function MenuEntites({ entites, choisie, onChoisir, taux }: { entites: EntitePla
 
 function Synthese({ b, entite, aDecider, onEvaluer, onNa, onDerogations }: { b: Bilan; entite: string; aDecider: number; onEvaluer: () => void; onNa: () => void; onDerogations: () => void }) {
   const t = useT();
+  const pct = usePct();
   const aEvaluer = b.comptes["not-assessed"];
   const etapes = [
     { icone: "how_to_reg", libelle: t("Non-applicabilités à approuver"), n: b.naEnAttente, agir: onNa },
@@ -305,20 +328,20 @@ function Synthese({ b, entite, aDecider, onEvaluer, onNa, onDerogations }: { b: 
                 return (
                   <li key={d.cle} className={cn("grid grid-cols-[8.25rem_minmax(0,1fr)_1.75rem_2.5rem] items-center gap-space-md rounded-lg px-2.5 py-0.75", i === 0 && "bg-forest-tint/40")}>
                     <span className={cn("flex items-center gap-space-sm text-compact text-ink", i === 0 ? "font-semibold" : "font-medium")}>
-                      <span className={cn("h-2.25 w-2.25 shrink-0 rounded-[3px]", d.barre)} />
+                      <span className={cn("h-2.25 w-2.25 shrink-0 rounded-lg", d.barre)} />
                       {t(d.pluriel)}
                     </span>
                     <span className="h-1.5 overflow-hidden rounded-full bg-surface-container">
                       <span className={cn("block h-full", d.barre)} style={{ width: `${part}%` }} />
                     </span>
                     <span className={cn("text-right text-regular font-semibold tabular", n ? "text-ink" : "text-outline-variant")}>{n}</span>
-                    <span className="text-right text-body-sm text-outline tabular">{part} %</span>
+                    <span className="text-right text-body-sm text-outline tabular">{pct(part)}</span>
                   </li>
                 );
               })}
             </ul>
             <p className="mt-1 px-2.5 text-mini text-outline">
-              {t("Taux calculé hors non-applicables · {n} sur {total} exigence(s) conforme(s)", { n: b.comptes.compliant, total: b.total - b.comptes["not-applicable"] })}
+              {t("Taux calculé hors non-applicables · {n} sur {total} exigences conformes", { n: b.comptes.compliant, total: b.total - b.comptes["not-applicable"] })}
             </p>
           </div>
         </div>
@@ -335,7 +358,7 @@ function Synthese({ b, entite, aDecider, onEvaluer, onNa, onDerogations }: { b: 
               <Icon name="rule" size="md" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-compact font-semibold">{t("{n} exigence(s) à évaluer", { n: aEvaluer })}</span>
+              <span className="block text-compact font-semibold">{aEvaluer > 1 ? t("{n} exigences à évaluer", { n: aEvaluer }) : t("{n} exigence à évaluer", { n: aEvaluer })}</span>
               <span className="block text-mini opacity-75">{b.comptes["not-assessed"] === b.total ? t("Aucune évaluation pour {entite}", { entite }) : t("Pour {entite}", { entite })}</span>
             </span>
             <span className="flex items-center gap-1 text-body-sm font-semibold">
@@ -371,80 +394,128 @@ function Synthese({ b, entite, aDecider, onEvaluer, onNa, onDerogations }: { b: 
 /* Référentiels                                                        */
 /* ------------------------------------------------------------------ */
 
-function CartesReferentiels({
-  referentiels,
-  choisi,
-  onChoisir,
-  bilanDe,
-}: {
-  referentiels: ReferentielPlan[];
-  choisi: string;
-  onChoisir: (cle: string) => void;
-  bilanDe: (r: ReferentielPlan) => Bilan;
-}) {
+function CartesReferentiels({ referentiels, bilanDe, lien, onEvaluer }: { referentiels: ReferentielPlan[]; bilanDe: (r: ReferentielPlan) => Bilan; lien: (cle: string) => string; onEvaluer: (cle: string) => void }) {
+  const t = useT();
+  const editeurs = [...new Set(referentiels.map((r) => r.editeur).filter(Boolean))];
+  const [editeur, setEditeur] = useState("");
+  const visibles = referentiels.filter((r) => !editeur || r.editeur === editeur);
+  return (
+    <section aria-labelledby="titre-referentiels" className="flex flex-col gap-space-md">
+      <div className="flex flex-wrap items-center justify-between gap-space-md">
+        <h2 id="titre-referentiels" className="text-headline-sm font-semibold text-primary">
+          {t("Référentiels suivis")} <span className="font-medium text-outline tabular">· {referentiels.length}</span>
+        </h2>
+        {editeurs.length > 1 && (
+          <div role="group" aria-label={t("Filtrer par émetteur")} className="flex flex-wrap gap-1.5">
+            {["", ...editeurs].map((e) => (
+              <button
+                key={e || "_"}
+                type="button"
+                aria-pressed={editeur === e}
+                onClick={() => setEditeur(e)}
+                className={cn(
+                  "h-7.5 rounded-full border px-space-md text-body-sm font-semibold transition-colors",
+                  editeur === e ? "border-primary-container bg-forest-tint text-primary" : "border-line bg-surface-container-lowest text-on-surface-variant hover:bg-canvas",
+                )}
+              >
+                {e || t("Tous")}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 xl:grid-cols-3">
+        {visibles.map((r) => {
+          const b = bilanDe(r);
+          const evaluees = b.total - b.comptes["not-assessed"];
+          const reste = b.comptes["not-assessed"];
+          return (
+            <Link
+              key={r.cle}
+              href={lien(r.cle)}
+              className={cn(CARTE, "group flex flex-col gap-space-md border border-line px-space-lg py-space-md transition-colors hover:border-forest-secondary")}
+            >
+              <span className="flex flex-wrap items-center justify-between gap-1.5">
+                <Pastille className="bg-forest-tint font-mono text-primary-container">{r.cle}</Pastille>
+                {r.version && <span className="text-mini text-outline tabular">{r.version}</span>}
+              </span>
+              <span>
+                <span className="line-clamp-3 block text-compact font-semibold text-primary">{r.titre}</span>
+                <span className="mt-1 block text-mini text-ink-muted">
+                  {[r.editeur, nombre(t, r.chapitres.filter((c) => c.code).length, "{n} chapitre", "{n} chapitres"), nombre(t, r.codes.length, "{n} exigence", "{n} exigences")].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <span className="mt-auto block">
+                <span className="mb-1 flex justify-between text-mini text-ink-muted">
+                  <span className="tabular">{t("{n} / {total} évaluées", { n: evaluees, total: b.total })}</span>
+                  <b className="text-ink tabular">{b.taux === null ? "—" : t("{taux} % conformes", { taux: b.taux })}</b>
+                </span>
+                <BarreStatuts comptes={{ ...b.comptes, "not-assessed": 0 }} total={evaluees} className="h-1.5 bg-surface-container" />
+              </span>
+              <span className="flex items-center justify-between gap-space-sm border-t border-surface-container pt-space-sm text-body-sm font-semibold">
+                <span className={reste ? "text-warning" : "text-success"}>{reste ? t("{n} à évaluer", { n: reste }) : t("Évaluation complète")}</span>
+                <span className="flex items-center gap-1 text-forest-secondary group-hover:text-primary">
+                  {t("Voir les exigences")}
+                  <Icon name="arrow_forward" size="sm" />
+                </span>
+              </span>
+            </Link>
+          );
+        })}
+        <ImporterReferentiel
+          referentiels={referentiels}
+          onEvaluer={onEvaluer}
+          declencheur={(ouvrir) => (
+            <button
+              type="button"
+              onClick={ouvrir}
+              className="flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-xl border-(length:--bordure-appuyee) border-dashed border-outline-variant p-space-lg text-center text-on-surface-variant transition-colors hover:bg-surface-container-lowest"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-forest-tint text-primary-container">
+                <Icon name="add" />
+              </span>
+              <span className="text-compact font-semibold">{t("Ajouter un référentiel")}</span>
+              <span className="text-body-sm text-ink-muted">{t("Importer un CSV, ou activer un pack réglementaire")}</span>
+            </button>
+          )}
+        />
+      </div>
+    </section>
+  );
+}
+
+/** Onglet Exigences : choix du référentiel (colonne sur très grand écran, bande défilante sinon). */
+function RailReferentiels({ referentiels, choisi, onChoisir, bilanDe }: { referentiels: ReferentielPlan[]; choisi: string; onChoisir: (cle: string) => void; bilanDe: (r: ReferentielPlan) => Bilan }) {
   const t = useT();
   return (
-    <section aria-label={t("Référentiels")} className="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
+    <nav aria-label={t("Référentiels")} className={cn(CARTE, "flex gap-1 overflow-x-auto p-space-sm 2xl:sticky 2xl:top-20 2xl:flex-col 2xl:overflow-visible")}>
+      <p className={cn(LBL, "hidden px-2.5 pt-1 pb-1.5 2xl:block")}>{t("Référentiel")}</p>
       {referentiels.map((r) => {
         const b = bilanDe(r);
-        const actif = r.cle === choisi;
         const evaluees = b.total - b.comptes["not-assessed"];
+        const actif = r.cle === choisi;
         return (
           <button
             key={r.cle}
             type="button"
             aria-pressed={actif}
+            title={r.titre}
             onClick={() => onChoisir(r.cle)}
-            className={cn(
-              CARTE,
-              "relative flex flex-col gap-space-md border-[1.5px] px-space-lg py-space-md text-left transition-colors",
-              actif ? "border-forest-secondary" : "border-transparent hover:border-line",
-            )}
+            className={cn("flex min-w-44 shrink-0 flex-col gap-1.5 rounded-lg px-2.5 py-space-sm text-left transition-colors 2xl:min-w-0", actif ? "bg-forest-tint" : "hover:bg-canvas")}
           >
-            <span className="flex flex-wrap items-center gap-1.5">
-              <Pastille className="bg-forest-tint font-mono text-primary-container">{r.cle}</Pastille>
-              {r.version && <Pastille className="bg-surface-container text-on-surface-variant">{r.version}</Pastille>}
-            </span>
-            <span>
-              <span className="block text-medium font-semibold text-primary">{r.titre}</span>
-              <span className="mt-0.5 block text-body-sm text-ink-muted">
-                {[r.editeur, t("{n} chapitre(s)", { n: r.chapitres.filter((c) => c.code).length }), t("{n} exigence(s)", { n: r.codes.length })].filter(Boolean).join(" · ")}
+            <span className="flex items-center justify-between gap-space-sm">
+              <span className={cn("truncate font-mono text-mini font-semibold", actif ? "text-primary" : "text-on-surface-variant")}>{r.cle}</span>
+              <span className="text-mini text-outline tabular">
+                {evaluees}/{b.total}
               </span>
             </span>
-            <span className="mt-auto block">
-              <span className="mb-1 flex justify-between text-mini text-ink-muted">
-                <span>{t("{n} / {total} évaluée(s)", { n: evaluees, total: b.total })}</span>
-                <b className="text-ink tabular">{b.taux === null ? "—" : `${b.taux} %`}</b>
-              </span>
-              <BarreStatuts comptes={{ ...b.comptes, "not-assessed": 0 }} total={evaluees} className="h-1.5 bg-surface-container" />
+            <span className="h-1 overflow-hidden rounded-full bg-surface-container">
+              <span className="block h-full bg-forest-secondary" style={{ width: `${b.total ? (evaluees / b.total) * 100 : 0}%` }} />
             </span>
-            {actif && (
-              <span aria-hidden className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-r-[1.5px] border-b-[1.5px] border-forest-secondary bg-surface-container-lowest" />
-            )}
           </button>
         );
       })}
-      <ImporterReferentiel
-        referentiels={referentiels}
-        onEvaluer={(c) => {
-          onChoisir(c);
-          document.getElementById("exigences")?.scrollIntoView({ behavior: "smooth" });
-        }}
-        declencheur={(ouvrir) => (
-          <button
-            type="button"
-            onClick={ouvrir}
-            className="flex min-h-36 flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-outline-variant p-space-lg text-center text-on-surface-variant transition-colors hover:bg-surface-container-lowest"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-forest-tint text-primary-container">
-              <Icon name="add" />
-            </span>
-            <span className="text-compact font-semibold">{t("Ajouter un référentiel")}</span>
-            <span className="text-body-sm text-ink-muted">{t("Importer un CSV, ou activer un pack réglementaire")}</span>
-          </button>
-        )}
-      />
-    </section>
+    </nav>
   );
 }
 
@@ -453,6 +524,8 @@ function CartesReferentiels({
 /* ------------------------------------------------------------------ */
 
 type Filtre = "toutes" | StatutExigence;
+/** Au-delà de ce nombre d’exigences, un chapitre s’affiche replié. */
+const SEUIL_REPLI = 3;
 const FILTRES: Filtre[] = ["toutes", "not-assessed", "non-compliant", "partially", "not-applicable"];
 
 function Exigences({
@@ -486,46 +559,50 @@ function Exigences({
     if (n) setChoisie(n.code);
   };
   const compte = (f: Filtre) => (f === "toutes" ? r.codes.length : r.codes.filter((c) => de(c).statut === f).length);
+  // Chapitres repliables : au-delà de 3 exigences, replié d’office, sauf celui de l’exigence ouverte ou pendant une recherche.
+  const [plis, setPlis] = useState<Record<string, boolean>>({});
+  const ouvert = (c: (typeof chapitres)[number]) => !c.code || !!recherche || c.visibles.some((x) => x.code === sel?.code) || (plis[c.code] ?? c.exigences.length <= SEUIL_REPLI);
 
   return (
     <section id="exigences" className={cn(CARTE, "scroll-mt-20 overflow-hidden")}>
-      <div className="flex flex-wrap items-center justify-between gap-space-md border-b border-surface-container px-space-xl py-space-lg">
+      <div className="flex flex-col gap-space-md border-b border-surface-container px-space-xl py-space-lg">
         <div>
           <h2 className="text-medium font-semibold text-ink">{t("Exigences · {titre}", { titre: r.titre })}</h2>
           <p className="text-body-sm text-ink-muted">{t("Évaluées pour {entite} · statut daté et historisé", { entite: entite.nom })}</p>
         </div>
-        <label className="flex h-9 w-full items-center gap-space-sm rounded-lg border border-line bg-canvas px-space-md text-compact sm:w-72">
-          <Icon name="search" size="md" className="text-outline" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t("Code ou intitulé…")}
-            aria-label={t("Rechercher une exigence")}
-            className="w-full bg-transparent outline-none"
-          />
-        </label>
-      </div>
-      <div role="group" aria-label={t("Filtrer les exigences")} className="flex flex-wrap gap-space-sm border-b border-surface-container px-space-xl py-space-md">
-        {FILTRES.map((f) => {
-          const actif = f === filtre;
-          return (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={actif}
-              onClick={() => setFiltre(f)}
-              className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-full border px-space-md text-body-sm font-semibold transition-colors",
-                actif ? "border-primary-container bg-primary-container text-on-primary" : "border-line bg-surface-container-lowest text-on-surface-variant hover:bg-canvas",
-              )}
-            >
-              <span className={cn("h-1.75 w-1.75 rounded-full", actif ? "bg-on-primary" : f === "toutes" ? "bg-primary-container" : f === "not-assessed" ? "bg-outline-variant" : DEF[f].barre)} />
-              {f === "toutes" ? t("Toutes") : t(DEF[f].pluriel)}
-              <span className="text-mini tabular opacity-80">{compte(f)}</span>
-            </button>
-          );
-        })}
+        <div className="flex flex-wrap items-center gap-space-sm">
+          <label className="flex h-8 min-w-48 flex-1 items-center gap-space-sm rounded-lg border border-line bg-surface-container-lowest px-2.5 text-body-sm focus-within:border-forest-secondary">
+            <Icon name="search" size="sm" className="text-outline" />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t("Rechercher une exigence")}
+              aria-label={t("Rechercher une exigence")}
+              className="w-full bg-transparent outline-none placeholder:text-outline"
+            />
+          </label>
+          <div role="group" aria-label={t("Filtrer les exigences")} className="flex flex-wrap gap-1.5">
+            {FILTRES.map((f) => {
+              const actif = f === filtre;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={actif}
+                  onClick={() => setFiltre(f)}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1 rounded-full border px-space-md text-body-sm font-semibold whitespace-nowrap transition-colors",
+                    actif ? "border-primary-container bg-forest-tint text-primary" : "border-line bg-surface-container-lowest text-on-surface-variant hover:bg-canvas",
+                  )}
+                >
+                  {f === "toutes" ? t("Toutes") : t(DEF[f].pluriel)}
+                  <span className="tabular">{compte(f)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {r.codes.length === 0 ? (
@@ -536,21 +613,30 @@ function Exigences({
             {chapitres.length === 0 && <p className="p-space-lg text-body-sm text-ink-muted">{t("Aucune exigence ne correspond.")}</p>}
             {chapitres.map((c) => {
               const evaluees = c.exigences.filter((x) => de(x.code).statut !== "not-assessed").length;
+              const estOuvert = ouvert(c);
+              const idListe = `chapitre-${r.cle}-${c.code}`;
               return (
                 <div key={c.code || "_"}>
                   {c.code && (
-                    <div className="flex items-center gap-2.5 px-2.5 py-space-sm">
+                    <button
+                      type="button"
+                      aria-expanded={estOuvert}
+                      aria-controls={idListe}
+                      onClick={() => setPlis((p) => ({ ...p, [c.code]: !estOuvert }))}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-space-sm text-left transition-colors hover:bg-canvas"
+                    >
+                      <Icon name="chevron_right" size="md" className={cn("text-outline transition-transform", estOuvert && "rotate-90")} />
                       <span className="flex h-6.5 min-w-6.5 items-center justify-center rounded-lg bg-primary px-1 font-mono text-body-sm font-bold text-on-primary">{c.code}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-compact font-semibold">{c.titre}</span>
-                        <span className="block text-mini text-ink-muted">{t("{n} / {total} évaluée(s)", { n: evaluees, total: c.exigences.length })}</span>
+                        <span className="block text-mini text-ink-muted">{t("{n} / {total} évaluées", { n: evaluees, total: c.exigences.length })}</span>
                       </span>
                       <span className="h-1.25 w-13.5 overflow-hidden rounded-full bg-surface-container">
                         <span className="block h-full bg-forest-secondary" style={{ width: `${(evaluees / c.exigences.length) * 100}%` }} />
                       </span>
-                    </div>
+                    </button>
                   )}
-                  <ul className={cn("flex flex-col gap-1", c.code && "ml-5.5 border-l border-line pl-space-md")}>
+                  <ul id={idListe} hidden={!estOuvert} className={cn("flex flex-col gap-1", c.code && "ml-12.5 border-l border-line pl-space-md")}>
                     {c.visibles.map((x) => {
                       const actif = x.code === sel?.code;
                       const e = de(x.code);
@@ -602,7 +688,6 @@ function Exigences({
   );
 }
 
-const DATE_COURTE = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
 /** Pastille d’état d’une preuve (validité) ou d’un contrôle (efficacité). */
 const ETAT_OBJET: Record<string, { libelle: string; ton: string; bon: boolean }> = {
@@ -690,6 +775,7 @@ function Selecteur({
   setChoisis: (ids: string[]) => void;
 }) {
   const t = useT();
+  const { jour } = useFormats();
   const txt = TEXTES_SELECTION[genre];
   const [ouvert, setOuvert] = useState(false);
   // Preuves téléversées depuis la fenêtre : affichées en tête jusqu’à ce que le rechargement serveur les inclue.
@@ -747,7 +833,7 @@ function Selecteur({
       o.reference,
       genre === "preuve" ? o.genre : t(NATURE[o.genre] ?? o.genre),
       o.date &&
-        (genre === "preuve" ? t("reçue le {date}", { date: DATE_COURTE.format(new Date(`${o.date}T00:00:00`)) }) : t("validé le {date}", { date: DATE_COURTE.format(new Date(`${o.date}T00:00:00`)) })),
+        (genre === "preuve" ? t("reçue le {date}", { date: jour.format(new Date(`${o.date}T00:00:00`)) }) : t("validé le {date}", { date: jour.format(new Date(`${o.date}T00:00:00`)) })),
     ]
       .filter(Boolean)
       .join(" · ");
@@ -943,7 +1029,7 @@ function FicheEvaluation({
 
       {x.texte && (
         <blockquote className="rounded-r-xl border-l-3 border-secondary-fixed-dim bg-canvas px-space-lg py-space-md text-regular leading-relaxed text-on-surface-variant">
-          « {x.texte} »<footer className="mt-1.5 text-mini text-outline">{[r.cle, r.version, r.editeur].filter(Boolean).join(" · ")}</footer>
+          {t("« {texte} »", { texte: x.texte })}<footer className="mt-1.5 text-mini text-outline">{[r.cle, r.version, r.editeur].filter(Boolean).join(" · ")}</footer>
         </blockquote>
       )}
 
@@ -959,7 +1045,7 @@ function FicheEvaluation({
                 aria-pressed={actif}
                 onClick={() => setStatut(d.cle)}
                 className={cn(
-                  "flex flex-col items-start gap-1.5 rounded-xl border-[1.5px] px-space-md py-2.5 text-left transition-colors",
+                  "flex flex-col items-start gap-1.5 rounded-xl border-(length:--bordure-appuyee) px-space-md py-2.5 text-left transition-colors",
                   actif ? cn(d.bord, "bg-canvas") : "border-surface-container hover:border-line",
                 )}
               >
@@ -1003,7 +1089,7 @@ function FicheEvaluation({
           {t(resultat.erreur)}
         </p>
       )}
-      {demandeMfa(resultat.erreur) && <ConfirmationMfa key={resultat.erreur} id={formId} />}
+      {demandeMfa(resultat.erreur) && <ConfirmationMfa key={resultat.erreur} id={formId} relancer={() => (document.getElementById(formId) as HTMLFormElement | null)?.requestSubmit()} />}
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-space-md border-t border-surface-container pt-space-md">
         <span className="flex items-center gap-1.5 text-body-sm text-ink-muted">
@@ -1062,8 +1148,6 @@ function FicheEvaluation({
 /* Dérogations : frise sur 12 mois, triée par urgence et repliée        */
 /* ------------------------------------------------------------------ */
 
-const MOIS = new Intl.DateTimeFormat("fr-FR", { month: "short" });
-const JOUR = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 const jourMs = (iso: string) => (iso ? new Date(`${iso}T00:00:00`).getTime() : NaN);
 const UN_JOUR = 86_400_000;
 
@@ -1092,6 +1176,7 @@ type FiltreDerogation = "toutes" | Exclude<EtatDerogation, "refusee">;
 
 function Derogations({ derogations, entite, referentiels }: { derogations: DerogationPlan[]; entite: EntitePlan; referentiels: ReferentielPlan[] }) {
   const t = useT();
+  const { mois: MOIS, jour: JOUR } = useFormats();
   // Minuit du jour : même valeur au rendu serveur et à l’hydratation.
   const [maintenant] = useState(() => new Date().setHours(0, 0, 0, 0));
   const [filtre, setFiltre] = useState<FiltreDerogation>("toutes");
@@ -1116,15 +1201,12 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
   const lignes = deplie ? visibles : visibles.slice(0, LIMITE_FRISE);
   const reste = visibles.length - LIMITE_FRISE;
   const compte = (e: EtatDerogation) => actives.filter((d) => d.etat === e).length;
-  const filtres = (
-    [
-      { cle: "toutes", libelle: t("Toutes"), n: actives.length, point: "bg-outline" },
-      { cle: "a-decider", libelle: t("À décider"), n: compte("a-decider"), point: "bg-warning" },
-      { cle: "expire-bientot", libelle: t("Expire bientôt"), n: compte("expire-bientot"), point: "bg-risk-eleve" },
-      { cle: "vigueur", libelle: t("En vigueur"), n: compte("vigueur"), point: "bg-info" },
-      { cle: "expiree", libelle: t("Expirées"), n: compte("expiree"), point: "bg-danger" },
-    ] as const
-  ).filter((f) => f.cle === "toutes" || f.n > 0 || filtre === f.cle);
+  const tuiles = [
+    { cle: "a-decider", libelle: t("À décider"), aide: t("en attente de décision"), n: compte("a-decider"), point: "bg-warning" },
+    { cle: "expire-bientot", libelle: t("Expire sous 30 jours"), aide: t("à renouveler ou à clore"), n: compte("expire-bientot"), point: "bg-risk-eleve" },
+    { cle: "vigueur", libelle: t("En vigueur"), aide: t("écarts couverts aujourd’hui"), n: compte("vigueur"), point: "bg-info" },
+    { cle: "expiree", libelle: t("Expirées"), aide: t("l’exigence redevient exigible"), n: compte("expiree"), point: "bg-danger" },
+  ] as const;
   const choisirFiltre = (f: FiltreDerogation) => {
     setFiltre(f);
     setDeplie(false);
@@ -1133,49 +1215,59 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
   const vide = actives.length === 0 ? t("Aucune dérogation sur la période affichée.") : t("Aucune dérogation ne correspond.");
 
   return (
-    <section id="derogations" className={cn(CARTE, "scroll-mt-20 flex flex-col gap-space-md px-space-xl pt-space-lg pb-space-md")}>
-      <div>
-        <h2 className="text-medium font-semibold text-ink">{t("Dérogations")}</h2>
-        <p className="text-body-sm text-ink-muted">{t("Mesure compensatoire obligatoire, durée d’un an au plus. Triées par urgence : à décider, expire bientôt, en vigueur, expirées.")}</p>
-      </div>
+    <>
+      <section aria-label={t("Dérogations par état")} className="grid grid-cols-2 gap-space-md lg:grid-cols-4">
+        {tuiles.map((x) => {
+          const actif = filtre === x.cle;
+          const alerte = x.cle === "a-decider" && x.n > 0;
+          return (
+            <button
+              key={x.cle}
+              type="button"
+              aria-pressed={actif}
+              onClick={() => choisirFiltre(actif ? "toutes" : x.cle)}
+              className={cn(
+                CARTE,
+                "flex flex-col gap-1 border-(length:--bordure-appuyee) px-space-lg py-space-md text-left transition-colors",
+                actif ? "border-forest-secondary" : alerte ? "border-warning-line bg-warning-tint" : "border-transparent hover:border-line",
+              )}
+            >
+              <span className={cn("flex items-center gap-1.5 text-body-sm font-semibold", alerte ? "text-warning" : "text-on-surface-variant")}>
+                <span className={cn("size-2 rounded-cercle", x.point)} />
+                {x.libelle}
+              </span>
+              <span className={cn("text-headline-md font-bold tabular", alerte ? "text-warning" : "text-primary")}>{x.n}</span>
+              <span className="text-mini text-ink-muted">{x.aide}</span>
+            </button>
+          );
+        })}
+      </section>
 
-      {actives.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-space-md">
-          <div className="flex flex-wrap gap-1.5">
-            {filtres.map((f) => (
-              <button
-                key={f.cle}
-                type="button"
-                aria-pressed={filtre === f.cle}
-                onClick={() => choisirFiltre(f.cle)}
-                className={cn(
-                  "inline-flex h-7.5 items-center gap-1.5 rounded-full border px-space-md text-body-sm font-semibold",
-                  filtre === f.cle ? "border-primary-container bg-primary-container text-on-primary" : "border-line bg-surface-container-lowest text-on-surface-variant hover:bg-canvas",
-                )}
-              >
-                <span className={cn("size-1.75 rounded-full", filtre === f.cle ? "bg-on-primary" : f.point)} />
-                {f.libelle}
-                <span className="text-mini opacity-80 tabular">{f.n}</span>
-              </button>
-            ))}
-          </div>
-          {actives.length >= SEUIL_RECHERCHE && (
-            <label className="relative flex w-65 items-center">
-              <Icon name="search" size="sm" className="pointer-events-none absolute left-2.5 text-outline" />
-              <input
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  setDeplie(false);
-                }}
-                placeholder={t("Code, exigence ou mesure…")}
-                aria-label={t("Rechercher une dérogation")}
-                className="h-8 w-full rounded-lg border border-line bg-surface-container-lowest pr-space-sm pl-8 text-body-sm outline-none focus:border-forest-secondary"
-              />
-            </label>
-          )}
+    <section id="derogations" className={cn(CARTE, "flex flex-col gap-space-md px-space-xl pt-space-lg pb-space-md")}>
+      <div className="flex flex-wrap items-center justify-between gap-space-md">
+        <div>
+          <h2 className="text-medium font-semibold text-ink">
+            {filtre === "toutes" ? t("Toutes les dérogations") : tuiles.find((x) => x.cle === filtre)?.libelle}{" "}
+            <span className="font-medium text-outline tabular">· {visibles.length}</span>
+          </h2>
+          <p className="text-body-sm text-ink-muted">{t("Triées par urgence : à décider, expire bientôt, en vigueur, expirées.")}</p>
         </div>
-      )}
+        {actives.length >= SEUIL_RECHERCHE && (
+          <label className="relative flex w-65 items-center">
+            <Icon name="search" size="sm" className="pointer-events-none absolute left-2.5 text-outline" />
+            <input
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setDeplie(false);
+              }}
+              placeholder={t("Code, exigence ou mesure…")}
+              aria-label={t("Rechercher une dérogation")}
+              className="h-8 w-full rounded-lg border border-line bg-surface-container-lowest pr-space-sm pl-8 text-body-sm outline-none focus:border-forest-secondary"
+            />
+          </label>
+        )}
+      </div>
 
       <div className={cn("overflow-x-auto rounded-lg", deplie && "max-h-140 overflow-y-auto border border-line")}>
         <div className="grid min-w-220 grid-cols-[22.5rem_minmax(0,1fr)]">
@@ -1332,13 +1424,14 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
         </span>
         {(["a-decider", "expire-bientot", "vigueur", "expiree"] as const).map((e) => (
           <span key={e} className="flex items-center gap-1.5">
-            <span className={cn("h-2 w-3.5 rounded-[3px] border", STYLE_DEROGATION[e].barre)} />
+            <span className={cn("h-2 w-3.5 rounded-lg border", STYLE_DEROGATION[e].barre)} />
             {t(STYLE_DEROGATION[e].libelle)}
           </span>
         ))}
         <span className="ml-auto">{t("Une barre qui touche le bord continue hors de la période affichée.")}</span>
       </div>
     </section>
+    </>
   );
 }
 
@@ -1346,52 +1439,148 @@ function Derogations({ derogations, entite, referentiels }: { derogations: Derog
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-export function VuePlanConformite({ donnees, date }: { donnees: PlanConformiteReel; date: ReactNode }) {
+export type OngletPlan = "programme" | "exigences" | "derogations";
+
+/** Onglets du Plan de conformité : adresse, icône, titre et description de l’en-tête. */
+const ONGLETS_PLAN: { cle: OngletPlan; href: string; libelle: string; icone: string; titre: string; description: string }[] = [
+  {
+    cle: "programme",
+    href: "/plan-conformite",
+    libelle: "Programme",
+    icone: "dashboard",
+    titre: "Programme de conformité",
+    description: "Les référentiels suivis par l’entité, leur avancement et ce qui reste à faire.",
+  },
+  {
+    cle: "exigences",
+    href: "/plan-conformite/exigences",
+    libelle: "Exigences",
+    icone: "checklist",
+    titre: "Exigences",
+    description: "Exigence par exigence : statut daté, justification, preuves et contrôles liés.",
+  },
+  {
+    cle: "derogations",
+    href: "/plan-conformite/derogations",
+    libelle: "Dérogations",
+    icone: "shield_question",
+    titre: "Dérogations",
+    description: "Écarts acceptés pour un temps : mesure compensatoire obligatoire, durée d’un an au plus.",
+  },
+];
+
+export function VuePlanConformite({
+  donnees,
+  date,
+  onglet,
+  entiteInitiale,
+  referentielInitial,
+  statutInitial,
+}: {
+  donnees: PlanConformiteReel;
+  date: ReactNode;
+  onglet: OngletPlan;
+  entiteInitiale?: string;
+  referentielInitial?: string;
+  statutInitial?: string;
+}) {
   const t = useT();
+  const router = useRouter();
   const { referentiels, entites, etats } = donnees;
-  const [entiteId, setEntiteId] = useState(donnees.entiteParDefaut);
-  const [cle, setCle] = useState(referentiels[0]?.cle ?? "");
-  const [filtre, setFiltre] = useState<Filtre>("toutes");
+  const [entiteId, setEntiteId] = useState(entites.some((e) => e.id === entiteInitiale) ? entiteInitiale! : donnees.entiteParDefaut);
+  const [cle, setCle] = useState(referentiels.some((r) => r.cle === referentielInitial) ? referentielInitial! : (referentiels[0]?.cle ?? ""));
+  const [filtre, setFiltre] = useState<Filtre>((FILTRES as string[]).includes(statutInitial ?? "") ? (statutInitial as Filtre) : "toutes");
   const entite = entites.find((e) => e.id === entiteId) ?? entites[0];
   const r = referentiels.find((x) => x.cle === cle) ?? referentiels[0];
   const bilanDe = useMemo(() => (eid: string, liste: ReferentielPlan[]) => bilan(liste.map((x) => ({ r: x, etat: etats[cleEtat(eid, x.cle)] }))), [etats]);
   const global = entite ? bilanDe(entite.id, referentiels) : bilan([]);
-  const aDecider = donnees.derogations.filter((d) => (d.statut === "pending" || d.statut === "requested") && (!d.entiteId || d.entiteId === entite?.id)).length;
-  const aller = (id: string, f?: Filtre) => {
-    if (f) setFiltre(f);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const derogationsEntite = donnees.derogations.filter((d) => !d.entiteId || d.entiteId === entite?.id);
+  const aDecider = derogationsEntite.filter((d) => d.statut === "pending" || d.statut === "requested").length;
+  const courant = ONGLETS_PLAN.find((o) => o.cle === onglet) ?? ONGLETS_PLAN[0];
+
+  /** Adresse d’un onglet, en gardant l’entité évaluée (et, au besoin, référentiel et statut). */
+  const lien = (o: OngletPlan, extra: Record<string, string> = {}) => {
+    const p = new URLSearchParams({ ...(entite && entite.id !== donnees.entiteParDefaut ? { entite: entite.id } : {}), ...extra });
+    const href = ONGLETS_PLAN.find((x) => x.cle === o)!.href;
+    return p.size ? `${href}?${p}` : href;
   };
+  /** Garde le choix dans l’adresse sans recharger, pour qu’un rafraîchissement ou un lien le conserve. */
+  const memoriser = (params: Record<string, string>) => {
+    const u = new URL(window.location.href);
+    for (const [k, v] of Object.entries(params)) {
+      if (v) u.searchParams.set(k, v);
+      else u.searchParams.delete(k);
+    }
+    window.history.replaceState(window.history.state, "", u);
+  };
+  const choisirEntite = (id: string) => {
+    setEntiteId(id);
+    memoriser({ entite: id === donnees.entiteParDefaut ? "" : id });
+  };
+  const choisirReferentiel = (c: string) => {
+    setCle(c);
+    memoriser({ referentiel: c });
+  };
+  const choisirFiltre = (f: Filtre) => {
+    setFiltre(f);
+    memoriser({ statut: f === "toutes" ? "" : f });
+  };
+  const compteur = (o: OngletPlan) =>
+    o === "programme" ? { n: String(referentiels.length), alerte: false } : o === "exigences" ? { n: String(global.total), alerte: false } : aDecider ? { n: t("{n} à décider", { n: aDecider }), alerte: true } : { n: String(derogationsEntite.length), alerte: false };
 
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-space-lg">
-        <div className="min-w-0">
-          <p className="text-body-sm font-medium text-ink-muted">
-            {t("Réglementation · état au")} {date}
-          </p>
-          <h1 className="mt-1 text-headline-lg font-semibold tracking-tight text-primary">{t("Plan de conformité")}</h1>
-          <p className="mt-1 text-regular text-ink-muted">{t("Exigence par exigence, où en est chaque entité face à ses référentiels.")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-space-sm">
-          {entites.length > 0 && <MenuEntites entites={entites} choisie={entite} onChoisir={setEntiteId} taux={(id) => bilanDe(id, referentiels).taux} />}
-          <ImporterReferentiel
-            referentiels={referentiels}
-            onEvaluer={(c) => {
-              setCle(c);
-              aller("exigences", "not-assessed");
-            }}
-            declencheur={(ouvrir) => (
-              <button
-                type="button"
-                onClick={ouvrir}
-                className="flex h-9 items-center gap-space-xs rounded-lg border border-line bg-surface-container-lowest px-space-md text-compact font-semibold text-ink transition-colors hover:bg-canvas"
-              >
-                <Icon name="upload" size="md" />
-                {t("Importer un référentiel")}
-              </button>
+      <header className="flex flex-col gap-space-lg">
+        <div className="flex flex-wrap items-end justify-between gap-space-lg">
+          <div className="min-w-0">
+            <nav aria-label={t("Fil d'Ariane")} className="flex flex-wrap items-center gap-1.5 text-caption text-outline">
+              <span>{t("Réglementation")}</span>
+              <Icon name="chevron_right" size="xs" />
+              <Link href={lien("programme")} className="transition-colors hover:text-primary">
+                {t("Plan de conformité")}
+              </Link>
+              <Icon name="chevron_right" size="xs" />
+              <span className="font-semibold text-primary">{t(courant.libelle)}</span>
+              <span className="ml-1">
+                · {t("état au")} {date}
+              </span>
+            </nav>
+            <h1 className="mt-1 text-headline-lg font-semibold tracking-tight text-primary">{t(courant.titre)}</h1>
+            <p className="mt-1 text-regular text-ink-muted">{t(courant.description)}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-space-sm">
+            {entites.length > 0 && <MenuEntites entites={entites} choisie={entite} onChoisir={choisirEntite} taux={(id) => bilanDe(id, referentiels).taux} />}
+            {onglet === "programme" && (
+              <ImporterReferentiel
+                referentiels={referentiels}
+                onEvaluer={(c) => router.push(lien("exigences", { referentiel: c, statut: "not-assessed" }))}
+                declencheur={(ouvrir) => (
+                  <button
+                    type="button"
+                    onClick={ouvrir}
+                    className="flex h-9 items-center gap-space-xs rounded-lg bg-primary-container px-space-md text-compact font-semibold text-on-primary transition-opacity hover:opacity-95"
+                  >
+                    <Icon name="upload" size="md" />
+                    {t("Importer un référentiel")}
+                  </button>
+                )}
+              />
             )}
-          />
+          </div>
         </div>
+        <BarreOnglets label={t("Sous-sections du plan de conformité")}>
+          {ONGLETS_PLAN.map((o) => {
+            const actif = o.cle === onglet;
+            const c = compteur(o.cle);
+            return (
+              <Link key={o.cle} href={lien(o.cle)} aria-current={actif ? "page" : undefined} className={classeOnglet(actif)}>
+                <IconeOnglet nom={o.icone} actif={actif} />
+                <span>{t(o.libelle)}</span>
+                {c.alerte ? <span className="rounded px-1.5 py-0.5 text-tiny leading-none font-semibold bg-warning-tint text-warning tabular">{c.n}</span> : <PastilleOnglet actif={actif}>{c.n}</PastilleOnglet>}
+              </Link>
+            );
+          })}
+        </BarreOnglets>
       </header>
 
       {referentiels.length === 0 || !entite ? (
@@ -1400,20 +1589,30 @@ export function VuePlanConformite({ donnees, date }: { donnees: PlanConformiteRe
           <p className="text-medium font-semibold">{t("Aucun référentiel")}</p>
           <p className="max-w-md text-body-sm text-ink-muted">{t("Importez un référentiel (CSV), ou activez un pack réglementaire : ses exigences apparaîtront ici, prêtes à évaluer.")}</p>
         </div>
-      ) : (
+      ) : onglet === "programme" ? (
         <>
           <Synthese
             b={global}
             entite={entite.nom}
             aDecider={aDecider}
-            onEvaluer={() => aller("exigences", "not-assessed")}
-            onNa={() => aller("exigences", "not-applicable")}
-            onDerogations={() => aller("derogations")}
+            onEvaluer={() => router.push(lien("exigences", { statut: "not-assessed" }))}
+            onNa={() => router.push(lien("exigences", { statut: "not-applicable" }))}
+            onDerogations={() => router.push(lien("derogations"))}
           />
-          <CartesReferentiels referentiels={referentiels} choisi={r.cle} onChoisir={setCle} bilanDe={(x) => bilanDe(entite.id, [x])} />
-          <Exigences r={r} etat={etats[cleEtat(entite.id, r.cle)]?.items ?? {}} entite={entite} donnees={donnees} filtre={filtre} setFiltre={setFiltre} />
-          <Derogations derogations={donnees.derogations} entite={entite} referentiels={referentiels} />
+          <CartesReferentiels
+            referentiels={referentiels}
+            bilanDe={(x) => bilanDe(entite.id, [x])}
+            lien={(c) => lien("exigences", { referentiel: c })}
+            onEvaluer={(c) => router.push(lien("exigences", { referentiel: c, statut: "not-assessed" }))}
+          />
         </>
+      ) : onglet === "exigences" ? (
+        <div className="grid grid-cols-1 items-start gap-space-md 2xl:grid-cols-[15rem_minmax(0,1fr)]">
+          <RailReferentiels referentiels={referentiels} choisi={r.cle} onChoisir={choisirReferentiel} bilanDe={(x) => bilanDe(entite.id, [x])} />
+          <Exigences key={r.cle} r={r} etat={etats[cleEtat(entite.id, r.cle)]?.items ?? {}} entite={entite} donnees={donnees} filtre={filtre} setFiltre={choisirFiltre} />
+        </div>
+      ) : (
+        <Derogations derogations={donnees.derogations} entite={entite} referentiels={referentiels} />
       )}
     </>
   );

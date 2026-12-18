@@ -38,7 +38,7 @@ function Alerte({ s, aujourdhui }: { s: Signalement; aujourdhui: string }) {
   if (s.represailles)
     return (
       <span className="inline-flex items-center gap-1 font-semibold text-danger">
-        <span className="material-symbols-outlined text-[15px]">report</span>
+        <span className="material-symbols-outlined text-medium">report</span>
         {t("Représailles signalées")}
       </span>
     );
@@ -46,7 +46,7 @@ function Alerte({ s, aujourdhui }: { s: Signalement; aujourdhui: string }) {
     const reste = DELAI_ACCUSE - joursDepuis(s.recuLe, aujourdhui);
     return (
       <span className={cn("inline-flex items-center gap-1 font-semibold", reste < 0 ? "text-danger" : "text-warning")}>
-        <span className="material-symbols-outlined text-[15px]">schedule</span>
+        <span className="material-symbols-outlined text-medium">schedule</span>
         {reste < 0 ? t("Accusé de réception en retard de {n} j", { n: -reste }) : t("Accusé de réception attendu sous {n} j", { n: reste })}
       </span>
     );
@@ -157,7 +157,7 @@ export function SignalementsApi({ donnees }: { donnees: EthiqueApi }) {
                         </span>
                         {s.anonyme && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-info-tint px-2 py-0.5 text-label-sm font-semibold text-info">
-                            <span className="material-symbols-outlined text-[13px]">visibility_off</span>
+                            <span className="material-symbols-outlined text-compact">visibility_off</span>
                             {t("Anonyme")}
                           </span>
                         )}
@@ -169,7 +169,7 @@ export function SignalementsApi({ donnees }: { donnees: EthiqueApi }) {
                         {ETAPES_SIGNALEMENT.map((e, i) => (
                           <span key={e}>
                             <span className={cn("block h-1.5 rounded-full", i < k ? (fini ? "bg-forest-secondary" : "bg-info") : "bg-surface-container-high")} />
-                            <span className={cn("mt-1 block text-[10.5px]", i === k - 1 ? "font-semibold text-ink" : "text-outline")}>{t(e)}</span>
+                            <span className={cn("mt-1 block text-tiny", i === k - 1 ? "font-semibold text-ink" : "text-outline")}>{t(e)}</span>
                           </span>
                         ))}
                       </span>

@@ -192,7 +192,7 @@ export function Op({
       declencheur={(ouvrir) =>
         sansBouton ? null : (
           <button type="button" onClick={ouvrir} disabled={desactive} className={principal ? BOUTON_PRINCIPAL : petit ? PETIT_BOUTON_OPERATION : BOUTON_OPERATION}>
-            {icone && !petit && <span className="material-symbols-outlined text-[18px]">{icone}</span>}
+            {icone && !petit && <span className="material-symbols-outlined text-icon-md">{icone}</span>}
             {t(bouton ?? titre)}
           </button>
         )

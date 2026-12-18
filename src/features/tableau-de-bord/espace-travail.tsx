@@ -221,7 +221,7 @@ function Agenda({ evenements, vue, aujourdhuiIso }: { evenements: EvenementAgend
           })}
         </ol>
         {!affiches.length && !moisCourant && <p className="rounded-xl bg-canvas p-space-lg text-body-sm text-ink-muted">{t("Aucune échéance ce mois-ci.")}</p>}
-        <Link href="/actions" className="mt-space-xs ml-[5.375rem] text-body-sm font-semibold text-forest-secondary hover:text-primary">
+        <Link href="/actions" className="mt-space-xs ml-21.5 text-body-sm font-semibold text-forest-secondary hover:text-primary">
           {reste > 0 ? t("Voir tout l’agenda · {n} autre(s) échéance(s) ce mois-ci", { n: reste }) : t("Voir tout l’agenda")} →
         </Link>
       </div>

@@ -4,7 +4,13 @@ import { startTransition, useActionState, type FormEvent } from "react";
 import { Badge, Button, Field, Icon, Input, useToast } from "@/components/ui";
 import type { ProfilReel, SessionReelle } from "@/lib/api/profil-reel";
 import { configurerMfa, fermerSession, type EtatMfa, type EtatSession } from "./actions-profil";
-import { useT } from "@/i18n/client";
+import { useLangue, useT } from "@/i18n/client";
+
+/** Horodatage « 17/12/2026 à 11:46 » mis en forme selon la langue (« at » en anglais). */
+function useHorodatage() {
+  const langue = useLangue();
+  return (s: string) => (langue === "en" ? s.replace(" à ", " at ") : s);
+}
 import { QrEnrolement } from "@/features/auth/qr-enrolement";
 import { CodesSecours } from "@/features/auth/codes-secours";
 
@@ -22,6 +28,7 @@ function soumettre(agir: (f: FormData) => void) {
 /** Double authentification : état, puis enrôlement (clé + lien `otpauth://`) et activation par code. */
 export function MfaApi({ mfa }: { mfa: ProfilReel["mfa"] }) {
   const t = useT();
+  const h = useHorodatage();
   const [etat, agir, enCours] = useActionState<EtatMfa, FormData>(configurerMfa, {});
 
   if (etat.etape === "codes") {
@@ -52,17 +59,17 @@ export function MfaApi({ mfa }: { mfa: ProfilReel["mfa"] }) {
             <Icon name="key" />
           </span>
           <div className="min-w-0">
-            <p className="text-body-md font-semibold text-primary">{t("Double authentification (application TOTP)")}</p>
+            <p className="text-body-sm font-semibold text-primary">{t("Double authentification (application TOTP)")}</p>
             {mfa.active ? (
               <p className="text-body-sm text-on-surface-variant">
-                {t("Active depuis le {activeLe} · {codesRestants} code", { activeLe: mfa.activeLe, codesRestants: mfa.codesRestants })}
-                {mfa.codesRestants > 1 ? "s" : ""} {t("de secours restant")}
-                {mfa.codesRestants > 1 ? "s" : ""}
+                {t("Active depuis le {activeLe}", { activeLe: h(mfa.activeLe) })}
+                {" · "}
+                {mfa.codesRestants > 1 ? t("{n} codes de secours restants", { n: mfa.codesRestants }) : t("{n} code de secours restant", { n: mfa.codesRestants })}
               </p>
             ) : (
               <p className={mfa.enRetard ? "text-body-sm font-semibold text-error" : "text-body-sm text-on-surface-variant"}>
                 {t("Obligatoire pour votre organisation")}
-                {mfa.avant && (mfa.enRetard ? t(" : délai dépassé depuis le {avant}", { avant: mfa.avant }) : t(" : à activer avant le {avant}", { avant: mfa.avant }))}.
+                {mfa.avant && (mfa.enRetard ? t(" : délai dépassé depuis le {avant}", { avant: h(mfa.avant) }) : t(" : à activer avant le {avant}", { avant: h(mfa.avant) }))}.
               </p>
             )}
           </div>
@@ -115,6 +122,7 @@ export function MfaApi({ mfa }: { mfa: ProfilReel["mfa"] }) {
 /** Sessions ouvertes : fermer une autre session, ou toutes sauf celle-ci. */
 export function SessionsApi({ sessions }: { sessions: SessionReelle[] }) {
   const t = useT();
+  const h = useHorodatage();
   const toast = useToast();
   const [, agir, enCours] = useActionState<EtatSession, FormData>(async (precedent, form) => {
     const suivant = await fermerSession(precedent, form);
@@ -142,8 +150,8 @@ export function SessionsApi({ sessions }: { sessions: SessionReelle[] }) {
               <Icon name={s.icone} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-body-md font-semibold text-on-surface">{s.appareil}</p>
-              <p className="text-body-sm text-on-surface-variant">{t("Ouverte le {ouverte} · dernière activité {activite}", { ouverte: s.ouverte, activite: s.activite })}</p>
+              <p className="truncate text-body-sm font-semibold text-on-surface">{t("{navigateur} sur {systeme}", { navigateur: t(s.navigateur), systeme: t(s.systeme) })}</p>
+              <p className="text-body-sm text-on-surface-variant">{t("Ouverte le {ouverte} · dernière activité {activite}", { ouverte: h(s.ouverte), activite: h(s.activite) })}</p>
               {!s.mfa && <p className="text-body-sm text-warning">{t("Sans second facteur")}</p>}
             </div>
             {s.courante ? (

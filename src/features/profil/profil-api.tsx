@@ -1,15 +1,29 @@
-import { Icon } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
 import type { ProfilReel } from "@/lib/api/profil-reel";
 import { cn } from "@/lib/cn";
-import { CarteProfil, HeroIdentite, PastilleSombre, SousTitre, TuileInfo } from "./blocs";
+import { CarteProfil, HeroIdentite, PastilleSombre } from "./blocs";
 import { MfaApi, SessionsApi } from "./securite-api";
-import { getT } from "@/i18n/serveur";
+import { JournalActivite } from "./journal";
+import { getLangue, getT } from "@/i18n/serveur";
+
+/** Libellés courts des indicateurs dans le bandeau (le libellé complet reste en infobulle). */
+const COURTS: Record<string, string> = {
+  "Actions à ma charge": "À ma charge",
+  "Clôtures à viser": "À viser",
+  "Échéances imminentes": "Échéances proches",
+  "Taux de complétion": "Complétées",
+};
 
 /** Carte d’identité réelle : nom, rôle, entité, Édition et indicateurs tirés de « Mes actions ». */
 export async function IdentiteProfilApi({ profil }: { profil: ProfilReel }) {
   const t = await getT();
   const { identite: i, compte } = profil;
   const actif = compte?.statut.code === "actif";
+  const langue = await getLangue();
+  const cree = new Date(profil.creeLe || compte?.profil.creeLe || "");
+  const membreDepuis = Number.isNaN(cree.getTime())
+    ? compte?.profil.membreDepuis
+    : cree.toLocaleDateString(langue === "en" ? "en-GB" : "fr-FR", { month: "long", year: "numeric" });
   return (
     <HeroIdentite
       initiales={i.initiales}
@@ -18,121 +32,137 @@ export async function IdentiteProfilApi({ profil }: { profil: ProfilReel }) {
         <>
           {i.role}
           {i.entite && ` · ${i.entite}`}
+          {membreDepuis && ` · ${t("Membre depuis {membreDepuis}", { membreDepuis })}`}
         </>
       }
       pastilles={
         <>
           {compte && (
             <PastilleSombre accent={actif}>
-              {actif && <span aria-hidden className="h-1.5 w-1.5 rounded-[50%] bg-secondary" />}
+              {actif && <span aria-hidden className="h-1.5 w-1.5 rounded-cercle bg-secondary" />}
               {t(compte.statut.libelle)}
             </PastilleSombre>
           )}
           {i.edition && (
-            <PastilleSombre>
-              <Icon name="workspace_premium" size="sm" className="text-secondary-fixed" />
-              {t("Édition {edition}", { edition: i.edition })}
+            <PastilleSombre titre={t("Édition {edition}", { edition: i.edition })}>
+              <Icon name="workspace_premium" size="sm" />
+              {i.edition}
             </PastilleSombre>
           )}
           {profil.mfa.active ? (
-            <PastilleSombre>
-              <Icon name="verified_user" size="sm" className="text-secondary-fixed" />
-              {t("Double authentification")}
+            <PastilleSombre titre={t("Double authentification active")}>
+              <Icon name="verified_user" size="sm" />
+              {t("MFA active")}
             </PastilleSombre>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-tint px-space-sm py-1 text-caption font-semibold text-warning">
+            <span title={t("Double authentification à activer")} className="inline-flex items-center gap-1 rounded-full bg-warning-tint px-space-sm py-0.5 text-caption font-bold text-warning">
               <Icon name="gpp_maybe" size="sm" />
-              {t("Double authentification à activer")}
+              {t("MFA à activer")}
             </span>
           )}
-          {compte && <span className="text-body-sm text-primary-fixed-dim">{t("Membre depuis {membreDepuis}", { membreDepuis: compte.profil.membreDepuis })}</span>}
         </>
       }
-      indicateurs={profil.indicateurs.map((x) => ({ ...x, libelle: t(x.libelle), alerte: x.libelle === "Échéances imminentes" && x.valeur !== "0" }))}
+      action={
+        <Button href="/actions" icon="task_alt">
+          {t("Mes actions")}
+        </Button>
+      }
+      indicateurs={profil.indicateurs.map((x) => ({ ...x, libelle: t(x.libelle), court: COURTS[x.libelle] && t(COURTS[x.libelle]), alerte: x.libelle === "Échéances imminentes" && x.valeur !== "0" }))}
     />
   );
 }
 
-/** Informations du compte (lecture seule : elles sont gérées par l’administrateur de l’organisation). */
-export async function InformationsApi({ profil }: { profil: ProfilReel }) {
-  const t = await getT();
-  const { identite: i, compte } = profil;
-  // Nom, rôle et entité figurent déjà sur la carte d’identité, en haut de la page.
-  const lignes: [string, string][] = [
-    ["Adresse de connexion", i.email],
-    ["Organisation", i.organisation || "–"],
-    ["Langue", profil.langue],
-    ["Identifiant", compte?.matricule ?? "–"],
-  ];
-  return (
-    <CarteProfil
-      id="informations"
-      icone="badge"
-      titre={t("Informations du compte")}
-      sousTitre={t("Nom, adresse et rôle sont gérés par l’administrateur de votre organisation.")}
-      actions={
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-low px-space-sm py-1 text-caption font-semibold text-on-surface-variant">
-          <Icon name="lock" size="sm" />
-          {t("Lecture seule")}
-        </span>
-      }
-    >
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-space-sm">
-        {lignes.map(([k, v]) => (
-          <TuileInfo key={k} libelle={t(k)} valeur={v} mono={k === "Identifiant"} />
-        ))}
-      </dl>
-    </CarteProfil>
-  );
-}
-
-/** Sécurité : double authentification (TOTP) et sessions ouvertes. */
+/** Sécurité : double authentification (TOTP) et sessions ouvertes, côte à côte. */
 export async function SecuriteApi({ profil }: { profil: ProfilReel }) {
   const t = await getT();
   return (
-    <CarteProfil id="securite" icone="shield_lock" titre={t("Sécurité du compte")}>
-      <div className="flex flex-col gap-space-lg">
+    <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-2">
+      <CarteProfil icone="verified_user" titre={t("Double authentification")} sousTitre={t("Un code à usage unique s’ajoute à votre mot de passe.")}>
         <MfaApi mfa={profil.mfa} />
-        <div className="flex flex-col gap-space-sm">
-          <SousTitre>{t("Sessions ouvertes")}</SousTitre>
-          <SessionsApi sessions={profil.sessions} />
-          <p className="text-body-sm text-on-surface-variant">{t("Une session se ferme après 30 minutes d’inactivité, et au plus tard 12 heures après son ouverture.")}</p>
-        </div>
-      </div>
-    </CarteProfil>
+      </CarteProfil>
+      <CarteProfil icone="devices" titre={t("Sessions ouvertes")} sousTitre={t("Une session se ferme après 30 minutes d’inactivité, et au plus tard 12 heures après son ouverture.")}>
+        <SessionsApi sessions={profil.sessions} />
+      </CarteProfil>
+    </div>
   );
 }
 
-/** Activité récente : vos dernières opérations dans le journal d’audit chaîné, en frise. */
+/** Vue d’ensemble : complétude du compte, résumé de sécurité, dernières opérations et périmètre. */
+export async function ApercuApi({ profil }: { profil: ProfilReel }) {
+  const t = await getT();
+  const { identite: i, compte, mfa, sessions } = profil;
+  const modules = compte?.profil.perimetre.modules ?? [];
+  const etapes = [
+    { fait: Boolean(i.email && (i.prenom || i.nom)), titre: "Identité", detail: "Nom, adresse et rôle renseignés" },
+    { fait: mfa.active, titre: "Double authentification", detail: mfa.active ? "Application TOTP activée" : "À activer dans l’onglet Sécurité" },
+    { fait: modules.some((m) => m.droits.lecture), titre: "Habilitations", detail: "Rôle et périmètre attribués" },
+    { fait: sessions.length > 0 && sessions.every((s) => s.mfa), titre: "Sessions protégées", detail: "Toutes vos sessions utilisent le second facteur" },
+  ];
+  const faites = etapes.filter((e) => e.fait).length;
+  return (
+    <div className="grid grid-cols-1 items-start gap-space-xl lg:grid-cols-3">
+      <CarteProfil
+        className="lg:col-span-2"
+        icone="task_alt"
+        titre={t("Complétude du compte")}
+        actions={<span className="text-body-sm font-bold text-secondary tabular">{`${faites} / ${etapes.length}`}</span>}
+      >
+        <div className="flex flex-col gap-space-lg">
+          <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-surface-container">
+            <span className="block h-full rounded-full bg-secondary" style={{ width: `${(faites / etapes.length) * 100}%` }} />
+          </span>
+          <ul className="grid grid-cols-1 gap-space-sm sm:grid-cols-2">
+            {etapes.map((e) => (
+              <li key={e.titre} className={cn("flex items-start gap-space-md rounded-xl p-space-md", e.fait ? "bg-canvas" : "bg-warning-tint")}>
+                <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-cercle text-on-primary", e.fait ? "bg-secondary" : "bg-warning")}>
+                  <Icon name={e.fait ? "check" : "priority_high"} size="sm" />
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-body-sm font-semibold text-on-surface">{t(e.titre)}</span>
+                  <span className="text-body-sm text-on-surface-variant">{t(e.detail)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </CarteProfil>
+
+      <CarteProfil icone="shield_lock" titre={t("Sécurité")}>
+        <div className="flex flex-col gap-space-md">
+          <div className={cn("flex items-center gap-space-md rounded-xl p-space-md", mfa.active ? "bg-success-tint" : "bg-warning-tint")}>
+            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-on-primary", mfa.active ? "bg-success" : "bg-warning")}>
+              <Icon name={mfa.active ? "verified_user" : "gpp_maybe"} />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-body-sm font-semibold text-on-surface">{mfa.active ? t("Double authentification active") : t("Double authentification à activer")}</span>
+              {mfa.active && <span className="text-body-sm text-on-surface-variant">{t("{n} codes de secours restants", { n: mfa.codesRestants })}</span>}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-body-sm">
+            <span className="text-on-surface-variant">{t("Sessions ouvertes")}</span>
+            <span className="font-bold text-on-surface tabular">{sessions.length}</span>
+          </div>
+          <a
+            href="#securite"
+            className="flex h-11 items-center justify-center rounded-xl border border-outline-variant text-body-sm font-semibold text-primary transition-colors hover:bg-surface-container-low"
+          >
+            {t("Gérer la sécurité")}
+          </a>
+        </div>
+      </CarteProfil>
+
+    </div>
+  );
+}
+
+/** Activité : journal personnel en frise par jour, filtres et résumé (extrait du journal d’audit chaîné). */
 export async function ActiviteApi({ profil }: { profil: ProfilReel }) {
   const t = await getT();
-  return (
-    <CarteProfil id="activite" icone="history" titre={t("Activité récente")} sousTitre={t("Vos dernières opérations, extraites du journal d’audit chaîné.")}>
-      {profil.activite === null ? (
-        <p className="text-body-md text-on-surface-variant">{t("Le journal d’audit n’est pas consultable avec vos droits.")}</p>
-      ) : profil.activite.length === 0 ? (
-        <p className="text-body-md text-on-surface-variant">{t("Aucune opération récente.")}</p>
-      ) : (
-        <ol className="flex flex-col">
-          {profil.activite.map((a, k) => (
-            <li key={k} className="flex gap-space-md">
-              <span aria-hidden className="flex flex-col items-center">
-                <span className={cn("mt-1.5 h-2.5 w-2.5 shrink-0 rounded-[50%] ring-4", a.refuse ? "bg-danger ring-danger-tint" : "bg-secondary ring-forest-tint")} />
-                {k < profil.activite!.length - 1 && <span className="my-1.5 w-0.5 flex-1 bg-line" />}
-              </span>
-              <span className="min-w-0 pb-space-md">
-                <span className={cn("block text-body-md font-semibold", a.refuse ? "text-danger" : "text-on-surface")}>
-                  {t(a.libelle)}
-                  {a.refuse && t(" (refusé)")}
-                </span>
-                {a.detail && <span className="block truncate text-body-sm text-on-surface-variant">{a.detail}</span>}
-                <span className="block text-body-sm text-on-surface-variant tabular">{a.date}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </CarteProfil>
-  );
+  if (profil.journal === null)
+    return (
+      <CarteProfil id="activite" icone="history" titre={t("Activité récente")}>
+        <p className="text-body-sm text-on-surface-variant">{t("Le journal d’audit n’est pas consultable avec vos droits.")}</p>
+      </CarteProfil>
+    );
+  return <JournalActivite journal={profil.journal} />;
 }
-

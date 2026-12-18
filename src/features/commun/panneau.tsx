@@ -48,7 +48,7 @@ export function Panneau({
       {ouvert && (
         <div className="flex flex-col gap-space-lg">
           <button type="button" onClick={actualiser} disabled={chargement} className="self-end text-label-sm font-semibold text-primary-container disabled:opacity-50">
-            <span className="material-symbols-outlined align-middle text-[16px]">refresh</span> {chargement ? t("Lecture…") : t("Actualiser")}
+            <span className="material-symbols-outlined align-middle text-icon-sm">refresh</span> {chargement ? t("Lecture…") : t("Actualiser")}
           </button>
           {!detail && <Vide>{t("Chargement…")}</Vide>}
           {detail?.erreur && <Vide>{detail.erreur}</Vide>}

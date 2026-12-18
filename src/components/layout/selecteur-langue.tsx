@@ -17,7 +17,7 @@ const DRAPEAUX: Record<Langue, { src: string; cadrage: string }> = {
 /** Drapeau rond d’une langue. */
 export function DrapeauRond({ langue, className }: { langue: Langue; className?: string }) {
   const d = DRAPEAUX[langue];
-  return <Image src={d.src} alt="" width={20} height={20} unoptimized className={cn("h-5 w-5 shrink-0 rounded-[50%] object-cover ring-1 ring-line", d.cadrage, className)} />;
+  return <Image src={d.src} alt="" width={20} height={20} unoptimized className={cn("h-5 w-5 shrink-0 rounded-cercle object-cover ring-1 ring-line", d.cadrage, className)} />;
 }
 
 /** Choix de langue « FR ▾ » : un menu liste les langues, drapeau rond devant chacune ; effet immédiat (rechargement complet). */

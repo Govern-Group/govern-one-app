@@ -28,6 +28,8 @@ export type SessionAppareil = {
 export type ProfilHabilitations = {
   badge: string;
   membreDepuis: string;
+  /** Date de création du compte (ISO), quand l’API la fournit. */
+  creeLe?: string;
   conformite: string;
   dateSod: string;
   perimetre: { entite: string; portee: string; modules: HabilitationModule[] };
@@ -75,6 +77,8 @@ export type CompteUtilisateur = Omit<CompteAdministration, "identite" | "utilisa
     /** Responsable hiérarchique (destinataire des escalades). */
     managerId: string;
     actif: boolean;
+    /** Suspension en cours (`POST /users/{id}/suspension`) : début et motif, visible des administrateurs. */
+    suspension?: { depuis: string; motif: string | null };
   };
 };
 

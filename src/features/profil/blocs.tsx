@@ -42,13 +42,14 @@ export function CarteProfil({
   );
 }
 
-/** Pastille claire posée sur la carte d’identité sombre. */
-export function PastilleSombre({ children, accent }: { children: ReactNode; accent?: boolean }) {
+/** Pastille du bandeau d’identité (statut, double authentification…). */
+export function PastilleSombre({ children, accent, titre }: { children: ReactNode; accent?: boolean; titre?: string }) {
   return (
     <span
+      title={titre}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-space-sm py-1 text-caption font-semibold",
-        accent ? "bg-secondary-fixed text-on-primary-fixed" : "border border-primary-fixed-dim/30 text-on-primary",
+        "inline-flex items-center gap-1 rounded-full px-space-sm py-0.5 text-caption font-bold",
+        accent ? "bg-forest-tint text-secondary" : "bg-surface-container-low text-on-surface-variant",
       )}
     >
       {children}
@@ -56,9 +57,10 @@ export function PastilleSombre({ children, accent }: { children: ReactNode; acce
   );
 }
 
-export type IndicateurProfil = { libelle: string; valeur: string; href: string };
+/** `court` : libellé affiché dans le bandeau compact ; `libelle` reste en infobulle et pour les lecteurs d’écran. */
+export type IndicateurProfil = { libelle: string; valeur: string; href: string; court?: string };
 
-/** Carte d’identité sombre : avatar, nom, fonction, pastilles de statut et indicateurs personnels. */
+/** Bandeau d’identité compact : avatar, nom et pastilles, ligne de contexte, puis indicateurs personnels et action. */
 export function HeroIdentite({
   initiales,
   nom,
@@ -67,6 +69,7 @@ export function HeroIdentite({
   pastilles,
   indicateurs,
   libelleCertifie,
+  action,
 }: {
   initiales: string;
   nom: ReactNode;
@@ -75,60 +78,54 @@ export function HeroIdentite({
   libelleCertifie?: string;
   pastilles: ReactNode;
   indicateurs: (IndicateurProfil & { alerte?: boolean })[];
+  action?: ReactNode;
 }) {
   return (
-    <section className="relative isolate flex flex-wrap items-center justify-between gap-space-xl overflow-hidden rounded-full bg-forest-darker p-space-xl text-on-primary shadow-popover sm:p-space-2xl">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(color-mix(in_srgb,var(--color-primary-fixed-dim)_7%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--color-primary-fixed-dim)_7%,transparent)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_20%_0%,black_10%,transparent_70%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 -right-16 -z-10 h-105 w-140 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-forest-secondary)_45%,transparent),transparent)]"
-      />
-
-      <div className="flex min-w-0 flex-[1_1_26rem] items-center gap-space-lg">
+    <section className="flex flex-wrap items-center gap-x-space-3xl gap-y-space-lg rounded-full border border-line bg-surface-container-lowest px-space-2xl py-space-xl shadow-hairline">
+      <div className="flex min-w-0 flex-[1_1_22rem] items-center gap-space-lg">
         <span className="relative shrink-0">
-          <span className="flex h-20 w-20 items-center justify-center rounded-[50%] bg-primary-container text-headline-lg font-extrabold text-secondary-fixed ring-4 ring-secondary-fixed/25 sm:h-24 sm:w-24">
-            {initiales}
-          </span>
-          <span aria-hidden className="absolute right-1 bottom-1 h-4 w-4 rounded-[50%] border-[3px] border-forest-darker bg-secondary-fixed" />
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-headline-sm font-extrabold text-secondary-fixed">{initiales}</span>
+          <span aria-hidden className="absolute -right-1 -bottom-1 h-3.5 w-3.5 rounded-cercle border-3 border-surface-container-lowest bg-success" />
         </span>
-        <div className="flex min-w-0 flex-col gap-space-sm">
-          <div>
-            <div className="flex flex-wrap items-center gap-space-sm">
-              <h2 className="text-headline-lg font-extrabold tracking-tight sm:text-headline-xl">{nom}</h2>
-              {certifie && <Icon name="verified" className="text-secondary-fixed" title={libelleCertifie} />}
-            </div>
-            <p className="mt-1 text-body-md text-primary-fixed-dim">{sousTitre}</p>
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-space-sm">
+            <h2 className="min-w-0 text-headline-sm font-bold break-words text-primary">{nom}</h2>
+            {certifie && <Icon name="verified" size="sm" className="text-secondary" title={libelleCertifie} />}
+            {pastilles}
           </div>
-          <div className="flex flex-wrap items-center gap-space-xs">{pastilles}</div>
+          <p className="text-body-sm text-on-surface-variant">{sousTitre}</p>
         </div>
       </div>
 
-      {indicateurs.length > 0 && (
-        <div className="grid w-full max-w-120 flex-[1_1_22rem] grid-cols-2 gap-space-sm">
+      {(indicateurs.length > 0 || action) && (
+        <div className="flex flex-wrap items-center gap-space-xs">
           {indicateurs.map((x) => {
             const pourcentage = x.valeur.trim().endsWith("%") ? Math.min(100, Math.max(0, parseFloat(x.valeur.replace(",", ".")) || 0)) : null;
             return (
               <Link
                 key={x.libelle}
                 href={x.href}
+                title={x.libelle}
+                aria-label={`${x.valeur} · ${x.libelle}`}
                 className={cn(
-                  "flex flex-col gap-1 rounded-full border px-space-md py-space-md transition-colors",
-                  x.alerte ? "border-warning-line/40 bg-warning-tint/10 hover:bg-warning-tint/15" : "border-primary-fixed-dim/20 bg-primary-fixed-dim/8 hover:bg-primary-fixed-dim/15",
+                  "flex min-w-20 items-center gap-space-sm rounded-xl px-space-md py-space-sm transition-colors",
+                  x.alerte ? "bg-warning-tint hover:bg-warning-line/40" : "bg-canvas hover:bg-surface-container",
                 )}
               >
-                <span className={cn("text-headline-lg font-extrabold tracking-tight tabular", x.alerte ? "text-warning-line" : "text-on-primary")}>{x.valeur}</span>
                 {pourcentage !== null && (
-                  <span aria-hidden className="h-1 overflow-hidden rounded-full bg-primary-fixed-dim/20">
-                    <span className="block h-full bg-secondary-fixed" style={{ width: `${pourcentage}%` }} />
-                  </span>
+                  <svg aria-hidden viewBox="0 0 36 36" className="h-8 w-8 shrink-0 -rotate-90">
+                    <circle cx="18" cy="18" r="14" fill="none" strokeWidth="5" className="stroke-surface-container-high" />
+                    <circle cx="18" cy="18" r="14" fill="none" strokeWidth="5" strokeLinecap="round" pathLength={100} strokeDasharray={`${pourcentage} 100`} className="stroke-secondary" />
+                  </svg>
                 )}
-                <span className={cn("text-body-sm", x.alerte ? "text-warning-tint/90" : "text-primary-fixed-dim")}>{x.libelle}</span>
+                <span className="flex flex-col">
+                  <span className={cn("text-headline-sm font-bold tabular", x.alerte ? "text-warning" : "text-primary")}>{x.valeur}</span>
+                  <span className={cn("text-caption whitespace-nowrap", x.alerte ? "text-warning" : "text-on-surface-variant")}>{x.court ?? x.libelle}</span>
+                </span>
               </Link>
             );
           })}
+          {action && <div className="ml-space-xs flex shrink-0">{action}</div>}
         </div>
       )}
     </section>
@@ -140,7 +137,7 @@ export function TuileInfo({ libelle, valeur, mono }: { libelle: string; valeur: 
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-canvas px-space-md py-space-md">
       <dt className="text-caption font-bold tracking-wider text-on-surface-variant uppercase">{libelle}</dt>
-      <dd className={cn("truncate text-body-lg font-semibold text-primary", mono && "font-mono")} title={typeof valeur === "string" ? valeur : undefined}>
+      <dd className={cn("truncate text-body-md font-semibold text-primary", mono && "font-mono")} title={typeof valeur === "string" ? valeur : undefined}>
         {valeur}
       </dd>
     </div>

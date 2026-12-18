@@ -27,14 +27,14 @@ export default async function Layout({ children }: { children: React.ReactNode }
         {/* eslint-disable-next-line @next/next/no-img-element -- illustration vectorielle décorative */}
         <img src="/images/auth/globe-afrique.svg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute top-space-3xl right-space-3xl flex flex-col gap-2.5 rounded-2xl bg-surface-container-lowest/85 px-4.5 py-space-lg shadow-popover backdrop-blur-sm">
-          <span className="text-tiny font-semibold tracking-[0.08em] text-on-surface-variant uppercase">{t("Zones réglementaires")}</span>
+          <span className="text-tiny font-semibold tracking-wider text-on-surface-variant uppercase">{t("Zones réglementaires")}</span>
           <span className="flex items-center gap-2.5 text-label-md font-semibold text-on-surface">
-            <span className="h-2 w-2 rounded-[50%] bg-secondary" />
+            <span className="h-2 w-2 rounded-cercle bg-secondary" />
             UEMOA · BCEAO
             <span className="ml-auto pl-space-md font-medium text-on-surface-variant tabular">{t("{n} pays", { n: 8 })}</span>
           </span>
           <span className="flex items-center gap-2.5 text-label-md font-semibold text-on-surface">
-            <span className="h-2 w-2 rounded-[50%] border-2 border-secondary" />
+            <span className="h-2 w-2 rounded-cercle border-2 border-secondary" />
             CEMAC · COBAC
             <span className="ml-auto pl-space-md font-medium text-on-surface-variant tabular">{t("{n} pays", { n: 6 })}</span>
           </span>

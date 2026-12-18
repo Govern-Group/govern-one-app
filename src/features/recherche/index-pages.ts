@@ -55,13 +55,11 @@ export const PAGES_INDEXEES: PageIndexee[] = [
     cle: "regulatory",
     mots: "obligations référentiels",
   },
-  {
-    href: "/plan-conformite",
-    libelle: "Plan de conformité",
-    module: "Plan de conformité",
-    icone: "checklist",
-    mots: "conformité",
-  },
+  ...onglets("Plan de conformité", "checklist", undefined, [
+    ["/plan-conformite", "Programme de conformité", "conformité référentiels synthèse"],
+    ["/plan-conformite/exigences", "Exigences", "évaluation statut justification"],
+    ["/plan-conformite/derogations", "Dérogations", "mesure compensatoire exception"],
+  ]),
   ...onglets("Gouvernance", "corporate_fare", "governance", [
     ["/gouvernance/instances", "Instances et mandats", "conseil comités"],
     ["/gouvernance/reunions", "Séances et procès-verbaux", "réunions pv"],

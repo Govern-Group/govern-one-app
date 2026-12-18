@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { useT } from "@/i18n/client";
 
 const CHAMP =
-  "h-13 [@media(max-height:800px)]:h-11 w-full rounded-full border border-line bg-surface-container-lowest pl-[3.625rem] text-body-md text-on-surface shadow-hairline transition-shadow outline-none placeholder:text-on-surface-variant/70 focus:border-secondary focus:ring-4 focus:ring-secondary/15";
+  "h-13 [@media(max-height:800px)]:h-11 w-full rounded-full border border-line bg-surface-container-lowest pl-14.5 text-body-md text-on-surface shadow-hairline transition-shadow outline-none placeholder:text-on-surface-variant/70 focus:border-secondary focus:ring-4 focus:ring-secondary/15";
 
 /** Libellé visible, pastille d'icône à gauche du champ et indice facultatif dessous. */
 function Cadre({ id, label, icone, indice, children }: { id: string; label: string; icone: string; indice?: string; children: ReactNode }) {

@@ -47,7 +47,7 @@ export function Avatar({ nom, petit, className }: { nom: string; petit?: boolean
       title={nom}
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full border-2 border-surface-container-lowest bg-forest-tint font-semibold text-forest",
-        petit ? "h-6 w-6 text-[10px]" : "h-7 w-7 text-label-sm",
+        petit ? "h-6 w-6 text-tiny" : "h-7 w-7 text-label-sm",
         className,
       )}
     >
